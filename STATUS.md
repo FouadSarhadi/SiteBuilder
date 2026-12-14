@@ -13,7 +13,7 @@
 ## Readiness verification (local)
 - `python tests/baseline.py --references`: PASS, all 50 manifest entries verified; `python tests/active.py`: PASS, 96 palettes and eight sections.
 - Expanded injected smoke: PASS, all five heroes, typography, 12 viewport/language combinations, no uncaught JS errors. HTTP smoke blocked by `ERR_BLOCKED_BY_ADMINISTRATOR`; storage reload is not verified locally.
-- Eight reference cases rerun with explicit injection: PASS, no horizontal overflow/JS errors. New CI workflow prepared with upstream action SHAs; remote run must be checked, not assumed successful.
+- Eight reference cases rerun with explicit injection: PASS, no horizontal overflow/JS errors. CI run [#1](https://github.com/FouadSarhadi/web-palette/actions/runs/49262891948): preservation correctly failed for 20 missing archives; browser installation failed because ubuntu-latest resolved to Ubuntu 26.04 unsupported by Playwright 1.57.0. Pinning Ubuntu 24.04; recheck new run.
 
 ## Next action
 Complete remaining R0 transfers and verification; reconcile docs, establish CI and obtain independent clean-checkout evidence. Only then finish P0 sample-site testing and blocker-only polish. User review before architecture/wireframes.

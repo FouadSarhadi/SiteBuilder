@@ -15,3 +15,7 @@
 - Extended smoke: all five hero variants, both type selectors, six widths × two locales; injected Playwright PASS, zero JS errors. HTTP mode attempted and blocked by sandbox administrator; no persistence pass claimed. Extended reference generator: eight injected cases PASS; no overflow/errors; fallback fonts only.
 - CI workflow prepared with separate preservation/active jobs, read-only permissions, pinned action commit SHAs resolved from official repos, Python 3.13/Playwright 1.57.0, HTTP smoke, screenshot artifacts. YAML parsed locally; full CI status not verified yet. Strict preservation expected to report missing remote archives. No design changes.
 - Next: finish archive transfers, validate CI on remote, resolve remaining workflow/persistence/font coverage, then R3/R4 review.
+
+## CI run #1 and runner correction
+- [Run #1](https://github.com/FouadSarhadi/web-palette/actions/runs/49262891948) at `318a7b2`: preservation explicitly reports 20 missing predecessor HTML files; existing archive hashes passed. Browser job failed installing Playwright 1.57.0 on Ubuntu 26.04 (ubuntu-latest). No hosted browser result claimed.
+- Pin both jobs to Ubuntu 24.04, run active static checks before browser install, and only attempt screenshots if browser install succeeds. Rerun and inspect actual job results. No source edits.
