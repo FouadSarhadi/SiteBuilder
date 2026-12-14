@@ -15,4 +15,4 @@ IDs are stable; targets below use the current ROADMAP phase numbering (historica
 | P0-05 | H | Keyboard focus, Escape, touch, reduced motion and accessible labels need review | P0 audit | Phase 3 | Open |
 | P0-06 | M | Color presence and five heroes across sections need review | v23/P0 audit | Phase 3 | Open |
 | P0-07 | M | Repeated exhibition-scale art competes with hierarchy | P0 audit | Phases 4–6 | Open |
-| P0-08 | M | Accumulated CSS/JS wrappers increase extraction risk | Architecture | Phase 1 | Open |
+| P0-08 | M | Accumulated CSS/JS wrappers increase extraction risk | Architecture | Phase 1 | M1 physical extraction started; M2–M4 semantic split pending |

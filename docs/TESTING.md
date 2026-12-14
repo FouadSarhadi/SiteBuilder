@@ -8,3 +8,5 @@
 - CI: read-only, pinned dependencies, Playwright Chromium, source and browser tests, artifacts on failure. No deployment or automatic merge. Actual run URL/status must be logged before R4; local fallback results are not CI results.
 
 - Modular migration: verify mechanical extraction rebuilds v23 byte-for-byte before semantic changes. Later require deterministic generated export (CI stale-output check), same-environment reference comparisons and all existing browser/preservation tests; preserve exact state/asset behavior. No claim of parity before tests run.
+
+- M1 build: `python scripts/build.py --check --baseline` verifies exact v23 parity without writing; `python scripts/build.py` regenerates index.html; CI checks export freshness on every run. Baseline flag is appropriate until approved semantic changes; immutable archive tests remain permanent.

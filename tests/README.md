@@ -2,6 +2,7 @@
 
 From repository root: `python -m pip install -r requirements-dev.txt` then `python -m playwright install chromium`. Linux CI may need `python -m playwright install --with-deps chromium`.
 
+- `python scripts/build.py --check --baseline`: verify fresh generated standalone and exact v23 parity during M1 (omit `--baseline` after deliberate semantic changes).
 - `python tests/baseline.py`: immutable archived v23, original inventory and 22 predecessors; fails if required files missing.
 - `python tests/baseline.py --references`: also check all selected reference hashes. Not a substitute for archive recovery.
 - `python tests/active.py`: active palette and section invariants; permits intentional visual changes.

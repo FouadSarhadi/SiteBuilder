@@ -1,0 +1,6 @@
+# Keep the deterministic export stable across Windows and Linux.
+index.html text eol=lf
+src/** text eol=lf
+scripts/*.py text eol=lf
+# Historical source must retain original bytes.
+archive/versions/*.html -text
