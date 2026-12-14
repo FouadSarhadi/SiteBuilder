@@ -1,0 +1,5 @@
+# Baseline tests
+
+`python tests/baseline.py` verifies the preservation checkpoint (checksum intentionally fails if index.html is modified; update baseline checksum deliberately only when freezing a new checkpoint). `pip install playwright` then `playwright install chromium` enables `python tests/smoke.py` on local HTTP. Optionally set CHROMIUM_PATH to a local browser. If navigation is blocked in a sandbox, `INJECT_HTML=1` uses document injection, which cannot verify origin-dependent persistence. Smoke checks are limited; see STATUS.md. Fonts are deliberately blocked by smoke test; perform a real font-loading review separately. P0 still needs broader visual and interaction testing.
+
+`CHROMIUM_PATH=/usr/bin/chromium python tests/p0_reference.py` generates the offline P0 reference matrix, screenshot captures and metrics under `test-results/p0/` (override via `P0_OUTPUT`). This deliberately injects HTML, blocks external font requests, uses reduced motion and fresh browser pages; it does not verify served-origin behavior. Source must remain unchanged for baseline verification. See `docs/P0-AUDIT.md`.

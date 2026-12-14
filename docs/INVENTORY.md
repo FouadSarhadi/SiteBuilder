@@ -1,0 +1,28 @@
+# Initial inventory — P0 input, not final approval
+
+| Area | Current implementation | Preliminary status |
+|---|---|---|
+| Header/footer | Wordmark, logo mark, locale, theme, Studio panel, mobile nav, footer signature | Retain function, refine hierarchy |
+| Hero | Signal Classic, Diffraction, Open Atelier, Index, Manifesto; canvas material renderer | Retain all as alternatives; Signal default |
+| Services | Interactive SEO dashboard, web design specimen/folded-paper graphic, strategy visual | Retain assets; refine page hierarchy and discovery |
+| Work | Forma chair, desktop/mobile and print campaign; Orbit analytics dashboard; Aperture gallery, elevation and materials; project viewer | Retain as reusable illustrative cases, refine narrative/density |
+| Studio | Manifesto, interlocking rendered forms, material studies (ceramic/textile/stone), principles | Retain assets, refine composition, consider alternatives |
+| Process | Four stage artworks (discovery/definition/creation/evolution), tabs/description/deliverables | Retain interactions/art, refine usability |
+| Pricing | Horizontal editorial packages and scope comparison | Refine clarity and content |
+| Insights | Three editorial optical/data-inspired covers and expandable content | Retain art, refine navigation |
+| Contact | Integrated project brief, demo form/dialog and onboarding steps | Refine UX; no real submission |
+| Interludes/navigation | Chapter markers, active indicators, progress, scroll-linked graphics | Alternative/refine; avoid unnecessary complexity |
+| Palette engine | 5 source colors: ink, surface, brand, detail, paper; derived tokens and contrast | Retain; validate product role mapping |
+| Palette management | Library search/family/collection, favorites, add/edit/duplicate/delete, custom, import/export, copy CSS, report, share | Retain, audit usability |
+| Identity tools | Editable wordmark, marks/logo upload, 3+3 type presets, tone, PNG board export | Retain, refine discoverability and real typography |
+| Comparison | Two palettes, representative hero previews, theme/mode, colors, contrast/favorites | Retain, later full-page compare |
+| Historical artifacts | v1–v22 HTML archived; selected screenshots | Archive, recover good variants rather than overwrite |
+
+## Implementation map
+`index.html` embeds all CSS, markup and JS. Built-ins are `PRESETS` JSON. `readState`, `persist`, `tokens`, `pairs`, `refresh`, `select`, `setTheme`, `setMode`, `setLanguage`, `renderLibrary`, `openEditor` are core functions. `renderSignal`, `v10Draw`/`v10Load`, `v11Draw`, `v13Paint`/`v13DrawStage` are canvas/rendering; `v12SelectService`, `renderStage`, `v13CaseOpen`, `v13RenderComparison`, `v14ApplyIdentity`, `v14SetTone`, `v14BoardDraw`, v22/v23 IIFEs extend behavior. Later wrappers redefine previous functions; inspect ordering before extracting. IDs: #studioBtn, #panel, #library, #editor, #report, #enquiry, #v22Hero, #v23EnType, #v23FaType. Main sections #home, #services, #work, #studio, #approach, #pricing, #insights, #contact. Main content is bilingual via data-t and en/fa dictionaries. Local storage keys: sudo-palette-studio-v2, palette-studio-tone-v14, palette-studio-identity-v14, palette-studio-hero-v22, palette-studio-fa-type-v23. Don't rename without migration. Google Fonts CSS uses Vazirmatn and Amiri; no local font assets bundled. All original rendered material maps are embedded; separate generation source not recovered.
+
+## History map
+v1 54 static palettes; v2 84, five-section interactive site; v3–v8 redesign and eight sections; v9 rendered Signal; v10 chair/studio; v11 architecture and editorial pricing; v12 interactive services/contact; v13 comparison/project viewer/process renders; v14 identity/board/presence; v15–v18 chapters, optics, portfolio and unified hero; v19 materials/design/strategy; v20 Diffraction; v21 continuity and chapter navigation; v22 restore Signal + selectable variants; v23 visible presence, independent type controls, 12 Product palettes (96 total). See archived HTML for actual historical behavior, not just description.
+
+## P0 open tasks
+Complete element-level inventory with source selectors, screenshots, responsive states, role/relationships, status and rationale. Record spacing/alignment, heading hierarchy, content density, control conflicts, overlapping/focus issues, font availability, color presence per section, and actual user journey blockers. Do not approve the preliminary retain/refine labels without review. Preserve a reference matrix of actual v23 screenshots; historical refs are not substitutes. Use four reference palettes and actual Persian/English text. Fix only blockers before P1/P2; document everything else for design consolidation.

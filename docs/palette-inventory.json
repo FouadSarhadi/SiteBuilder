@@ -1,0 +1,1262 @@
+[
+  {
+    "id": "product-ember",
+    "name": "Ember / Editorial",
+    "family": "Warm",
+    "colors": [
+      "#211D1A",
+      "#3C3029",
+      "#DF5037",
+      "#D8A78A",
+      "#F7F2E9"
+    ],
+    "collection": "Product",
+    "description": "Premium creative agency; warm paper, rust-red action, muted clay support."
+  },
+  {
+    "id": "product-citron",
+    "name": "Citron / Growth",
+    "family": "Green",
+    "colors": [
+      "#171A13",
+      "#30382A",
+      "#C7E94D",
+      "#A4B792",
+      "#F3F5E9"
+    ],
+    "collection": "Product",
+    "description": "Performance product; graphite foundations, energetic lime actions, sage data surfaces."
+  },
+  {
+    "id": "product-iris",
+    "name": "Iris / Intelligence",
+    "family": "Violet",
+    "colors": [
+      "#201C2B",
+      "#383149",
+      "#7856D6",
+      "#B8A8E7",
+      "#F6F3FA"
+    ],
+    "collection": "Product",
+    "description": "Digital strategy and analytics; restrained violet, soft lavender panels."
+  },
+  {
+    "id": "product-moss",
+    "name": "Moss / Assurance",
+    "family": "Green",
+    "colors": [
+      "#182822",
+      "#2E4137",
+      "#247C5D",
+      "#B2C8A4",
+      "#F4F5EC"
+    ],
+    "collection": "Product",
+    "description": "Consultancy or finance; evergreen actions, quiet botanical supporting tones."
+  },
+  {
+    "id": "product-marigold",
+    "name": "Marigold / Optimism",
+    "family": "Warm",
+    "colors": [
+      "#29231B",
+      "#49392A",
+      "#EAA62F",
+      "#D5B893",
+      "#FCF6E9"
+    ],
+    "collection": "Product",
+    "description": "Friendly premium service; golden actions and a warm, editorial foundation."
+  },
+  {
+    "id": "product-berry",
+    "name": "Berry / Expression",
+    "family": "Warm",
+    "colors": [
+      "#261A24",
+      "#443040",
+      "#C33872",
+      "#E5ACC4",
+      "#FBF2F5"
+    ],
+    "collection": "Product",
+    "description": "Creative studio; saturated berry accents and pale rose details."
+  },
+  {
+    "id": "product-cobalt",
+    "name": "Cobalt / Precision",
+    "family": "Blue",
+    "colors": [
+      "#171F34",
+      "#2C3A56",
+      "#3558DD",
+      "#B0C5E8",
+      "#F3F6FC"
+    ],
+    "collection": "Product",
+    "description": "Technical SaaS; crisp cobalt, cool paper and informational blue-gray."
+  },
+  {
+    "id": "product-lagoon",
+    "name": "Lagoon / Clarity",
+    "family": "Green",
+    "colors": [
+      "#142828",
+      "#294444",
+      "#168D87",
+      "#A2C9BE",
+      "#EFF7F4"
+    ],
+    "collection": "Product",
+    "description": "Modern software and health; teal action and mineral green surfaces."
+  },
+  {
+    "id": "product-plum",
+    "name": "Plum / Culture",
+    "family": "Violet",
+    "colors": [
+      "#281F2C",
+      "#47354D",
+      "#A05CA6",
+      "#D6C0AD",
+      "#F8F2EC"
+    ],
+    "collection": "Product",
+    "description": "Editorial brand; plum and parchment with softly contrasting sand."
+  },
+  {
+    "id": "product-oxide",
+    "name": "Oxide / Craft",
+    "family": "Warm",
+    "colors": [
+      "#2C211B",
+      "#48352B",
+      "#B65E3E",
+      "#C9AA83",
+      "#F8F0E4"
+    ],
+    "collection": "Product",
+    "description": "Architecture, craft and luxury retail; oxide and natural stone tones."
+  },
+  {
+    "id": "product-mono",
+    "name": "Carbon / Signature",
+    "family": "Neutral",
+    "colors": [
+      "#191919",
+      "#333333",
+      "#E65A3C",
+      "#B9B8B4",
+      "#F5F5F3"
+    ],
+    "collection": "Product",
+    "description": "Near-monochrome identity; a warm red signature used sparingly."
+  },
+  {
+    "id": "product-petrol",
+    "name": "Petrol / Modernist",
+    "family": "Blue",
+    "colors": [
+      "#172B30",
+      "#2E454B",
+      "#197C96",
+      "#E6BE78",
+      "#F2F5F1"
+    ],
+    "collection": "Product",
+    "description": "Professional technology; petrol blue with restrained brass highlights."
+  },
+  {
+    "id": "new-1",
+    "name": "Vermilion Editorial",
+    "family": "Warm",
+    "colors": [
+      "#191817",
+      "#302A28",
+      "#F04E32",
+      "#FFAD91",
+      "#F8F5EF"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-2",
+    "name": "Electric Violet",
+    "family": "Violet",
+    "colors": [
+      "#17131F",
+      "#2A2338",
+      "#7545F5",
+      "#B7A2FF",
+      "#F7F5FA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-3",
+    "name": "Acid Lime",
+    "family": "Green",
+    "colors": [
+      "#171A16",
+      "#2B3025",
+      "#C5F34A",
+      "#778B40",
+      "#F4F5EF"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-4",
+    "name": "Modern Emerald",
+    "family": "Green",
+    "colors": [
+      "#121C19",
+      "#24342E",
+      "#009C73",
+      "#8DE8BC",
+      "#F4F7F3"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-5",
+    "name": "Golden Tangerine",
+    "family": "Warm",
+    "colors": [
+      "#201C17",
+      "#3A3025",
+      "#FF9D24",
+      "#FFD58D",
+      "#FAF6EE"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-6",
+    "name": "Raspberry Ink",
+    "family": "Warm",
+    "colors": [
+      "#1C151A",
+      "#35252F",
+      "#D92D70",
+      "#F4A8C6",
+      "#FAF5F7"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-7",
+    "name": "Persimmon & Lilac",
+    "family": "Warm",
+    "colors": [
+      "#21191C",
+      "#3C2C31",
+      "#F45E3D",
+      "#CAB9F3",
+      "#FFF6F0"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-8",
+    "name": "Saffron & Charcoal",
+    "family": "Warm",
+    "colors": [
+      "#191916",
+      "#302F28",
+      "#F4C426",
+      "#E5D7A5",
+      "#F9F7EE"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-9",
+    "name": "Orchid & Chartreuse",
+    "family": "Violet",
+    "colors": [
+      "#211A2C",
+      "#382C49",
+      "#A975ED",
+      "#C6E764",
+      "#F7F4FA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-10",
+    "name": "Mulberry & Peach",
+    "family": "Violet",
+    "colors": [
+      "#271923",
+      "#402A38",
+      "#B83C83",
+      "#FFC2A2",
+      "#FAF2F4"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-11",
+    "name": "Forest & Lime",
+    "family": "Green",
+    "colors": [
+      "#14231C",
+      "#283B30",
+      "#A9DB52",
+      "#79B89D",
+      "#F3F6ED"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-12",
+    "name": "Pistachio & Espresso",
+    "family": "Green",
+    "colors": [
+      "#271F19",
+      "#41352D",
+      "#B6D66E",
+      "#D5AE88",
+      "#F7F3EA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-13",
+    "name": "Teal & Apricot",
+    "family": "Green",
+    "colors": [
+      "#13292A",
+      "#234343",
+      "#1DB7AB",
+      "#FFB382",
+      "#F0F7F4"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-14",
+    "name": "Jade & Orchid",
+    "family": "Green",
+    "colors": [
+      "#182720",
+      "#2A4034",
+      "#51C994",
+      "#CEB5F8",
+      "#F4F8F2"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-15",
+    "name": "Ultramarine & Citrus",
+    "family": "Blue",
+    "colors": [
+      "#131B32",
+      "#252F4D",
+      "#405CF5",
+      "#F2DF61",
+      "#F4F6FE"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-16",
+    "name": "Cobalt & Coral",
+    "family": "Blue",
+    "colors": [
+      "#151D32",
+      "#293653",
+      "#4169F2",
+      "#FF9278",
+      "#F5F5FA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-17",
+    "name": "Cerulean & Sand",
+    "family": "Blue",
+    "colors": [
+      "#14252E",
+      "#29404A",
+      "#159CD1",
+      "#E6C19A",
+      "#F2F6F5"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-18",
+    "name": "Ink & Ice",
+    "family": "Blue",
+    "colors": [
+      "#111A24",
+      "#233244",
+      "#80D8F5",
+      "#A9B7EA",
+      "#F2F7FA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-19",
+    "name": "Cherry & Cream",
+    "family": "Warm",
+    "colors": [
+      "#24171B",
+      "#3B282D",
+      "#D63149",
+      "#F5B8A6",
+      "#FCF4EA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-20",
+    "name": "Terracotta & Sage",
+    "family": "Warm",
+    "colors": [
+      "#2A221D",
+      "#43362E",
+      "#C96145",
+      "#ADC3A0",
+      "#F9F3EA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-21",
+    "name": "Copper & Stone",
+    "family": "Neutral",
+    "colors": [
+      "#211E1B",
+      "#38332D",
+      "#B97448",
+      "#C7C4AF",
+      "#F6F3EB"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-22",
+    "name": "Monochrome & Signal Red",
+    "family": "Neutral",
+    "colors": [
+      "#161616",
+      "#2B2B2B",
+      "#F23C41",
+      "#A8A8A8",
+      "#FAFAFA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-23",
+    "name": "Monochrome & Lemon",
+    "family": "Neutral",
+    "colors": [
+      "#171717",
+      "#303030",
+      "#F2E64C",
+      "#B6B6B6",
+      "#F8F8F5"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-24",
+    "name": "Monochrome & Iris",
+    "family": "Neutral",
+    "colors": [
+      "#171717",
+      "#303030",
+      "#8E6AF8",
+      "#C1B4E5",
+      "#FAFAFA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-25",
+    "name": "Pure Editorial",
+    "family": "Neutral",
+    "colors": [
+      "#171717",
+      "#303030",
+      "#777777",
+      "#B2B2B2",
+      "#FAFAFA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-26",
+    "name": "Midnight & Rose",
+    "family": "Violet",
+    "colors": [
+      "#221B30",
+      "#382C48",
+      "#E58FB4",
+      "#A5A4E8",
+      "#FAF3FA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-27",
+    "name": "Cinnamon & Honey",
+    "family": "Warm",
+    "colors": [
+      "#2A2019",
+      "#45342A",
+      "#E69C38",
+      "#D7B3A2",
+      "#FCF5E9"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-28",
+    "name": "Aqua & Graphite",
+    "family": "Green",
+    "colors": [
+      "#162123",
+      "#2D3B3D",
+      "#51E2D2",
+      "#B6C5CF",
+      "#F4F8F7"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-29",
+    "name": "Tangerine & Cobalt",
+    "family": "Warm",
+    "colors": [
+      "#1D2028",
+      "#303644",
+      "#F87528",
+      "#7996F5",
+      "#FFF6EF"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "new-30",
+    "name": "Plum & Butter",
+    "family": "Violet",
+    "colors": [
+      "#281D30",
+      "#44334D",
+      "#9E65C8",
+      "#F8DF8A",
+      "#FAF5FA"
+    ],
+    "collection": "Studio"
+  },
+  {
+    "id": "legacy-1",
+    "name": "سرمه‌ای و زعفران",
+    "family": "Blue",
+    "colors": [
+      "#14263E",
+      "#233C57",
+      "#F1BD60",
+      "#A6C6F0",
+      "#F6F1E7"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-2",
+    "name": "آبی نفتی و مس",
+    "family": "Green",
+    "colors": [
+      "#103638",
+      "#225052",
+      "#EBA67E",
+      "#9DDCD2",
+      "#F6F0E7"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-3",
+    "name": "شرابی و مرجانی",
+    "family": "Warm",
+    "colors": [
+      "#3D2031",
+      "#593549",
+      "#FFA58A",
+      "#DCC0DC",
+      "#F7EFEB"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-4",
+    "name": "گرافیت و بالنگ",
+    "family": "Neutral",
+    "colors": [
+      "#26292C",
+      "#393F44",
+      "#D8E87C",
+      "#AACDEC",
+      "#F2F1E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-5",
+    "name": "سرمه‌ای نیمه‌شب و طلایی شامپاینی",
+    "family": "Blue",
+    "colors": [
+      "#0B1426",
+      "#1B2B43",
+      "#D9BC83",
+      "#A8BBD3",
+      "#F5F1E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-6",
+    "name": "سرمه‌ای جوهری و آبی الکتریکی",
+    "family": "Blue",
+    "colors": [
+      "#101A2D",
+      "#22334F",
+      "#75A9FF",
+      "#B9D1F8",
+      "#F3F6FB"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-7",
+    "name": "آبی سلطنتی و نقره‌ای",
+    "family": "Blue",
+    "colors": [
+      "#142859",
+      "#29427B",
+      "#C8D4E5",
+      "#9CB9FF",
+      "#F5F7FC"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-8",
+    "name": "سرمه‌ای اقیانوسی و فیروزه‌ای",
+    "family": "Blue",
+    "colors": [
+      "#0C253B",
+      "#1C4058",
+      "#65DDD1",
+      "#A1CFE5",
+      "#F0F7F7"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-9",
+    "name": "سرمه‌ای و رزگلد",
+    "family": "Blue",
+    "colors": [
+      "#18243A",
+      "#303E56",
+      "#E5B4A7",
+      "#C2CDDF",
+      "#F8F1EE"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-10",
+    "name": "سرمه‌ای و نارنجی کهربایی",
+    "family": "Blue",
+    "colors": [
+      "#111E32",
+      "#25384F",
+      "#FFB45D",
+      "#B0C3DA",
+      "#F8F3EB"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-11",
+    "name": "آبی کبالت و لیمویی",
+    "family": "Blue",
+    "colors": [
+      "#193477",
+      "#2C4E9B",
+      "#E9F478",
+      "#BCCEFF",
+      "#F4F7FF"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-12",
+    "name": "آبی فولادی و هلویی",
+    "family": "Blue",
+    "colors": [
+      "#24394C",
+      "#3D5469",
+      "#F8BA9D",
+      "#A9CCD9",
+      "#F5F2ED"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-13",
+    "name": "آبی دودی و یاسی",
+    "family": "Blue",
+    "colors": [
+      "#253448",
+      "#3A4B61",
+      "#D0B4F1",
+      "#B5C9E2",
+      "#F3F1F8"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-14",
+    "name": "آبی پروس و یخی",
+    "family": "Blue",
+    "colors": [
+      "#102C45",
+      "#214761",
+      "#A6E8FA",
+      "#C2D9F0",
+      "#F1F8FC"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-15",
+    "name": "مشکی ابسیدین و طلایی",
+    "family": "Neutral",
+    "colors": [
+      "#111216",
+      "#292A30",
+      "#D8B36B",
+      "#B7B9C1",
+      "#F7F3E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-16",
+    "name": "مشکی کربنی و آبی درخشان",
+    "family": "Blue",
+    "colors": [
+      "#11151C",
+      "#262E3B",
+      "#659CFF",
+      "#B6C8E8",
+      "#F3F5F9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-17",
+    "name": "مشکی و سبز زمردی",
+    "family": "Green",
+    "colors": [
+      "#101916",
+      "#25362E",
+      "#65DBA5",
+      "#B0D2C0",
+      "#F0F6F2"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-18",
+    "name": "مشکی و بنفش نئونی",
+    "family": "Violet",
+    "colors": [
+      "#15131D",
+      "#2C263C",
+      "#B49AFF",
+      "#D5C5F5",
+      "#F6F3FA"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-19",
+    "name": "مشکی و قرمز مرجانی",
+    "family": "Warm",
+    "colors": [
+      "#1B1517",
+      "#35262B",
+      "#FF8F88",
+      "#E5C1C3",
+      "#F9F1F0"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-20",
+    "name": "مشکی و سفید پلاتینی",
+    "family": "Neutral",
+    "colors": [
+      "#151619",
+      "#303238",
+      "#E3E5E8",
+      "#AEB4BE",
+      "#FAFAFA"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-21",
+    "name": "ذغالی و نارنجی صنعتی",
+    "family": "Warm",
+    "colors": [
+      "#252629",
+      "#404247",
+      "#FFA252",
+      "#BBC3CC",
+      "#F4F2EF"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-22",
+    "name": "ذغالی و آبی آسمانی",
+    "family": "Blue",
+    "colors": [
+      "#222831",
+      "#394451",
+      "#91CFFF",
+      "#B5CADC",
+      "#F3F6F9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-23",
+    "name": "گرافیت و زرد خردلی",
+    "family": "Neutral",
+    "colors": [
+      "#292B2D",
+      "#42464A",
+      "#E5CA67",
+      "#C1CBD2",
+      "#F4F0E6"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-24",
+    "name": "خاکستری سربی و صورتی چرک",
+    "family": "Warm",
+    "colors": [
+      "#30323B",
+      "#474B57",
+      "#E9ACC6",
+      "#C7C7DB",
+      "#F7F2F5"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-25",
+    "name": "سبز جنگلی و طلایی",
+    "family": "Green",
+    "colors": [
+      "#142B22",
+      "#2A4938",
+      "#D7C078",
+      "#B0CFB9",
+      "#F3F2E8"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-26",
+    "name": "سبز کاجی و کرم",
+    "family": "Green",
+    "colors": [
+      "#19352E",
+      "#2E5046",
+      "#E7D4AA",
+      "#A8CDC0",
+      "#F7F4EA"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-27",
+    "name": "سبز زمردی و نعناعی",
+    "family": "Green",
+    "colors": [
+      "#0D332A",
+      "#1F5143",
+      "#82E7B8",
+      "#B9DDCD",
+      "#EFF8F3"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-28",
+    "name": "سبز زیتونی و شن",
+    "family": "Green",
+    "colors": [
+      "#303923",
+      "#4A5539",
+      "#E1C694",
+      "#C7D3AA",
+      "#F5F2E6"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-29",
+    "name": "سبز یشمی و مسی",
+    "family": "Green",
+    "colors": [
+      "#163D36",
+      "#295A4D",
+      "#E7A77D",
+      "#B0D7C8",
+      "#F7F1E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-30",
+    "name": "سبز خزه‌ای و زرد آفتابی",
+    "family": "Green",
+    "colors": [
+      "#27382A",
+      "#405640",
+      "#F0D477",
+      "#C0D4B5",
+      "#F5F5E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-31",
+    "name": "سبز تیره و بنفش اسطوخودوسی",
+    "family": "Green",
+    "colors": [
+      "#18352F",
+      "#2F5147",
+      "#D5B8F4",
+      "#A8D8C8",
+      "#F5F2F9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-32",
+    "name": "فیروزه‌ای تیره و سفید مرواریدی",
+    "family": "Green",
+    "colors": [
+      "#103B40",
+      "#21595F",
+      "#E4EAE5",
+      "#A2DFE1",
+      "#F7FAF8"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-33",
+    "name": "آبی طاووسی و کهربایی",
+    "family": "Blue",
+    "colors": [
+      "#103B4D",
+      "#23576A",
+      "#F4C36D",
+      "#9BD8DF",
+      "#F5F3E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-34",
+    "name": "آبی سبز و مرجانی روشن",
+    "family": "Green",
+    "colors": [
+      "#17383F",
+      "#2C525C",
+      "#FFA99B",
+      "#A8D8D6",
+      "#F9F4F0"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-35",
+    "name": "بنفش جوهری و طلایی",
+    "family": "Violet",
+    "colors": [
+      "#261C3C",
+      "#40305E",
+      "#E7C67D",
+      "#C9BBE9",
+      "#F7F3ED"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-36",
+    "name": "بنفش بادمجانی و صورتی",
+    "family": "Violet",
+    "colors": [
+      "#38243C",
+      "#533A59",
+      "#F3AECF",
+      "#D7C0E3",
+      "#F8F1F7"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-37",
+    "name": "نیلی و آبی یخی",
+    "family": "Violet",
+    "colors": [
+      "#252653",
+      "#3F4176",
+      "#9FDBFF",
+      "#C0BFF0",
+      "#F5F5FC"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-38",
+    "name": "بنفش آلویی و سبز مریم‌گلی",
+    "family": "Violet",
+    "colors": [
+      "#35283F",
+      "#52415D",
+      "#BBD7AA",
+      "#D9C4E6",
+      "#F6F4ED"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-39",
+    "name": "بنفش تیره و نارنجی هلویی",
+    "family": "Violet",
+    "colors": [
+      "#30213D",
+      "#4C355D",
+      "#F8BE8A",
+      "#D2BFE8",
+      "#F8F2ED"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-40",
+    "name": "ارغوانی و نقره‌ای",
+    "family": "Violet",
+    "colors": [
+      "#38243F",
+      "#563961",
+      "#D8D6E4",
+      "#C9ABD9",
+      "#F6F3F8"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-41",
+    "name": "زرشکی و طلایی کهنه",
+    "family": "Warm",
+    "colors": [
+      "#411E29",
+      "#60333F",
+      "#E2C18A",
+      "#D9B4BC",
+      "#F8F1E8"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-42",
+    "name": "شرابی و کرم وانیلی",
+    "family": "Warm",
+    "colors": [
+      "#3E2330",
+      "#5C3946",
+      "#F0D3A0",
+      "#DDC1CE",
+      "#F9F3E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-43",
+    "name": "قرمز آجری و بژ",
+    "family": "Warm",
+    "colors": [
+      "#512D28",
+      "#75463D",
+      "#E7BC91",
+      "#E4C5B9",
+      "#F9F2E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-44",
+    "name": "قرمز تیره و آبی پودری",
+    "family": "Warm",
+    "colors": [
+      "#43232C",
+      "#653A45",
+      "#ACD1F0",
+      "#E6BBC4",
+      "#F8F3F4"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-45",
+    "name": "قهوه‌ای اسپرسو و کاراملی",
+    "family": "Warm",
+    "colors": [
+      "#30231D",
+      "#4D382C",
+      "#E5AF73",
+      "#D9C5B0",
+      "#F8F1E7"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-46",
+    "name": "قهوه‌ای شکلاتی و فیروزه‌ای",
+    "family": "Warm",
+    "colors": [
+      "#392A25",
+      "#554039",
+      "#85DCD1",
+      "#D8C5B7",
+      "#F7F1EA"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-47",
+    "name": "قهوه‌ای گردویی و کرم",
+    "family": "Warm",
+    "colors": [
+      "#3C3026",
+      "#594839",
+      "#E5C99F",
+      "#D5C4B0",
+      "#F7F3E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-48",
+    "name": "قهوه‌ای دودی و آبی مه‌آلود",
+    "family": "Warm",
+    "colors": [
+      "#37312F",
+      "#514947",
+      "#AECBDD",
+      "#D1C7BD",
+      "#F5F3EF"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-49",
+    "name": "خاکی تیره و سبز پسته‌ای",
+    "family": "Green",
+    "colors": [
+      "#3C392B",
+      "#57523C",
+      "#CDE39D",
+      "#D4CCAE",
+      "#F6F4E9"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-50",
+    "name": "خاکستری گرم و مسی",
+    "family": "Warm",
+    "colors": [
+      "#393331",
+      "#554A45",
+      "#EBB391",
+      "#D6CCC6",
+      "#F7F2EE"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-51",
+    "name": "سنگی و آبی لاجوردی روشن",
+    "family": "Blue",
+    "colors": [
+      "#333B40",
+      "#4A555C",
+      "#91B9FF",
+      "#C3D0D6",
+      "#F3F6F7"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-52",
+    "name": "آبی شب و سبز لیمویی دیجیتال",
+    "family": "Blue",
+    "colors": [
+      "#111D29",
+      "#253748",
+      "#C1F36D",
+      "#9EC5DF",
+      "#F3F7F4"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-53",
+    "name": "مشکی مایل به آبی و فیروزه‌ای نئونی",
+    "family": "Blue",
+    "colors": [
+      "#0C1820",
+      "#1F303C",
+      "#56E4E2",
+      "#A8C7D6",
+      "#EFF7F8"
+    ],
+    "collection": "Original"
+  },
+  {
+    "id": "legacy-54",
+    "name": "مشکی گرم و بژ شنی",
+    "family": "Neutral",
+    "colors": [
+      "#1D1B19",
+      "#35312D",
+      "#D8BA91",
+      "#C5BDB1",
+      "#F7F4EE"
+    ],
+    "collection": "Original"
+  }
+]

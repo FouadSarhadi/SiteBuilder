@@ -1,0 +1,541 @@
+{
+  "injection": true,
+  "cases": [
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 14579,
+      "sections": [
+        {
+          "id": "home",
+          "top": 77,
+          "height": 828,
+          "heading": "اثر خود را بسازید.دیده شوید.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 982,
+          "height": 1589,
+          "heading": "تخصصی برای حرکت به جلو.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2875,
+          "height": 3690,
+          "heading": "متمایز به واسطه طراحی.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6877,
+          "height": 1358,
+          "heading": "طراحی با هدف.رشد با جهت.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 8235,
+          "height": 1317,
+          "heading": "شفافیت پیش از پیچیدگی.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9943,
+          "height": 1662,
+          "heading": "متناسب با اهداف شما.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 11605,
+          "height": 1536,
+          "heading": "ایده‌هایی برای قدم بعدی.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 13141,
+          "height": 990,
+          "heading": "اتفاق‌های خوباز اینجا شروع می‌شوند.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "1440-fa-light-product-ember",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 14598,
+      "sections": [
+        {
+          "id": "home",
+          "top": 77,
+          "height": 888,
+          "heading": "Make your mark.Be discovered.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 1042,
+          "height": 1600,
+          "heading": "Expertise that moves you forward.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2929,
+          "height": 3641,
+          "heading": "Distinct by design.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6882,
+          "height": 1369,
+          "heading": "Design with intent.Growth with direction.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 8251,
+          "height": 1327,
+          "heading": "Clarity before complexity.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9914,
+          "height": 1751,
+          "heading": "Built around your ambitions.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 11665,
+          "height": 1502,
+          "heading": "Ideas for what’s next.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 13167,
+          "height": 983,
+          "heading": "Good thingsstart here.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "1440-en-light-product-ember",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 14598,
+      "sections": [
+        {
+          "id": "home",
+          "top": 77,
+          "height": 888,
+          "heading": "Make your mark.Be discovered.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 1042,
+          "height": 1600,
+          "heading": "Expertise that moves you forward.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2929,
+          "height": 3641,
+          "heading": "Distinct by design.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6882,
+          "height": 1369,
+          "heading": "Design with intent.Growth with direction.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 8251,
+          "height": 1327,
+          "heading": "Clarity before complexity.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9914,
+          "height": 1751,
+          "heading": "Built around your ambitions.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 11665,
+          "height": 1502,
+          "heading": "Ideas for what’s next.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 13167,
+          "height": 983,
+          "heading": "Good thingsstart here.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "1440-en-dark-product-citron",
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "height": 14579,
+      "sections": [
+        {
+          "id": "home",
+          "top": 77,
+          "height": 828,
+          "heading": "اثر خود را بسازید.دیده شوید.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 982,
+          "height": 1589,
+          "heading": "تخصصی برای حرکت به جلو.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2875,
+          "height": 3690,
+          "heading": "متمایز به واسطه طراحی.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6877,
+          "height": 1358,
+          "heading": "طراحی با هدف.رشد با جهت.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 8235,
+          "height": 1317,
+          "heading": "شفافیت پیش از پیچیدگی.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9943,
+          "height": 1662,
+          "heading": "متناسب با اهداف شما.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 11605,
+          "height": 1536,
+          "heading": "ایده‌هایی برای قدم بعدی.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 13141,
+          "height": 990,
+          "heading": "اتفاق‌های خوباز اینجا شروع می‌شوند.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "1440-fa-dark-product-iris",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 15670,
+      "sections": [
+        {
+          "id": "home",
+          "top": 65,
+          "height": 832,
+          "heading": "اثر خود را بسازید.دیده شوید.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 1046,
+          "height": 1574,
+          "heading": "تخصصی برای حرکت به جلو.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2891,
+          "height": 3482,
+          "heading": "متمایز به واسطه طراحی.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6530,
+          "height": 1316,
+          "heading": "طراحی با هدف.رشد با جهت.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 7846,
+          "height": 1250,
+          "heading": "شفافیت پیش از پیچیدگی.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9408,
+          "height": 2131,
+          "heading": "متناسب با اهداف شما.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 11539,
+          "height": 2400,
+          "heading": "ایده‌هایی برای قدم بعدی.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 13939,
+          "height": 1384,
+          "heading": "اتفاق‌های خوباز اینجا شروع می‌شوند.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "390-fa-light-product-ember",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "height": 15759,
+      "sections": [
+        {
+          "id": "home",
+          "top": 65,
+          "height": 862,
+          "heading": "Make your mark.Be discovered.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 1076,
+          "height": 1522,
+          "heading": "Expertise that moves you forward.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2861,
+          "height": 3522,
+          "heading": "Distinct by design.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6539,
+          "height": 1455,
+          "heading": "Design with intent.Growth with direction.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 7995,
+          "height": 1296,
+          "heading": "Clarity before complexity.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9585,
+          "height": 2147,
+          "heading": "Built around your ambitions.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 11731,
+          "height": 2297,
+          "heading": "Ideas for what’s next.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 14028,
+          "height": 1332,
+          "heading": "Good thingsstart here.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "390-en-dark-product-mono",
+      "errors": []
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "height": 11918,
+      "sections": [
+        {
+          "id": "home",
+          "top": 77,
+          "height": 587,
+          "heading": "اثر خود را بسازید.دیده شوید.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 741,
+          "height": 1727,
+          "heading": "تخصصی برای حرکت به جلو.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 2692,
+          "height": 3013,
+          "heading": "متمایز به واسطه طراحی.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 5887,
+          "height": 950,
+          "heading": "طراحی با هدف.رشد با جهت.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 6837,
+          "height": 962,
+          "heading": "شفافیت پیش از پیچیدگی.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 8022,
+          "height": 1644,
+          "heading": "متناسب با اهداف شما.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 9667,
+          "height": 1054,
+          "heading": "ایده‌هایی برای قدم بعدی.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 10721,
+          "height": 820,
+          "heading": "اتفاق‌های خوباز اینجا شروع می‌شوند.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "768-fa-dark-product-mono",
+      "errors": []
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "height": 16144,
+      "sections": [
+        {
+          "id": "home",
+          "top": 65,
+          "height": 925,
+          "heading": "Make your mark.Be discovered.",
+          "controls": 3
+        },
+        {
+          "id": "services",
+          "top": 1160,
+          "height": 1641,
+          "heading": "Expertise that moves you forward.",
+          "controls": 6
+        },
+        {
+          "id": "work",
+          "top": 3096,
+          "height": 3586,
+          "heading": "Distinct by design.",
+          "controls": 3
+        },
+        {
+          "id": "studio",
+          "top": 6839,
+          "height": 1471,
+          "heading": "Design with intent.Growth with direction.",
+          "controls": 1
+        },
+        {
+          "id": "approach",
+          "top": 8310,
+          "height": 1296,
+          "heading": "Clarity before complexity.",
+          "controls": 4
+        },
+        {
+          "id": "pricing",
+          "top": 9922,
+          "height": 2204,
+          "heading": "Built around your ambitions.",
+          "controls": 4
+        },
+        {
+          "id": "insights",
+          "top": 12126,
+          "height": 2156,
+          "heading": "Ideas for what’s next.",
+          "controls": 0
+        },
+        {
+          "id": "contact",
+          "top": 14282,
+          "height": 1399,
+          "heading": "Good thingsstart here.",
+          "controls": 6
+        }
+      ],
+      "fontFaces": [],
+      "unlabelledButtons": [],
+      "case": "320-en-light-product-citron",
+      "errors": []
+    }
+  ]
+}
