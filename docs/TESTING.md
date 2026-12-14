@@ -6,3 +6,5 @@
 - Reference: 320/390/768/1024/1440/1920; Persian and English; light/dark; Ember/Citron/Iris/Carbon. Representative CI, broader matrix as needed. Output screenshots and metrics; record actual browser/font/motion settings. No automatic aesthetic approval or premature pixel-perfect gate.
 - Accessibility: keyboard, focus, labels, contrast, reflow, reduced motion, automated axe or equivalent follow-up. Automated checks do not establish conformance.
 - CI: read-only, pinned dependencies, Playwright Chromium, source and browser tests, artifacts on failure. No deployment or automatic merge. Actual run URL/status must be logged before R4; local fallback results are not CI results.
+
+- Modular migration: verify mechanical extraction rebuilds v23 byte-for-byte before semantic changes. Later require deterministic generated export (CI stale-output check), same-environment reference comparisons and all existing browser/preservation tests; preserve exact state/asset behavior. No claim of parity before tests run.
