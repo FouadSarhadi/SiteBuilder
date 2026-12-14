@@ -49,7 +49,8 @@ def main():
                 expect(page.locator("html")).to_have_attribute("dir","rtl" if params.get("lang")=="fa" else "ltr")
                 assert page.locator("[data-region]").count()==10
                 assert page.locator("main > section").count()==8
-                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(params,w,page.evaluate("document.documentElement.scrollWidth"))
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(params,w,page.evaluate("""()=>({width:document.documentElement.scrollWidth,
+                    offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left< -1)}).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className),right:Math.round(e.getBoundingClientRect().right),left:Math.round(e.getBoundingClientRect().left)}))})"""))
                 assert not errors,errors
             try:
                 page.goto(base+"routes/")

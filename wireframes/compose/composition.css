@@ -52,3 +52,9 @@
 #insights[data-variant=magazine] .journal,#insights[data-variant=editorial] .journal{grid-template-columns:1fr;grid-template-rows:auto}#insights[data-variant=magazine] .journal article:first-child{grid-row:auto;grid-template-columns:1fr}#insights[data-variant=list] .journal article{grid-template-columns:80px minmax(0,1fr)}#insights[data-variant=editorial] .journal article{grid-template-columns:1fr;border-width:0 0 1px}
 #contact[data-variant=steps] .brief,.site-footer[data-variant=directory]{grid-template-columns:1fr}
 }
+
+/* CI #26: prevent a minimum-height aspect-ratio preview from imposing an
+   intrinsic 330px track on a 288px narrow-mobile content region. */
+.case-preview{grid-template-columns:minmax(0,1fr);min-width:0}
+.case-preview .art{width:100%;max-width:100%;min-width:0}
+@media(max-width:700px){.case-preview .art{aspect-ratio:2.2;min-height:0}}
