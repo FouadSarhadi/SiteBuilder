@@ -60,6 +60,8 @@ A: full page hierarchy, pacing, density, transitions. B: annotated section wiref
 ### Composition library (operator direction, 2026-12-14)
 The first master is a simple baseline only, not a design restriction. Explore several genuinely distinct wireframes per region (not just changed color, imagery, or swapped columns). Include centered, full-width/overlay, text-led, asymmetric, list/grid, featured, exhibition and other appropriate structures. The catalog provides independent region alternatives plus five coherent starting compositions; review and refine them, not necessarily implement every variant in production. Keep reading order, meaning, behavior and RTL/reflow consistent. Persist route references in docs/ROUTES.md and browser /routes/. No automatic approval of Phase 5/6.
 
+Phase 6 candidate: [SECTION-CONTRACTS.md](SECTION-CONTRACTS.md) defines region purpose, interaction and flexible responsive rules; /wireframes/flows/ provides ten clickable state diagrams. Review alongside the verified composition library before C2. No production integration or approval.
+
 ### Constraint hierarchy
 Required: section purpose, content hierarchy, reading order, behavior, accessible reflow, shared tokens. Guidelines: alignment, column ratios, section heights, spacing, color distribution. Freedom: artwork, image crops, asymmetry, grid breaks, visual motifs, transitions. Example hero requires headline, supporting copy and primary CTA; artwork and secondary CTA optional. No fixed coordinates, fixed-height mobile layouts or compulsory sculpture. A manifesto and cinematic hero can both comply.
 

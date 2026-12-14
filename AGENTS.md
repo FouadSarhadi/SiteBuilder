@@ -23,3 +23,5 @@ L1 accepted by operator on 2026-12-14 (starter and main functions worked; deeper
 
 ## Routes and composition library
 Canonical local addresses: docs/ROUTES.md and /routes/; keep README and both references updated when adding/moving a real route. User direction 2026-12-14: the master is one baseline, never the universal section geometry. Explore materially different compositions for every region, including centered, immersive, text-only, asymmetric, grid/list and other suitable patterns. Keep shared content/behavior contracts; independent variant choices in wireframes/catalog.json and five whole-page starting points are provisional. No production integration or automatic approval. Test preview routes and combinations with `python scripts/verify.py compositions`.
+
+Phase 6 draft: read docs/SECTION-CONTRACTS.md for per-region requirements and wireframes/flows/flows.json for proposed interaction states. Keep review diagrams separate from production functionality and clearly label simulated actions. Update route references and tests when adding real pages. CI #28 verified all 142 scheduled composition cases; no design approval implied.

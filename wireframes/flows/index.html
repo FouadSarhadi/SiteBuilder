@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interaction wireflows · SudoMedia</title><link rel="stylesheet" href="flows.css"><script defer src="flows.js"></script></head>
+<body><header class="top"><div><p class="kicker">SUDOMEDIA / PHASE 6</p><h1>Interaction wireflows</h1><p>Clickable state diagrams. Draft only; no real data or product changes.</p></div><nav aria-label="Project pages"><a href="../">Composition library</a><a href="../../routes/">Route directory</a><a href="../../workspace/">Real workspace</a></nav></header>
+<main><div class="toolbar"><label>Interaction<select id="flow"></select></label><label>Preview language<select id="language"><option value="en">English</option><option value="fa">فارسی</option></select></label><div class="controls"><button id="back" type="button">Previous state</button><button id="reset" type="button">Reset flow</button></div></div>
+<div class="layout"><aside><h2>State map</h2><p id="purpose"></p><div id="states"></div><p class="note">Select a state to inspect it, or follow the actions in the preview.</p></aside>
+<section class="preview" id="preview" aria-labelledby="state-title"><p class="kicker" id="state-number"></p><h2 id="state-title" tabindex="-1"></h2><div id="slots"></div><div id="actions"></div><p id="contract"></p><a id="real-view" href="../../workspace/">Inspect actual implementation ↗</a></section></div>
+<p id="status" role="status">Loading wireflows…</p></main></body></html>

@@ -19,6 +19,7 @@ BROWSER = [
     ["tests/workspace.py"],
     ["tests/wireframes.py"],
     ["tests/compositions.py"],
+    ["tests/flows.py"],
 ]
 SUITES = {
     "quick": QUICK,
@@ -30,6 +31,7 @@ SUITES = {
     "axe": [["tests/axe_audit.py"]],
     "wireframes": [["tests/wireframes.py"]],
     "compositions": [["tests/compositions.py"]],
+    "flows": [["tests/flows.py"]],
 }
 
 def main():

@@ -1,0 +1,1154 @@
+{
+  "schema": 1,
+  "flows": [
+    {
+      "id": "navigation",
+      "en": "Navigation & mobile menu",
+      "fa": "ناوبری و منوی موبایل",
+      "region": "header",
+      "view": "header",
+      "description": [
+        "Discover the main offer without opening operator tools.",
+        "شناخت پیشنهاد اصلی بدون باز کردن ابزار طراحی."
+      ],
+      "start": "closed",
+      "states": [
+        {
+          "id": "closed",
+          "en": "Site header",
+          "fa": "سربرگ سایت",
+          "body": "Keep brand, primary action, language and Studio access discoverable.",
+          "bodyFa": "برند، اقدام اصلی، زبان و دسترسی استودیو در دسترس باشند.",
+          "slots": [
+            {
+              "en": "Brand / primary action",
+              "fa": "برند / اقدام اصلی"
+            },
+            {
+              "en": "Menu / language / Studio",
+              "fa": "منو / زبان / استودیو"
+            }
+          ],
+          "actions": [
+            {
+              "to": "open",
+              "en": "Open navigation",
+              "fa": "باز کردن منو"
+            },
+            {
+              "to": "studio",
+              "en": "Enter Studio",
+              "fa": "ورود به استودیو"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "en": "Navigation expanded",
+          "fa": "منوی باز",
+          "body": "Expose the same destination order; Escape restores the trigger. No forced scroll.",
+          "bodyFa": "ترتیب مقصدها ثابت؛ خروج با Escape و بازگشت تمرکز. بدون اسکرول اجباری.",
+          "slots": [
+            {
+              "en": "Services / work",
+              "fa": "خدمات / نمونه‌کار"
+            },
+            {
+              "en": "Approach / pricing / contact",
+              "fa": "روش کار / تعرفه / تماس"
+            }
+          ],
+          "actions": [
+            {
+              "to": "destination",
+              "en": "Select destination",
+              "fa": "انتخاب مقصد"
+            },
+            {
+              "to": "closed",
+              "en": "Dismiss menu",
+              "fa": "بستن منو"
+            }
+          ]
+        },
+        {
+          "id": "destination",
+          "en": "Destination reached",
+          "fa": "ورود به مقصد",
+          "body": "Close the menu and move to the chosen anchor; meaningful heading remains visible.",
+          "bodyFa": "منو بسته و مقصد انتخاب‌شده نمایش داده شود.",
+          "slots": [
+            {
+              "en": "Section heading",
+              "fa": "عنوان بخش"
+            },
+            {
+              "en": "Content and next action",
+              "fa": "محتوا و اقدام بعدی"
+            }
+          ],
+          "actions": [
+            {
+              "to": "closed",
+              "en": "Return to header",
+              "fa": "بازگشت به سربرگ"
+            }
+          ]
+        },
+        {
+          "id": "studio",
+          "en": "Studio entry",
+          "fa": "ورودی استودیو",
+          "body": "A distinct design experience; preserve the existing header entry until reviewed.",
+          "bodyFa": "تجربه طراحی مجزا؛ ورودی فعلی تا بازبینی حفظ شود.",
+          "slots": [
+            {
+              "en": "Present / Design / Compare",
+              "fa": "ارائه / طراحی / مقایسه"
+            }
+          ],
+          "actions": [
+            {
+              "to": "closed",
+              "en": "Return to website",
+              "fa": "بازگشت به سایت"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "en": "Service discovery",
+      "fa": "شناخت خدمات",
+      "region": "services",
+      "view": "services",
+      "description": [
+        "Compare propositions before choosing more detail.",
+        "مقایسه پیشنهادها پیش از انتخاب جزئیات."
+      ],
+      "start": "overview",
+      "states": [
+        {
+          "id": "overview",
+          "en": "Service overview",
+          "fa": "مرور خدمات",
+          "body": "Three propositions stay discoverable in every layout; list, cards, bento or showcase.",
+          "bodyFa": "هر سه خدمت در همه چیدمان‌ها قابل یافتن باشند.",
+          "slots": [
+            {
+              "en": "SEO / web / strategy",
+              "fa": "سئو / وب / راهبرد"
+            }
+          ],
+          "actions": [
+            {
+              "to": "detail",
+              "en": "Explore a service",
+              "fa": "بررسی خدمت"
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "en": "Selected service",
+          "fa": "خدمت منتخب",
+          "body": "Show scope, outcome and optional evidence. A tab or disclosure is not a new destination unless explicitly linked.",
+          "bodyFa": "دامنه، خروجی و شواهد اختیاری؛ تب یا بازشونده مقصد جدید نیست.",
+          "slots": [
+            {
+              "en": "Service outcome",
+              "fa": "خروجی خدمت"
+            },
+            {
+              "en": "Scope / supporting example",
+              "fa": "دامنه / مثال"
+            }
+          ],
+          "actions": [
+            {
+              "to": "overview",
+              "en": "Compare other services",
+              "fa": "مقایسه خدمات دیگر"
+            },
+            {
+              "to": "brief",
+              "en": "Discuss this service",
+              "fa": "گفتگو درباره خدمت"
+            }
+          ]
+        },
+        {
+          "id": "brief",
+          "en": "Brief handoff",
+          "fa": "انتقال به شرح پروژه",
+          "body": "Proposed service prefill is optional and editable; current site contact navigation remains valid.",
+          "bodyFa": "پیش‌پرکردن پیشنهادی خدمت اختیاری و قابل ویرایش است.",
+          "slots": [
+            {
+              "en": "Selected service / editable",
+              "fa": "خدمت منتخب / قابل ویرایش"
+            },
+            {
+              "en": "Project brief",
+              "fa": "شرح پروژه"
+            }
+          ],
+          "actions": [
+            {
+              "to": "detail",
+              "en": "Back to scope",
+              "fa": "بازگشت به دامنه"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "en": "Portfolio case detail",
+      "fa": "جزئیات نمونه‌کار",
+      "region": "work",
+      "view": "work",
+      "description": [
+        "Preserve illustrative labels and optional detail across all portfolio variants.",
+        "حفظ برچسب نمایشی و جزئیات اختیاری در همه چیدمان‌ها."
+      ],
+      "start": "index",
+      "states": [
+        {
+          "id": "index",
+          "en": "Case discovery",
+          "fa": "شناخت نمونه‌کار",
+          "body": "Featured, equal grid, exhibition and index all expose the three concepts.",
+          "bodyFa": "هر چهار چیدمان سه طرح را قابل دسترس کنند.",
+          "slots": [
+            {
+              "en": "Forma / Orbit / Aperture",
+              "fa": "Forma / Orbit / Aperture"
+            }
+          ],
+          "actions": [
+            {
+              "to": "detail",
+              "en": "Open concept",
+              "fa": "باز کردن طرح"
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "en": "Concept viewer",
+          "fa": "نمایشگر طرح",
+          "body": "Show design intent, scope and artwork. No fabricated client results. Preserve focus origin.",
+          "bodyFa": "هدف طراحی، دامنه و تصویر؛ بدون نتیجه ساختگی. حفظ مبدأ تمرکز.",
+          "slots": [
+            {
+              "en": "Illustrative concept label",
+              "fa": "برچسب طرح نمایشی"
+            },
+            {
+              "en": "Evidence / explanation",
+              "fa": "شواهد / توضیح"
+            },
+            {
+              "en": "Close / next case",
+              "fa": "بستن / طرح بعدی"
+            }
+          ],
+          "actions": [
+            {
+              "to": "next",
+              "en": "Next concept",
+              "fa": "طرح بعدی"
+            },
+            {
+              "to": "index",
+              "en": "Close and restore focus",
+              "fa": "بستن و بازگشت تمرکز"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "en": "Adjacent concept",
+          "fa": "طرح مجاور",
+          "body": "Change content within the viewer; do not silently change the whole-page composition.",
+          "bodyFa": "تغییر محتوا در نمایشگر، نه تغییر ناخواسته چیدمان صفحه.",
+          "slots": [
+            {
+              "en": "Next case artwork",
+              "fa": "تصویر طرح بعدی"
+            },
+            {
+              "en": "Concept detail",
+              "fa": "جزئیات طرح"
+            }
+          ],
+          "actions": [
+            {
+              "to": "detail",
+              "en": "Previous concept",
+              "fa": "طرح قبلی"
+            },
+            {
+              "to": "index",
+              "en": "Close viewer",
+              "fa": "بستن نمایشگر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "en": "Process stages",
+      "fa": "مراحل فرایند",
+      "region": "approach",
+      "view": "approach",
+      "description": [
+        "Four stages remain visible, with keyboard and touch selection.",
+        "چهار مرحله با انتخاب صفحه‌کلید و لمس قابل دسترس باشند."
+      ],
+      "start": "sequence",
+      "states": [
+        {
+          "id": "sequence",
+          "en": "Four-stage sequence",
+          "fa": "توالی چهارمرحله‌ای",
+          "body": "Timeline, vertical, diagram and tabs use the same logical order.",
+          "bodyFa": "خط زمانی، عمودی، نمودار و تب از ترتیب منطقی یکسان استفاده کنند.",
+          "slots": [
+            {
+              "en": "Discover / Define / Create / Evolve",
+              "fa": "شناخت / تعریف / خلق / بهبود"
+            }
+          ],
+          "actions": [
+            {
+              "to": "stage",
+              "en": "Select a stage",
+              "fa": "انتخاب مرحله"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "en": "Stage evidence",
+          "fa": "شواهد مرحله",
+          "body": "Selected stage, explanation and deliverables update together. RTL arrows follow reading direction.",
+          "bodyFa": "مرحله، توضیح و خروجی هم‌زمان؛ جهت کلیدها با خواندن هماهنگ.",
+          "slots": [
+            {
+              "en": "Current stage",
+              "fa": "مرحله فعال"
+            },
+            {
+              "en": "Deliverables / optional art",
+              "fa": "خروجی‌ها / تصویر اختیاری"
+            }
+          ],
+          "actions": [
+            {
+              "to": "other",
+              "en": "Select next stage",
+              "fa": "مرحله بعد"
+            },
+            {
+              "to": "sequence",
+              "en": "Review all stages",
+              "fa": "مرور مراحل"
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "en": "Different stage",
+          "fa": "مرحله دیگر",
+          "body": "Repaint evidence without resetting palette, language or composition.",
+          "bodyFa": "به‌روزرسانی شواهد بدون بازنشانی پالت، زبان یا چیدمان.",
+          "slots": [
+            {
+              "en": "New stage and outputs",
+              "fa": "مرحله و خروجی جدید"
+            }
+          ],
+          "actions": [
+            {
+              "to": "stage",
+              "en": "Previous stage",
+              "fa": "مرحله قبل"
+            },
+            {
+              "to": "sequence",
+              "en": "Back to sequence",
+              "fa": "بازگشت به توالی"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "en": "Pricing and scope",
+      "fa": "تعرفه و دامنه",
+      "region": "pricing",
+      "view": "pricing",
+      "description": [
+        "Clarify engagement differences without making false prices or promises.",
+        "روشن کردن تفاوت همکاری‌ها بدون قیمت یا وعده ساختگی."
+      ],
+      "start": "options",
+      "states": [
+        {
+          "id": "options",
+          "en": "Engagement options",
+          "fa": "گزینه‌های همکاری",
+          "body": "Comparable structure for all three options, even in featured layouts.",
+          "bodyFa": "ساختار قابل مقایسه برای هر سه گزینه.",
+          "slots": [
+            {
+              "en": "Foundation / growth / partnership",
+              "fa": "پایه / رشد / همراهی"
+            }
+          ],
+          "actions": [
+            {
+              "to": "matrix",
+              "en": "Compare scope",
+              "fa": "مقایسه دامنه"
+            },
+            {
+              "to": "brief",
+              "en": "Discuss engagement",
+              "fa": "گفتگو درباره همکاری"
+            }
+          ]
+        },
+        {
+          "id": "matrix",
+          "en": "Scope comparison",
+          "fa": "مقایسه دامنه",
+          "body": "Keep row and column labels accessible; mobile can use a scrollable or stacked comparison.",
+          "bodyFa": "برچسب سطر و ستون قابل دسترس؛ موبایل مقایسه اسکرولی یا عمودی.",
+          "slots": [
+            {
+              "en": "Capabilities × engagement types",
+              "fa": "قابلیت‌ها × نوع همکاری"
+            },
+            {
+              "en": "Optional detail / caveat",
+              "fa": "جزئیات اختیاری / توضیح"
+            }
+          ],
+          "actions": [
+            {
+              "to": "options",
+              "en": "Back to options",
+              "fa": "بازگشت به گزینه‌ها"
+            },
+            {
+              "to": "brief",
+              "en": "Discuss engagement",
+              "fa": "گفتگو درباره همکاری"
+            }
+          ]
+        },
+        {
+          "id": "brief",
+          "en": "Contact handoff",
+          "fa": "انتقال به تماس",
+          "body": "Optional proposed package prefill; no payment or order in this sample.",
+          "bodyFa": "پیش‌پرکردن پیشنهادی بسته؛ بدون پرداخت یا سفارش.",
+          "slots": [
+            {
+              "en": "Editable engagement choice",
+              "fa": "انتخاب همکاری قابل ویرایش"
+            },
+            {
+              "en": "Brief",
+              "fa": "شرح پروژه"
+            }
+          ],
+          "actions": [
+            {
+              "to": "options",
+              "en": "Change choice",
+              "fa": "تغییر انتخاب"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "en": "Journal reading",
+      "fa": "مطالعه مجله",
+      "region": "insights",
+      "view": "insights",
+      "description": [
+        "A visible article title and reading affordance matter more than cover size.",
+        "عنوان و مسیر مطالعه مهم‌تر از اندازه جلد هستند."
+      ],
+      "start": "index",
+      "states": [
+        {
+          "id": "index",
+          "en": "Article previews",
+          "fa": "پیش‌نمایش مقاله",
+          "body": "Keep all three entries reachable in grid, lead, list and editorial variants.",
+          "bodyFa": "هر سه مطلب در همه چیدمان‌ها قابل دسترس باشند.",
+          "slots": [
+            {
+              "en": "Category / headline / read action",
+              "fa": "دسته / عنوان / مطالعه"
+            }
+          ],
+          "actions": [
+            {
+              "to": "read",
+              "en": "Read a note",
+              "fa": "مطالعه یادداشت"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "en": "Expanded note",
+          "fa": "یادداشت باز",
+          "body": "Native disclosure or later separate detail; preserve reading position on return.",
+          "bodyFa": "بازشونده بومی یا جزئیات جدا؛ حفظ موقعیت مطالعه.",
+          "slots": [
+            {
+              "en": "Title / article body",
+              "fa": "عنوان / متن مقاله"
+            },
+            {
+              "en": "Close or return",
+              "fa": "بستن یا بازگشت"
+            }
+          ],
+          "actions": [
+            {
+              "to": "index",
+              "en": "Return to articles",
+              "fa": "بازگشت به مطالب"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "en": "Demo project brief",
+      "fa": "شرح پروژه نمایشی",
+      "region": "contact",
+      "view": "contact",
+      "description": [
+        "No real submission. Review valid, invalid and success states.",
+        "بدون ارسال واقعی؛ مرور حالت معتبر، نامعتبر و موفق."
+      ],
+      "start": "empty",
+      "states": [
+        {
+          "id": "empty",
+          "en": "Project brief",
+          "fa": "شرح پروژه",
+          "body": "Explain demo-only behavior before any input. Labels remain visible and editable.",
+          "bodyFa": "وضعیت نمایشی پیش از ورود اطلاعات روشن باشد؛ برچسب‌ها قابل مشاهده.",
+          "slots": [
+            {
+              "en": "Name / email",
+              "fa": "نام / ایمیل"
+            },
+            {
+              "en": "Service / message",
+              "fa": "خدمت / پیام"
+            },
+            {
+              "en": "Demo action",
+              "fa": "اقدام نمایشی"
+            }
+          ],
+          "actions": [
+            {
+              "to": "invalid",
+              "en": "Simulate missing fields",
+              "fa": "شبیه‌سازی فیلد ناقص"
+            },
+            {
+              "to": "valid",
+              "en": "Simulate completed brief",
+              "fa": "شبیه‌سازی فرم کامل"
+            }
+          ]
+        },
+        {
+          "id": "invalid",
+          "en": "Validation feedback",
+          "fa": "بازخورد اعتبارسنجی",
+          "body": "Describe error near the relevant field and focus the first invalid field. Retain other input.",
+          "bodyFa": "شرح خطا نزدیک فیلد و تمرکز روی نخستین خطا؛ حفظ سایر اطلاعات.",
+          "slots": [
+            {
+              "en": "Required field error",
+              "fa": "خطای فیلد ضروری"
+            },
+            {
+              "en": "Retained field values",
+              "fa": "مقادیر حفظ‌شده"
+            }
+          ],
+          "actions": [
+            {
+              "to": "valid",
+              "en": "Correct fields",
+              "fa": "اصلاح فیلدها"
+            },
+            {
+              "to": "empty",
+              "en": "Reset demo",
+              "fa": "بازنشانی نمونه"
+            }
+          ]
+        },
+        {
+          "id": "valid",
+          "en": "Review completed brief",
+          "fa": "مرور شرح کامل",
+          "body": "Values are illustrative; no personal data enters this prototype.",
+          "bodyFa": "مقادیر نمایشی؛ بدون ورود اطلاعات شخصی.",
+          "slots": [
+            {
+              "en": "Completed sample values",
+              "fa": "مقادیر نمونه کامل"
+            },
+            {
+              "en": "Demo-only notice",
+              "fa": "اطلاع نمایشی"
+            }
+          ],
+          "actions": [
+            {
+              "to": "success",
+              "en": "Preview confirmation",
+              "fa": "پیش‌نمایش تأیید"
+            },
+            {
+              "to": "empty",
+              "en": "Edit fields",
+              "fa": "ویرایش فیلدها"
+            }
+          ]
+        },
+        {
+          "id": "success",
+          "en": "Demo confirmation",
+          "fa": "تأیید نمایشی",
+          "body": "Say explicitly that nothing was transmitted. No fake delivery status.",
+          "bodyFa": "به‌صراحت هیچ داده‌ای ارسال نشده است.",
+          "slots": [
+            {
+              "en": "Nothing was sent",
+              "fa": "هیچ داده‌ای ارسال نشد"
+            },
+            {
+              "en": "Return / start again",
+              "fa": "بازگشت / شروع دوباره"
+            }
+          ],
+          "actions": [
+            {
+              "to": "empty",
+              "en": "Start another demo",
+              "fa": "شروع نمونه دیگر"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studio",
+      "en": "Studio modes",
+      "fa": "حالت‌های استودیو",
+      "region": "studio",
+      "view": "panel",
+      "description": [
+        "Distinct client presentation, editing and comparison experiences; no production integration yet.",
+        "تجربه‌های مجزای ارائه، ویرایش و مقایسه؛ هنوز بدون اتصال تولید."
+      ],
+      "start": "present",
+      "states": [
+        {
+          "id": "present",
+          "en": "Present",
+          "fa": "ارائه",
+          "body": "Show current identity with minimal chrome; preview locale/theme/viewport are view settings.",
+          "bodyFa": "هویت فعلی با ابزار کم؛ زبان، تم و عرض تنظیم نمایش هستند.",
+          "slots": [
+            {
+              "en": "Active identity / website preview",
+              "fa": "هویت فعال / پیش‌نمایش"
+            },
+            {
+              "en": "Language / theme / device",
+              "fa": "زبان / تم / دستگاه"
+            }
+          ],
+          "actions": [
+            {
+              "to": "design",
+              "en": "Open Design",
+              "fa": "باز کردن طراحی"
+            },
+            {
+              "to": "compare",
+              "en": "Open Compare",
+              "fa": "باز کردن مقایسه"
+            },
+            {
+              "to": "export",
+              "en": "Share / board",
+              "fa": "اشتراک / برد"
+            }
+          ]
+        },
+        {
+          "id": "design",
+          "en": "Design",
+          "fa": "طراحی",
+          "body": "Settings grouped by palette, identity, typography, presence and composition. Existing live controls remain available.",
+          "bodyFa": "تنظیم‌ها بر اساس پالت، هویت، تایپوگرافی، حضور و چیدمان گروه‌بندی شوند.",
+          "slots": [
+            {
+              "en": "Preview + contextual settings",
+              "fa": "پیش‌نمایش + تنظیم مرتبط"
+            },
+            {
+              "en": "Active configuration summary",
+              "fa": "خلاصه تنظیم فعال"
+            }
+          ],
+          "actions": [
+            {
+              "to": "present",
+              "en": "Return to presentation",
+              "fa": "بازگشت به ارائه"
+            },
+            {
+              "to": "compare",
+              "en": "Compare alternative",
+              "fa": "مقایسه جایگزین"
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "en": "Compare",
+          "fa": "مقایسه",
+          "body": "A/B preview shares view conditions. Active selection unchanged until explicit Apply.",
+          "bodyFa": "شرایط نمایش A/B یکسان؛ انتخاب فعال تا اعمال صریح تغییر نکند.",
+          "slots": [
+            {
+              "en": "A / active",
+              "fa": "A / فعال"
+            },
+            {
+              "en": "B / candidate",
+              "fa": "B / پیشنهادی"
+            },
+            {
+              "en": "Apply / cancel",
+              "fa": "اعمال / لغو"
+            }
+          ],
+          "actions": [
+            {
+              "to": "apply",
+              "en": "Apply candidate",
+              "fa": "اعمال گزینه"
+            },
+            {
+              "to": "present",
+              "en": "Cancel comparison",
+              "fa": "لغو مقایسه"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "en": "Candidate applied",
+          "fa": "گزینه اعمال شد",
+          "body": "Return to current preview with deliberate selection change. Future named designs require storage migration review.",
+          "bodyFa": "بازگشت به پیش‌نمایش با تغییر عمدی؛ طرح‌های نام‌دار نیازمند بازبینی ذخیره‌سازی.",
+          "slots": [
+            {
+              "en": "New active configuration",
+              "fa": "تنظیم فعال جدید"
+            }
+          ],
+          "actions": [
+            {
+              "to": "present",
+              "en": "Present selection",
+              "fa": "ارائه انتخاب"
+            },
+            {
+              "to": "design",
+              "en": "Continue design",
+              "fa": "ادامه طراحی"
+            }
+          ]
+        },
+        {
+          "id": "export",
+          "en": "Share and export",
+          "fa": "اشتراک و خروجی",
+          "body": "Current palette share link and PNG board are separate capabilities; do not imply full-design export.",
+          "bodyFa": "پیوند پالت و برد PNG قابلیت‌های جدا؛ خروجی کامل طرح هنوز موجود نیست.",
+          "slots": [
+            {
+              "en": "Palette link / CSS / JSON",
+              "fa": "پیوند پالت / CSS / JSON"
+            },
+            {
+              "en": "Brand board PNG",
+              "fa": "برد برند PNG"
+            }
+          ],
+          "actions": [
+            {
+              "to": "present",
+              "en": "Return to preview",
+              "fa": "بازگشت به پیش‌نمایش"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palette",
+      "en": "Palette library & custom palette",
+      "fa": "کتابخانه و پالت سفارشی",
+      "region": "studio",
+      "view": "library",
+      "description": [
+        "Reuse real 96-palette engine; this draft demonstrates decision states, not a second editor.",
+        "استفاده از موتور واقعی ۹۶ پالت؛ این طرح فقط حالت‌ها را نمایش می‌دهد."
+      ],
+      "start": "library",
+      "states": [
+        {
+          "id": "library",
+          "en": "Palette library",
+          "fa": "کتابخانه پالت",
+          "body": "Search, filter and favorite; show current selection and collection.",
+          "bodyFa": "جستجو، فیلتر و علاقه‌مندی؛ انتخاب فعلی و مجموعه مشخص.",
+          "slots": [
+            {
+              "en": "Filters / favorites",
+              "fa": "فیلتر / علاقه‌مندی"
+            },
+            {
+              "en": "Palette tiles",
+              "fa": "کارت‌های پالت"
+            }
+          ],
+          "actions": [
+            {
+              "to": "selected",
+              "en": "Select existing palette",
+              "fa": "انتخاب پالت موجود"
+            },
+            {
+              "to": "edit",
+              "en": "Duplicate / create",
+              "fa": "تکثیر / ساخت"
+            },
+            {
+              "to": "import",
+              "en": "Import JSON",
+              "fa": "ورود JSON"
+            }
+          ]
+        },
+        {
+          "id": "selected",
+          "en": "Active palette preview",
+          "fa": "پیش‌نمایش پالت فعال",
+          "body": "Existing selection updates the real preview. Contrast and related consumers remain connected.",
+          "bodyFa": "انتخاب واقعی پیش‌نمایش را تغییر دهد؛ مصرف‌کننده‌های کنتراست متصل باشند.",
+          "slots": [
+            {
+              "en": "Five source colors",
+              "fa": "پنج رنگ مبدأ"
+            },
+            {
+              "en": "Derived roles / contrast report",
+              "fa": "نقش‌های مشتق / گزارش کنتراست"
+            }
+          ],
+          "actions": [
+            {
+              "to": "library",
+              "en": "Back to library",
+              "fa": "بازگشت به کتابخانه"
+            },
+            {
+              "to": "edit",
+              "en": "Duplicate palette",
+              "fa": "تکثیر پالت"
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "en": "Custom palette editor",
+          "fa": "ویرایشگر پالت سفارشی",
+          "body": "Edit a copy, not an original preset. Validate name and colors before saving.",
+          "bodyFa": "ویرایش نسخه کپی نه پیش‌فرض؛ اعتبارسنجی نام و رنگ پیش از ذخیره.",
+          "slots": [
+            {
+              "en": "Name / five colors",
+              "fa": "نام / پنج رنگ"
+            },
+            {
+              "en": "Preview roles and contrast",
+              "fa": "پیش‌نمایش نقش‌ها و کنتراست"
+            }
+          ],
+          "actions": [
+            {
+              "to": "saved",
+              "en": "Save valid custom palette",
+              "fa": "ذخیره پالت معتبر"
+            },
+            {
+              "to": "library",
+              "en": "Cancel",
+              "fa": "لغو"
+            }
+          ]
+        },
+        {
+          "id": "import",
+          "en": "Import review",
+          "fa": "بازبینی ورود",
+          "body": "Validate structure before committing data; avoid overwriting on failure.",
+          "bodyFa": "اعتبارسنجی ساختار پیش از ذخیره؛ عدم بازنویسی در خطا.",
+          "slots": [
+            {
+              "en": "JSON file / schema",
+              "fa": "فایل JSON / ساختار"
+            },
+            {
+              "en": "Validation summary",
+              "fa": "خلاصه اعتبارسنجی"
+            }
+          ],
+          "actions": [
+            {
+              "to": "rejected",
+              "en": "Simulate invalid JSON",
+              "fa": "شبیه‌سازی JSON نامعتبر"
+            },
+            {
+              "to": "saved",
+              "en": "Simulate valid import",
+              "fa": "شبیه‌سازی ورود معتبر"
+            },
+            {
+              "to": "library",
+              "en": "Cancel import",
+              "fa": "لغو ورود"
+            }
+          ]
+        },
+        {
+          "id": "rejected",
+          "en": "Import rejected",
+          "fa": "ورود رد شد",
+          "body": "Explain reason and leave existing library untouched.",
+          "bodyFa": "شرح دلیل؛ کتابخانه فعلی بدون تغییر.",
+          "slots": [
+            {
+              "en": "Invalid schema / no change",
+              "fa": "ساختار نامعتبر / بدون تغییر"
+            }
+          ],
+          "actions": [
+            {
+              "to": "import",
+              "en": "Retry",
+              "fa": "تلاش دوباره"
+            },
+            {
+              "to": "library",
+              "en": "Return to library",
+              "fa": "بازگشت به کتابخانه"
+            }
+          ]
+        },
+        {
+          "id": "saved",
+          "en": "Custom palette saved",
+          "fa": "پالت سفارشی ذخیره شد",
+          "body": "Proposed state only; actual site handles persistence, custom deletion and favorites.",
+          "bodyFa": "فقط حالت پیشنهادی؛ ذخیره، حذف و علاقه‌مندی در سایت واقعی.",
+          "slots": [
+            {
+              "en": "Custom entry / preview",
+              "fa": "ورودی سفارشی / پیش‌نمایش"
+            }
+          ],
+          "actions": [
+            {
+              "to": "library",
+              "en": "Return to library",
+              "fa": "بازگشت به کتابخانه"
+            },
+            {
+              "to": "selected",
+              "en": "Preview saved palette",
+              "fa": "پیش‌نمایش پالت ذخیره‌شده"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "en": "Identity and presentation",
+      "fa": "هویت و ارائه",
+      "region": "studio",
+      "view": "identity",
+      "description": [
+        "Keep palette, identity and composition distinguishable.",
+        "پالت، هویت و چیدمان متمایز باقی بمانند."
+      ],
+      "start": "summary",
+      "states": [
+        {
+          "id": "summary",
+          "en": "Identity overview",
+          "fa": "مرور هویت",
+          "body": "Expose active name/mark, palette, EN/FA type and presence separately.",
+          "bodyFa": "نام/نشان، پالت، تایپ فارسی/انگلیسی و حضور به‌صورت جدا.",
+          "slots": [
+            {
+              "en": "Wordmark / logo",
+              "fa": "نشان‌نوشت / لوگو"
+            },
+            {
+              "en": "Palette / typography / tone",
+              "fa": "پالت / تایپوگرافی / حضور"
+            }
+          ],
+          "actions": [
+            {
+              "to": "edit",
+              "en": "Edit identity",
+              "fa": "ویرایش هویت"
+            },
+            {
+              "to": "composition",
+              "en": "Review composition",
+              "fa": "مرور چیدمان"
+            },
+            {
+              "to": "board",
+              "en": "View brand board",
+              "fa": "مشاهده برد برند"
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "en": "Identity settings",
+          "fa": "تنظیم هویت",
+          "body": "Independent English and Persian choices; ensure actual available font families and linked preview.",
+          "bodyFa": "انتخاب مستقل زبان‌ها؛ دسترسی واقعی فونت و پیش‌نمایش مرتبط.",
+          "slots": [
+            {
+              "en": "Name and mark",
+              "fa": "نام و نشان"
+            },
+            {
+              "en": "EN type / FA type",
+              "fa": "تایپ انگلیسی / فارسی"
+            },
+            {
+              "en": "Tone / surface",
+              "fa": "حضور / سطح"
+            }
+          ],
+          "actions": [
+            {
+              "to": "summary",
+              "en": "Return to identity",
+              "fa": "بازگشت به هویت"
+            },
+            {
+              "to": "board",
+              "en": "Preview board",
+              "fa": "پیش‌نمایش برد"
+            }
+          ]
+        },
+        {
+          "id": "composition",
+          "en": "Composition choices",
+          "fa": "انتخاب چیدمان",
+          "body": "Future section variants are separate from palette. The actual site currently offers five hero variants.",
+          "bodyFa": "چیدمان بخش از پالت جدا؛ سایت واقعی فعلاً پنج نسخه آغاز دارد.",
+          "slots": [
+            {
+              "en": "Hero / section choices",
+              "fa": "انتخاب آغاز / بخش‌ها"
+            },
+            {
+              "en": "Preview / compare",
+              "fa": "پیش‌نمایش / مقایسه"
+            }
+          ],
+          "actions": [
+            {
+              "to": "summary",
+              "en": "Return to identity",
+              "fa": "بازگشت به هویت"
+            }
+          ]
+        },
+        {
+          "id": "board",
+          "en": "Brand board",
+          "fa": "برد برند",
+          "body": "Preview wordmark, colors, type and representative art; actual existing PNG export is 1600×1000.",
+          "bodyFa": "پیش‌نمایش نشان، رنگ، تایپ و تصویر؛ خروجی فعلی ۱۶۰۰×۱۰۰۰.",
+          "slots": [
+            {
+              "en": "Identity specimen",
+              "fa": "نمونه هویت"
+            },
+            {
+              "en": "Palette / type / art",
+              "fa": "پالت / تایپ / تصویر"
+            }
+          ],
+          "actions": [
+            {
+              "to": "summary",
+              "en": "Close board",
+              "fa": "بستن برد"
+            },
+            {
+              "to": "edit",
+              "en": "Refine identity",
+              "fa": "بهبود هویت"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

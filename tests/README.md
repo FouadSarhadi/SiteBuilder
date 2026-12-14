@@ -33,3 +33,5 @@ CI #23 found 20 rendered violation occurrences; targeted corrections follow. Axe
 - `python scripts/verify.py wireframes`: browser smoke of separate low-fidelity master draft (12 responsive and bilingual states; interactive controls and focus). Included in browser/full; screenshots in test-results/wireframes. No new runtime dependency.
 
 - `python scripts/verify.py compositions`: validates route directory, catalog variants/presets, all isolated options, responsive/RTL compositions and URL state. Evidence under test-results/wireframes/compositions; also included in browser/full. No new runtime packages.
+
+- `python scripts/verify.py flows`: ten draft interaction diagrams, graph and browser state/action checks in EN/FA, URL/focus/reset/back and storage isolation; included in browser/full. Outputs under test-results/wireframes/flows.

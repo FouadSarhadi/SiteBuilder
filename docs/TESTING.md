@@ -42,3 +42,5 @@ Composition library: `python scripts/verify.py compositions` verifies catalog un
 CI #26 demonstrated an overflow in the 320px EN editorial composition after all isolated options and the first two full presets passed. Keep the six-width complete-composition test; do not replace it with isolated tests. The assertion now reports overflowing DOM elements for targeted correction.
 
 CI #27 confirmed the editorial correction; cinematic 320px overflow diagnostics identified .art.composition-art. Added a scoped visual-led studio correction. Preserve all 142 composition states and mixed interaction checks.
+
+CI #28 passed the full scheduled composition library (142 responsive cases) and mixed RTL interactions. New `python scripts/verify.py flows` validates graph reachability, all 37 states and 66 actions in EN/FA representative widths, focus, back/reset, direct URL/reload, real fixture links and storage isolation. Artifacts test-results/wireframes/flows. Simulated states do not prove real product functionality; existing product browser suite remains required.
