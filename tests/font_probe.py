@@ -47,6 +47,22 @@ def main():
                                 report["rendered"].append({"language":language,"type":typography,"selector":selector,
                                     "computed":page.locator(selector).first.evaluate("el=>({family:getComputedStyle(el).fontFamily,weight:getComputedStyle(el).fontWeight})"),
                                     "platformFonts":cdp.send("CSS.getPlatformFontsForNode",{"nodeId":found})["fonts"]})
+                # Capture all six typography choices at desktop and narrow mobile
+                # with the actual loaded fonts (rather than the fallback-only parity run).
+                report["referenceStates"]=[]
+                for width in (390,1440):
+                    page.set_viewport_size({"width":width,"height":900})
+                    for language,picker,types in [("fa","v23FaType",["modern","editorial","compact"]),("en","v23EnType",["editorial","grotesk","classic"])]:
+                        for typography in types:
+                            page.evaluate("""([l,id,t])=>{setLanguage(l);const el=document.getElementById(id);el.value=t;el.dispatchEvent(new Event('change',{bubbles:true}));window.scrollTo(0,0)}""",[language,picker,typography])
+                            page.evaluate("()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))])")
+                            page.wait_for_timeout(100)
+                            metrics=page.evaluate("""()=>({width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,height:document.documentElement.scrollHeight,
+                                sections:[...document.querySelectorAll('main section[id]')].map(e=>({id:e.id,height:Math.round(e.getBoundingClientRect().height)}))})""")
+                            name=f"font-{width}-{language}-{typography}"
+                            page.screenshot(path=str(OUT/(name+".png")),animations="disabled",timeout=15000)
+                            report["referenceStates"].append({"name":name,**metrics})
+                            print("FONT REFERENCE:",json.dumps({"name":name,"height":metrics["height"],"overflow":metrics["overflow"]}),flush=True)
                 cdp.detach()
                 report["status"]="loaded" if len(report["fontLoads"])==8 and all(f["loaded"] for f in report["fontLoads"]) else "unverified-or-fallback"
             finally:

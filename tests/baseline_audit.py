@@ -179,11 +179,15 @@ def main():
             "tokenStatesWithFailures":sum(bool(r["failures"]) for r in report["tokenMatrix"]),
             "lowestRoleContrast":min(r["minimum"] for r in report["tokenMatrix"]),
             "presenceStates":len(report["presence"]),
+            "emptyTranslationStates":sum(bool(r["emptyTranslations"]) for r in report["matrix"]),
             "unnamedControls":{k:len(v) for k,v in report["unnamedControls"].items()},
             "pageHeightRange":[min(r["height"] for r in report["matrix"]),max(r["height"] for r in report["matrix"])],
             "interaction":report["interaction"]
         }),flush=True)
         assert not overflow,[(r["width"],r["lang"],r["theme"],r["palette"],r["overflow"]) for r in overflow]
+        assert not any(r["emptyTranslations"] for r in report["matrix"]), "Visible translation key rendered empty"
+        assert not any(r["failures"] for r in report["tokenMatrix"]), "Reference role contrast fell below 4.5:1"
+        assert not any(report["unnamedControls"].values()), "Unnamed interactive nodes in audited views"
     finally:
         server.shutdown()
         server.server_close()

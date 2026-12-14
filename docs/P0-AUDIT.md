@@ -58,3 +58,36 @@ Phase 1 and Phase 2 automated verification completed (#16/#19/#20); L1 accepted 
 - Expanded automated evidence: `python scripts/verify.py audit` measures 96 viewport × language × theme × palette states (6×2×2×4), 48 role contrast states (4 palettes×2 themes×2 modes×3 tones), 30 surface states (5 heroes×2 themes×3 tones, default palette), unnamed interactive nodes via Chromium accessibility tree, touch/keyboard/RTL and reduced-motion context. Role ratios and names are diagnostic, not full WCAG conformance. Actual screenshots and design judgment remain separate.
 - Font licensing: [Vazirmatn upstream](https://github.com/rastikerdar/vazirmatn) states SIL OFL 1.1; [Google Fonts Amiri metadata](https://github.com/google/fonts/blob/main/ofl/amiri/METADATA.pb) lists OFL, regular and bold 400/700; [Amiri upstream](https://github.com/aliftype/amiri) confirms OFL. The current template requests Vazirmatn 400/500/600/700/800/900 and Amiri 400/700. These families permit use under their license; retain copyright/license if distributing binaries. No font binaries copied into project. Georgia/Arial/Tahoma and other system fallbacks are not redistributable assets supplied by this repo. `python scripts/verify.py fonts` is a network-dependent probe of actual loaded faces and Chromium rendered glyph fonts for six typography selections. CSS declarations alone do not prove font availability. No typography aesthetic approval or verified load result yet.
 - Next: inspect audit results, resolve demonstrated blockers, finish per-section retain/refine/alternative classification with actual metrics, assess font behavior and color presence. Preserve P0 scope; broad hierarchy changes wait for architecture/wireframe gates.
+
+## Verified baseline evidence — CI #21 (2026-12-14)
+
+[CI #21](https://github.com/FouadSarhadi/web-palette/actions/runs/49295838050) passed at 1915366. Reviewed the actual downloaded artifact ZIP 16756341098: baseline.json, fonts.json, metrics.json, parity report and desktop/FA-mobile full-page captures. This supersedes earlier claims that the current site had not run under HTTP or loaded actual fonts.
+
+- 96 width/language/theme/palette combinations: zero horizontal overflow, zero empty visible translation keys, no JS errors. Page heights range 11,962–16,005 CSS px at 900px viewport height. All 48 reference role configurations pass all 18 selected 4.5:1 text-pair checks (864 checks; lowest ratio 4.502). These are role calculations, not actual composited text contrast or whole-site WCAG compliance.
+- All 30 hero/theme/tone cases apply the expected quiet/bold distinction. In light Ember, Signal changes from #211D1A (quiet) through #3C241E (balanced) to #582C22 (bold). Other four heroes keep light base in quiet/balanced, then take #EFBBAC in bold. Balanced presence remains visible in shared strips; bold changes services/pricing/journal headings and studio background. Preserve the distinction; test meaningful surface hierarchy during design.
+- Accessibility tree: zero unnamed nodes in the four audited views (mobile page, library, editor, contrast). Mobile touch, Escape/focus restoration and native disclosures passed; studio and workspace tests passed. No claim of complete keyboard order, actual-color contrast, screen reader or WCAG conformance.
+- Font probe: eight of eight requested weights loaded, zero failed requests, 18 rendered samples. Actual Chromium glyph data: FA Modern headlines/body = Vazirmatn; FA Editorial headlines = Amiri, body = Vazirmatn; FA Compact headlines = Vazirmatn fallback (Tahoma absent on hosted Linux). EN Editorial headline combines Liberation Sans/Serif; body uses Liberation Sans. EN Grotesk uses Liberation Sans, EN Classic uses Liberation Serif headings and Liberation Sans body. Inter/Inter Display, Georgia and Tahoma are not bundled by the project; their availability is platform-dependent. Typography control changes are real but not six guaranteed distinct self-contained font families. Some computed CSS headline weights are 750, 620, or 600 despite nominal preset rules; verify actual weight/role consistency in Phase 7. Do not replace families or add web fonts before typography foundations review.
+- Screenshot parity: all six same-environment fallback-font comparisons exactly matched v23; nonvisual accessibility fixes do not change default appearance.
+
+### Section geometry evidence
+
+Selected light Ember cases (CSS px; fallback fonts, reduced motion). Full page includes header/footer and interludes.
+
+| Area | 1440 EN | 390 FA | Design direction (provisional) |
+|---|---:|---:|---|
+| Hero | 885 | 832 | Retain Signal and four variants; keep the main message/CTA strong |
+| Services | 1685 | 1542 | Retain tabs and artwork; make disciplines easier to scan |
+| Portfolio | 3726 | 3482 | Biggest section, about 25%/22% of page; feature one project and support optional detail |
+| Studio | 1369 | 1316 | Retain material studies and manifesto; reduce resemblance to hero/process presentation |
+| Process | 1327 | 1250 | Retain live four-stage system; simplify path from stage to deliverables |
+| Pricing | 1752 | 2131 | Clarify package differences, compare scope, contact CTA; mobile density needs work |
+| Insights | 1542 | 2424 | Retain three covers and native disclosures; prioritize discovery over oversized art |
+| Contact | 983 | 1377 | Retain inline demo brief; prioritize form and expectations |
+| Other (header/footer/interludes/gaps) | 1582 | 1300 | Retain useful signature/nav; consolidate transitional emphasis |
+| Total | 14851 | 15654 | Whole-page wireframe should balance rhythm; no fixed target height |
+
+Portfolio + pricing + insights occupy 7,020px (47.3%) desktop and 8,037px (51.3%) mobile. Full-page captures confirm that large portfolio exhibits, generous chapter spacing, repeated sculptural features, package blocks and editorial covers dominate the reading path. These are design questions, not automatic defects; retain alternatives and source artwork.
+
+### Remaining baseline scope
+
+No confirmed severe functional blocker in the tested scenarios. Font rendering references at 390/1440 for all six type choices are now added to the existing network probe; compare actual reflow and font appearance after the next CI. Turn the earlier zero-regression findings (role contrast, empty translations, unnamed audited controls) into assertions, without expanding them into false conformance claims. Continue recording untested states (other browsers, normal/reduced motion comparisons, screen readers, actual-text contrast and Windows installed fonts). L2 deferred, L3/Gate A pending; broad visual architecture decisions remain unapproved.

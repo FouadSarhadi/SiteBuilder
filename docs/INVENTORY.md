@@ -32,3 +32,26 @@ Complete element-level inventory with source selectors, screenshots, responsive 
 
 ## Phase 3 source ownership correction
 Use docs/module-map.json and scripts/impact.py, not the historical monolithic map above. Insights has three native details/summary controls; retain editorial art and disclosures, refine placement/hierarchy later. Studio dialogs and header entry receive programmatic names; panel/menu focus behavior is a baseline usability correction. The 17 workspace targets are developer fixtures, not visitor-facing components. Existing retain/refine judgments remain provisional until audit evidence and Gate A.
+
+## Phase 3 verified retain/refine/alternative classification
+
+Based on source and CI #21 desktop and mobile reference captures. Detailed section geometry and font observations: P0-AUDIT.md. These are proposed design inputs, not approved layouts.
+
+| Component/asset | Classification | Next action / ownership |
+|---|---|---|
+| Header logo, locale, theme, nav, studio trigger | Retain function / refine hierarchy | Separate visitor CTA from operator access; mobile icon discoverability (shell/navigation) |
+| Five hero variants and two original map sources | Retain alternatives | Preserve Signal default; offer both artwork-led and typography-led compositions (hero/artwork) |
+| Studio strip, chapter registers, progress dock, interludes | Alternative / refine | Keep useful navigation, reduce repetitive visual framing; no forced scroll (presentation/navigation) |
+| Services three tabs, dashboard, folded-paper specimen, growth diagram | Retain / refine | Prioritize service choice and summary, optional detail; don't clone diagrams (process/presentation/artwork) |
+| Forma, Orbit, Aperture concept studies and live case dialog | Retain assets / alternative layout | One featured + two compact candidates; keep full exhibition layout as alternative; concepts clearly illustrative (cases/artwork) |
+| Studio manifesto, interlocking forms and three material studies | Retain / refine | Distinct agency philosophy vs palette operator experience (presentation/artwork) |
+| Four stage cards, material maps and localized evidence | Retain / refine | Improve scanning/step sequence; preserve current interactive rendering (process) |
+| Three packages, scope matrix and contact links | Retain information / refine | Clear selection and scope; package links currently navigate to contact; explore prefill only in reviewed flow (shell) |
+| Three journal covers, native disclosures | Retain / alternate composition | Compact card/discovery hierarchy; maintain actual reading affordance (shell) |
+| Inline brief, name/email/service/message/feedback | Retain / refine | Demo only, accessible input/feedback, honest expectations (navigation/contact) |
+| Footer signature, anchor directory | Retain / refine | Simplify useful navigation and retain signature alternative (shell/styles) |
+| Palette management, contrast, comparison, identity and board | Retain engine / refine UX | Separate present/design/compare journeys; 96 palettes and persistence contracts remain (library/identity/comparison) |
+| EN/FA type selectors and tone settings | Retain / refine | Actual font-family/weight choices need foundation review; not six bundled families (typography/tokens) |
+| v1–v23 historical versions | Archive | Reference alternatives, never edit archived source (build) |
+
+No current reusable asset is marked for deletion. Future architecture should distinguish visitor needs from designer/client controls, and design new compositions using the existing component/asset library where useful.
