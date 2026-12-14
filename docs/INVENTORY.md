@@ -29,3 +29,6 @@ Complete element-level inventory with source selectors, screenshots, responsive 
 
 ## Readiness inventory note
 `archive/manifest.json` inventories 23 HTML files (22 predecessors plus v23), selected historical images, P0 images and metrics with checksums. Presence in the manifest does not imply a file is on GitHub. See STATUS/development log for transfer results. Preserve all five hero variants and 96 palette entries in the baseline; element-level design classification remains P0 work.
+
+## Phase 3 source ownership correction
+Use docs/module-map.json and scripts/impact.py, not the historical monolithic map above. Insights has three native details/summary controls; retain editorial art and disclosures, refine placement/hierarchy later. Studio dialogs and header entry receive programmatic names; panel/menu focus behavior is a baseline usability correction. The 17 workspace targets are developer fixtures, not visitor-facing components. Existing retain/refine judgments remain provisional until audit evidence and Gate A.

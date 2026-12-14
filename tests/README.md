@@ -22,3 +22,6 @@ Run `python tests/studio.py` for extended user interaction smoke on local HTTP (
 
 - `python tests/workspace.py`: real export fixture preview, isolated section/component views, state and viewport changes, reload/reset and normal-site storage isolation. Evidence in test-results/workspace.
 - `python scripts/verify.py quick|browser|full|migration`: convenience suites of independent scripts; CI uses quick/browser/migration. Full includes preservation and reference captures. No browser packages required for quick.
+
+- `python scripts/verify.py audit` / `python tests/baseline_audit.py`: 96 layout, 48 token, 30 presence states; targeted touch/keyboard and AX tree diagnostics. `full` includes audit. Reports in test-results/audit.
+- `python scripts/verify.py fonts` / `python tests/font_probe.py`: optional actual external font load/weight and platform glyph-font report; network-dependent and explicitly diagnostic, not part of deterministic full suite.

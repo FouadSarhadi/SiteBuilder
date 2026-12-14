@@ -44,6 +44,7 @@ L1 accepted by operator (Windows launcher/main functions verified, deeper review
 - Establish source map/ownership, fixture/config conventions, screenshot output paths, and stable preview URLs. Keep standalone export easy to open; HTTP for persistence. Do not build operator-facing features in the development playground.
 
 ## Phase 3 — finish sample-site baseline
+Operator exception 2026-12-14: L2 local review deferred while on mobile; continue Phase 3, retain L2 as pending and collect actual verdict later. Other review gates unchanged.
 Continue existing P0, not a restart: eight reference captures and 12 reflow cases are verified, extended studio and persistence passed. Finish actual font loading/weights/licensing, visible color presence across themes and sections, font discoverability, keyboard/focus/touch/reduced motion and accessible labels, contrast/axe smoke, error-free demo forms and artwork. Review Ember/Citron/Iris/Carbon across themes, languages and 320/390/768/1024/1440/1920. Classify existing components and art retain/refine/alternative/archive, record hierarchy, page length, density, alignment and interaction inconsistencies. Fix only test/reference blockers; do not redesign the homepage now. Gate A: user reviews test-ready reference and remaining issues.
 
 ## Phases 4–10 — product design and implementation

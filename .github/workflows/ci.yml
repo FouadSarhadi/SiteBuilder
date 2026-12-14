@@ -41,6 +41,10 @@ jobs:
         id: chromium
         run: python -m playwright install --with-deps chromium
       - run: python scripts/verify.py browser
+      - run: python scripts/verify.py audit
+      - name: Actual font probe (network-dependent diagnostic)
+        if: always() && steps.chromium.outcome == 'success'
+        run: python scripts/verify.py fonts
       - name: M5 migration parity (v23 reference)
         run: python scripts/verify.py migration
       - name: Generate reference evidence
@@ -54,5 +58,6 @@ jobs:
             test-results/p0/
             test-results/parity/
             test-results/workspace/
+            test-results/audit/
           if-no-files-found: warn
           retention-days: 14

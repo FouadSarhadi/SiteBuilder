@@ -21,8 +21,10 @@ BROWSER = [
 SUITES = {
     "quick": QUICK,
     "browser": BROWSER,
-    "full": [["tests/baseline.py"], *QUICK, *BROWSER, ["tests/p0_reference.py"]],
+    "full": [["tests/baseline.py"], *QUICK, *BROWSER, ["tests/baseline_audit.py"], ["tests/p0_reference.py"]],
     "migration": [["tests/parity.py"]],
+    "audit": [["tests/baseline_audit.py"]],
+    "fonts": [["tests/font_probe.py"]],
 }
 
 def main():
