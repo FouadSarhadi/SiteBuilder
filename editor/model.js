@@ -46,12 +46,47 @@ const WPModel=(()=>{
     'studio:copy':{selector:'.studio-layout > div:not(.art):not(.principles)',label:'Studio copy',kind:'copy'},
     'contact:copy':{selector:'.contact-layout > div:first-child',label:'Contact copy',kind:'copy'}
   };
+  // Group layout overrides are field-level: native recipe -> all -> active breakpoint.
+  // Enum-only values keep persisted data out of arbitrary CSS.
+  const layoutFields={
+    mode:['stack','row','grid'],
+    gap:['0','4','8','12','16','24','32','48','64'],
+    padding:['0','4','8','12','16','24','32'],
+    align:['start','center','end','stretch'],
+    justify:['start','center','end','space-between'],
+    columns:['1','2','3'],
+    textAlign:['start','center','end'],
+    maxWidth:['50','60','75','85','100']
+  };
+  const layoutScopes=['all','desktop','mobile'];
+  const isGroup=id=>Object.hasOwn(groups,id);
+  function cleanLayout(value){
+    const out={};for(const [field,allowed] of Object.entries(layoutFields))if(allowed.includes(value?.[field]))out[field]=value[field];return out
+  }
+  function groupLayout(s,id,viewport){
+    const scopes=s.groupLayouts?.[id]||{};return {...cleanLayout(scopes.all),...cleanLayout(scopes[bucket(viewport)])}
+  }
+  function groupLayoutOwn(s,id,scope){return cleanLayout(s.groupLayouts?.[id]?.[scope])}
+  function setGroupLayout(s,id,scope,field,value){
+    if(!isGroup(id)||!layoutScopes.includes(scope)||!Object.hasOwn(layoutFields,field))return false;
+    if(value!==''&&!layoutFields[field].includes(value))return false;
+    if(value===''){
+      const existing=s.groupLayouts?.[id]?.[scope];if(!existing)return false;delete existing[field];if(!Object.keys(existing).length)delete s.groupLayouts[id][scope];if(!Object.keys(s.groupLayouts[id]).length)delete s.groupLayouts[id];return true
+    }
+    const group=(s.groupLayouts||(s.groupLayouts={}))[id]||((s.groupLayouts[id])={});
+    (group[scope]||(group[scope]={}))[field]=value;return true
+  }
+  function clearGroupLayout(s,id,scope=null){
+    if(!isGroup(id)||!s.groupLayouts?.[id])return;
+    if(scope===null){delete s.groupLayouts[id];return}
+    if(!layoutScopes.includes(scope))return;delete s.groupLayouts[id][scope];if(!Object.keys(s.groupLayouts[id]).length)delete s.groupLayouts[id]
+  }
   const keyOK=k=>typeof k==='string'&&/^[a-z]+:[A-Za-z0-9]+$/.test(k);
   const localLink=h=>typeof h==='string'&&/^#(?:home|services|work|studio|approach|pricing|insights|contact)$/.test(h)?h:'#contact';
   const insertKinds={copy:['p','h2'],actions:['a']};
   const templateText={p:{en:'Add your supporting text here.',fa:'متن توضیحی خود را اینجا اضافه کنید.'},h2:{en:'New heading',fa:'عنوان جدید'},a:{en:'Learn more',fa:'اطلاعات بیشتر'}};
   function create(catalog,styleDefaults){
-    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{}};
+    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{}};
   }
   function sanitize(raw,base,catalog,options){
     const s=clone(base);if(!raw||raw.schema!==1)return s;
@@ -88,6 +123,12 @@ const WPModel=(()=>{
       const region=group.split(':')[0]+':';
       s.groupOrder[group]=[...new Set(keys.filter(k=>keyOK(k)&&k.startsWith(region)&&(!/:item[a-f0-9]{32}$/.test(k)||s.instances[k]?.group===group)))].slice(0,80);
     }
+    for(const id of Object.keys(groups)){
+      for(const scope of layoutScopes){
+        const valid=cleanLayout(raw.groupLayouts?.[id]?.[scope]);if(!Object.keys(valid).length)continue;
+        (s.groupLayouts[id]||(s.groupLayouts[id]={}))[scope]=valid
+      }
+    }
     return s;
   }
   function load(base,catalog,options){try{return sanitize(JSON.parse(localStorage.getItem(KEY)),base,catalog,options)}catch{return clone(base)}}
@@ -119,5 +160,5 @@ const WPModel=(()=>{
       redo(){if(!redo.length)return;const next=redo.pop();undo.push({state:current,label:next.label,reload:next.reload});current=next.state;onChange('Redid '+next.label,next.reload)}
     }
   }
-  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize};
+  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout};
 })();

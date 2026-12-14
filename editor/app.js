@@ -22,7 +22,7 @@
  const defaults={style:'minimal',palette:'product-ember',theme:'light',mode:'full',tone:'balanced',enType:'editorial',faType:'modern',transparency:'auto'};
  for(const k of recipeFields)defaults[k]=recipe('minimal')[k];
  const initial=WPModel.create(catalog,defaults);
- let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null;
+ let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null,layoutScope='all';
  const state=()=>history.state;
  const region=id=>catalog.sections.find(s=>s.id===id);
  const variant=id=>region(id).variants.find(v=>v.id===state().variants[id]);
@@ -35,7 +35,7 @@
  const history=WPModel.history(WPModel.load(initial,catalog,options),(label,reload)=>{save();sync(reload);notice(label)});
  function change(label,mutator,reload=false){return history.change(label,mutator,reload)}
  function renderHistory(){$('undo').disabled=!history.canUndo;$('redo').disabled=!history.canRedo}
- function selectRegion(id,key=null,scroll=true){if(!region(id))return;selectedRegion=id;selectedKey=key;canvas.select(id,key,scroll);renderTree();renderInspector();assetLibrary?.render()}
+ function selectRegion(id,key=null,scroll=true){if(!region(id))return;if(selectedKey!==key)layoutScope='all';selectedRegion=id;selectedKey=key;canvas.select(id,key,scroll);renderTree();renderInspector();assetLibrary?.render()}
  function changeVariant(id,value){if(!region(id).variants.some(v=>v.id===value))return;change('Changed '+region(id).en+' layout',s=>{s.variants[id]=value},true)}
  function cycle(delta){
   if(WPModel.isMedia(selectedKey)){const key=selectedKey,ids=WPModel.artIds.filter(id=>id!=='photo'||WPModel.photoFor(state(),key));const current=state().components[key]?.asset||'original';const next=ids[(ids.indexOf(current)+delta+ids.length)%ids.length];change('Replaced '+WPModel.media[key].label,s=>{WPModel.component(s,key).asset=next;delete s.components[key].removed})}
@@ -86,7 +86,7 @@
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();history.redo()}
  }
  const canvas=WPCanvas.create($('preview'),$('stage'),$('canvas'),{
-  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,text:editText,key:handleKey,viewportChanged:()=>{if(WPModel.isMedia(selectedKey))renderInspector()},libraryDrop:applyLibraryItem,
+  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,text:editText,key:handleKey,viewportChanged:()=>{if(WPModel.isMedia(selectedKey)||WPModel.isGroup(selectedKey))renderInspector()},libraryDrop:applyLibraryItem,
   loading:()=>{document.documentElement.dataset.editorReady='loading';$('loading').hidden=false;$('loading').textContent='Rendering composition…';$('preview').style.visibility='hidden'},
   ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderTree();renderInspector();assetLibrary?.render();document.documentElement.dataset.editorReady='true'},
   error:message=>{$('loading').hidden=false;$('loading').textContent=message;document.documentElement.dataset.editorReady='error'}
@@ -103,7 +103,7 @@
    if(selectedRegion===id&&!removed&&canvas.ready){
     const layers=node('div','layer-branch');
     for(const g of canvas.groups(id)){
-     layers.append(node('div','layer-group',g.label));
+     const containerButton=button('▦ '+g.label,()=>selectRegion(id,g.id),'layer-group group-select');containerButton.dataset.group=g.id;containerButton.setAttribute('aria-pressed',String(selectedKey===g.id));layers.append(containerButton);
      for(const key of g.keys){const item=canvas.components(id).find(x=>x.key===key);if(!item)continue;
       const line=node('div','layer-line');const part=button((state().components[key]?.removed?'[Hidden] ':'')+(item.text.slice(0,45)||item.name),()=>selectRegion(id,key),'layer-select');
       part.dataset.layer=key;part.setAttribute('aria-pressed',String(selectedKey===key));line.append(part);layers.append(line)
@@ -128,12 +128,37 @@
  function renderDesign(){for(const [key,el] of Object.entries(designControls))el.value=state().design[key]}
  function group(title,help=null){const el=node('section','group'),heading=node('div','panel-title');heading.append(node('h3','',title));if(help)heading.append(helpBtn(help,title));el.append(heading);return el}
  function row(){return node('div','inline-actions')}
+ const layoutLabels={mode:'Arrangement',gap:'Item gap',padding:'Inner padding',align:'Cross-axis alignment',justify:'Distribution',columns:'Grid columns',textAlign:'Text alignment',maxWidth:'Maximum width'};
+ const layoutNames={stack:'Vertical stack',row:'Horizontal row (wrap)',grid:'Grid',start:'Start',center:'Center',end:'End',stretch:'Stretch','space-between':'Space between'};
+ function layoutValueLabel(field,value){return layoutNames[value]||value+(['gap','padding'].includes(field)?' px':field==='maxWidth'?'%':'')}
+ function renderGroupInspector(target,info,id){
+  const g=canvas.groups(info.id).find(x=>x.id===id);
+  target.append(button('← Select region',()=>selectRegion(info.id,null,false)));
+  if(!g){target.append(node('p','hint','This container is not available in the current layout. Its settings are preserved.'));return}
+  const section=group('Container layout','containerLayout'),active=WPModel.bucket(canvas.width);
+  const own=WPModel.groupLayoutOwn(state(),id,layoutScope);
+  const inherited=layoutScope==='all'?{}:WPModel.groupLayoutOwn(state(),id,'all');
+  const effective=WPModel.groupLayout(state(),id,canvas.width);
+  const scope=select('layout-scope',[['all','All viewports'],['desktop','Desktop only'],['mobile','Mobile only']],layoutScope);
+  scope.onchange=()=>{layoutScope=scope.value;renderInspector();$('layout-scope')?.focus({preventScroll:true})};
+  section.append(node('p','hint','Arrange the direct children of '+g.label+'. Existing content stays in normal responsive flow.'),field('Edit scope',scope),node('p','scope-note','Canvas: '+active+(layoutScope!=='all'&&layoutScope!==active?' · this scope is not currently visible':'')));
+  for(const [key,allowed] of Object.entries(WPModel.layoutFields)){
+   const parent=inherited[key],fallback=parent===undefined?'Native layout':layoutValueLabel(key,parent);
+   const control=select('layout-'+key,[['','Inherit · '+fallback],...allowed.map(v=>[v,layoutValueLabel(key,v)])],own[key]||'');
+   control.onchange=()=>{const value=control.value;change('Updated '+g.label+' · '+layoutLabels[key],s=>WPModel.setGroupLayout(s,id,layoutScope,key,value));$('layout-'+key)?.focus({preventScroll:true})};
+   section.append(field(layoutLabels[key],control))
+  }
+  section.append(node('p','hint','Rows wrap automatically. Grid columns affect grid mode only; native layout restores the selected section variant. Start/end follow the website language. Current canvas: '+(effective.mode?layoutValueLabel('mode',effective.mode):'native layout')+'.'));
+  const actions=row(),reset=button('Reset this scope',()=>change('Reset '+g.label+' · '+layoutScope,s=>WPModel.clearGroupLayout(s,id,layoutScope)),'','layout-reset-scope'),resetAll=button('Reset all',()=>change('Reset '+g.label+' layout',s=>WPModel.clearGroupLayout(s,id)),'','layout-reset-all');
+  reset.disabled=!Object.keys(own).length;resetAll.disabled=!state().groupLayouts?.[id];actions.append(reset,resetAll);section.append(actions);target.append(section)
+ }
  function renderInspector(){
   const target=$('inspector');target.replaceChildren();const info=region(selectedRegion),current=variant(selectedRegion);if(!info)return;
   const removed=state().removed.includes(selectedRegion);
-  const title=node('h3','',info.en+(selectedKey?' / '+(WPModel.isMedia(selectedKey)?WPModel.media[selectedKey].label:'Text'):''));title.style.margin='12px 0 4px';target.append(title);
-  target.append(node('p','hint',removed?'This region is removed. Restore it to edit.':selectedKey?'Editing this component only.':'Select a component below or on the canvas.'));
+  const title=node('h3','',info.en+(selectedKey?' / '+(WPModel.isGroup(selectedKey)?WPModel.groups[selectedKey].label:WPModel.isMedia(selectedKey)?WPModel.media[selectedKey].label:'Text'):''));title.style.margin='12px 0 4px';target.append(title);
+  target.append(node('p','hint',removed?'This region is removed. Restore it to edit.':selectedKey?(WPModel.isGroup(selectedKey)?'Editing the selected container.':'Editing this component only.'):'Select a component or container below or on the canvas.'));
   if(removed){target.append(button('Restore '+info.en,()=>change('Restored '+info.en,s=>s.removed=s.removed.filter(id=>id!==info.id)),'primary'));return}
+  if(WPModel.isGroup(selectedKey)){renderGroupInspector(target,info,selectedKey);return}
   if(!selectedKey){
    const g=group('Layout variant','library'),actions=row();
    const prev=button('‹',()=>cycle(-1),'','variant-prev');prev.setAttribute('aria-label','Previous section variant');
@@ -168,12 +193,12 @@
     const layout=canvas.groups(info.id).find(g=>g.id===item.group),keys=layout?.keys||[],idx=keys.indexOf(item.key),g=group('Component order','components'),actions=row();
     const up=button('← Earlier',()=>moveItem(item.group,item.key,keys[idx-1]),'','item-earlier');up.disabled=idx<=0;
     const down=button('Later →',()=>moveItem(item.group,item.key,keys[idx+1],true),'','item-later');down.disabled=idx<0||idx===keys.length-1;
-    actions.append(up,down);g.append(node('p','hint',layout?.label||'Compatible group'),actions,button('Duplicate component',duplicate,'','duplicate-component'));target.append(g)
+    actions.append(up,down);g.append(node('p','hint',layout?.label||'Compatible group'),actions,button('Edit parent container',()=>selectRegion(info.id,item.group,false),'','edit-parent-container'),button('Duplicate component',duplicate,'','duplicate-component'));target.append(g)
    }
    const g=group('Component actions');if(!c.removed)g.append(button('Remove component',remove,'danger','remove-component'));g.append(button('Reset component',()=>{const key=selectedKey;change('Reset component',s=>{delete s.components[key];delete s.text[lang][key];if(WPModel.isMedia(key)){if(key==='home:art')s.photo=null;else delete s.photos[key]}})}));target.append(g)
   }
   const groups=canvas.groups(info.id);
-  if(groups.length){const g=group('Insert component','components'),item=canvas.components(info.id).find(c=>c.key===selectedKey);
+  if(groups.length){if(!selectedKey){const containers=group('Containers','containerLayout');for(const layout of groups)containers.append(button('Edit '+layout.label,()=>selectRegion(info.id,layout.id,false),'container-entry'));target.append(containers)}const g=group('Insert component','components'),item=canvas.components(info.id).find(c=>c.key===selectedKey);
    const targetGroup=select('insert-group',groups.map(x=>[x.id,x.label]),item?.group||groups[0].id),kind=select('insert-kind',[],'');
    const refreshKinds=()=>{const def=groups.find(x=>x.id===targetGroup.value);kind.replaceChildren(...WPModel.insertKinds[def.kind].map(k=>new Option({p:'Paragraph',h2:'Heading',a:'Action link'}[k],k)))};
    targetGroup.onchange=refreshKinds;refreshKinds();
