@@ -43,3 +43,5 @@ CI #23 found 20 rendered violation occurrences; targeted corrections follow. Axe
 S4 expands styles.py to 14 recipes / 112 reference states and verifies advanced material CSS effects, overrides and optical fallback. Same command; existing tests retained.
 
 - `python scripts/verify.py style-rendered`: requires same pinned axe-core as `axe`, scans 32 review states, captures all 14 recipes in two representative view configurations. Findings are diagnostic; production axe gate remains unchanged. Artifacts in test-results/styles/rendered.
+
+- `python scripts/verify.py styled-compositions`: S5 opt-in style integration, 88 responsive cases and interaction/URL/neutral isolation checks. `python scripts/verify.py styled-rendered`: same pinned axe scanner for ten representative styled page views, diagnostic. Artifacts test-results/styled-compositions.

@@ -401,6 +401,25 @@
         "tests/styles.py",
         "tests/style_rendered.py"
       ]
+    },
+    {
+      "id": "styled-composition",
+      "paths": [
+        "wireframes/compose/composition.js",
+        "wireframes/compose/style-bridge.js",
+        "wireframes/compose/styled.css"
+      ],
+      "depends": [
+        "style-lab",
+        "tokens",
+        "typography",
+        "styles"
+      ],
+      "contracts": "Opt-in review adapter; neutral composer retains original markup, region variants and behavior. Load existing style engine only for explicit style query; pass prefixed variables, no production state. Selective hero-only blur with solid fallback; independent region/recipe/type/radius controls.",
+      "tests": [
+        "tests/compositions.py",
+        "tests/styled_compositions.py"
+      ]
     }
   ],
   "hooks": [

@@ -13,3 +13,5 @@ CI #26: all isolated variants passed; editorial at 320px exposed a wide preview 
 CI #27: editorial now passes all 12 states; cinematic 320px revealed a second art-sizing issue, corrected for the next run. Verification subsequently passed in CI #28.
 
 CI #28 (b43d89f) verified all 142 scheduled layout states and mixed RTL interactions. Phase 6 section contracts: [docs/SECTION-CONTRACTS.md](../docs/SECTION-CONTRACTS.md). New [wireflows](http://127.0.0.1:8000/wireframes/flows/) provide ten bilingual clickable diagrams (37 states, 66 transitions), with direct links to actual workspace fixtures. Simulated actions only; no production data or changes. Test: `python scripts/verify.py flows`. No design approval yet.
+
+S5 pilot: add `style=RECIPE_ID` to a compose URL (or click Style this composition). Reuses actual style resolver, candidate fonts, existing structure; controls independently choose recipe, palette, language-specific type, shapes, surfaces and layout. Neutral remains default. Placeholder copy/art and illustrative interactions remain; no production storage. See ROUTES and `python scripts/verify.py styled-compositions`.

@@ -48,3 +48,10 @@
 @media(max-width:700px){.style-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.style-tools{padding:12px}.styled-preview #home[data-variant=immersive] .hero-copy{padding:14px}.styled-preview[data-sp-rhythm=exhibition] .region{padding-block:40px}}
 @media(prefers-reduced-transparency:reduce){.styled-preview[data-sp-transparent=true] #home .hero-copy{backdrop-filter:none;background:var(--style-solid)}}
 @media(forced-colors:active){.styled-preview :is(.region,.art,.service,.featured,.plans article,.journal article,.hero-copy,.brief){background:Canvas!important;color:CanvasText!important;box-shadow:none!important;backdrop-filter:none!important}.styled-preview :is(.action,.stages button[aria-selected=true],.showcase-button[aria-pressed=true],.case-choice[aria-pressed=true]){background:Highlight;color:HighlightText}.styled-preview :is(button,a,summary):focus-visible{outline:3px solid Highlight}}
+
+/* Resolve high-specificity variant rules without changing their layout. */
+.styled-preview #approach[data-variant=timeline] .stages button[aria-selected=true]{background:var(--style-action);color:var(--style-on-action);border-top-color:var(--style-edge)}
+.styled-preview #approach[data-variant=timeline] .stages button:not([aria-selected=true]){background:var(--style-solid);color:var(--style-text)}
+.styled-preview :is(.studio-region,.contact-region){--muted:var(--sp-presence-muted)}
+.styled-preview .site-header .header-actions,.styled-preview .site-header .utility-row{min-width:0;max-width:100%}
+.styled-preview .region{overflow-wrap:break-word}

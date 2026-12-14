@@ -22,6 +22,7 @@ BROWSER = [
     ["tests/flows.py"],
     ["tests/foundations.py"],
     ["tests/styles.py"],
+    ["tests/styled_compositions.py"],
 ]
 SUITES = {
     "quick": QUICK,
@@ -37,6 +38,8 @@ SUITES = {
     "foundations": [["tests/foundations.py"]],
     "styles": [["tests/styles.py"]],
     "style-rendered": [["tests/style_rendered.py"]],
+    "styled-compositions": [["tests/styled_compositions.py"]],
+    "styled-rendered": [["tests/styled_compositions.py", "--axe"]],
 }
 
 def main():

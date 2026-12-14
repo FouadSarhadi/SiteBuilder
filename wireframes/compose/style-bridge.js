@@ -64,6 +64,7 @@ async function mountStyledComposition(catalog,selection){
     // existing semantic meaning with the production token dictionary.
     for(const [key,value] of Object.entries(evidence.vars))if(key.startsWith('--style-')||key.startsWith('--radius-'))body.style.setProperty(key,value);
     body.style.setProperty('--sp-presence',evidence.vars['--presence-surface']);
+    body.style.setProperty('--sp-presence-muted',against(evidence.vars['--style-sub'],[evidence.vars['--presence-surface'],evidence.vars['--style-solid']],4.5));
     body.style.setProperty('--sp-gallery',evidence.vars['--gallery']);
     for(const key of ['style','surface','border','elevation','rhythm','theme'])body.dataset['sp'+key[0].toUpperCase()+key.slice(1)]=state[key];
     body.dataset.spTransparent=String(evidence.transparent);body.dataset.spCorner=evidence.corner;

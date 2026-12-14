@@ -49,6 +49,7 @@ jobs:
         run: npm install --prefix test-results/axe-deps --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.11.1
       - run: python scripts/verify.py axe
       - run: python scripts/verify.py style-rendered
+      - run: python scripts/verify.py styled-rendered
       # M5 exact visual parity is historical evidence (#16/#19/#21-23).
       # Intentional accessibility color corrections begin after #23.
       - name: Generate reference evidence
@@ -66,5 +67,6 @@ jobs:
             test-results/wireframes/
             test-results/foundations/
             test-results/styles/
+            test-results/styled-compositions/
           if-no-files-found: warn
           retention-days: 14
