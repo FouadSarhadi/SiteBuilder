@@ -877,6 +877,88 @@ def main():
             page.locator("#design-tab").click()
             page.screenshot(path=str(OUT/"custom-palettes.png"))
             print("PASS: custom palette editing/reset/cancel, validated JSON import/export, snapshot isolation and renderer persistence",flush=True)
+            # Import actual installed system fonts, not bundled fixture binaries.
+            # Playwright's Linux dependency set includes Liberation Sans.
+            page.locator("#design-tab").click()
+            page.locator('[data-design-category="type"]').click()
+            font_before=snapshot()
+            candidates=list(Path("/usr/share/fonts").rglob("LiberationSans-Regular.ttf"))
+            assert candidates,"CI needs the Liberation Sans system font fixture"
+            regular=candidates[0]
+            bold=regular.with_name("LiberationSans-Bold.ttf")
+            assert bold.is_file()
+            # Invalid mixed batch must not commit even its valid first face.
+            page.locator("#design-font-files").set_input_files([
+                {"name":"arbitrary-name.ttf","mimeType":"font/ttf","buffer":regular.read_bytes()},
+                {"name":"invalid.ttf","mimeType":"font/ttf","buffer":b"invalid-font"}
+            ])
+            expect(page.locator("#design-font-feedback")).to_contain_text(__import__("re").compile("invalid font",__import__("re").I))
+            assert snapshot()==font_before
+            page.locator("#design-font-files").set_input_files({"name":"unsupported.woff2","mimeType":"font/woff2","buffer":b"wOF2"})
+            expect(page.locator("#design-font-feedback")).to_contain_text("WOFF2 metadata")
+            page.locator("#design-font-files").set_input_files({"name":"not-a-family-name.ttf","mimeType":"font/ttf","buffer":regular.read_bytes()})
+            expect(page.locator("#design-font-feedback")).to_have_text("1 new font face imported.",timeout=15000)
+            key=page.locator(".font-family-row").get_attribute("data-font-family")
+            assert key=="liberation sans",key
+            expect(page.locator(".font-family-row")).to_have_count(1)
+            assert snapshot()["fonts"][0]["min"]==400
+            page.locator("#font-en-heading-family").select_option(key)
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            expect(page.locator("#font-en-heading-weight option")).to_have_count(2)
+            page.locator("#design-font-files").set_input_files({"name":"another-arbitrary-name.ttf","mimeType":"font/ttf","buffer":bold.read_bytes()})
+            expect(page.locator("#design-font-feedback")).to_have_text("1 new font face imported.",timeout=15000)
+            expect(page.locator(".font-family-row")).to_have_count(1)
+            expect(page.locator("#font-en-heading-weight option")).to_have_count(3)
+            assert sorted(f["min"] for f in snapshot()["fonts"])==[400,700]
+            page.locator("#font-en-heading-weight").select_option("700")
+            page.locator("#font-en-body-family").select_option(key)
+            page.locator("#font-en-body-weight").select_option("400")
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--sp-display')").startswith('"WPFont_')
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--sp-weight')")=="700"
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--wp-body-weight')")=="400"
+            assert frame.locator("body").evaluate("el=>[...el.ownerDocument.fonts].filter(f=>f.family.startsWith('WPFont_')).every(f=>f.status==='loaded')")
+            expect(page.locator("#font-fa-heading-family")).to_have_value("")
+            page.locator("#language").select_option("fa")
+            wait_ready()
+            assert not frame.locator("body").evaluate("el=>el.style.getPropertyValue('--sp-display')").startswith('"WPFont_')
+            page.locator("#font-fa-body-family").select_option(key)
+            page.locator("#font-fa-body-weight").select_option("700")
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--wp-body-weight')")=="700"
+            page.locator("#language").select_option("en")
+            wait_ready()
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--wp-body-weight')")=="400"
+            page.locator("#design-font-files").set_input_files(str(regular))
+            expect(page.locator("#design-font-feedback")).to_have_text("0 new font faces imported.")
+            font_saved=snapshot()
+            page.locator("#compare-button").click()
+            page.locator('[data-compare-font="en-heading-weight"]').select_option("400")
+            page.locator("#compare-live").check()
+            expect(page.locator(".compare-live-card[data-ready='true']")).to_have_count(2,timeout=30000)
+            for i,w in [(0,"700"),(1,"400")]:
+                preview=page.frame_locator('[data-compare-frame="'+str(i)+'"]')
+                expect(preview.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+                assert preview.locator("body").evaluate("el=>el.style.getPropertyValue('--sp-weight')")==w
+            page.locator("#compare-cancel").click()
+            assert snapshot()==font_saved
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            page.reload();wait_ready()
+            assert snapshot()==font_saved
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            page.locator("#design-tab").click()
+            page.locator('[data-design-category="type"]').click()
+            page.screenshot(path=str(OUT/"font-management.png"))
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator(".font-family-row").get_by_role("button",name="Remove",exact=True).click()
+            assert not snapshot()["fonts"]
+            assert snapshot()["typography"]=={"en":{},"fa":{}}
+            undo()
+            assert snapshot()==font_saved
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            print("PASS: real local font import, metadata grouping, duplicate/error handling, independent EN/FA weights, live comparison, reload and undo",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

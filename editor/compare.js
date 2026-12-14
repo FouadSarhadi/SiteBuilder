@@ -31,7 +31,7 @@ const WPCompare=(()=>{
    const header=el('div','compare-mini-header',lang==='fa'?'سودومدیا':'SudoMedia'),line=el('div','compare-mini-nav');line.append(el('i'),el('i'),el('i'));header.append(line);box.append(header);
    const body=el('div','compare-mini-body'),copy=el('div','compare-mini-copy');
    const title=el('strong','compare-mini-title',(d.text[lang]['home:heroTitle']||(lang==='fa'?'طراحی با هدف':'Design with purpose.')).slice(0,90));
-   title.style.fontFamily='"'+type.display+'", '+(lang==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');title.style.fontWeight=type.weight;
+   const resolved=WPFonts.resolve(d,lang,'heading',type.display,type.weight);title.style.fontFamily='"'+type.display+'", '+(lang==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');title.style.fontWeight=resolved.weight;
    copy.append(title,el('span','compare-mini-line'),el('span','compare-mini-action',lang==='fa'?'بیشتر':'Explore'));
    const art=el('div','compare-mini-art'),asset=d.components['home:art']?.asset||'original';
    // No duplicated photo decoding or full page rendering in overview.
@@ -47,7 +47,8 @@ const WPCompare=(()=>{
    card.querySelector('.compare-card-name').textContent=c.name;
    card.querySelector('.compare-thumb').replaceChildren(specimen(c));
    card.querySelector('.compare-meta').textContent=WPModel.selectedPalette(c.draft).name+' · '+label('theme',c.draft.design.theme)+' · '+label('style',c.draft.design.style);
-   card.querySelector('.compare-layout-label').textContent=api.catalog.sections.find(s=>s.id==='home').variants.find(v=>v.id===c.draft.variants.home)?.en||c.draft.variants.home
+   const layout=api.catalog.sections.find(s=>s.id==='home').variants.find(v=>v.id===c.draft.variants.home)?.en||c.draft.variants.home;
+   const l=$('compare-language').value,t=c.draft.typography[l],g=WPFonts.normalFamily(c.draft,t.headingFamily);card.querySelector('.compare-layout-label').textContent=layout+(g?' · '+g.name+' (live preview)':'')
   }
   function buildCard(c){
    const card=el('article','compare-card');card.dataset.candidate=c.id;
@@ -78,6 +79,16 @@ const WPCompare=(()=>{
    const controls=el('div','compare-detail-controls');
    for(const key of ['palette','theme','mode','tone','enType','faType','style','shape','surface','border','elevation','rhythm','transparency']){
     const s=select(api.labels[key],key==='palette'?WPModel.paletteOptions(c.draft):api.options[key],c.draft.design[key],value=>{update(key,value);details.querySelector('[data-compare-field="'+key+'"]')?.focus({preventScroll:true})});s.dataset.compareField=key;controls.append(field(api.labels[key],s))
+   }
+   for(const l of ['en','fa'])for(const r of ['heading','body']){
+    const t=c.draft.typography[l],groups=WPFonts.families(c.draft).filter(g=>g.faces.some(f=>f.style==='normal')),g=WPFonts.normalFamily(c.draft,t[r+'Family']);
+    if(!groups.length&&!t[r+'Weight'])continue;
+    const prefix=l.toUpperCase()+' '+r;
+    const family=select(prefix+' family',[['','Inherit type system'],...groups.map(g=>[g.key,g.name])],t[r+'Family']||'',v=>{WPFonts.set(c.draft,l,r,'family',v);updateCard(c);renderDetail();refreshLive(c.id)});family.dataset.compareFont=l+'-'+r+'-family';
+    const native=api.foundation.typography[l].find(x=>x.id===c.draft.design[l+'Type']),builtin=r==='heading'?native.display:native.body,known={'Manrope':[400,600,700],'Source Serif 4':[400,600,700],'Space Grotesk':[400,600,700],'IBM Plex Sans':[400,600,700],'Vazirmatn':[400,700,800],'Amiri':[400,700],'Noto Sans Arabic':[400,700],'Noto Naskh Arabic':[400,700]};
+    const weights=g?WPFonts.weights(g):known[builtin]||[400,700];
+    const weight=select(prefix+' weight',[['','Default'],...weights.map(w=>[String(w),String(w)])],String(t[r+'Weight']||''),v=>{WPFonts.set(c.draft,l,r,'weight',v);updateCard(c);refreshLive(c.id)});weight.dataset.compareFont=l+'-'+r+'-weight';
+    controls.append(field(prefix+' family',family),field(prefix+' weight',weight))
    }
    for(const region of api.catalog.sections){
     const s=select(region.en+' layout',region.variants.map(v=>[v.id,v.en]),c.draft.variants[region.id],value=>{c.draft.variants[region.id]=value;updateCard(c);refreshLive(c.id)});s.dataset.compareRegion=region.id;controls.append(field(region.en+' layout',s))

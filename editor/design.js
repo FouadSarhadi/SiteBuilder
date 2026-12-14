@@ -71,7 +71,42 @@ const WPDesign=(()=>{
    }
   }
   const evidenceBox=el('div','design-evidence');evidenceBox.id='design-evidence';color.append(heading('Resolved color roles','designEvidence'),evidenceBox);
-  const typePanel=panels.type,typeSamples=el('div','type-samples');typePanel.append(typeSamples);
+  const typePanel=panels.type,typeSamples=el('div','type-samples');
+  const fontImport=btn('Import fonts',()=>fontFile.click());fontImport.id='design-font-import';
+  const fontFile=el('input');fontFile.type='file';fontFile.multiple=true;fontFile.accept='.ttf,.otf,.woff,.woff2';fontFile.id='design-font-files';fontFile.hidden=true;
+  const fontFeedback=el('p','hint');fontFeedback.id='design-font-feedback';fontFeedback.setAttribute('role','status');
+  fontFile.onchange=async()=>{const files=[...fontFile.files],project=api.projectId();if(!files.length)return;
+   fontImport.disabled=true;fontFeedback.textContent='Reading and validating local fonts…';
+   try{if(files.length>WPFonts.MAX_FACES)throw Error('Choose at most 18 faces at once.');const items=[];for(const f of files)items.push(await WPFonts.read(f));
+    if(project!==api.projectId())throw Error('Project changed during import. Nothing imported.');
+    const n=api.importFonts(items);if(n<0)throw Error('Project font limit reached: 18 faces, 2.4 MB encoded data. No faces imported.');
+    fontFeedback.textContent=n+' new font face'+(n===1?'':'s')+' imported.';fontFeedback.classList.remove('project-error')
+   }catch(e){fontFeedback.textContent=e.message;fontFeedback.classList.add('project-error')}finally{fontImport.disabled=false;fontFile.value=''}
+  };
+  const fontLibrary=el('div','font-library');fontLibrary.id='design-font-library';
+  const typeControls=el('div','type-overrides');typeControls.id='design-type-overrides';
+  typePanel.append(fontImport,fontFile,el('p','hint','TTF, OTF or WOFF · 750 KB per file · local project only. Import fonts you have permission to use.'),fontFeedback,fontLibrary,typeControls,typeSamples);
+  function renderFontControls(){
+   const s=api.state(),families=WPFonts.families(s),available=families.filter(g=>g.faces.some(f=>f.style==='normal'));
+   fontLibrary.replaceChildren();
+   for(const g of families){const row=el('div','font-family-row'),title=el('strong','',g.name),summary=el('small','',g.faces.map(f=>(f.min===f.max?f.min:f.min+'–'+f.max)+(f.style==='italic'?' italic':'')).join(' · '));
+    row.dataset.fontFamily=g.key;row.append(title,summary,btn('Remove',()=>{if(confirm('Remove '+g.name+' from this project? Saved concepts are unaffected.'))api.removeFont(g.key)}));fontLibrary.append(row)}
+   if(!families.length)fontLibrary.append(el('p','hint','No local font families imported.'));
+   typeControls.replaceChildren();
+   for(const l of ['en','fa']){
+    const t=api.foundation.typography[l].find(x=>x.id===s.design[l+'Type']),settings=s.typography[l],section=el('div','type-override-group');section.append(heading(l==='en'?'English overrides':'Persian overrides','designType'));
+    for(const r of ['heading','body']){
+     const g=WPFonts.normalFamily(s,settings[r+'Family']),family=select('font-'+l+'-'+r+'-family',[['','Inherit type system'],...available.map(g=>[g.key,g.name])]);family.value=settings[r+'Family']||'';
+     family.onchange=()=>{api.fontSetting(l,r,'family',family.value);$('font-'+l+'-'+r+'-family')?.focus({preventScroll:true})};
+     const builtin=r==='heading'?t.display:t.body,known={'Manrope':[400,600,700],'Source Serif 4':[400,600,700],'Space Grotesk':[400,600,700],'IBM Plex Sans':[400,600,700],'Vazirmatn':[400,700,800],'Amiri':[400,700],'Noto Sans Arabic':[400,700],'Noto Naskh Arabic':[400,700]};
+     const values=g?WPFonts.weights(g):known[builtin]||[400,700],resolved=WPFonts.resolve(s,l,r,builtin,r==='heading'?t.weight:400);
+     const weight=select('font-'+l+'-'+r+'-weight',[['','Default · '+resolved.weight],...values.map(w=>[String(w),String(w)])]);weight.value=String(settings[r+'Weight']||'');
+     weight.onchange=()=>{api.fontSetting(l,r,'weight',weight.value);$('font-'+l+'-'+r+'-weight')?.focus({preventScroll:true})};
+     section.append(field(r==='heading'?'Heading family':'Body family',family),field(r==='heading'?'Heading weight':'Body weight',weight))
+    }
+    const reset=btn('Reset '+l.toUpperCase()+' overrides',()=>api.resetType(l));reset.disabled=!Object.keys(settings).length;section.append(reset);typeControls.append(section)
+   }
+  }
   const fontStatus=el('p','hint','Candidate fonts may use fallback faces offline.');fontStatus.id='design-font-status';typePanel.append(fontStatus);
   function loadFonts(){
    if(fontsStarted)return;fontsStarted=true;
@@ -81,16 +116,18 @@ const WPDesign=(()=>{
   let fontRequest=0;
   function renderType(){
    const state=api.state(),request=++fontRequest;typeSamples.replaceChildren();
-   const checks=[];
+   renderFontControls();const checks=[],groups=[];
    for(const lang of ['en','fa']){
     const t=api.foundation.typography[lang].find(x=>x.id===state.design[lang+'Type']);if(!t)continue;
+    const h=WPFonts.resolve(state,lang,'heading',t.display,t.weight),b=WPFonts.resolve(state,lang,'body',t.body,400);groups.push(h.group,b.group);
     const card=el('article','type-card');card.dir=t.dir;card.lang=lang;
-    const title=el('h4','',t.name),sample=el('p','type-heading',lang==='fa'?'طراحی با هدف و هویت':'Design with purpose.');sample.style.fontFamily='"'+t.display+'", '+(lang==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');sample.style.fontWeight=t.weight;sample.style.letterSpacing=t.letter;
-    const body=el('p','type-body',lang==='fa'?'نمونه‌ای از متن فارسی برای بررسی خوانایی و هماهنگی تایپوگرافی.':'A concise example of supporting copy and reading rhythm.');body.style.fontFamily='"'+t.body+'", '+(lang==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');
-    card.append(title,sample,body,el('small','',t.display+' · '+t.weight+' / '+t.body),el('p','hint',t.description));typeSamples.append(card);
-    if(fontsAvailable&&document.fonts){checks.push(document.fonts.load(t.weight+' 24px "'+t.display+'"',sample.textContent),document.fonts.load('400 14px "'+t.body+'"',body.textContent))}
+    const title=el('h4','',t.name),sample=el('p','type-heading',lang==='fa'?'طراحی با هدف و هویت':'Design with purpose.');sample.style.fontFamily='"'+h.family+'", '+(lang==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');sample.style.fontWeight=h.weight;sample.style.letterSpacing=h.group?'normal':t.letter;
+    const body=el('p','type-body',lang==='fa'?'نمونه‌ای از متن فارسی برای بررسی خوانایی و هماهنگی تایپوگرافی.':'A concise example of supporting copy and reading rhythm.');body.style.fontFamily='"'+b.family+'", '+(lang==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');body.style.fontWeight=b.weight;
+    card.append(title,sample,body,el('small','',(h.group?.name||t.display)+' · '+h.weight+' / '+(b.group?.name||t.body)+' · '+b.weight),el('p','hint',t.description));typeSamples.append(card);
+    if(fontsAvailable&&document.fonts){if(!h.group)checks.push(document.fonts.load(h.weight+' 24px "'+t.display+'"',sample.textContent));if(!b.group)checks.push(document.fonts.load(b.weight+' 14px "'+t.body+'"',body.textContent))}
    }
-   if(checks.length){fontStatus.textContent='Checking candidate font loading…';Promise.all(checks).then(results=>{if(request===fontRequest)fontStatus.textContent=results.every(a=>a.length&&a.every(f=>f.status==='loaded'))?'Selected candidate faces loaded in this panel.':'Some candidate faces unavailable; fallback may be used.'}).catch(()=>{if(request===fontRequest)fontStatus.textContent='Candidate font loading failed; fallback may be used.'})}
+   fontStatus.textContent='Checking font loading…';
+   Promise.all([WPFonts.prepare(document,groups),Promise.all(checks)]).then(([local,results])=>{if(request!==fontRequest)return;fontStatus.textContent=!local?'Local font could not load; fallback may be used.':groups.some(Boolean)?'Selected local faces loaded. Verify glyph coverage in the live canvas.':results.length&&results.every(a=>a.length&&a.every(f=>f.status==='loaded'))?'Selected candidate faces loaded in this panel.':'Candidate fonts may use fallback faces offline.'}).catch(()=>{if(request===fontRequest)fontStatus.textContent='Font loading failed; fallback may be used.'})
   }
   const material=panels.material,recipeNote=el('div','recipe-note');material.append(recipeNote);
   const sample=el('div','material-stage');sample.id='design-material-specimen';

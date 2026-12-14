@@ -121,7 +121,7 @@ const WPModel=(()=>{
     const chosen=s.design.palette;for(const p of fresh)savePalette(s,null,p,p.baseline);s.design.palette=chosen;return fresh.length
   }
   function create(catalog,styleDefaults){
-    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{},radii:{},customPalettes:[]};
+    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{},radii:{},customPalettes:[],fonts:[],typography:{en:{},fa:{}}};
   }
   function sanitize(raw,base,catalog,options){
     const s=clone(base);if(!raw||raw.schema!==1)return s;
@@ -167,6 +167,7 @@ const WPModel=(()=>{
         (s.groupLayouts[id]||(s.groupLayouts[id]={}))[scope]=valid
       }
     }
+    s.fonts=WPFonts.cleanFaces(raw.fonts);s.typography=WPFonts.cleanType(raw.typography,s);
     for(const key of radiusKeys)if(validRadius(raw.radii?.[key]))setRadius(s,key,raw.radii[key]);
     return s;
   }

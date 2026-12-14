@@ -11,6 +11,7 @@ const WPCanvas=(()=>{
  artSVG.progress='<svg viewBox="0 0 300 180" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M24 148H276M24 20V148" opacity=".5"/><path d="M24 112H276M24 76H276M24 40H276" stroke-dasharray="3 6" opacity=".3"/></g><g fill="var(--sp-presence,#be986f)"><rect x="46" y="111" width="38" height="37" rx="2"/><rect x="102" y="91" width="38" height="57" rx="2"/><rect x="158" y="63" width="38" height="85" rx="2"/><rect x="214" y="31" width="38" height="117" rx="2"/></g><path d="M65 100L121 80L177 52L233 20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5"/><g fill="currentColor"><circle cx="65" cy="100" r="3"/><circle cx="121" cy="80" r="3"/><circle cx="177" cy="52" r="3"/><circle cx="233" cy="20" r="3"/></g></svg>';
  const frameCSS=`
  .wp-selection{outline:2px solid #197b65!important;outline-offset:-2px!important}
+ [data-wp-body-weight] :is(.site-header,main.shell,.site-footer),[data-wp-body-weight] :is(.site-header,main.shell,.site-footer) :is(p,li,blockquote){font-weight:var(--wp-body-weight)!important}
  .wp-editing [data-wp-component],.wp-editing [data-region]{cursor:default}
  .wp-editing [data-wp-component]:hover{outline:1px dashed #197b65;outline-offset:-1px}
  .wp-editor-toolbar{position:fixed!important;z-index:2147483646!important;display:flex!important;gap:3px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 10px);width:max-content;background:#24372f!important;color:#fff!important;padding:5px!important;border-radius:6px;box-shadow:0 3px 14px #0003;font:12px/1.3 system-ui!important;direction:ltr}
@@ -175,7 +176,7 @@ const WPCanvas=(()=>{
      applyMediaWidth(key,item);
     }
    }
-   applyGroupLayouts();
+   applyGroupLayouts();WPFonts.apply(doc,model,language);
    updateSelection()
   }
   function rectVisible(el){if(!el||!el.isConnected||el.hidden||!el.getClientRects().length)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0}
@@ -301,7 +302,7 @@ const WPCanvas=(()=>{
  function libraryPreview(container,state,lang,region,width){
   const frame=document.createElement('iframe');frame.title='Preview of '+region;frame.loading='lazy';frame.setAttribute('tabindex','-1');frame.style.width=width+'px';frame.style.height='500px';frame.style.transformOrigin='top left';container.append(frame);
   function size(doc){const el=doc.querySelector('[data-region="'+region+'"]');if(!el)return;const scale=Math.min(1,container.clientWidth/width),height=Math.max(35,Math.ceil(el.getBoundingClientRect().bottom+12));frame.style.height=height+'px';frame.style.transform='scale('+scale+')';container.style.height=Math.ceil(height*scale)+'px'}
-  let observer=null,measured=false,disposed=false;frame.onload=()=>waitReady(frame,1,()=>!disposed&&frame.isConnected&&!measured,doc=>{if(measured)return;measured=true;size(doc);let previous=container.clientWidth;observer=new ResizeObserver(()=>{if(!frame.isConnected){observer.disconnect();return}if(previous!==container.clientWidth){previous=container.clientWidth;size(doc)}});observer.observe(container)},()=>{container.textContent='Preview unavailable'});
+  let observer=null,measured=false,disposed=false;frame.onload=()=>waitReady(frame,1,()=>!disposed&&frame.isConnected&&!measured,doc=>{if(measured)return;measured=true;const style=doc.createElement('style');style.textContent=frameCSS;doc.head.append(style);WPFonts.apply(doc,state,lang);doc.fonts.ready.then(()=>{if(!disposed)size(doc)});size(doc);let previous=container.clientWidth;observer=new ResizeObserver(()=>{if(!frame.isConnected){observer.disconnect();return}if(previous!==container.clientWidth){previous=container.clientWidth;size(doc)}});observer.observe(container)},()=>{container.textContent='Preview unavailable'});
   frame.src=urlFor(state,lang,region);
   return ()=>{disposed=true;observer?.disconnect();frame.onload=null;frame.remove()}
  }
