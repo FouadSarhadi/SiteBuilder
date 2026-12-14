@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "notes": "System edges are bidirectional impact relationships, not ES import order. Cycles are intentional shared runtime coupling. Hook chains are actual classic-script initialization order. Update map and tests with any deliberate contract change.",
+  "notes": "System edges are bidirectional impact relationships, not ES import order. Cycles are intentional shared runtime coupling. Hook chains describe actual classic-script initialization order; registration order is explicit for migrated chains. Update map and tests with deliberate changes.",
   "systems": [
     {
       "id": "build",
@@ -23,7 +23,8 @@
         "src/core/state-storage.js",
         "src/core/presence-state.js",
         "src/core/legacy-render-state.js",
-        "src/presets/*"
+        "src/presets/*",
+        "src/core/after-hooks.js"
       ],
       "depends": [
         "tokens",
@@ -330,13 +331,25 @@
     {
       "symbol": "refresh",
       "base": "src/core/legacy-render-state.js",
-      "wrappers": [
-        "src/sections/behavior/continuum.js",
-        "src/studio/comparison.js",
-        "src/sections/behavior/layers/18-signature.js",
-        "src/studio/type-presence.js"
-      ],
-      "contract": "base tokens/persist → brand contrast → process and compare → gallery CTA contrast → presence panel"
+      "contract": "base tokens/persist → brand contrast → process and compare → gallery CTA contrast → presence panel",
+      "registrations": [
+        {
+          "path": "src/sections/behavior/continuum.js",
+          "id": "brand-contrast"
+        },
+        {
+          "path": "src/studio/comparison.js",
+          "id": "process-and-comparison"
+        },
+        {
+          "path": "src/sections/behavior/layers/18-signature.js",
+          "id": "gallery-cta-contrast"
+        },
+        {
+          "path": "src/studio/type-presence.js",
+          "id": "presence-panel"
+        }
+      ]
     },
     {
       "symbol": "setLanguage",
@@ -352,11 +365,17 @@
     {
       "symbol": "renderStage",
       "base": "src/sections/behavior/process.js",
-      "wrappers": [
-        "src/artwork/process-renderer.js",
-        "src/sections/behavior/layers/19-material.js"
-      ],
-      "contract": "stage and caption → map render → localized stage evidence"
+      "contract": "stage and caption → map render → localized stage evidence",
+      "registrations": [
+        {
+          "path": "src/artwork/process-renderer.js",
+          "id": "process-map"
+        },
+        {
+          "path": "src/sections/behavior/layers/19-material.js",
+          "id": "stage-evidence"
+        }
+      ]
     },
     {
       "symbol": "v14ApplyIdentity",

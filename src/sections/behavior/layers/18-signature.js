@@ -10,7 +10,7 @@
  const principles=document.createElement('div');principles.className='v18-principles';principles.innerHTML=[1,2,3].map(i=>`<div class="v18-principle"><span>0${i}</span><div><strong data-t="v18Principle${i}"></strong><p data-t="v18Principle${i}Desc"></p></div></div>`).join('');document.querySelector('#studio .manifesto-inner').append(principles);
  const steps=document.createElement('div');steps.className='v18-contact-steps';steps.innerHTML=[1,2,3].map(i=>`<div><small>0${i} /</small><span data-t="v18Step${i}"></span></div>`).join('');document.querySelector('#contact .cta-copy').append(steps);
  // Maintain the gallery CTA's foreground on every palette, including custom ones.
- const oldRefresh=refresh;refresh=function(){oldRefresh();document.documentElement.style.setProperty('--v18-art-button',best(applied['--art-accent']))};
+ registerAfter('refresh','gallery-cta-contrast',()=>{document.documentElement.style.setProperty('--v18-art-button',best(applied['--art-accent']))});
  const oldIdentity=v14ApplyIdentity;v14ApplyIdentity=function(){oldIdentity();document.title=v14Name()+' — Palette Studio v20 | Diffraction'};
  // A bounded optical zoom, tied to scroll progress; no scroll hijacking, no hidden content.
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');let queued=false;const home=document.querySelector('#home');

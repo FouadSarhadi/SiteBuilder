@@ -61,10 +61,29 @@ def check(data):
             raise ValueError(f"{symbol}: missing base declaration")
         actual = [name for name in ordered if name.endswith(".js")
                   and assignment.search((ROOT / name).read_text(encoding="utf-8"))]
-        expected = hook["wrappers"]
-        if actual != expected or ordered.index(hook["base"]) >= min(
+        if "registrations" in hook:
+            if actual:
+                raise ValueError(f"{symbol}: implicit reassignment after migration: {actual}")
+            register = re.compile(r"registerAfter\(\s*['\"]" + re.escape(symbol)
+                                  + r"['\"]\s*,\s*['\"]([a-z0-9-]+)['\"]")
+            found = [{"path": name, "id": m.group(1)} for name in ordered
+                     if name.endswith(".js") for m in register.finditer(
+                         (ROOT / name).read_text(encoding="utf-8"))]
+            if found != hook["registrations"]:
+                raise ValueError(f"{symbol}: registration order mismatch: {found}")
+            dispatch = re.compile(r"runAfter\(\s*['\"]" + re.escape(symbol) + r"['\"]")
+            if not dispatch.search(base.read_text(encoding="utf-8")):
+                raise ValueError(f"{symbol}: missing dispatch")
+            expected = [x["path"] for x in found]
+            if len({x["id"] for x in found}) != len(found):
+                raise ValueError(f"{symbol}: duplicate registration")
+        else:
+            expected = hook["wrappers"]
+            if actual != expected:
+                raise ValueError(f"{symbol}: wrapper order mismatch: {actual} != {expected}")
+        if ordered.index(hook["base"]) >= min(
                 (ordered.index(p) for p in expected), default=len(ordered)):
-            raise ValueError(f"{symbol}: wrapper order mismatch: {actual} != {expected}")
+            raise ValueError(f"{symbol}: consumer precedes base")
     print(f"PASS: {len(source)} wired source files, {len(groups)} systems, {len(data['hooks'])} ordered hook chains")
 
 def brief(data, target):
@@ -87,7 +106,7 @@ def brief(data, target):
         print("Relevant tests: " + ", ".join(sorted({t for name in deps|consumers|{owner["id"]}
                                                     for t in groups[name]["tests"]})))
         for h in data["hooks"]:
-            members = [h["base"], *h["wrappers"]]
+            members = [h["base"], *h.get("wrappers", [x["path"] for x in h.get("registrations", [])])]
             if any(matches(p, owner["paths"]) for p in members):
                 print(f"HOOK {h['symbol']}: {h['contract']}; " + " -> ".join(members))
     print("Read AGENTS.md and current roadmap phase; inspect linked consumers before edits. "

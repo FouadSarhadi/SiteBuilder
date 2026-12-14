@@ -15,3 +15,5 @@ Run `python tests/studio.py` for extended user interaction smoke on local HTTP (
 
 - `python scripts/impact.py --check`: source wiring and ordered wrapper chain contract.
 - `python tests/connections.py`: connected palette/theme/mode/presence, locale/process, identity/type, hero artwork, compare and board; combined reload in HTTP mode.
+
+- After M4 internal refactoring use `python scripts/build.py --check` (freshness); `--baseline` is for the historical mechanical checkpoint only. Keep `tests/baseline.py` permanent. `tests/connections.py` now checks migrated runtime registration order too.

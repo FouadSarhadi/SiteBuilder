@@ -11,7 +11,7 @@
  $('v23EnType').onchange=()=>{v14Identity.type=$('v23EnType').value;v14ApplyIdentity();syncType()};$('v23FaType').onchange=()=>{faType=$('v23FaType').value;syncType()};
  const oldIdentity=v14ApplyIdentity;v14ApplyIdentity=function(){oldIdentity();syncType();document.title=v14Name()+' — Palette Studio v23 | Product Systems'};
  const oldLanguage=setLanguage;setLanguage=function(l){oldLanguage(l);syncType()};
- const oldRefresh=refresh;refresh=function(){oldRefresh();root.dataset.presence=v14Tone;note.textContent=active.description||'';$('v23ToneNote').textContent={quiet:'Neutral sections; accent stays on buttons and signature details.',balanced:'Soft brand-tinted surfaces and controlled accents.',bold:'Strong tinted galleries and colored editorial section headers.'}[v14Tone];const chips=explain.querySelectorAll('i');['--bg','--presence-surface','--accent'].forEach((k,i)=>chips[i].style.background=applied[k])};
+ registerAfter('refresh','presence-panel',()=>{root.dataset.presence=v14Tone;note.textContent=active.description||'';$('v23ToneNote').textContent={quiet:'Neutral sections; accent stays on buttons and signature details.',balanced:'Soft brand-tinted surfaces and controlled accents.',bold:'Strong tinted galleries and colored editorial section headers.'}[v14Tone];const chips=explain.querySelectorAll('i');['--bg','--presence-surface','--accent'].forEach((k,i)=>chips[i].style.background=applied[k])});
  v14ApplyIdentity();refresh();
 })();
 

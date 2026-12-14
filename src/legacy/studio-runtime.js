@@ -1,4 +1,5 @@
 /* @include core/legacy-state-tokens.js */
+/* @include core/after-hooks.js */
 /* @include core/legacy-render-state.js */
 /* @include studio/palette-library.js */
 /* @include studio/contrast-import-export.js */

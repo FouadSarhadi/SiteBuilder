@@ -29,6 +29,9 @@ try:
         else: page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
         el = page.locator
         el('#v22Hero').wait_for(state='attached')
+        # Migrated chains must be registered exactly once and in the original order.
+        assert page.evaluate("()=>Array.from(afterHooks.get('refresh').keys())")==['brand-contrast','process-and-comparison','gallery-cta-contrast','presence-panel']
+        assert page.evaluate("()=>Array.from(afterHooks.get('renderStage').keys())")==['process-map','stage-evidence']
         # One combined configuration, deliberately spanning separate modules.
         el('#studioBtn').click()
         page.evaluate("()=>select(palettes.find(p=>p.id==='product-iris'))")
