@@ -60,6 +60,10 @@ def main():
                         report["recipes"].append({"style":r["id"],"palette":pal,"theme":theme,"minimum":min(x["r"] for x in ev["active"]["pairs"])})
                     print("STYLE:",r["id"],"8 reference states",flush=True)
                 page.locator("#reset-all").click()
+                choose("style","editorial");choose("border","bold");choose("elevation","hard")
+                panel=page.locator('[data-slot=active] .panel').first
+                assert panel.evaluate("el=>getComputedStyle(el).borderLeftWidth")=="3px"
+                assert panel.evaluate("el=>getComputedStyle(el).boxShadow")!="none"
                 choose("style","glass")
                 for w in (320,390,768,1024,1440,1920):
                     page.set_viewport_size({"width":w,"height":900})

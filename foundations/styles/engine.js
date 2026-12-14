@@ -21,7 +21,7 @@ const StyleEngine=(()=>{
     // this treatment over arbitrary artwork without separate contrast review.
     const opacity=input.surface==='acrylic'?.90:.82;
     const transparent=glass&&flags.backdrop&&input.transparency!=='opaque'&&!flags.reducedTransparency&&!flags.forcedColors;
-    const solid=input.surface==='tonal'?tonal:input.surface==='editorial'?bg:panel;
+    const solid=input.surface==='tonal'?tonal:input.surface==='soft'?v23SafeTint(panel,t['--support'],.09,fg):input.surface==='editorial'?bg:panel;
     const endpoints=transparent?[mix(backA,panel,opacity),mix(backB,panel,opacity),panel]:[solid];
     const text=against(fg,[...endpoints,bg],7);
     const sub=against(t['--muted'],[...endpoints,bg],4.5);
