@@ -95,7 +95,7 @@
         "locale",
         "presentation"
       ],
-      "contracts": "Cascade order is authoritative in styles/legacy.css. Root token names, data-hero/type/fa-type/presence, RTL, reduced motion and responsive rules are shared contracts.",
+      "contracts": "Cascade order is authoritative in styles/legacy.css. Root token names, data-hero/type/fa-type/presence, RTL, reduced motion and responsive rules are shared contracts. Final scoped accessibility layer corrects confirmed rendered contrast issues; maintain surface-aware colors and axe checks.",
       "tests": [
         "tests/smoke.py",
         "tests/connections.py",

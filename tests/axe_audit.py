@@ -88,6 +88,8 @@ def main():
             "violationNodes":sum(len(r["nodes"]) for case in report for r in case["violations"]),
             "incompleteRules":sorted({r["id"] for case in report for r in case["incomplete"]}),
             "status":"scan-completed-review-findings"}),flush=True)
+        # Confirmed baseline violations are now fixed; reject recurrences in these views.
+        assert not any(case["violations"] for case in report), "Rendered accessibility violations; inspect audit/axe.json"
     finally:
         server.shutdown();server.server_close()
         (OUT/"axe.json").write_text(json.dumps({"version":VERSION,"externalFontsBlocked":True,

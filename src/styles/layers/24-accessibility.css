@@ -1,0 +1,8 @@
+/* Scoped baseline accessibility corrections (axe CI #23).
+   Keep the palette and composition unchanged; use existing surface-aware roles. */
+#home[data-hero="signal"] .hero-index{opacity:1}
+#home[data-hero="signal"] .hero-index a,#home[data-hero="signal"] .hero-index a b{color:var(--paper)}
+#approach .process-caption-v6 p{opacity:1}
+#contact .v21-register{color:var(--paper);border-color:var(--art-line)}
+#contact .v21-register b{color:var(--art-accent)}
+#contact .v21-register .v21-notch,#contact .v21-register:after{background:var(--art-accent)}

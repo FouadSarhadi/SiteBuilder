@@ -94,3 +94,15 @@ No confirmed severe functional blocker in the tested scenarios. Font rendering r
 
 ## CI #22 reference follow-up
 CI #22 passed on 2e32e35. All twelve actual-font 390/1440 reference configurations showed zero overflow; eight of eight requested web-font weights loaded, no failed requests. FA modern/compact identical page heights on hosted Linux (15,574 mobile and 14,571 desktop); FA editorial 15,367/14,492. EN editorial/grotesk/classic heights 15,900/15,806/15,717 mobile and 14,851/14,773/14,676 desktop. No distinct compact family guarantee. Scoped regression assertions passed (96 layouts with no empty translations; 864 role pairs, 30 presence states, no unnamed audited controls). Added independent axe-core smoke for real rendered page and visible studio states; review violations and incomplete checks before baseline closeout. No whole-site compliance claim. Draft product architecture prepared in PRODUCT-ARCHITECTURE.md without changing source or approving gates.
+
+## Independent accessibility findings — CI #23
+CI #23 passed execution, not conformance. Downloaded artifact 16756751629 and reviewed all violation nodes. Nine scanned views, two rule IDs, 20 violation occurrences (repeated across configurations): 6 aria-prohibited-attr occurrences and 14 color-contrast occurrences. Four dialog views had no automated violations; incomplete checks remained. The four main-page views plus panel repeated the same underlying defects.
+
+| Finding | Actual evidence | Targeted correction |
+|---|---|---|
+| Palette material swatches and panel surface swatches | aria-label on generic div, no valid role | role=img retains meaningful group label |
+| Signal scroll cue | 3.85:1 Ember light, 4.01:1 Iris/Carbon dark | existing paper role, no parent opacity |
+| Process caption description | 3.93:1 Ember and 4.08:1 Citron | remove inherited opacity; preserve muted role |
+| Contact chapter register | 2.72–3.21:1, page-muted/accent text on fixed dark ink | existing paper/art-accent roles, dark-surface border and marker |
+
+These are intentional narrow appearance corrections, not composition changes. Add explicit zero-violation assertion to the nine-view axe diagnostic; incomplete results still require manual investigation and do not imply full WCAG compliance. Preserve previous exact migration evidence (#16/#19/#21–23), immutable archives and optional historical parity command; remove pixel equality as a mandatory active gate because it would reject necessary text-color improvements. Verify current rendered evidence in CI. No Gate A/B approval inferred.
