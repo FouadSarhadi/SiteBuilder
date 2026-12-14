@@ -70,20 +70,20 @@ const WPCanvas=(()=>{
    setTimeout(tick,70)
   }tick()
  }
- function create(frame,stage,viewportBox,callbacks){
-  let doc=null,revision=0,model,language='en',viewport='fit',editing=true,selection={region:'home',key:null},nodes=new Map(),regions=new Map(),toolbar,handle,dragging=null,resize=null,inline=null,loadedURL='',lastBucket=null,lastScroll=0,viewScale=1,selectedNode=null,groups=new Map(),draggingItem=null,libraryDrag=null;
+ function create(frame,stage,viewportBox,callbacks,settings={}){
+  let doc=null,revision=0,model,language='en',viewport='fit',editing=!settings.readOnly,selection={region:'home',key:null},nodes=new Map(),regions=new Map(),toolbar,handle,dragging=null,resize=null,inline=null,loadedURL='',lastBucket=null,lastScroll=0,viewScale=1,selectedNode=null,groups=new Map(),draggingItem=null,libraryDrag=null;
   const getRegion=id=>regions.get(id);
   const componentKey=el=>el.dataset.wpComponent;
   function fit(){
-   const available=Math.max(280,viewportBox.clientWidth-(viewportBox.clientWidth<=600?16:32));
+   const available=Math.max(settings.readOnly?120:280,viewportBox.clientWidth-(viewportBox.clientWidth<=600?16:32));
    const width=viewport==='fit'?available:Number(viewport);
    const ratio=Math.min(1,available/width);
-   const h=Math.max(350,viewportBox.clientHeight-(viewportBox.clientWidth<=600?16:32));
+   const h=Math.max(settings.readOnly?260:350,viewportBox.clientHeight-(viewportBox.clientWidth<=600?16:32));
    viewScale=ratio;stage.style.width=Math.round(width*ratio)+'px';stage.style.height=h+'px';
    frame.style.width=width+'px';frame.style.height=Math.ceil(h/ratio)+'px';frame.style.transform='scale('+ratio+')';
    reposition()
   }
-  new ResizeObserver(fit).observe(viewportBox);
+  const observer=new ResizeObserver(fit);observer.observe(viewportBox);let timer=null,disposed=false;
   function register(){
    nodes=new Map();regions=new Map();groups=new Map();
    for(const region of doc.querySelectorAll('[data-region]')){
@@ -253,6 +253,7 @@ const WPCanvas=(()=>{
    handle=doc.createElement('button');handle.type='button';handle.className='wp-resize';handle.setAttribute('aria-label','Resize artwork horizontally; arrow keys adjust width');handle.hidden=true;doc.body.append(handle);
    doc.addEventListener('click',e=>{
     if(e.target.closest('.wp-editor-toolbar,.wp-resize,[contenteditable]'))return;
+    if(settings.readOnly){const link=e.target.closest('a');if(link&&!(link.getAttribute('href')||'').startsWith('#'))e.preventDefault();return}
     if(!editing){const link=e.target.closest('a');if(link&&!(link.getAttribute('href')||'').startsWith('#'))e.preventDefault();return}
     const region=e.target.closest('[data-region]');if(!region)return;e.preventDefault();e.stopImmediatePropagation();
     const item=e.target.closest('[data-wp-component]'),container=e.target.closest('[data-wp-group]');callbacks.select(region.dataset.region,item?componentKey(item):container?.dataset.wpGroup||null,false)
@@ -283,7 +284,7 @@ const WPCanvas=(()=>{
    frame.contentWindow.addEventListener('scroll',reposition,{passive:true});frame.contentWindow.addEventListener('resize',viewportChanged,{passive:true});doc.body.classList.toggle('wp-editing',editing)
   }
   function render(state,lang,force=false){
-   endLibraryDrag();
+   if(disposed)return;clearTimeout(timer);endLibraryDrag();
    model=state;language=lang;const url=urlFor(model,language);
    if(!force&&doc&&url===loadedURL){apply();callbacks.ready(false);return}
    if(doc)lastScroll=frame.contentWindow.scrollY||0;
@@ -291,9 +292,10 @@ const WPCanvas=(()=>{
    let installed=false;frame.onload=()=>{if(token!==revision||installed)return;waitReady(frame,token,t=>t===revision&&!installed,newDoc=>{
     if(installed||token!==revision)return;installed=true;doc=newDoc;register();install();lastBucket=WPModel.bucket(actualWidth());apply();frame.contentWindow.scrollTo(0,lastScroll);updateSelection();callbacks.ready(true)
    },msg=>{if(token===revision&&!installed)callbacks.error(msg)})};
-   frame.src=url;setTimeout(()=>{if(token===revision&&!installed)callbacks.error('Composition preview is taking too long. Check the local server or retry an edit.')},30000)
+   frame.src=url;timer=setTimeout(()=>{if(token===revision&&!installed)callbacks.error('Composition preview is taking too long. Check the local server or retry an edit.')},30000)
   }
-  return {render,fit,beginLibraryDrag,endLibraryDrag,setViewport(v){viewport=v;fit()},setEditing(v){editing=v;if(doc)doc.body.classList.toggle('wp-editing',v);updateSelection()},select(region,key,scroll=false){selection={region,key};updateSelection(scroll)},components(region){const describe=([key,n])=>({key,type:n.type,name:n.type==='art'?n.name:n.el.textContent.trim().slice(0,90)||n.name,text:n.el.textContent,visible:rectVisible(n.el),group:n.group||null,tag:n.el.tagName.toLowerCase(),href:n.el.getAttribute('href'),added:!!n.added});const result=[];for(const [id,g] of groups)if(g.region===region)for(const key of groupKeys(id))if(nodes.has(key))result.push(describe([key,nodes.get(key)]));for(const entry of nodes)if(entry[1].region===region&&!entry[1].group)result.push(describe(entry));return result},groups(region){return [...groups].filter(([,g])=>g.region===region).map(([id,g])=>({id,label:g.label,kind:g.kind,keys:groupKeys(id)}))},originalArt(key){const item=nodes.get(key);if(!item?.baseArt)return null;const el=document.createElement('div');el.className='wp-library-original';for(const child of item.baseArt)el.append(document.importNode(child,true));return el},currentText(key){return nodes.get(key)?.el.textContent??''},get width(){return actualWidth()},get ready(){return !!doc},get scale(){return viewScale}};
+  function dispose(){disposed=true;revision++;clearTimeout(timer);observer.disconnect();endLibraryDrag();frame.onload=null;frame.remove();doc=null;nodes.clear();regions.clear();groups.clear()}
+  return {render,fit,dispose,beginLibraryDrag,endLibraryDrag,setViewport(v){viewport=v;fit()},setEditing(v){editing=v;if(doc)doc.body.classList.toggle('wp-editing',v);updateSelection()},select(region,key,scroll=false){selection={region,key};updateSelection(scroll)},components(region){const describe=([key,n])=>({key,type:n.type,name:n.type==='art'?n.name:n.el.textContent.trim().slice(0,90)||n.name,text:n.el.textContent,visible:rectVisible(n.el),group:n.group||null,tag:n.el.tagName.toLowerCase(),href:n.el.getAttribute('href'),added:!!n.added});const result=[];for(const [id,g] of groups)if(g.region===region)for(const key of groupKeys(id))if(nodes.has(key))result.push(describe([key,nodes.get(key)]));for(const entry of nodes)if(entry[1].region===region&&!entry[1].group)result.push(describe(entry));return result},groups(region){return [...groups].filter(([,g])=>g.region===region).map(([id,g])=>({id,label:g.label,kind:g.kind,keys:groupKeys(id)}))},originalArt(key){const item=nodes.get(key);if(!item?.baseArt)return null;const el=document.createElement('div');el.className='wp-library-original';for(const child of item.baseArt)el.append(document.importNode(child,true));return el},currentText(key){return nodes.get(key)?.el.textContent??''},get width(){return actualWidth()},get ready(){return !!doc},get scale(){return viewScale}};
  }
  function libraryPreview(container,state,lang,region,width){
   const frame=document.createElement('iframe');frame.title='Preview of '+region;frame.loading='lazy';frame.setAttribute('tabindex','-1');frame.style.width=width+'px';frame.style.height='500px';frame.style.transformOrigin='top left';container.append(frame);

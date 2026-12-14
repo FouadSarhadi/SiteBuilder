@@ -660,6 +660,108 @@ def main():
             assert page.evaluate("localStorage.getItem('web-palette-editor-v1')")==legacy
             assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
             print("PASS: named projects, legacy migration, independent duplication, concepts, reversible restore, deletion and reload",flush=True)
+            # Independent comparison candidates, bounded live frames and actual
+            # renderer fidelity. Opening/closing the session never edits the draft.
+            compare_before=snapshot()
+            page.locator("#compare-button").click()
+            expect(page.locator("#compare-dialog")).to_be_visible()
+            expect(page.locator("#compare-count")).to_have_text("2 / 10 candidates")
+            expect(page.locator("#compare-cards iframe")).to_have_count(0)
+            expect(page.locator("[data-compare-frame]")).to_have_count(0)
+            page.get_by_role("button",name="Help: comparison",exact=True).click()
+            expect(page.locator("#help-content")).to_contain_text("detached")
+            page.locator("#help-done").click()
+            first=page.locator('[data-candidate="candidate-1"]')
+            second=page.locator('[data-candidate="candidate-2"]')
+            expect(second).to_have_attribute("data-selected","true")
+            page.locator('[data-compare-field="theme"]').select_option("light")
+            page.locator('[data-compare-field="mode"]').select_option("mono")
+            page.locator('[data-compare-field="tone"]').select_option("bold")
+            page.locator('[data-compare-field="palette"]').select_option("product-iris")
+            expect(second.locator(".compare-specimen")).to_have_attribute("data-theme","light")
+            expect(first.locator(".compare-specimen")).to_have_attribute("data-theme",compare_before["design"]["theme"])
+            first.get_by_role("button",name="Edit",exact=True).click()
+            expect(page.locator('[data-compare-field="mode"]')).to_have_value(compare_before["design"]["mode"])
+            second.get_by_role("button",name="Edit",exact=True).click()
+            expect(page.locator('[data-compare-field="mode"]')).to_have_value("mono")
+            page.locator('[data-compare-region="home"]').select_option("split")
+            page.locator("#compare-name").fill("Light accent concept")
+            page.locator("#compare-name").press("Tab")
+            expect(second.locator(".compare-card-name")).to_have_text("Light accent concept")
+            assert snapshot()==compare_before
+            page.locator("#compare-add-concept").click()
+            expect(page.locator("#compare-count")).to_have_text("3 / 10 candidates")
+            expect(page.locator('[data-candidate="candidate-3"] .compare-card-name')).to_have_text("Approved concept")
+            second.get_by_role("button",name="Duplicate",exact=True).click()
+            expect(page.locator("#compare-count")).to_have_text("4 / 10 candidates")
+            page.locator('[data-candidate="candidate-4"]').get_by_role("button",name="Remove",exact=True).click()
+            expect(page.locator("#compare-count")).to_have_text("3 / 10 candidates")
+            # Resource/latency smoke at 2, 5 and 10; these are CI observations,
+            # not a general device performance guarantee.
+            page.locator('[data-candidate="candidate-3"]').get_by_role("button",name="Remove",exact=True).click()
+            timings={}
+            for count in (2,5,10):
+                ms=page.evaluate("""count=>{const t=performance.now();while(document.querySelectorAll('#compare-cards .compare-card').length<count)document.getElementById('compare-add').click();return performance.now()-t}""",count)
+                timings[count]=round(ms,2)
+                expect(page.locator("#compare-cards .compare-card")).to_have_count(count)
+                expect(page.locator("#compare-cards iframe")).to_have_count(0)
+                expect(page.locator("[data-compare-frame]")).to_have_count(0)
+                assert ms<5000,(count,ms)
+            print("COMPARE overview synchronous construction ms:",timings,flush=True)
+            expect(page.locator("#compare-add")).to_be_disabled()
+            expect(page.locator("#compare-add-concept")).to_be_disabled()
+            page.locator("#compare-live").check()
+            expect(page.locator("[data-compare-frame]")).to_have_count(2)
+            live0=page.frame_locator('[data-compare-frame="0"]')
+            live1=page.frame_locator('[data-compare-frame="1"]')
+            expect(page.locator(".compare-live-card[data-ready='true']")).to_have_count(2,timeout=30000)
+            expect(live0.locator("body")).to_have_attribute("data-sp-theme",compare_before["design"]["theme"])
+            expect(live1.locator("body")).to_have_attribute("data-sp-theme","light")
+            assert live1.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.state.mode")=="mono"
+            assert live1.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.state.tone")=="bold"
+            expect(live1.locator('[data-region="home"]')).to_have_attribute("data-variant","split")
+            expect(live1.locator('[data-wp-component="home:heroTitle"]')).to_have_text(compare_before["text"]["en"]["home:heroTitle"])
+            expect(live1.locator('[data-wp-component="home:art"] img')).to_have_count(1)
+            expect(live1.locator(".wp-editor-toolbar")).not_to_be_visible()
+            page.locator("#compare-width").select_option("390")
+            assert live0.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
+            assert live1.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
+            page.locator("#compare-swap").click()
+            expect(page.locator(".compare-live-card[data-ready='true']")).to_have_count(2,timeout=30000)
+            expect(live0.locator("body")).to_have_attribute("data-sp-theme","light")
+            expect(live1.locator("body")).to_have_attribute("data-sp-theme",compare_before["design"]["theme"])
+            page.locator("#compare-language").select_option("fa")
+            expect(page.locator(".compare-live-card[data-ready='true']")).to_have_count(2,timeout=30000)
+            expect(live0.locator("html")).to_have_attribute("dir","rtl")
+            expect(live1.locator("html")).to_have_attribute("dir","rtl")
+            page.screenshot(path=str(OUT/"comparison-live.png"))
+            page.locator("#compare-live").uncheck()
+            expect(page.locator("[data-compare-frame]")).to_have_count(0)
+            second.get_by_role("button",name="Edit",exact=True).click()
+            page.locator("#compare-save-concept").click()
+            expect(page.locator("#compare-message")).to_contain_text("Saved candidate")
+            assert snapshot()==compare_before
+            assert len(page.evaluate("webPaletteEditor.concepts()"))==2
+            page.screenshot(path=str(OUT/"comparison-overview.png"))
+            page.locator("#compare-cancel").click()
+            assert snapshot()==compare_before
+            expect(page.locator("[data-compare-frame]")).to_have_count(0)
+            # Restore the saved independent candidate through a fresh session.
+            page.locator("#compare-button").click()
+            expect(page.locator("#compare-count")).to_have_text("2 / 10 candidates")
+            page.locator("#compare-concept-source").select_option(label="Light accent concept")
+            page.locator("#compare-add-concept").click()
+            page.locator("#compare-apply").click()
+            wait_ready()
+            assert snapshot()["design"]["theme"]=="light"
+            assert snapshot()["design"]["mode"]=="mono"
+            assert snapshot()["design"]["tone"]=="bold"
+            assert snapshot()["variants"]["home"]=="split"
+            assert snapshot()["photo"]==compare_before["photo"]
+            undo();wait_ready()
+            assert snapshot()==compare_before
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            print("PASS: independent comparison, 2/5/10 bounded overview, two real previews, save/cancel/apply/undo",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

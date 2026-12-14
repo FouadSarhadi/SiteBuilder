@@ -81,9 +81,9 @@ const WPProjects=(()=>{
   function switchTo(id){if(id===ws.active)return true;return update(next=>{if(!next.projects.some(p=>p.id===id))return false;next.active=id})}
   function rename(id,label){if(!name(label))return false;return update(next=>{const p=next.projects.find(x=>x.id===id);if(!p)return false;p.name=name(label);p.updated=stamp()})}
   function remove(id){return update(next=>{if(next.projects.length===1||!next.projects.some(p=>p.id===id))return false;next.projects=next.projects.filter(p=>p.id!==id);if(next.active===id)next.active=next.projects[0].id})}
-  function saveConcept(label){
+  function saveConcept(label,draft=null){
    if(!name(label)||active().concepts.length>=MAX_CONCEPTS)return false;
-   return update(next=>{const p=next.projects.find(x=>x.id===next.active);p.concepts.push({id:uid(),name:name(label),updated:stamp(),draft:clone(p.draft)})})
+   return update(next=>{const p=next.projects.find(x=>x.id===next.active);p.concepts.push({id:uid(),name:name(label),updated:stamp(),draft:clone(draft||p.draft)})})
   }
   function deleteConcept(id){return update(next=>{const p=next.projects.find(x=>x.id===next.active);if(!p.concepts.some(c=>c.id===id))return false;p.concepts=p.concepts.filter(c=>c.id!==id)})}
   function concept(id){const c=active().concepts.find(x=>x.id===id);return c?clone(c.draft):null}
