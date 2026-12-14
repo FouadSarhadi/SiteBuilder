@@ -48,7 +48,7 @@
       "depends": [
         "state"
       ],
-      "contracts": "tokens(p,t,m) uses v14Tone; return semantic CSS properties and 18 contrast pairs. Independent previews must not mutate active state.",
+      "contracts": "tokens(p,t,m,presence=v14Tone) allows explicit independent presence; legacy three-argument defaults unchanged; return semantic CSS properties and 18 contrast pairs. Independent previews must not mutate active state.",
       "tests": [
         "tests/active.py",
         "tests/connections.py",
@@ -143,7 +143,7 @@
         "comparison",
         "typography"
       ],
-      "contracts": "Custom CRUD/favorite/import/export/share use same palette state, no duplicate library model; retain panel/dialog IDs and invalid import handling. Legacy toolbox grip uses bounded session-local pointer/keyboard positioning; palette sharing is in toolbox and collection import/export in library header.",
+      "contracts": "Custom CRUD/favorite/import/export/share use same palette state, no duplicate library model; retain panel/dialog IDs and invalid import handling. Legacy toolbox grip uses bounded session-local pointer/keyboard positioning; palette sharing is in toolbox and collection import/export in library header. Custom baseline snapshot is additive in existing storage; Default changes only draft, import preserves optional baseline and displays persistent all-or-none JSON feedback.",
       "tests": [
         "tests/studio.py",
         "tests/connections.py",
@@ -249,7 +249,7 @@
         "hero",
         "locale"
       ],
-      "contracts": "Compare has independent theme/mode/IDs until Apply. Palette changes and hero map reload repaint compare, identity wrapper updates wordmarks.",
+      "contracts": "Compare has independent theme/mode/IDs until Apply. Palette changes and hero map reload repaint compare, identity wrapper updates wordmarks. Legacy two candidates have independent theme, mode, presence and palette; swap moves complete candidate settings; larger comparison remains in /editor/.",
       "tests": [
         "tests/studio.py",
         "tests/connections.py",

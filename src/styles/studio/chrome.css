@@ -4,3 +4,5 @@
 /* Drag only from the title area; scrollable controls retain native touch behavior. */
 .panel-grip{flex:1;min-width:0;cursor:grab;touch-action:none;user-select:none;padding:4px 0}.panel-grip:active{cursor:grabbing}.panel-grip:focus-visible{outline:2px solid #6b50f0;outline-offset:3px;border-radius:4px}.panel{max-height:calc(100dvh - 16px)}.library-actions{flex-wrap:wrap;justify-content:flex-end}.dhead .library-actions{max-width:100%}.toast{inset:auto auto 24px 24px;margin:0;border:0;max-width:calc(100vw - 48px);width:max-content;pointer-events:none}
 @media(max-width:650px){.library-actions{justify-content:flex-start}.dhead:has(.library-actions){flex-wrap:wrap;gap:8px}.toast{inset:auto auto 12px 12px;max-width:calc(100vw - 24px)}}
+
+.library-feedback{font-size:12px;padding:9px 12px;border:1px solid #d5ded8;border-radius:6px;color:#24513a;background:#f3f8f4}.library-feedback.invalid{color:#9e291c;border-color:#e5bcb4;background:#fff5f2}.edit-actions{flex-wrap:wrap}

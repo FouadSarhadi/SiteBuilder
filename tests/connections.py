@@ -85,7 +85,7 @@ try:
         expect(el('.v13-mini').first).to_have_attribute('data-hero','diffraction')
         expect(el('.v13-mini-head strong').first).to_have_attribute('aria-label','LinkStudio')
         el('#v13Select1').select_option('product-ember')
-        el('#v13CLight').click()
+        el('#v13Theme1').select_option('light')
         assert page.evaluate('()=>[active.id,theme,mode]')==['product-iris','dark','mono']
         assert page.evaluate("""()=>document.querySelectorAll('.v13-mini')[1].style.getPropertyValue('--bg')
             ===tokens(palettes.find(p=>p.id==='product-ember'),'light','mono')['--bg']""")

@@ -71,8 +71,22 @@ try:
         custom_id = page.evaluate('active.id'); assert custom_id.startswith('custom-')
         assert page.evaluate('active.name') == 'CI Sample Palette'
         el('#favorite').click(); assert page.evaluate('(id)=>favorites.has(id)',custom_id)
-        el('#edit').click(); el('#editName').fill('CI Edited Palette'); el('#editorForm button[type=submit]').click()
+        el('#edit').click(); el('#editName').fill('CI Edited Palette'); el('#hex2').fill('#AABBCC'); el('#editorForm button[type=submit]').click()
         assert page.evaluate('active.name') == 'CI Edited Palette' and page.evaluate('active.id') == custom_id
+        saved_palette=page.evaluate('JSON.stringify(active)')
+        el('#edit').click()
+        el('#defaultPalette').click()
+        expect(el('#editName')).to_have_value('CI Sample Palette')
+        assert el('#hex2').input_value()==page.evaluate('active.baseline.colors[2]')
+        el('#editor [data-close=editor]').last.click()
+        expect(el('#editor')).not_to_be_visible()
+        assert page.evaluate('JSON.stringify(active)')==saved_palette
+        el('#edit').click()
+        el('#defaultPalette').click()
+        el('#editorForm button[type=submit]').click()
+        assert page.evaluate('active.name')=='CI Sample Palette'
+        assert page.evaluate('active.colors.join()===active.baseline.colors.join()')
+        el('#edit').click(); el('#editName').fill('CI Edited Palette'); el('#editorForm button[type=submit]').click()
         el('#all').click(); el('#collection').select_option('Custom'); expect(el('#paletteGrid .tile')).to_have_count(1)
         with page.expect_download() as info: el('#export').click()
         export = json.loads(Path(info.value.path()).read_text()); assert any(p['name']=='CI Edited Palette' for p in export['palettes'])
@@ -81,6 +95,11 @@ try:
         expect(el('#paletteGrid .tile')).to_have_count(2)
         el('#importFile').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'not json'})
         page.wait_for_function("()=>document.getElementById('toast').textContent.includes('Import failed')")
+        expect(el('#importFeedback')).to_contain_text('Wrong JSON format')
+        assert page.evaluate('customs.length')==2
+        el('#importFile').set_input_files({'name':'mixed.json','mimeType':'application/json','buffer':json.dumps([{'name':'Must not import','family':'Neutral','colors':['#111111','#222222','#333333','#444444','#555555']},{'name':'Invalid','colors':[]}]).encode()})
+        expect(el('#importFeedback')).to_contain_text('Wrong JSON format')
+        assert page.evaluate('customs.length')==2
         expect(el('#toast')).to_be_visible()
         assert el('#toast').evaluate("e=>e.parentElement.id==='library'&&e.matches(':popover-open')")
         assert page.evaluate('customs.length') == 2
@@ -90,8 +109,29 @@ try:
         el('#v13CompareBtn').click(); expect(el('#v13Compare')).to_be_visible()
         el('#v13Select0').select_option('product-ember'); el('#v13Select1').select_option('product-iris')
         el('#v13Swap').click(); expect(el('#v13Select0')).to_have_value('product-iris'); expect(el('#v13Select1')).to_have_value('product-ember')
-        el('#v13CDark').click(); el('#v13CMono').click(); assert page.evaluate('active.id')==custom_id
+        initial=page.evaluate('()=>[active.id,theme,mode,v14Tone]')
+        el('#v13Theme0').select_option('dark'); el('#v13Mode0').select_option('mono'); el('#v13Tone0').select_option('quiet')
+        el('#v13Theme1').select_option('light'); el('#v13Mode1').select_option('full'); el('#v13Tone1').select_option('bold')
+        el('#v13Select0').select_option('product-iris'); el('#v13Select1').select_option('product-iris')
+        expect(el('.v13-mini').first).to_have_attribute('data-theme','dark')
+        expect(el('.v13-mini').last).to_have_attribute('data-theme','light')
+        assert page.evaluate('()=>[active.id,theme,mode,v14Tone]')==initial
+        el('#v13Swap').click()
+        expect(el('#v13Theme0')).to_have_value('light')
+        expect(el('#v13Mode0')).to_have_value('full')
+        expect(el('#v13Tone0')).to_have_value('bold')
+        expect(el('#v13Theme1')).to_have_value('dark')
+        expect(el('#v13Tone1')).to_have_value('quiet')
+        assert page.evaluate('()=>[active.id,theme,mode,v14Tone]')==initial
         page.keyboard.press('Escape'); expect(el('#v13Compare')).not_to_be_visible()
+        assert page.evaluate('()=>[active.id,theme,mode,v14Tone]')==initial
+        el('#v13CompareBtn').click()
+        el('#v13Select1').select_option('product-iris')
+        el('#v13Theme1').select_option('dark');el('#v13Mode1').select_option('mono');el('#v13Tone1').select_option('quiet')
+        el('.v13-compare-apply').last.click()
+        expect(el('#v13Compare')).not_to_be_visible()
+        assert page.evaluate('()=>[active.id,theme,mode,v14Tone]')==['product-iris','dark','mono','quiet']
+        page.evaluate("id=>{setTheme('light');setMode('full');v14SetTone('balanced');select(palettes.find(p=>p.id===id))}",custom_id)
         el('#v14IdentityBtn').click(); el('#v14First').fill('Test'); el('#v14Second').fill('Studio'); el('#v14IdApply').click()
         expect(el('#v14Identity')).not_to_be_visible(); assert page.evaluate('v14Identity.first')=='Test'
         el('#v14BoardBtn').click(); expect(el('#v14Board')).to_be_visible(); el('#v14BoardDark').click()
