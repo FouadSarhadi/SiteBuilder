@@ -43,8 +43,11 @@ After running `start.bat`, open http://127.0.0.1:8000/workspace/ (or use `start.
 
 Verification: `python scripts/verify.py quick` (no browser packages); `python scripts/verify.py browser` (install dev dependencies first); `python scripts/verify.py full` (includes preservation and reference captures). Each independent test remains runnable; CI uses the same suites. Migration parity is `python scripts/verify.py migration`.
 
-Baseline quality audit: `python scripts/verify.py audit` (deterministic browser matrix and interactions), `python scripts/verify.py fonts` (network-dependent font diagnostics). See docs/P0-AUDIT.md. L2 remains pending by operator-requested deferral.
+Baseline quality audit: `python scripts/verify.py audit` (deterministic browser matrix and interactions), `python scripts/verify.py fonts` (network-dependent font diagnostics). See docs/P0-AUDIT.md. L2/L3 review now requested by operator; verdicts pending.
 
-Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/VISUAL-STYLE-RESEARCH.md) and [research catalog](foundations/style-research.json) define independent shapes, surfaces, visual directions and design-system-inspired profiles. S2 and initial S3 review specimens now live at /foundations/styles/; existing /foundations/ lab remains available. Advanced S4 styles and S5 integrated composition review remain upcoming.
+Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/VISUAL-STYLE-RESEARCH.md) and [research catalog](foundations/style-research.json) define independent shapes, surfaces, visual directions and design-system-inspired profiles. S2 and initial S3 review specimens now live at /foundations/styles/; existing /foundations/ lab remains available. S4 and S5 review prototypes are implemented and CI verified; visual and local review remain pending.
 
 S5 styled composition review: [local centered/luxury pilot](http://127.0.0.1:8000/wireframes/compose/?preset=centered&style=luxury). The existing composer has an opt-in style mode and a neutral return; all route/query references in docs/ROUTES.md. Provisional review, not a replacement for the real site.
+
+## Current local review
+[Consolidated local checkpoint](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source, verified runnable commit 10ee8b4, CI #36 green. Pull, run start.bat, use the checklist to report PASS/FIX/DEFER. No production integration or local/design approval inferred.
