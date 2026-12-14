@@ -22,7 +22,7 @@
  const defaults={style:'minimal',palette:'product-ember',theme:'light',mode:'full',tone:'balanced',enType:'editorial',faType:'modern',transparency:'auto'};
  for(const k of recipeFields)defaults[k]=recipe('minimal')[k];
  const initial=WPModel.create(catalog,defaults);
- let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer;
+ let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null;
  const state=()=>history.state;
  const region=id=>catalog.sections.find(s=>s.id===id);
  const variant=id=>region(id).variants.find(v=>v.id===state().variants[id]);
@@ -31,11 +31,11 @@
   const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3200);
  }
  function save(){const ok=WPModel.persist(state());$('save-status').textContent=ok?'Saved on this device':'Not saved — storage unavailable';return ok}
- function sync(reload=false){if(selectedKey&&/:item[a-f0-9]{32}$/.test(selectedKey)&&!state().instances[selectedKey])selectedKey=null;renderTree();renderDesign();renderHistory();canvas.select(selectedRegion,selectedKey);canvas.render(state(),lang,reload);renderInspector()}
+ function sync(reload=false){if(selectedKey&&/:item[a-f0-9]{32}$/.test(selectedKey)&&!state().instances[selectedKey])selectedKey=null;renderTree();renderDesign();renderHistory();canvas.select(selectedRegion,selectedKey);canvas.render(state(),lang,reload);renderInspector();assetLibrary?.render()}
  const history=WPModel.history(WPModel.load(initial,catalog,options),(label,reload)=>{save();sync(reload);notice(label)});
  function change(label,mutator,reload=false){return history.change(label,mutator,reload)}
  function renderHistory(){$('undo').disabled=!history.canUndo;$('redo').disabled=!history.canRedo}
- function selectRegion(id,key=null,scroll=true){if(!region(id))return;selectedRegion=id;selectedKey=key;canvas.select(id,key,scroll);renderTree();renderInspector()}
+ function selectRegion(id,key=null,scroll=true){if(!region(id))return;selectedRegion=id;selectedKey=key;canvas.select(id,key,scroll);renderTree();renderInspector();assetLibrary?.render()}
  function changeVariant(id,value){if(!region(id).variants.some(v=>v.id===value))return;change('Changed '+region(id).en+' layout',s=>{s.variants[id]=value},true)}
  function cycle(delta){
   if(WPModel.isMedia(selectedKey)){const key=selectedKey,ids=WPModel.artIds.filter(id=>id!=='photo'||WPModel.photoFor(state(),key));const current=state().components[key]?.asset||'original';const next=ids[(ids.indexOf(current)+delta+ids.length)%ids.length];change('Replaced '+WPModel.media[key].label,s=>{WPModel.component(s,key).asset=next;delete s.components[key].removed})}
@@ -45,14 +45,38 @@
   else if(state().order.includes(selectedRegion)){const id=selectedRegion;change('Removed '+region(id).en,s=>{if(!s.removed.includes(id))s.removed.push(id)});const next=state().order.find(x=>!state().removed.includes(x))||'header';selectRegion(next,null,false)}}
  function move(from,to,after=false){change('Moved '+region(from).en,s=>WPModel.move(s,from,to,after))}
  function moveItem(group,from,to,after=false){const keys=canvas.groups(selectedRegion).find(g=>g.id===group)?.keys||[];change('Moved component',s=>WPModel.moveItem(s,group,keys,from,to,after))}
- function insertComponent(group,kind,after=null,duplicate=null){
-  const g=canvas.groups(selectedRegion).find(g=>g.id===group);if(!g)return;
+ function insertComponent(group,kind,after=null,duplicate=null,before=false){
+  const targetRegion=group.split(':')[0];const g=canvas.groups(targetRegion).find(g=>g.id===group);if(!g||state().removed.includes(targetRegion)||!WPModel.insertKinds[g.kind].includes(kind))return;
   if(Object.keys(state().instances).length>=40){notice('This prototype supports up to 40 added components.');return}
   let key;const texts={};let source=null,href=null;
   if(duplicate){const def=state().instances[duplicate.key];source=def?.source||(!duplicate.added?duplicate.key:null);href=duplicate.href;
    for(const l of ['en','fa'])if(typeof state().text[l][duplicate.key]==='string')texts[l]=state().text[l][duplicate.key];texts[lang]=canvas.currentText(duplicate.key)}
-  change(duplicate?'Duplicated component':'Added component',s=>{key=WPModel.insert(s,group,kind,g.keys,after,source,href,texts)});
-  if(key)selectRegion(selectedRegion,key,true)
+  change(duplicate?'Duplicated component':'Added component',s=>{key=WPModel.insert(s,group,kind,g.keys,after,source,href,texts,before)});
+  if(key)selectRegion(targetRegion,key,true)
+ }
+ function libraryTargets(type,id){
+  const targets=[];
+  if(!canvas.ready)return targets;
+  for(const section of catalog.sections){
+   if(state().removed.includes(section.id))continue;
+   if(type==='component'){
+    for(const g of canvas.groups(section.id))if(WPModel.insertKinds[g.kind].includes(id)){
+     const selected=canvas.components(section.id).find(c=>c.key===selectedKey);
+     targets.push({id:g.id,label:section.en+' / '+g.label,preferred:section.id===selectedRegion&&(!selected?.group||selected.group===g.id)})
+    }
+   }else if(type==='artwork'){
+    for(const item of canvas.components(section.id))if(item.type==='art'&&item.visible&&!state().components[item.key]?.removed)targets.push({id:item.key,label:section.en+' / '+item.name,preferred:item.key===selectedKey||section.id===selectedRegion&&!selectedKey})
+   }
+  }
+  return targets
+ }
+ function applyLibraryItem(descriptor,target,anchor=null,before=false){
+  if(!editing||!libraryTargets(descriptor.type,descriptor.id).some(t=>t.id===target))return;
+  if(descriptor.type==='component')insertComponent(target,descriptor.id,anchor,null,before);
+  else if(descriptor.type==='artwork'&&WPModel.artIds.includes(descriptor.id)&&!['photo','original'].includes(descriptor.id)){
+   change('Replaced '+WPModel.media[target].label,s=>WPModel.component(s,target).asset=descriptor.id);
+   selectRegion(target.split(':')[0],target,true)
+  }
  }
  function duplicate(){const item=canvas.components(selectedRegion).find(c=>c.key===selectedKey);if(!item?.group)return;const kind=item.tag==='a'?'a':item.tag==='p'?'p':'h2';insertComponent(item.group,kind,item.key,item)}
  function resize(width,key=selectedKey,scope=WPModel.widthScope(state(),key,canvas.width)){if(!WPModel.canSize(state(),key))return;change('Resized '+WPModel.media[key].label+' · '+scope,s=>WPModel.setWidth(s,key,width,scope))}
@@ -62,9 +86,9 @@
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();history.redo()}
  }
  const canvas=WPCanvas.create($('preview'),$('stage'),$('canvas'),{
-  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,text:editText,key:handleKey,viewportChanged:()=>{if(WPModel.isMedia(selectedKey))renderInspector()},
+  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,text:editText,key:handleKey,viewportChanged:()=>{if(WPModel.isMedia(selectedKey))renderInspector()},libraryDrop:applyLibraryItem,
   loading:()=>{document.documentElement.dataset.editorReady='loading';$('loading').hidden=false;$('loading').textContent='Rendering composition…';$('preview').style.visibility='hidden'},
-  ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderTree();renderInspector();document.documentElement.dataset.editorReady='true'},
+  ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderTree();renderInspector();assetLibrary?.render();document.documentElement.dataset.editorReady='true'},
   error:message=>{$('loading').hidden=false;$('loading').textContent=message;document.documentElement.dataset.editorReady='error'}
  });
  function renderTree(){
@@ -158,29 +182,38 @@
   const components=canvas.components(info.id);
   if(components.length){const g=group('Editable components'),list=node('div','component-list');for(const item of components){const label=item.name||item.key;const b=button((state().components[item.key]?.removed?'[Removed] ':item.visible?'':'[Not visible] ')+label,()=>selectRegion(info.id,item.key));b.dataset.component=item.key;b.setAttribute('aria-pressed',String(selectedKey===item.key));list.append(b)}g.append(list);target.append(g)}
  }
- function openLibrary(){
-  if(!editing)return;
+ function openLibrary(candidate=null){
+  if(!editing)return;libraryTrigger=document.activeElement;
   const isArt=WPModel.isMedia(selectedKey)&&canvas.components(selectedRegion).some(item=>item.key===selectedKey&&item.type==='art');
   if(selectedKey&&!isArt)return;
-  libraryState={region:selectedRegion,key:selectedKey,choice:isArt?(state().components[selectedKey]?.asset||'original'):state().variants[selectedRegion]};
-  $('library-title').textContent=isArt?'Replace artwork':'Replace '+region(selectedRegion).en.toLowerCase();
-  $('library-description').textContent=isArt?'Choose compatible artwork. Your text and layout stay unchanged.':'Actual responsive region previews using your current design system. Choose, then apply.';
-  const list=$('library-list');list.replaceChildren();
+  const current=isArt?(state().components[selectedKey]?.asset||'original'):state().variants[selectedRegion];
   const items=isArt?WPModel.artIds.filter(id=>id!=='photo'||WPModel.photoFor(state(),selectedKey)).map(id=>({id,en:WPCanvas.artNames[id]})):region(selectedRegion).variants;
+  libraryState={region:selectedRegion,key:selectedKey,choice:items.some(v=>v.id===candidate)?candidate:current,isArt,items};
+  $('library-title').textContent=isArt?'Replace artwork':'Replace '+region(selectedRegion).en.toLowerCase();
+  $('library-description').textContent=isArt?'Choose compatible artwork. Your text and layout stay unchanged.':'Actual layout previews at their native proportions, with your current global style. Component edits are retained on the main canvas after applying.';
+  $('alternative-search').value='';$('alternative-width').value=['320','390','768'].includes(viewport)?viewport:'1440';$('alternative-width-label').hidden=isArt;
+  $('library-dialog').showModal();renderAlternatives()
+ }
+ function renderAlternatives(){
+  if(!libraryState)return;
+  const {region:id,key,isArt,items}=libraryState,list=$('library-list');for(const dispose of alternativeDisposers)dispose();alternativeDisposers=[];list.replaceChildren();
+  list.classList.toggle('art-grid',isArt);
   for(const item of items){
    const card=node('article','library-option');card.dataset.choice=item.id;
    const head=node('div','option-head');head.append(node('h3','',item.en));const b=button('Select',()=>{libraryState.choice=item.id;markLibrary()});b.dataset.choose=item.id;head.append(b);card.append(head);
    if(item.desc)card.append(node('p','hint',item.desc));
    const preview=node('div','library-preview'+(isArt?' art-preview':''));card.append(preview);list.append(card);
-   if(isArt)preview.append((item.id==='original'&&canvas.originalArt(selectedKey))||WPCanvas.artNode(document,item.id,WPModel.photoFor(state(),selectedKey)));
-   else {const draft=WPModel.clone(state());draft.variants[selectedRegion]=item.id;WPCanvas.libraryPreview(preview,draft,lang,selectedRegion,viewport==='390'||viewport==='320'?+viewport:viewport==='768'?768:1440)}
+   if(isArt)preview.append((item.id==='original'&&canvas.originalArt(key))||WPCanvas.artNode(document,item.id,WPModel.photoFor(state(),key)));
+   else {const draft=WPModel.clone(state());draft.variants[id]=item.id;alternativeDisposers.push(WPCanvas.libraryPreview(preview,draft,lang,id,Number($('alternative-width').value)))}
   }
-  $('library-dialog').showModal();markLibrary()
+  const empty=node('p','empty-library','No matching alternatives.');empty.id='alternatives-empty';empty.hidden=true;list.append(empty);filterAlternatives();markLibrary()
  }
- function markLibrary(){for(const card of $('library-list').children){const on=card.dataset.choice===libraryState?.choice;card.classList.toggle('selected',on);const b=card.querySelector('button');b.textContent=on?'Selected':'Select';b.setAttribute('aria-pressed',String(on))}}
+ function filterAlternatives(){if(!libraryState)return;const q=$('alternative-search').value,matched=new Set(libraryState.items.filter(item=>WPLibrary.matches(q,item.en,item.id,item.desc)).map(item=>item.id));for(const card of $('library-list').querySelectorAll('.library-option'))card.hidden=!matched.has(card.dataset.choice);$('alternatives-empty').hidden=matched.size>0;$('alternative-count').textContent=matched.size+' of '+libraryState.items.length+' alternatives'}
+ function markLibrary(){for(const card of $('library-list').querySelectorAll('.library-option')){const on=card.dataset.choice===libraryState?.choice;card.classList.toggle('selected',on);const b=card.querySelector('button');b.textContent=on?'Selected':'Select';b.setAttribute('aria-pressed',String(on))}}
+ $('alternative-search').addEventListener('input',filterAlternatives);$('alternative-width').onchange=renderAlternatives;
  $('library-close').onclick=$('library-cancel').onclick=()=>$('library-dialog').close();
  $('library-apply').onclick=()=>{if(!libraryState)return;const {region:id,key,choice}=libraryState;$('library-dialog').close();if(WPModel.isMedia(key))change('Replaced '+WPModel.media[key].label,s=>{const c=WPModel.component(s,key);c.asset=choice;delete c.removed});else changeVariant(id,choice)};
- $('library-dialog').addEventListener('close',()=>{libraryState=null;$('library-list').replaceChildren();const el=$('browse-alternatives')||$('replace-art');if(el)el.focus()});
+ $('library-dialog').addEventListener('close',()=>{libraryState=null;for(const dispose of alternativeDisposers)dispose();alternativeDisposers=[];$('library-list').replaceChildren();const el=libraryTrigger?.isConnected&&libraryTrigger.getClientRects().length?libraryTrigger:assetLibrary?.view==='library'?$('library-tab'):$('browse-alternatives')||$('replace-art');libraryTrigger=null;if(el)el.focus()});
  $('undo').onclick=()=>history.undo();$('redo').onclick=()=>history.redo();document.addEventListener('keydown',handleKey);
  $('preset').replaceChildren(...catalog.presets.map(p=>new Option(p.en,p.id)),new Option('Custom composition','custom'));
  $('preset').onchange=()=>{const p=catalog.presets.find(x=>x.id===$('preset').value);if(p)change('Applied composition preset',s=>s.variants={...p.choices},true)};
@@ -189,6 +222,7 @@
  $('language').onchange=()=>{lang=$('language').value;canvas.render(state(),lang,true);renderInspector()};
  $('edit-mode').onclick=()=>{editing=!editing;document.body.classList.toggle('presenting',!editing);$('edit-mode').textContent=editing?'Done editing':'Edit website';$('edit-mode').setAttribute('aria-pressed',String(editing));canvas.setEditing(editing);canvas.fit()};
  $('reset-project').onclick=()=>{if(!confirm('Reset this local prototype? Undo can restore the previous design.'))return;change('Reset local prototype',s=>{Object.assign(s,WPModel.clone(initial))},true)};
+ assetLibrary=WPLibrary.init({catalog,targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
  buildDesign();renderTree();renderDesign();renderHistory();save();canvas.render(state(),lang,true);canvas.setViewport(viewport);
  window.webPaletteEditor={snapshot:()=>WPModel.clone(state())};
 })().catch(err=>{document.getElementById('loading').textContent='Editor unavailable: '+err.message;document.documentElement.dataset.editorReady='error'});

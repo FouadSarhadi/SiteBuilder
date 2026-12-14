@@ -21,7 +21,7 @@ const WPCanvas=(()=>{
  .wp-editor-toolbar span{padding:0 4px;max-width:94px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .wp-resize{position:fixed!important;z-index:2147483647!important;width:18px!important;height:18px!important;padding:0!important;border:2px solid #197b65!important;border-radius:2px!important;background:white!important;touch-action:none;cursor:ew-resize}
  .wp-editing [contenteditable]{outline:2px solid #197b65!important;cursor:text}
- .wp-drop{box-shadow:inset 0 4px #197b65!important}
+ .wp-drop{box-shadow:inset 0 4px #197b65!important}\n .wp-library-target{outline:2px dashed #197b65!important;outline-offset:-2px!important}\n .wp-library-over{outline:3px solid #197b65!important;outline-offset:-2px!important;background-color:#197b6515!important}
  .wp-art-specimen{max-width:100%;overflow:hidden;min-height:0!important;flex:1;align-content:center}\n .wp-art-image{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;min-width:0}
  .wp-art-specimen{display:grid;place-items:center;width:100%;min-height:80px;color:inherit}
  .wp-art-specimen svg{width:100%;height:auto;max-height:100%;min-width:0}
@@ -51,7 +51,7 @@ const WPCanvas=(()=>{
   }tick()
  }
  function create(frame,stage,viewportBox,callbacks){
-  let doc=null,revision=0,model,language='en',viewport='fit',editing=true,selection={region:'home',key:null},nodes=new Map(),regions=new Map(),toolbar,handle,dragging=null,resize=null,inline=null,loadedURL='',lastBucket=null,lastScroll=0,viewScale=1,selectedNode=null,groups=new Map(),draggingItem=null;
+  let doc=null,revision=0,model,language='en',viewport='fit',editing=true,selection={region:'home',key:null},nodes=new Map(),regions=new Map(),toolbar,handle,dragging=null,resize=null,inline=null,loadedURL='',lastBucket=null,lastScroll=0,viewScale=1,selectedNode=null,groups=new Map(),draggingItem=null,libraryDrag=null;
   const getRegion=id=>regions.get(id);
   const componentKey=el=>el.dataset.wpComponent;
   function fit(){
@@ -192,6 +192,26 @@ const WPCanvas=(()=>{
    el.addEventListener('keydown',key);
    el.addEventListener('blur',()=>{const text=el.textContent.slice(0,1500);el.removeAttribute('contenteditable');el.removeEventListener('keydown',key);inline=null;if(canceled)el.textContent=original;else callbacks.text(componentKey(el),text);reposition()},{once:true})
   }
+  function endLibraryDrag(){libraryDrag=null;doc?.querySelectorAll('.wp-library-target,.wp-library-over').forEach(el=>el.classList.remove('wp-library-target','wp-library-over'))}
+  function beginLibraryDrag(descriptor){
+   endLibraryDrag();if(!doc||!editing||!descriptor)return false;
+   if(descriptor.type==='component'&&!['p','h2','a'].includes(descriptor.id))return false;
+   if(descriptor.type==='artwork'&&!WPModel.artIds.filter(id=>!['original','photo'].includes(id)).includes(descriptor.id))return false;
+   if(!['component','artwork'].includes(descriptor.type))return false;
+   libraryDrag={type:descriptor.type,id:descriptor.id};let found=false;
+   for(const g of groups.values())if(libraryDrag.type==='component'&&WPModel.insertKinds[g.kind].includes(libraryDrag.id)&&rectVisible(g.el)){g.el.classList.add('wp-library-target');found=true}
+   for(const item of nodes.values())if(libraryDrag.type==='artwork'&&item.type==='art'&&rectVisible(item.el)){item.el.classList.add('wp-library-target');found=true}
+   if(!found)endLibraryDrag();return found
+  }
+  function libraryTarget(e){
+   if(!libraryDrag||!e.dataTransfer?.types.includes('application/x-web-palette-library'))return null;
+   if(libraryDrag.type==='artwork'){const el=e.target.closest('[data-wp-component]'),key=el&&componentKey(el);return el?.classList.contains('wp-library-target')&&nodes.get(key)?.type==='art'?{el,id:key}:null}
+   const el=e.target.closest('.wp-library-target');if(!el)return null;
+   const entry=[...groups].find(([,g])=>g.el===el);if(!entry)return null;const [id,g]=entry;
+   const child=e.target.closest('[data-wp-component]'),key=child&&componentKey(child);let anchor=null,before=false;
+   if(key&&nodes.get(key)?.group===id){anchor=key;const r=child.getBoundingClientRect(),style=frame.contentWindow.getComputedStyle(g.el),horizontal=style.display.includes('flex')&&style.flexDirection.startsWith('row');before=horizontal?(style.direction==='rtl'?e.clientX>r.left+r.width/2:e.clientX<r.left+r.width/2):e.clientY<r.top+r.height/2}
+   return {el,id,anchor,before}
+  }
   function install(){
    const style=doc.createElement('style');style.textContent=frameCSS;doc.head.append(style);
    toolbar=doc.createElement('div');toolbar.className='wp-editor-toolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Selected component actions');toolbar.hidden=true;doc.body.append(toolbar);
@@ -210,13 +230,16 @@ const WPCanvas=(()=>{
     return from?.group&&to?.group===from.group&&key!==draggingItem&&!model.components[key]?.removed?{el,key,group:from.group}:null
    }
    doc.addEventListener('dragover',e=>{if(!editing)return;
+    if(libraryDrag){doc.querySelectorAll('.wp-library-over').forEach(el=>el.classList.remove('wp-library-over'));const t=libraryTarget(e);if(t){e.preventDefault();e.dataTransfer.dropEffect='copy';t.el.classList.add('wp-library-over')}return}
     if(draggingItem){const t=dropItem(e);clearDrop();if(t){e.preventDefault();e.dataTransfer.dropEffect='move';t.el.classList.add('wp-drop')}return}
     if(!dragging)return;const el=e.target.closest('[data-region]');if(el&&model.order.includes(el.dataset.region)&&el.dataset.region!==dragging){e.preventDefault();e.dataTransfer.dropEffect='move';clearDrop();el.classList.add('wp-drop')}});
    doc.addEventListener('drop',e=>{
+    if(libraryDrag){const descriptor=libraryDrag,t=libraryTarget(e);endLibraryDrag();if(t){e.preventDefault();callbacks.libraryDrop?.(descriptor,t.id,t.anchor,t.before)}return}
     if(draggingItem){const from=draggingItem,t=dropItem(e);draggingItem=null;clearDrop();if(!t)return;e.preventDefault();const r=t.el.getBoundingClientRect(),style=frame.contentWindow.getComputedStyle(t.el.parentElement),horizontal=style.display.includes('flex')&&style.flexDirection.startsWith('row');
      const after=horizontal?(style.direction==='rtl'?e.clientX<r.left+r.width/2:e.clientX>r.left+r.width/2):e.clientY>r.top+r.height/2;
      callbacks.moveItem(t.group,from,t.key,after);return}
     if(!dragging)return;const target=e.target.closest('[data-region]');if(!target||!model.order.includes(target.dataset.region))return;e.preventDefault();const r=target.getBoundingClientRect();callbacks.move(dragging,target.dataset.region,e.clientY>r.top+r.height/2);dragging=null;clearDrop()});
+   doc.addEventListener('dragleave',e=>{if(!e.relatedTarget)doc.querySelectorAll('.wp-library-over').forEach(el=>el.classList.remove('wp-library-over'))});
    handle.addEventListener('pointerdown',e=>{if(!canResize()||e.button!==0)return;e.preventDefault();const key=selection.key,el=nodes.get(key).el,r=el.getBoundingClientRect();const width=WPModel.mediaWidth(model,key,actualWidth()),scope=WPModel.widthScope(model,key,actualWidth());resize={key,scope,x:e.clientX,width,base:r.width/(width/100),value:width,el,original:el.style.width};handle.setPointerCapture(e.pointerId)});
    handle.addEventListener('pointermove',e=>{if(!resize)return;const delta=(e.clientX-resize.x)/Math.max(1,resize.base)*100;resize.value=Math.round(Math.max(35,Math.min(100,resize.width+delta)));resize.el.style.width=resize.value+'%';reposition()});
    function finish(commit){if(!resize)return;const r=resize;resize=null;r.el.style.width=r.original;if(commit)callbacks.resize(r.value,r.key,r.scope);else reposition()}
@@ -225,6 +248,7 @@ const WPCanvas=(()=>{
    frame.contentWindow.addEventListener('scroll',reposition,{passive:true});frame.contentWindow.addEventListener('resize',viewportChanged,{passive:true});doc.body.classList.toggle('wp-editing',editing)
   }
   function render(state,lang,force=false){
+   endLibraryDrag();
    model=state;language=lang;const url=urlFor(model,language);
    if(!force&&doc&&url===loadedURL){apply();callbacks.ready(false);return}
    if(doc)lastScroll=frame.contentWindow.scrollY||0;
@@ -234,13 +258,14 @@ const WPCanvas=(()=>{
    },msg=>{if(token===revision&&!installed)callbacks.error(msg)})};
    frame.src=url;setTimeout(()=>{if(token===revision&&!installed)callbacks.error('Composition preview is taking too long. Check the local server or retry an edit.')},30000)
   }
-  return {render,fit,setViewport(v){viewport=v;fit()},setEditing(v){editing=v;if(doc)doc.body.classList.toggle('wp-editing',v);updateSelection()},select(region,key,scroll=false){selection={region,key};updateSelection(scroll)},components(region){const describe=([key,n])=>({key,type:n.type,name:n.type==='art'?n.name:n.el.textContent.trim().slice(0,90)||n.name,text:n.el.textContent,visible:rectVisible(n.el),group:n.group||null,tag:n.el.tagName.toLowerCase(),href:n.el.getAttribute('href'),added:!!n.added});const result=[];for(const [id,g] of groups)if(g.region===region)for(const key of groupKeys(id))if(nodes.has(key))result.push(describe([key,nodes.get(key)]));for(const entry of nodes)if(entry[1].region===region&&!entry[1].group)result.push(describe(entry));return result},groups(region){return [...groups].filter(([,g])=>g.region===region).map(([id,g])=>({id,label:g.label,kind:g.kind,keys:groupKeys(id)}))},originalArt(key){const item=nodes.get(key);if(!item?.baseArt)return null;const el=document.createElement('div');el.className='wp-library-original';for(const child of item.baseArt)el.append(document.importNode(child,true));return el},currentText(key){return nodes.get(key)?.el.textContent??''},get width(){return actualWidth()},get ready(){return !!doc},get scale(){return viewScale}};
+  return {render,fit,beginLibraryDrag,endLibraryDrag,setViewport(v){viewport=v;fit()},setEditing(v){editing=v;if(doc)doc.body.classList.toggle('wp-editing',v);updateSelection()},select(region,key,scroll=false){selection={region,key};updateSelection(scroll)},components(region){const describe=([key,n])=>({key,type:n.type,name:n.type==='art'?n.name:n.el.textContent.trim().slice(0,90)||n.name,text:n.el.textContent,visible:rectVisible(n.el),group:n.group||null,tag:n.el.tagName.toLowerCase(),href:n.el.getAttribute('href'),added:!!n.added});const result=[];for(const [id,g] of groups)if(g.region===region)for(const key of groupKeys(id))if(nodes.has(key))result.push(describe([key,nodes.get(key)]));for(const entry of nodes)if(entry[1].region===region&&!entry[1].group)result.push(describe(entry));return result},groups(region){return [...groups].filter(([,g])=>g.region===region).map(([id,g])=>({id,label:g.label,kind:g.kind,keys:groupKeys(id)}))},originalArt(key){const item=nodes.get(key);if(!item?.baseArt)return null;const el=document.createElement('div');el.className='wp-library-original';for(const child of item.baseArt)el.append(document.importNode(child,true));return el},currentText(key){return nodes.get(key)?.el.textContent??''},get width(){return actualWidth()},get ready(){return !!doc},get scale(){return viewScale}};
  }
  function libraryPreview(container,state,lang,region,width){
   const frame=document.createElement('iframe');frame.title='Preview of '+region;frame.loading='lazy';frame.setAttribute('tabindex','-1');frame.style.width=width+'px';frame.style.height='500px';frame.style.transformOrigin='top left';container.append(frame);
   function size(doc){const el=doc.querySelector('[data-region="'+region+'"]');if(!el)return;const scale=Math.min(1,container.clientWidth/width),height=Math.max(35,Math.ceil(el.getBoundingClientRect().bottom+12));frame.style.height=height+'px';frame.style.transform='scale('+scale+')';container.style.height=Math.ceil(height*scale)+'px'}
-  let observer=null,measured=false;frame.onload=()=>waitReady(frame,1,()=>frame.isConnected&&!measured,doc=>{if(measured)return;measured=true;size(doc);let previous=container.clientWidth;observer=new ResizeObserver(()=>{if(!frame.isConnected){observer.disconnect();return}if(previous!==container.clientWidth){previous=container.clientWidth;size(doc)}});observer.observe(container)},()=>{container.textContent='Preview unavailable'});
-  frame.src=urlFor(state,lang,region)
+  let observer=null,measured=false,disposed=false;frame.onload=()=>waitReady(frame,1,()=>!disposed&&frame.isConnected&&!measured,doc=>{if(measured)return;measured=true;size(doc);let previous=container.clientWidth;observer=new ResizeObserver(()=>{if(!frame.isConnected){observer.disconnect();return}if(previous!==container.clientWidth){previous=container.clientWidth;size(doc)}});observer.observe(container)},()=>{container.textContent='Preview unavailable'});
+  frame.src=urlFor(state,lang,region);
+  return ()=>{disposed=true;observer?.disconnect();frame.onload=null;frame.remove()}
  }
  return {create,urlFor,artNode,artNames,libraryPreview};
 })();

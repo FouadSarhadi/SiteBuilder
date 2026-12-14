@@ -321,6 +321,97 @@ def main():
             expect(forma.locator("img")).to_have_attribute("alt","Blue portfolio artwork")
             assert snapshot()["components"]["work:formaArt"]["widths"]["mobile"]==100
             assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
+            # Persistent integrated library: search, explicit targets, drag
+            # from the real parent sidebar into the same-origin editor frame.
+            select_region("home")
+            page.locator("#library-tab").click()
+            expect(page.locator("#asset-panel")).to_be_visible()
+            expect(page.locator("#page-tools")).not_to_be_visible()
+            search=page.locator("#asset-search")
+            search.fill("nonexistent")
+            expect(page.locator("#asset-count")).to_have_text("0 items")
+            expect(page.locator(".empty-library")).to_be_visible()
+            search.fill("PARAGRAPH")
+            expect(page.locator("#asset-count")).to_have_text("1 items")
+            para=page.locator('[data-asset="p"]')
+            para.locator(".asset-target").select_option("services:head")
+            para.get_by_role("button",name="Add",exact=True).click()
+            new_key=next(k for k in snapshot()["instances"] if k not in saved["instances"])
+            expect(frame.locator('#services .section-head > [data-wp-component="'+new_key+'"]')).to_have_count(1)
+            undo()
+            assert snapshot()==saved
+            page.locator("#page-tab").click()
+            select_region("home")
+            page.locator("#library-tab").click()
+            # Native pointer drag across iframe boundary; incompatible drop
+            # must leave the entire project state unchanged.
+            def native_library_drag(source,target,relative_x=.5,relative_y=.5):
+                source.scroll_into_view_if_needed()
+                target.scroll_into_view_if_needed()
+                a=source.bounding_box();b=target.bounding_box()
+                assert a and b
+                x=a["x"]+a["width"]/2;y=a["y"]+a["height"]/2
+                tx=b["x"]+b["width"]*relative_x;ty=b["y"]+b["height"]*relative_y
+                page.mouse.move(x,y)
+                page.mouse.down()
+                page.mouse.move(x+8,y,steps=4)
+                page.mouse.move(tx,ty,steps=18)
+                page.mouse.move(tx+1,ty)
+                page.mouse.move(tx,ty)
+                page.mouse.up()
+            native_library_drag(para.locator(".asset-grip"),heading,relative_y=.75)
+            new_key=next(k for k in snapshot()["instances"] if k not in saved["instances"])
+            expect(frame.locator('.hero-copy > [data-wp-component="'+new_key+'"]')).to_have_count(1)
+            assert snapshot()["instances"][new_key]["group"]=="home:copy"
+            undo()
+            assert snapshot()==saved
+            native_library_drag(para.locator(".asset-grip"),art)
+            assert snapshot()==saved
+            expect(frame.locator(".wp-library-target")).to_have_count(0)
+            # Artwork catalog search and drag onto a selected media slot.
+            page.locator('#asset-categories [data-category="artwork"]').click()
+            search.fill("dashboard")
+            expect(page.locator("#asset-count")).to_have_text("1 items")
+            dashboard=page.locator('[data-asset="dashboard"]')
+            dashboard.locator(".asset-target").select_option("home:art")
+            dashboard.get_by_role("button",name="Replace",exact=True).click()
+            expect(art).to_have_attribute("data-wp-asset","dashboard")
+            undo()
+            expect(art).to_have_attribute("data-wp-asset","photo")
+            native_library_drag(dashboard.locator(".asset-grip"),art)
+            expect(art).to_have_attribute("data-wp-asset","dashboard")
+            undo()
+            assert snapshot()==saved
+            page.screenshot(path=str(OUT/"integrated-library.png"))
+            # Browse specific region variants; real header strips retain
+            # desktop aspect ratio and independent viewport selection.
+            page.locator('#asset-categories [data-category="sections"]').click()
+            search.fill("header")
+            page.locator('[data-layout="header:minimal"]').click()
+            expect(page.locator("#library-dialog")).to_be_visible()
+            expect(page.locator('[data-choose="minimal"]')).to_have_attribute("aria-pressed","true")
+            page.locator("#alternative-search").fill("minimal")
+            expect(page.locator('[data-choice="minimal"]')).to_be_visible()
+            expect(page.locator('[data-choice="inline"]')).not_to_be_visible()
+            header_preview=page.locator('[data-choice="minimal"] iframe')
+            expect(header_preview).to_be_visible()
+            header_frame=page.frame_locator('[data-choice="minimal"] iframe')
+            expect(header_frame.locator("html")).to_have_attribute("data-composition-ready","true",timeout=30000)
+            expect(header_frame.locator("html")).to_have_attribute("data-style-ready","true")
+            assert header_frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==1440
+            preview_box=header_preview.bounding_box()
+            assert preview_box and preview_box["height"]<preview_box["width"],preview_box
+            page.locator("#alternative-width").select_option("390")
+            expect(header_frame.locator("html")).to_have_attribute("data-composition-ready","true",timeout=30000)
+            assert header_frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
+            page.locator("#library-cancel").click()
+            assert snapshot()==saved
+            page.locator("#guide").click()
+            expect(page.locator("#page-tools")).to_be_visible()
+            page.locator("#tour-skip").click()
+            expect(page.locator("#asset-panel")).to_be_visible()
+            page.locator("#page-tab").click()
+            print("PASS: integrated library, compatible cross-frame drag and drop, target buttons, search, preview widths and guide",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

@@ -102,13 +102,13 @@ const WPModel=(()=>{
     if(!Object.hasOwn(groups,group)||from===to||!keys.includes(from)||!keys.includes(to))return;
     const order=ordered(s,group,keys).filter(k=>k!==from);order.splice(order.indexOf(to)+(after?1:0),0,from);s.groupOrder[group]=order;
   }
-  function insert(s,group,kind,keys,after=null,source=null,href=null,texts={}){
+  function insert(s,group,kind,keys,after=null,source=null,href=null,texts={},before=false){
     if(!Object.hasOwn(groups,group)||!insertKinds[groups[group].kind].includes(kind)||Object.keys(s.instances).length>=40)return null;
     const key=group.split(':')[0]+':item'+crypto.randomUUID().replace(/-/g,'');
     const item={group,kind};if(source&&keyOK(source)&&!/:item[a-f0-9]{32}$/.test(source))item.source=source;
     if(kind==='a')item.href=localLink(href);s.instances[key]=item;
     for(const lang of ['en','fa'])if(typeof texts[lang]==='string')s.text[lang][key]=texts[lang].slice(0,1500);
-    const order=ordered(s,group,keys);const pos=after&&order.includes(after)?order.indexOf(after)+1:order.length;order.splice(pos,0,key);s.groupOrder[group]=order;return key;
+    const order=ordered(s,group,keys);const pos=after&&order.includes(after)?order.indexOf(after)+(before?0:1):order.length;order.splice(pos,0,key);s.groupOrder[group]=order;return key;
   }
   function component(s,key){return s.components[key]||(s.components[key]={})}
   function history(initial,onChange){
