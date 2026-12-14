@@ -23,3 +23,10 @@ html[lang=fa][data-fa-type=compact] :is(main h1,main h2,main .project-info h3){f
 html[lang=fa][data-fa-type] main h1>span:last-child{font-family:inherit!important;font-style:normal;letter-spacing:normal}
 @media(max-width:650px){html[data-presence=bold] #services .sectionhead,html[data-presence=bold] #pricing .sectionhead,html[data-presence=bold] #insights .sectionhead{padding:16px} .v23-type-sample{font-size:18px}}
 
+
+/* The interlude is a headline even though it is intentionally not an h2. */
+html[lang=fa][data-fa-type=modern] .v12-interlude .v12-interlude-title{font-family:Vazirmatn,Tahoma,Arial,sans-serif!important;font-weight:800;letter-spacing:normal}
+html[lang=fa][data-fa-type=editorial] .v12-interlude .v12-interlude-title{font-family:Amiri,'Noto Naskh Arabic','Times New Roman',serif!important;font-weight:700;letter-spacing:normal;line-height:1.35}
+html[lang=fa][data-fa-type=compact] .v12-interlude .v12-interlude-title{font-family:Tahoma,Vazirmatn,Arial,sans-serif!important;font-weight:700;letter-spacing:normal;line-height:1.25}
+html[lang=en][data-type=grotesk] .v12-interlude .v12-interlude-title{font-family:Arial,Helvetica,sans-serif!important;font-weight:750;letter-spacing:-.055em}
+html[lang=en][data-type=classic] .v12-interlude .v12-interlude-title{font-family:Georgia,'Times New Roman',serif!important;font-weight:400;letter-spacing:-.045em}

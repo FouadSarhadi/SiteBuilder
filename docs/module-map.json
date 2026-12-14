@@ -31,7 +31,7 @@
         "tokens",
         "shell"
       ],
-      "contracts": "Preserve sudo-palette-studio-v2 and palette-studio-tone-v14 keys/value shapes, active/draft distinction, favorites and refresh/persist sequence. Presets: 96 stable IDs and five roles.",
+      "contracts": "Preserve sudo-palette-studio-v2 and palette-studio-tone-v14 keys/value shapes, active/draft distinction, favorites and refresh/persist sequence. Presets: 96 stable IDs and five roles. Legacy toast follows active modal using manual top-layer popover or dialog-local fallback.",
       "tests": [
         "tests/smoke.py",
         "tests/studio.py",
@@ -143,7 +143,7 @@
         "comparison",
         "typography"
       ],
-      "contracts": "Custom CRUD/favorite/import/export/share use same palette state, no duplicate library model; retain panel/dialog IDs and invalid import handling.",
+      "contracts": "Custom CRUD/favorite/import/export/share use same palette state, no duplicate library model; retain panel/dialog IDs and invalid import handling. Legacy toolbox grip uses bounded session-local pointer/keyboard positioning; palette sharing is in toolbox and collection import/export in library header.",
       "tests": [
         "tests/studio.py",
         "tests/connections.py",
@@ -230,7 +230,7 @@
         "artwork",
         "presentation"
       ],
-      "contracts": "Move rather than clone live artwork; restore on dialog close, preserve IDs and focus return.",
+      "contracts": "Move rather than clone live artwork; restore on dialog close, preserve IDs and focus return. Locale hook changes directional glyphs and accessible labels, not concept traversal order.",
       "tests": [
         "tests/studio.py"
       ]
@@ -484,8 +484,12 @@
     {
       "symbol": "setLanguage",
       "base": "src/core/legacy-locale-init.js",
-      "contract": "base locale and process → identity → chapter labels cleanup → live index → type sample",
+      "contract": "base locale and process → case direction → identity → chapter labels cleanup → live index → type sample",
       "registrations": [
+        {
+          "path": "src/sections/behavior/case-viewer.js",
+          "id": "case-direction"
+        },
         {
           "path": "src/sections/behavior/identity-art-direction.js",
           "id": "identity-sync"

@@ -30,7 +30,40 @@ try:
         el = page.locator
         el('#v22Hero').wait_for(state='attached')
         page.evaluate("()=>setLanguage('en')")
-        el('#studioBtn').click(); el('#all').click(); expect(el('#library')).to_be_visible()
+        el('#studioBtn').click()
+        # The toolbox moves only by its grip; keyboard moves do not change palette.
+        expect(el('#dock')).to_have_count(0)
+        expect(el('#panel #share')).to_be_visible()
+        grip=el('#panelGrip')
+        active_before=page.evaluate('active.id')
+        initial_pos=el('#panel').bounding_box()
+        grip.focus(); grip.press('ArrowLeft')
+        assert el('#panel').bounding_box()['x']<initial_pos['x']
+        assert page.evaluate('active.id')==active_before
+        grip.press('Home')
+        assert el('#panel').evaluate("e=>e.style.left")=='' 
+        b=grip.bounding_box(); page.mouse.move(b['x']+30,b['y']+12); page.mouse.down()
+        page.mouse.move(b['x']-140,b['y']+42,steps=12); page.mouse.up()
+        assert el('#panel').bounding_box()['x']<initial_pos['x']-50
+        grip.press('Home')
+        # A long toolbox is scrollable and stays inside the viewport after resize.
+        grip.press('ArrowLeft')
+        page.set_viewport_size({'width':390,'height':844})
+        page.wait_for_function("()=>{const r=document.getElementById('panel').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}")
+        page.set_viewport_size({'width':1440,'height':900})
+        grip.focus();grip.press('Home')
+        if not injected:
+            icon=el('link[rel=icon]').get_attribute('href')
+            response=page.request.get(f'http://127.0.0.1:{server.server_port}/'+icon)
+            assert response.ok and '<svg' in response.text()
+        el('#all').click(); expect(el('#library')).to_be_visible()
+        expect(el('#library .dhead #export')).to_be_visible()
+        expect(el('#library .dhead #import')).to_be_visible()
+        expect(el('#library #share')).to_have_count(0)
+        sample=page.evaluate('PRESETS[0].colors[2]')
+        el('#search').fill(sample[1:].lower()); assert el('#paletteGrid .tile').count()>0
+        el('#search').fill(sample.upper()); assert el('#paletteGrid .tile').count()>0
+        el('#search').fill('')
         el('#collection').select_option('Product'); expect(el('#paletteGrid .tile')).to_have_count(12)
         el('#collection').select_option(''); el('#add').click(); expect(el('#editor')).to_be_visible()
         el('#editName').fill('CI Sample Palette'); el('#editorForm button[type=submit]').click()
@@ -48,6 +81,8 @@ try:
         expect(el('#paletteGrid .tile')).to_have_count(2)
         el('#importFile').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'not json'})
         page.wait_for_function("()=>document.getElementById('toast').textContent.includes('Import failed')")
+        expect(el('#toast')).to_be_visible()
+        assert el('#toast').evaluate("e=>e.parentElement.id==='library'&&e.matches(':popover-open')")
         assert page.evaluate('customs.length') == 2
         page.keyboard.press('Escape'); expect(el('#library')).not_to_be_visible()
         el('#contrast').click(); expect(el('#report')).to_be_visible(); assert el('#reportRows tr').count()>0
@@ -74,8 +109,22 @@ try:
         el('#v12-tab-0').focus(); page.keyboard.press('ArrowRight'); expect(el('#v12-tab-1')).to_have_attribute('aria-selected','true')
         page.evaluate("()=>setLanguage('fa')"); el('#v12-tab-1').focus(); page.keyboard.press('ArrowRight'); expect(el('#v12-tab-0')).to_have_attribute('aria-selected','true')
         el('#approach button').nth(2).click(); expect(el('#approach button').nth(2)).to_have_attribute('aria-pressed','true')
-        case=el('#work .v13-case-link').first; case.click(); expect(el('#v13Case')).to_be_visible(); el('#v13CaseNext').click()
+        # Interlude follows each Persian typography choice and direction.
+        for value,family in [('modern','Vazirmatn'),('editorial','Amiri'),('compact','Tahoma')]:
+            page.evaluate("v=>{const s=document.getElementById('v23FaType');s.value=v;s.dispatchEvent(new Event('change'))}",value)
+            assert family in el('.v12-interlude-title').evaluate("e=>getComputedStyle(e).fontFamily")
+        case=el('#work .v13-case-link').first
+        expect(case.locator('span').last).to_have_text('↖')
+        case.click(); expect(el('#v13Case')).to_be_visible()
+        expect(el('#v13CasePrev')).to_have_text('→')
+        expect(el('#v13CaseNext')).to_have_text('←')
+        el('#v13CaseNext').click()
         page.keyboard.press('Escape'); expect(el('#v13Case')).not_to_be_visible(); expect(case).to_be_focused()
+        page.evaluate("()=>setLanguage('en')")
+        expect(case.locator('span').last).to_have_text('↗')
+        expect(el('#v13CasePrev')).to_have_text('←')
+        expect(el('#v13CaseNext')).to_have_text('→')
+        page.evaluate("()=>setLanguage('fa')")
         # The dialog's close handler restores the live artwork asynchronously.
         expect(el('#work .project-art')).to_have_count(3)
         page.set_viewport_size({'width':390,'height':844}); el('#mobileNav').click(); expect(el('#mobileNav')).to_have_attribute('aria-expanded','true')

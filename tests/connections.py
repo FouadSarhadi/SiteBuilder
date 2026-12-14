@@ -32,7 +32,7 @@ try:
         # Migrated chains must be registered exactly once and in the original order.
         assert page.evaluate("()=>Array.from(afterHooks.get('refresh').keys())")==['brand-contrast','process-and-comparison','gallery-cta-contrast','presence-panel']
         assert page.evaluate("()=>Array.from(afterHooks.get('renderStage').keys())")==['process-map','stage-evidence']
-        assert page.evaluate("()=>Array.from(afterHooks.get('setLanguage').keys())")==["identity-sync","chapter-label-cleanup","chapter-navigation","type-preview"]
+        assert page.evaluate("()=>Array.from(afterHooks.get('setLanguage').keys())")==["case-direction","identity-sync","chapter-label-cleanup","chapter-navigation","type-preview"]
         assert page.evaluate("()=>Array.from(afterHooks.get('v14ApplyIdentity').keys())")==["signature-title","diffraction-title","continuity-title","hero-title","type-and-title"]
         assert page.evaluate("()=>Array.from(afterHooks.get('v13RenderComparison').keys())")==["comparison-wordmarks"]
         # One combined configuration, deliberately spanning separate modules.
