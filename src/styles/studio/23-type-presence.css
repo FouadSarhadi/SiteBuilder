@@ -1,0 +1,25 @@
+/* v23 — Product color systems and visible type controls. */
+.v23-panel-label{display:block;margin:9px 0 5px;font:600 10px/1.4 Arial,sans-serif;letter-spacing:.055em;color:#555}
+.v23-typography{display:grid;grid-template-columns:1fr 1fr;gap:6px}.v23-typography label{font:11px/1.5 Arial;color:#555;min-width:0}.v23-typography select{display:block;width:100%;min-width:0;margin-top:3px;border:1px solid #d5d5d5;border-radius:6px;padding:7px 4px;background:#fff;color:#222;font:12px/1.3 Arial}
+.v23-type-sample{font-size:21px;line-height:1.4;padding:8px 10px;margin-top:6px;border:1px solid #dedede;border-radius:7px;color:#222;background:#f8f8f8;overflow-wrap:anywhere}.v23-tone-explain,.v23-product-note{font:11px/1.5 Arial;color:#555;display:block;margin-top:6px}.v23-product-note:empty{display:none}.v23-tile-desc{font:11px/1.55 Arial,sans-serif;color:#5a5a5a;margin-top:6px;min-height:34px}.v23-quick{width:100%;margin-top:6px}.v23-panel-surface{display:flex;height:12px;border-radius:3px;overflow:hidden;margin-top:6px;outline:1px solid #ddd}.v23-panel-surface i{flex:1}.v23-panel-surface i:first-child{flex:3}.v23-panel-surface i:nth-child(2){flex:2}
+/* Deliberate application of tone to real homepage surfaces, instead of tiny decorative gradients. */
+main .studio-strip,main .v21-transition-a{background:var(--presence-surface)}
+main .v21-transition-b{background:var(--gallery)}
+html[data-presence=bold] #services .sectionhead,html[data-presence=bold] #pricing .sectionhead,html[data-presence=bold] #insights .sectionhead{background:var(--presence-surface);padding:clamp(18px,3vw,42px);border-inline-start:4px solid var(--accent);border-radius:2px}
+html[data-presence=quiet] #services .sectionhead,html[data-presence=quiet] #pricing .sectionhead,html[data-presence=quiet] #insights .sectionhead{background:transparent}
+html[data-presence=bold] #home:is([data-hero=diffraction],[data-hero=open],[data-hero=index],[data-hero=manifesto]).hero-v5{background:var(--presence-surface)}
+html:is([data-presence=balanced],[data-presence=bold]) #home[data-hero=signal].hero-v5{background:var(--presence-feature)}
+html[data-presence=quiet] #home[data-hero=signal].hero-v5{background:var(--ink)}
+html[data-presence=bold] #studio.manifesto{background:var(--presence-feature)}
+html[data-presence=quiet] .v21-graphic{opacity:.42}
+/* Typography is explicitly scoped to the preview, not the studio controls. */
+html[lang=en][data-type=grotesk] :is(main h1,main .sectionhead h2,main #studio h2,main #contact h2,main .project-info h3){font-family:Arial,Helvetica,sans-serif!important;font-weight:750;letter-spacing:-.055em}
+html[lang=en][data-type=grotesk] :is(main h1>span:last-child,main #studio h2 em,main #contact h2 em){font-family:Arial,Helvetica,sans-serif!important;font-weight:500;font-style:normal}
+html[lang=en][data-type=classic] :is(main h1,main .sectionhead h2,main #studio h2,main #contact h2,main .project-info h3){font-family:Georgia,'Times New Roman',serif!important;font-weight:400;letter-spacing:-.045em}
+html[lang=en][data-type=classic] main h1>span:last-child{font-family:Georgia,'Times New Roman',serif!important;font-style:italic}
+html[lang=fa][data-fa-type=modern] :is(main h1,main h2,main h3){font-family:Vazirmatn,Tahoma,Arial,sans-serif!important;font-weight:800;letter-spacing:normal}
+html[lang=fa][data-fa-type=editorial] :is(main h1,main h2,main .project-info h3){font-family:Amiri,'Noto Naskh Arabic','Times New Roman',serif!important;font-weight:700;letter-spacing:normal;line-height:1.35}
+html[lang=fa][data-fa-type=compact] :is(main h1,main h2,main .project-info h3){font-family:Tahoma,Vazirmatn,Arial,sans-serif!important;font-weight:700;letter-spacing:normal;line-height:1.25}
+html[lang=fa][data-fa-type] main h1>span:last-child{font-family:inherit!important;font-style:normal;letter-spacing:normal}
+@media(max-width:650px){html[data-presence=bold] #services .sectionhead,html[data-presence=bold] #pricing .sectionhead,html[data-presence=bold] #insights .sectionhead{padding:16px} .v23-type-sample{font-size:18px}}
+

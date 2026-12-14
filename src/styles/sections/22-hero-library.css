@@ -1,0 +1,42 @@
+/* V22 — hero library. Original v19 Signal remains the default. */
+html[dir=rtl] #home[data-hero="signal"] #signalRender{width:98%}
+#home[data-hero="manifesto"].hero-v5{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:clamp(540px,49vw,760px);position:relative;isolation:isolate;background:var(--bg)}
+#home[data-hero="manifesto"] .hero-visual{display:none!important}
+#home[data-hero="manifesto"] .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);align-content:center;align-items:end;column-gap:clamp(25px,5vw,75px);padding:clamp(30px,5vw,75px) 0}
+#home[data-hero="manifesto"] .edition-line,#home[data-hero="manifesto"] .eyebrow,#home[data-hero="manifesto"] h1,#home[data-hero="manifesto"] .hero-foot{grid-column:1/-1}
+#home[data-hero="manifesto"] .edition-line{margin-bottom:clamp(30px,5vw,80px)}
+#home[data-hero="manifesto"] .hero-copy h1{width:100%;margin:16px 0 clamp(28px,5vw,65px);padding-block-end:clamp(20px,4vw,48px);border-bottom:1px solid var(--line);position:relative;max-width:none}
+html[lang=en][data-type=editorial] #home[data-hero="manifesto"] h1,html[lang=en]:not([data-type=editorial]) #home[data-hero="manifesto"] h1{font-size:clamp(72px,11.8vw,180px);letter-spacing:-.075em;line-height:.96;font-weight:650}
+html[lang=en][data-type=editorial] #home[data-hero="manifesto"] h1>span:last-child{font-family:inherit;font-weight:420;font-style:normal;letter-spacing:-.07em;font-size:1em;line-height:1}
+#home[data-hero="manifesto"] .hero-copy h1>span:first-child{white-space:normal}
+html[lang=fa] #home[data-hero="manifesto"] h1{font-size:clamp(56px,8.5vw,130px);line-height:1.26;letter-spacing:0}
+#home[data-hero="manifesto"] .hero-copy p{font-size:clamp(15px,1.45vw,21px);max-width:46ch;line-height:1.55}
+#home[data-hero="manifesto"] .actions{margin:0;justify-self:end}
+#home[data-hero="manifesto"] .hero-foot{margin-top:30px}
+#home[data-hero="manifesto"] .hero-copy h1:after{content:"";position:absolute;inset:auto 0 0 auto;width:clamp(32px,7vw,100px);height:5px;background:var(--accent)}
+.v13-mini[data-hero="manifesto"] .v13-mini-main{grid-template-columns:minmax(0,1fr)}.v13-mini[data-hero="manifesto"] .v13-mini-main canvas{display:none}
+@media(max-width:760px){#home[data-hero="manifesto"].hero-v5{min-height:0}#home[data-hero="manifesto"] .hero-copy{grid-template-columns:minmax(0,1fr);padding-block:20px 10px}#home[data-hero="manifesto"] .actions{justify-self:start;margin-top:20px}html[lang=en][data-type=editorial] #home[data-hero="manifesto"] h1,html[lang=en]:not([data-type=editorial]) #home[data-hero="manifesto"] h1{font-size:clamp(46px,13vw,96px)}html[lang=fa] #home[data-hero="manifesto"] h1{font-size:clamp(42px,10.5vw,78px)}}
+#home:not([data-hero="diffraction"]) .v20-optical-grid,#home:not([data-hero="diffraction"]) .v20-spec-index{display:none!important}
+#home[data-hero="open"] .hero-visual{border:0;background:transparent;overflow:visible}
+#home[data-hero="open"] .hero-visual:before{background:radial-gradient(ellipse at 50% 48%,var(--gallery-2),transparent 72%)}
+#home[data-hero="open"] #signalRender{width:112%;top:48%;max-width:none}
+#home[data-hero="open"] .v9-art-top,#home[data-hero="open"] .v9-art-foot{left:4%;right:4%}
+#home[data-hero="open"] .hero-copy{padding-inline-end:0}
+html[lang=en][data-type=editorial] #home[data-hero="open"] h1{font-size:clamp(57px,6.65vw,106px);line-height:1.02}
+#home[data-hero="open"] .hero-copy h1>span:first-child{white-space:normal}
+#home[data-hero="index"]{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(20px,4vw,70px)}
+#home[data-hero="index"] .hero-copy{justify-content:flex-end;position:relative;padding-block-end:clamp(30px,5vw,75px)}
+#home[data-hero="index"] .hero-copy h1{max-width:100%;margin-block:24px 30px}
+html[lang=en][data-type=editorial] #home[data-hero="index"] h1{font-size:clamp(72px,9vw,152px);line-height:.92;letter-spacing:-.07em}
+#home[data-hero="index"] .hero-copy h1>span:first-child{white-space:normal}
+#home[data-hero="index"] .hero-copy h1>span:last-child{font-family:inherit;font-style:normal;font-weight:450;letter-spacing:-.07em}
+#home[data-hero="index"] .hero-visual{align-self:end;min-height:0;aspect-ratio:.86;max-height:620px;border-radius:0;background:var(--surface)}
+#home[data-hero="index"] #signalRender{width:116%;top:48%}
+#home[data-hero="index"] .edition-line{margin-bottom:clamp(18px,4vw,54px)}
+#home[data-hero="index"] .v9-art-foot small{display:none}
+#home[data-hero="index"] .v9-art-top{font-size:8px;letter-spacing:0}
+#home[data-hero="index"] .v9-art-foot b{font-size:clamp(12px,1.3vw,20px)}
+#home[data-hero="index"] .v9-art-number{font-size:35px}
+.v22-picker{display:grid;gap:6px;border:1px solid var(--ui-line,#ddd);border-radius:8px;padding:10px;margin-top:8px}.v22-picker label{font-size:12px;font-weight:650}.v22-picker select{width:100%;min-height:40px;padding:8px;border:1px solid var(--ui-line,#ddd);border-radius:6px;background:var(--ui,#fff);color:inherit;font:inherit}.v22-picker small{font-size:11px;line-height:1.45;opacity:.72}.v22-picker select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:1050px) and (min-width:761px){html[lang=en][data-type=editorial] #home[data-hero="index"] h1{font-size:clamp(55px,8.5vw,100px)}}
+@media(max-width:760px){#home[data-hero="open"],#home[data-hero="index"]{grid-template-columns:minmax(0,1fr)}#home[data-hero="open"] .hero-visual{overflow:hidden}#home[data-hero="index"] .hero-copy{padding-block-end:0}html[lang=en][data-type=editorial] #home[data-hero="index"] h1,html[lang=en][data-type=editorial] #home[data-hero="open"] h1{font-size:clamp(46px,12vw,80px)}#home[data-hero="index"] .hero-visual{aspect-ratio:1.25;max-height:460px}#home[data-hero="index"] #signalRender{width:104%}}

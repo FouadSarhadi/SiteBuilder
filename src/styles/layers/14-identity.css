@@ -1,0 +1,51 @@
+/* V14: identity-led art direction, calibrated color exposure and presentation controls. */
+:root{--v14-display: 'Inter Display',Inter,'Helvetica Neue',Arial,sans-serif;--v14-serif:Georgia,'Times New Roman',serif;--v14-body:Inter,'Helvetica Neue',Arial,sans-serif;--v14-glow:14%;--v14-grid:5%;}
+html[lang=en] body{font-family:var(--v14-body)}
+html[lang=en] :is(#home h1,.sectionhead h2,.manifesto h2,.cta h2,.project-info h3){font-family:var(--v14-display);font-weight:650;letter-spacing:-.064em}
+html[lang=en] :is(#home h1>span:last-child,.manifesto h2>span:last-child,.cta h2>span:first-child){font-family:var(--v14-serif);font-style:italic;font-weight:400;letter-spacing:-.055em}
+html[data-type=grotesk][lang=en] :is(#home h1>span:last-child,.manifesto h2>span:last-child,.cta h2>span:first-child){font-family:var(--v14-display);font-style:normal;font-weight:400;letter-spacing:-.075em}
+html[data-type=classic] :is(header .logo,footer .logo,.v13-mini-head strong){font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.05em}
+html[data-type=classic][lang=en] :is(#home h1,.sectionhead h2,.manifesto h2,.cta h2,.project-info h3){font-family:var(--v14-serif);font-weight:400;letter-spacing:-.052em}
+html[lang=fa] :is(#home h1,.sectionhead h2,.manifesto h2,.cta h2){letter-spacing:0;font-weight:750;line-height:1.28}
+#home.hero-v5{background:radial-gradient(ellipse at 74% 44%,color-mix(in srgb,var(--brand) var(--v14-glow),var(--bg)),var(--bg) 67%);isolation:isolate;position:relative}
+#home .hero-visual .v9-halo{inset:10% 2% 5%;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--support) var(--v14-glow),transparent),transparent 68%)}
+#home .v9-halo:after{display:none}
+#home .v14-specimen{position:absolute;inset:13% 3% 12%;width:94%;height:75%;z-index:-1;pointer-events:none;color:var(--muted);opacity:.45}
+#home .v14-specimen .v14-primary-line{stroke:var(--accent-text);opacity:.45}
+#home .v9-art-top{padding-block-end:13px;border-bottom:1px solid var(--line);letter-spacing:.15em}
+#home .v9-art-foot{border-top:1px solid var(--line);padding-block-start:13px}
+#home .v9-art-number{font-family:var(--v14-serif);font-style:italic;font-weight:400;letter-spacing:-.08em}
+#home .hero-copy .edition-line{font:500 10px/1.5 var(--v14-body);letter-spacing:.18em}
+#home .hero-copy h1{max-width:100%;text-wrap:balance}
+#home .hero-copy .eyebrow{letter-spacing:.19em}
+#home .hero-copy .v14-hero-note{display:flex;align-items:center;gap:12px;color:var(--muted);font:500 10px/1.5 var(--v14-body);letter-spacing:.12em;text-transform:uppercase;margin-top:24px}
+.v14-hero-note:before{content:'';height:1px;width:42px;background:var(--accent-text)}
+/* A chapter system gives each section a recognizable editorial rhythm. */
+.sectionhead{position:relative;align-items:end}
+.sectionhead .v14-chapter-index{font:400 clamp(38px,5.2vw,84px)/.8 var(--v14-serif);font-style:italic;letter-spacing:-.08em;color:var(--accent-text);display:block;margin-bottom:22px}
+.sectionhead h2{max-width:17ch;text-wrap:balance}
+#work .sectionhead h2,#insights .sectionhead h2{max-width:20ch}
+#work .sectionhead{border-top:1px solid var(--line);padding-top:27px}
+#work .project-info{position:relative}
+#work .project-info h3{line-height:.98}
+#work .project-art{border-radius:3px}
+#work .project-art:after{border-radius:0}
+#studio .manifesto-inner{position:relative}
+#studio .manifesto-visual{position:relative}
+#studio .v10-studio-stage:before{content:'';position:absolute;inset:12% 9%;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),color-mix(in srgb,var(--paper) 10%,transparent) 25%);pointer-events:none}
+#studio .v10-studio-stage canvas{position:relative}
+#approach .process-orbit{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--support) var(--v14-glow),var(--bg)),var(--gallery) 80%)}
+#pricing .pricing{border-top:2px solid var(--accent-text)}
+#insights .sectionhead{border-top:1px solid var(--line);padding-top:27px}
+#contact .cta{position:relative;isolation:isolate}
+#contact .cta:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 55%,color-mix(in srgb,var(--brand) 13%,transparent));opacity:.8}
+.logo .v14-wordmark{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;min-width:0}
+.logo{min-width:0}.logo .v14-mark{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;background:none;border:0;border-radius:0;color:var(--accent-text);font-size:22px;line-height:1;transform:none;margin-inline-end:7px}
+.logo .v14-mark:before,.logo .v14-mark:after{display:none!important}.v14-mark img{width:100%;height:100%;object-fit:contain;display:block}.logo .v14-mark[hidden]{display:none}
+.footer-signature.v14-custom{font-size:clamp(36px,10vw,145px);display:flex;gap:.12em;flex-wrap:wrap;justify-content:space-between;overflow-wrap:anywhere;white-space:normal;line-height:.98}
+.footer-signature.v14-custom>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.v14-launch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.v14-launch .u-btn{min-width:0;font-weight:650}.v14-panel-tone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:7px}.v14-panel-tone .u-btn{font-size:11px;padding:8px 3px}.v14-panel-tone-label{display:block;color:#656565;font:600 10px/1.5 Arial;margin-top:9px;letter-spacing:.02em}
+#v14Identity,#v14Board{width:min(980px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;overflow:auto}.v14-id-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px}.v14-fields{display:grid;gap:14px;align-content:start}.v14-fields label{font:600 12px/1.5 Arial;color:#333;display:grid;gap:5px}.v14-fields input:not([type=file]),.v14-fields select{width:100%;min-width:0;border:1px solid #c9cbd0;border-radius:6px;background:#fff;color:#161616;padding:11px 12px;font:14px Arial}.v14-field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v14-fields input[type=file]{font:12px Arial;max-width:100%}.v14-identity-preview{display:grid;gap:10px;align-content:start}.v14-brand-card{border:1px solid var(--line);min-height:180px;padding:22px;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;justify-content:space-between}.v14-brand-card.dark{background:var(--ink);color:var(--paper)}.v14-brand-card .v14-card-logo{font:650 clamp(25px,4vw,47px)/1.1 var(--v14-display);letter-spacing:-.065em;overflow-wrap:anywhere}.v14-brand-card .v14-card-logo b{color:var(--accent-text)}.v14-brand-card.dark .v14-card-logo b{color:var(--art-accent)}.v14-card-logo .v14-mark{color:var(--accent-text);margin-inline-end:9px;font-size:.8em}.v14-brand-card.dark .v14-card-logo .v14-mark{color:var(--art-accent)}.v14-card-logo img{max-height:35px;max-width:45px;vertical-align:middle;margin-inline-end:8px}.v14-brand-card small{font-size:10px;letter-spacing:.1em;opacity:.8}.v14-preview-line{height:5px;width:40%;background:var(--brand)}.v14-dialog-note{font:12px/1.6 Arial;color:#666;margin:10px 0}.v14-dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.v14-dialog-actions .u-btn{flex:1;min-width:120px}.v14-board-wrap{padding:10px;background:#e8e8e8;border:1px solid #d5d5d5}.v14-board-wrap canvas{display:block;width:100%;height:auto;background:white}.v14-board-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#555;font:12px/1.5 Arial;margin-bottom:12px}
+@media(max-width:900px){.logo .v14-wordmark{max-width:150px}.sectionhead .v14-chapter-index{margin-bottom:14px}.v14-id-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.v14-id-grid{grid-template-columns:1fr}.logo .v14-wordmark{max-width:104px}.logo .v14-mark{width:18px;height:18px;font-size:17px;margin-inline-end:3px}#home .v14-specimen{inset:11% 1% 10%;width:98%;height:79%}#home .hero-copy .v14-hero-note{margin-top:16px}.sectionhead .v14-chapter-index{font-size:38px;margin-bottom:14px}.v14-brand-card{min-height:130px;padding:16px}.v14-board-wrap{padding:4px}.v14-launch .u-btn{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){#home .v14-specimen{animation:v14-drawing-in 1.15s ease-out both}@keyframes v14-drawing-in{from{opacity:0;transform:scale(.97)}to{opacity:.45;transform:none}}}

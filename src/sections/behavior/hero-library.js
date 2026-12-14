@@ -1,0 +1,31 @@
+;(()=>{
+ const home=document.getElementById('home'),visual=home.querySelector('.hero-visual');
+ const diffractionSrc='/* @include artwork/maps/diffraction.uri */';
+ const signalSrc=signalImage.src;
+ const variants={
+ signal:{label:'01 / Signal — classic (v19)',edition:'VOL. 19 — SIGNAL',number:'01',top:'NO. 001 / SIGNAL',name:'Signal / 01',sub:'FORM, LIGHT & COLOUR',a:'Make your mark.',b:'Be discovered.',fa:['اثر خود را بسازید.','دیده شوید.'],desc:'Search, design and technology, thoughtfully connected. We build digital experiences with a point of view and a purpose.',faDesc:'پیوند هدفمند جست‌وجو، طراحی و تکنولوژی؛ تجربه‌های دیجیتالی با هویت و هدف مشخص.',alt:'Dimensional Signal sculpture with three palette-responsive materials and studio lighting.',note:'The restored cinematic hero, with its original Signal sculpture.'},
+ diffraction:{label:'02 / Diffraction — gallery (v20)',edition:'VOL. 20 — DIFFRACTION',number:'20',top:'NO. 020 / DIFFRACTION',name:'Diffraction / 20',sub:'13 PLATES / 3 MATERIALS',a:'Be seen.',b:'Be chosen.',fa:['دیده شوید.','انتخاب شوید.'],desc:'Search, design and technology, thoughtfully connected. We create digital experiences that earn attention and turn it into lasting value.',faDesc:'جست‌وجو، طراحی و فناوری در کنار هم. تجربه‌های دیجیتالی می‌سازیم که توجه مخاطب را جلب می‌کنند و به ارزشی ماندگار تبدیل می‌شوند.',alt:'Optical aperture constructed from thirteen curved ceramic plates with palette-responsive materials.',note:'The newer framed optical-aperture gallery.'},
+ open:{label:'03 / Signal — open atelier',edition:'VOL. 22 — OPEN ATELIER',number:'03',top:'NO. 001 / SIGNAL',name:'Signal / Atelier',sub:'FORM, LIGHT & COLOUR',a:'Make your mark.',b:'Be discovered.',fa:['اثر خود را بسازید.','دیده شوید.'],desc:'Search, design and technology, thoughtfully connected. We build digital experiences with a point of view and a purpose.',faDesc:'پیوند هدفمند جست‌وجو، طراحی و تکنولوژی؛ تجربه‌های دیجیتالی با هویت و هدف مشخص.',alt:'Signal sculpture in an open, frameless gallery.',note:'An airy, open variant inspired by the v9 composition, with a truly light or dark canvas.'},
+ index:{label:'04 / Index — type-first',edition:'VOL. 22 — INDEX',number:'04',top:'NO. 001 / SIGNAL',name:'Signal / Index',sub:'FORM, LIGHT & COLOUR',a:'Be seen.',b:'Be chosen.',fa:['دیده شوید.','انتخاب شوید.'],desc:'Search, design and technology, thoughtfully connected. We create digital experiences that earn attention and turn it into lasting value.',faDesc:'جست‌وجو، طراحی و فناوری در کنار هم. تجربه‌های دیجیتالی می‌سازیم که توجه مخاطب را جلب می‌کنند و به ارزشی ماندگار تبدیل می‌شوند.',alt:'Compact Signal artwork beside a typography-led headline.',note:'A typography-led asymmetrical composition; artwork takes a supporting role.'},
+ manifesto:{label:'05 / Manifesto — typography only',edition:'VOL. 22 — MANIFESTO',number:'05',top:'NO. 001 / SIGNAL',name:'Signal / Material study',sub:'FORM, LIGHT & COLOUR',a:'Be seen.',b:'Be chosen.',fa:['دیده شوید.','انتخاب شوید.'],desc:'Search, design and technology, thoughtfully connected. We create digital experiences that earn attention and turn it into lasting value.',faDesc:'جست‌وجو، طراحی و فناوری در کنار هم. تجربه‌های دیجیتالی می‌سازیم که توجه مخاطب را جلب می‌کنند و به ارزشی ماندگار تبدیل می‌شوند.',alt:'No artwork in this hero composition.',note:'An artwork-free, full-width typography composition for evaluating the brand and color hierarchy alone.'}
+ };
+ let chosen='signal';try{let stored=localStorage.getItem('palette-studio-hero-v22');if(Object.hasOwn(variants,stored))chosen=stored}catch{}
+ const host=document.createElement('div');host.className='v22-picker';host.innerHTML='<label for="v22Hero">Hero composition</label><select id="v22Hero"></select><small id="v22HeroNote" aria-live="polite"></small>';
+ const selectHero=host.querySelector('select');for(const [id,v] of Object.entries(variants)){const opt=document.createElement('option');opt.value=id;opt.textContent=v.label;selectHero.append(opt)}
+ const panel=document.getElementById('panel');panel.querySelector('.status').before(host);
+ const currentAsset=()=>chosen==='diffraction'?diffractionSrc:signalSrc;
+ let mapAsset=null;const oldLoad=signalImage.onload;
+ signalImage.onload=()=>{signalContext.clearRect(0,0,signalCanvas.width,signalCanvas.height);signalContext.drawImage(signalImage,0,0);signalMap=signalContext.getImageData(0,0,signalCanvas.width,signalCanvas.height);mapAsset=signalImage.src;signalKey='';renderSignal();if(v13Compare.open)v13RenderComparison();if(document.getElementById('v14BoardCanvas')?.closest('dialog')?.open)v14BoardDraw()};
+ function update(){const v=variants[chosen];home.dataset.hero=chosen;home.querySelector('.edition-line span:last-child').textContent=v.edition;visual.setAttribute('aria-label',v.alt);visual.querySelector('.v9-art-top span:last-child').textContent=v.top;const f=visual.querySelector('.v9-art-foot');f.querySelector('b').textContent=v.name;f.querySelector('small').textContent=v.sub;f.querySelector('.v9-art-number').textContent=v.number;
+ Object.assign(en,{hero1:v.a,hero2:v.b,heroDesc:v.desc});Object.assign(fa,{hero1:v.fa[0],hero2:v.fa[1],heroDesc:v.faDesc});
+ const copy=lang==='fa'?fa:en;for(const k of ['hero1','hero2','heroDesc'])home.querySelector('[data-t="'+k+'"]').textContent=copy[k];
+ v13Sides.forEach(s=>{s.querySelector('.v13-mini').dataset.hero=chosen;const h=s.querySelector('.v13-mini-copy h3');h.replaceChildren(document.createTextNode(v.a),document.createElement('br'));const em=document.createElement('em');em.textContent=v.b;h.append(em)});
+ selectHero.value=chosen;host.querySelector('small').textContent=v.note;
+ if(signalImage.src!==currentAsset()){signalMap=null;signalKey='';signalImage.src=currentAsset()}else if(signalImage.complete&&signalImage.naturalWidth&&mapAsset!==currentAsset()){signalImage.onload()}
+ if(v13Compare.open)v13RenderComparison();if(document.getElementById('v14BoardCanvas')?.closest('dialog')?.open)v14BoardDraw();
+ try{localStorage.setItem('palette-studio-hero-v22',chosen)}catch{};
+ }
+ selectHero.addEventListener('change',()=>{chosen=selectHero.value;update()});
+ const identity=v14ApplyIdentity;v14ApplyIdentity=function(){identity();document.title=v14Name()+' — Palette Studio v22 | Hero Library'};
+ v14ApplyIdentity();update();
+})();

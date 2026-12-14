@@ -12,3 +12,5 @@
 - M1 build: `python scripts/build.py --check --baseline` verifies exact v23 parity without writing; `python scripts/build.py` regenerates index.html; CI checks export freshness on every run. Baseline flag is appropriate until approved semantic changes; immutable archive tests remain permanent.
 
 - Data URI includes are build-time only. During M2–M3 verify unchanged output SHA and preserve the nine map order/bytes, palette count, locale order and storage persistence; avoid comparing fallback captures from different environments.
+
+- During M3–M5 no-design-change migration, CI explicitly runs `python scripts/build.py --check --baseline`. Keep the active parity flag until a deliberate approved change; continue immutable archive and freshness checks thereafter. Ordered include manifests preserve cascade, global scope and original initialization order.
