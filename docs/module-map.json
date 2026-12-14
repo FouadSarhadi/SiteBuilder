@@ -326,6 +326,38 @@
         "tests/connections.py",
         "tests/p0_reference.py"
       ]
+    },
+    {
+      "id": "workspace",
+      "paths": [
+        "workspace/index.html",
+        "workspace/workspace.css",
+        "workspace/workspace.js",
+        "workspace/preview-bridge.js",
+        "workspace/fixtures.json"
+      ],
+      "depends": [
+        "build",
+        "state",
+        "tokens",
+        "shell",
+        "styles",
+        "locale",
+        "library",
+        "navigation",
+        "process",
+        "artwork",
+        "cases",
+        "comparison",
+        "identity",
+        "hero",
+        "typography",
+        "presentation"
+      ],
+      "contracts": "Development-only isolated opaque iframe loads generated index; fixture bridge calls real public controls/state functions, retains all DOM and shared hooks, hides siblings only. Never duplicate product logic or write website localStorage. Workspace query fixtures are reproducible; actual site remains independently usable.",
+      "tests": [
+        "tests/workspace.py"
+      ]
     }
   ],
   "hooks": [

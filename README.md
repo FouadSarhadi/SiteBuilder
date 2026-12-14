@@ -21,3 +21,8 @@ Bilingual responsive design exploration and client-presentation tool built aroun
 At substantial batch boundaries, the operator tests the exact feature-branch commit locally before the next major phase. See the checkpoint section in [ROADMAP](docs/ROADMAP.md) and the active request in [STATUS](STATUS.md). Hosted CI is not a substitute for this review. No extra approval for each small patch.
 
 For the L1 migration checkpoint, automated comparison is `python tests/parity.py` after installing dev dependencies. Ordinary local review only requires `start.bat`.
+
+## Development workspace
+After running `start.bat`, open http://127.0.0.1:8000/workspace/ (or use `start.bat --workspace`). On other platforms: `python scripts/start.py --workspace`. The workspace is separate from the visitor/client experience. It previews the actual generated site, full page, isolated sections, or real studio components at a chosen viewport with 96 presets, EN/FA, theme, mode, presence, hero and typography fixtures. The sandbox cannot write normal site storage. Share/reopen fixture URLs; rebuild then use Reload export. Use the actual site for saved preferences, clipboard, contact submission and file-origin tests. Read [workspace/README.md](workspace/README.md) for details.
+
+Verification: `python scripts/verify.py quick` (no browser packages); `python scripts/verify.py browser` (install dev dependencies first); `python scripts/verify.py full` (includes preservation and reference captures). Each independent test remains runnable; CI uses the same suites. Migration parity is `python scripts/verify.py migration`.

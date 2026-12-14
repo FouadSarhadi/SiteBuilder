@@ -1,0 +1,44 @@
+"""Run existing independent checks through one development command."""
+from __future__ import annotations
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+QUICK = [
+    ["scripts/impact.py", "--check"],
+    ["scripts/build.py", "--check"],
+    ["tests/active.py"],
+]
+BROWSER = [
+    ["tests/smoke.py"],
+    ["tests/studio.py"],
+    ["tests/connections.py"],
+    ["tests/workspace.py"],
+]
+SUITES = {
+    "quick": QUICK,
+    "browser": BROWSER,
+    "full": [["tests/baseline.py"], *QUICK, *BROWSER, ["tests/p0_reference.py"]],
+    "migration": [["tests/parity.py"]],
+}
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", choices=SUITES, nargs="?", default="quick")
+    args = parser.parse_args()
+    started = time.monotonic()
+    steps = SUITES[args.suite]
+    for i, command in enumerate(steps, 1):
+        print(f"\n[{i}/{len(steps)}] {' '.join(command)}", flush=True)
+        result = subprocess.run([sys.executable, *command], cwd=ROOT)
+        if result.returncode:
+            print(f"FAIL: {command[0]} ({result.returncode})", file=sys.stderr)
+            return result.returncode
+    print(f"PASS: {args.suite} ({len(steps)} checks, {time.monotonic()-started:.1f}s)")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

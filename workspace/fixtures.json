@@ -1,0 +1,223 @@
+{
+  "views": [
+    [
+      "page",
+      "Full website"
+    ],
+    [
+      "header",
+      "Header"
+    ],
+    [
+      "home",
+      "Hero"
+    ],
+    [
+      "services",
+      "Services"
+    ],
+    [
+      "work",
+      "Portfolio"
+    ],
+    [
+      "studio",
+      "Studio"
+    ],
+    [
+      "approach",
+      "Process"
+    ],
+    [
+      "pricing",
+      "Pricing"
+    ],
+    [
+      "insights",
+      "Journal"
+    ],
+    [
+      "contact",
+      "Contact"
+    ],
+    [
+      "footer",
+      "Footer"
+    ],
+    [
+      "panel",
+      "Studio controls"
+    ],
+    [
+      "library",
+      "Palette library"
+    ],
+    [
+      "report",
+      "Contrast report"
+    ],
+    [
+      "compare",
+      "Comparison"
+    ],
+    [
+      "identity",
+      "Identity editor"
+    ],
+    [
+      "board",
+      "Brand board"
+    ]
+  ],
+  "widths": [
+    [
+      "fit",
+      "Fit available width"
+    ],
+    [
+      "320",
+      "320 px"
+    ],
+    [
+      "390",
+      "390 px"
+    ],
+    [
+      "768",
+      "768 px"
+    ],
+    [
+      "1024",
+      "1024 px"
+    ],
+    [
+      "1440",
+      "1440 px"
+    ],
+    [
+      "1920",
+      "1920 px"
+    ]
+  ],
+  "heights": [
+    [
+      "844",
+      "844 px"
+    ],
+    [
+      "900",
+      "900 px"
+    ],
+    [
+      "1080",
+      "1080 px"
+    ]
+  ],
+  "language": [
+    [
+      "fa",
+      "Persian / RTL"
+    ],
+    [
+      "en",
+      "English / LTR"
+    ]
+  ],
+  "theme": [
+    [
+      "light",
+      "Light"
+    ],
+    [
+      "dark",
+      "Dark"
+    ]
+  ],
+  "mode": [
+    [
+      "full",
+      "Full color"
+    ],
+    [
+      "mono",
+      "Accent only"
+    ]
+  ],
+  "tone": [
+    [
+      "quiet",
+      "Restrained"
+    ],
+    [
+      "balanced",
+      "Balanced"
+    ],
+    [
+      "bold",
+      "Expressive"
+    ]
+  ],
+  "hero": [
+    [
+      "signal",
+      "Signal Classic"
+    ],
+    [
+      "diffraction",
+      "Diffraction"
+    ],
+    [
+      "open",
+      "Open Atelier"
+    ],
+    [
+      "index",
+      "Index"
+    ],
+    [
+      "manifesto",
+      "Manifesto"
+    ]
+  ],
+  "enType": [
+    [
+      "editorial",
+      "Editorial contrast"
+    ],
+    [
+      "grotesk",
+      "Modern sans"
+    ],
+    [
+      "classic",
+      "Classic serif"
+    ]
+  ],
+  "faType": [
+    [
+      "modern",
+      "Vazirmatn / Modern"
+    ],
+    [
+      "editorial",
+      "Amiri / Editorial"
+    ],
+    [
+      "compact",
+      "Tahoma / Compact"
+    ]
+  ],
+  "defaults": {
+    "view": "page",
+    "width": "fit",
+    "height": "900",
+    "palette": "product-ember",
+    "language": "fa",
+    "theme": "light",
+    "mode": "full",
+    "tone": "balanced",
+    "hero": "signal",
+    "enType": "editorial",
+    "faType": "modern"
+  }
+}

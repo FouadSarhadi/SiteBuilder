@@ -19,3 +19,6 @@ Run `python tests/studio.py` for extended user interaction smoke on local HTTP (
 - After M4 internal refactoring use `python scripts/build.py --check` (freshness); `--baseline` is for the historical mechanical checkpoint only. Keep `tests/baseline.py` permanent. `tests/connections.py` now checks migrated runtime registration order too.
 
 - `python tests/parity.py`: M5 migration comparison of v23 and current generated export (four states, six screenshots, layout/token/DOM checks). Outputs test-results/parity; retain as migration evidence. Not appropriate as a required equality check after approved redesigns.
+
+- `python tests/workspace.py`: real export fixture preview, isolated section/component views, state and viewport changes, reload/reset and normal-site storage isolation. Evidence in test-results/workspace.
+- `python scripts/verify.py quick|browser|full|migration`: convenience suites of independent scripts; CI uses quick/browser/migration. Full includes preservation and reference captures. No browser packages required for quick.

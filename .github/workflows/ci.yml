@@ -34,19 +34,15 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - run: python scripts/impact.py --check
-      - run: python scripts/build.py --check
+      - run: python scripts/verify.py quick
       - run: python scripts/start.py --check
-      - run: python tests/active.py
       - run: python -m pip install -r requirements-dev.txt
       - name: Install Chromium
         id: chromium
         run: python -m playwright install --with-deps chromium
-      - run: python tests/smoke.py
-      - run: python tests/studio.py
-      - run: python tests/connections.py
+      - run: python scripts/verify.py browser
       - name: M5 migration parity (v23 reference)
-        run: python tests/parity.py
+        run: python scripts/verify.py migration
       - name: Generate reference evidence
         if: always() && steps.chromium.outcome == 'success'
         run: python tests/p0_reference.py
@@ -57,5 +53,6 @@ jobs:
           path: |
             test-results/p0/
             test-results/parity/
+            test-results/workspace/
           if-no-files-found: warn
           retention-days: 14

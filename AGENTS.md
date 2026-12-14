@@ -17,3 +17,6 @@ Before editing any `src/` file, run `python scripts/impact.py <system-or-src/pat
 
 ## Operator local review
 After a substantial runnable batch, follow the L1–L6 checkpoints in ROADMAP. At the gate, stop with exact branch/commit, CI evidence, local start instructions and focused test checklist; record actual operator approval or fixes in STATUS. Do not advance to next major phase or self-approve until the operator confirms. Small patches within a phase do not require extra gates. Use start.bat on Windows or python scripts/start.py; preview has no extra runtime dependency beyond Python 3.10+.
+
+## Development workspace
+L1 accepted by operator on 2026-12-14 (starter and main functions worked; deeper local review deferred). Phase 2 workspace is development-only: run actual generated export, not copied/mock components; keep preview fixtures isolated from normal site storage. Use `python scripts/impact.py workspace` before changing preview dependencies. Run `python scripts/verify.py quick` and the relevant browser tests, then stop at L2 for local approval. Rebuild source before reloading preview.
