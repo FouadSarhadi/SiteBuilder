@@ -159,3 +159,10 @@ Automated evidence: CI #58 passed for E3c. E3d syntax passed, browser/build resu
 - [ ] Retained art: compare original dashboard, chair, geometric material, process stage illustrations and interlude; confirm desired assets remain and their presence has a reason. Check that the four process stages update both artwork and deliverables.
 
 Review-log maintenance: add specific route/action, expected behavior, automated evidence and outstanding limitation for each future batch; retain historical notes, consolidate duplicates into a current release-candidate checklist at the final gate. Operator approval remains unchecked until explicitly given. No intermediate review requested.
+
+### E4a review additions — full project portability (pending operator review)
+Automated evidence: CI #59 passed E3d; E4a standalone schema/round-trip and syntax passed, browser regression pending at implementation.
+- [ ] In /editor/ Projects, export a project with bilingual content, custom palette, local photo, font weights, logo and at least one saved concept. Verify .webpalette.json downloads and keep it private.
+- [ ] Import the same backup: preview displays project name and asset/concept counts. Cancel leaves project count and draft untouched; confirm creates a new uniquely named project, with independent concepts and complete design/assets; original remains intact. Reload and verify imported copy, then switch to original.
+- [ ] Try a palette-only JSON, malformed backup, unsupported version, invalid image/font and full project/storage limit: persistent clear error and no partial import. Confirm same project can be imported twice without overwriting existing names/IDs.
+- [ ] Use a second browser profile or device with the same editor build to import a backup and inspect local fonts/photos/logo in actual EN/FA canvas and saved concept restore. No cloud synchronization; export excludes undo history and chrome preferences; font/asset licenses still apply. Do not send private backups publicly.

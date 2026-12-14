@@ -1122,6 +1122,71 @@ def main():
             undo()
             assert snapshot()==identity_saved
             print("PASS: identity draft/apply/cancel, logo, wordmark, real 1600x1000 PNG, custom swatches, comparison and reload",flush=True)
+            # Complete project interchange: real download with binary assets,
+            # strict rejection and confirmed separate-copy persistence.
+            import json
+            backup_before=snapshot()
+            old_projects=page.evaluate("window.webPaletteEditor.projects()")
+            old_active=next(p for p in old_projects if p["active"])
+            old_concepts=page.evaluate("window.webPaletteEditor.concepts()")
+            page.locator("#projects-button").click()
+            with page.expect_download() as downloaded:
+                page.locator('.project-row[data-active="true"]').get_by_role("button",name="Export",exact=True).click()
+            backup_bytes=Path(downloaded.value.path()).read_bytes()
+            backup=json.loads(backup_bytes)
+            assert backup["format"]=="web-palette-project" and backup["version"]==1
+            assert backup["project"]["draft"]==backup_before
+            assert backup["project"]["draft"]["fonts"] and backup["project"]["draft"]["identity"]["logo"]
+            assert len(backup["project"]["concepts"])==len(old_concepts)
+            assert set(backup["project"])=={"name","updated","draft","concepts"}
+            def load_backup(data):
+                page.locator("#transfer-file").set_input_files({"name":"project.webpalette.json","mimeType":"application/json","buffer":data})
+            load_backup(b'{"format":"web-palette-project","version":2}')
+            expect(page.locator("#transfer-status")).to_contain_text("Unsupported project backup")
+            expect(page.locator("#transfer-confirm")).to_be_disabled()
+            assert snapshot()==backup_before
+            invalid=json.loads(backup_bytes)
+            invalid["project"]["draft"]["identity"]["logo"]="data:image/png;base64,AAAA"
+            load_backup(json.dumps(invalid).encode())
+            expect(page.locator("#transfer-status")).to_contain_text("Invalid or oversized image",timeout=30000)
+            expect(page.locator("#transfer-confirm")).to_be_disabled()
+            assert page.evaluate("window.webPaletteEditor.projects()")==old_projects
+            load_backup(backup_bytes)
+            expect(page.locator("#transfer-confirm")).to_be_enabled(timeout=30000)
+            expect(page.locator("#transfer-name")).to_have_text(old_active["name"])
+            page.locator("#transfer-cancel").click()
+            assert snapshot()==backup_before
+            assert page.evaluate("window.webPaletteEditor.projects()")==old_projects
+            load_backup(backup_bytes)
+            expect(page.locator("#transfer-confirm")).to_be_enabled(timeout=30000)
+            page.locator("#transfer-confirm").click()
+            expect(page.locator("#transfer-status")).to_contain_text("saved locally",timeout=30000)
+            imported=next(p for p in page.evaluate("window.webPaletteEditor.projects()") if p["active"])
+            assert imported["id"]!=old_active["id"]
+            assert imported["name"]!=old_active["name"]
+            assert imported["conceptCount"]==len(old_concepts)
+            assert snapshot()==backup_before
+            copied=page.evaluate("window.webPaletteEditor.concepts()")
+            assert [c["name"] for c in copied]==[c["name"] for c in old_concepts]
+            assert not ({c["id"] for c in copied}&{c["id"] for c in old_concepts})
+            page.locator("#projects-close").click()
+            page.reload();wait_ready()
+            assert snapshot()==backup_before
+            assert next(p for p in page.evaluate("window.webPaletteEditor.projects()") if p["active"])["id"]==imported["id"]
+            expect(frame.locator(".site-header .wp-brand-mark img")).to_have_count(1)
+            expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
+            page.locator("#projects-button").click()
+            page.locator('[data-project="'+old_active["id"]+'"]').get_by_role("button",name="Open",exact=True).click()
+            wait_ready()
+            assert snapshot()==backup_before
+            page.locator("#projects-button").click()
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator('[data-project="'+imported["id"]+'"]').get_by_role("button",name="Delete",exact=True).click()
+            expect(page.locator('[data-project="'+imported["id"]+'"]')).to_have_count(0)
+            page.locator("#projects-close").click()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            assert snapshot()==backup_before
+            print("PASS: real project backup download, invalid asset/version rejection, cancel, separate IDs and concept copies, transactional import, reload",flush=True)
             # Workspace layout changes are view preferences, not project edits.
             workspace_before=snapshot()
             page.locator("#workspace-reset").click()

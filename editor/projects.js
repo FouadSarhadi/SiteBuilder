@@ -78,6 +78,19 @@ const WPProjects=(()=>{
    if(!name(label)||ws.projects.length>=MAX_PROJECTS)return false;
    return update(next=>{const source=copyId&&next.projects.find(p=>p.id===copyId);if(copyId&&!source)return false;const p=project(label,source?source.draft:initial);next.projects.push(p);next.active=p.id})
   }
+  function backup(id){const p=ws.projects.find(x=>x.id===id);if(!p)return null;return clone({name:p.name,updated:p.updated,draft:p.draft,concepts:p.concepts.map(c=>({name:c.name,updated:c.updated,draft:c.draft}))})}
+  async function importProject(source){
+   // Publish the new project only after its revision-checked transaction commits.
+   await pending;
+   if(blocked||error||!db||generation)throw Error('Save or reload the current workspace before importing.');
+   if(ws.projects.length>=MAX_PROJECTS)throw Error('Local project limit reached (12).');
+   const next=clone(ws),names=new Set(next.projects.map(p=>p.name));let label=source.name,i=1;
+   while(names.has(label)){const suffix=i===1?' (imported)':' (imported '+i+')';label=source.name.slice(0,80-suffix.length)+suffix;i++}
+   const p=project(label,sanitize(source.draft));p.concepts=source.concepts.map(c=>({id:uid(),name:c.name,updated:c.updated,draft:sanitize(c.draft)}));next.projects.push(p);next.active=p.id;next.revision=(revision??0)+1;
+   if(JSON.stringify(next).length>LIMIT)throw Error('Local workspace storage budget reached. No project imported.');
+   try{revision=await write(db,next,revision);ws=next;status();return true}
+   catch(e){if(String(e.message).includes('another tab')){blocked=true;error=e.message;status()}throw Error('Project import was not saved; existing projects unchanged. '+(e.message||String(e)))}
+  }
   function switchTo(id){if(id===ws.active)return true;return update(next=>{if(!next.projects.some(p=>p.id===id))return false;next.active=id})}
   function rename(id,label){if(!name(label))return false;return update(next=>{const p=next.projects.find(x=>x.id===id);if(!p)return false;p.name=name(label);p.updated=stamp()})}
   function remove(id){return update(next=>{if(next.projects.length===1||!next.projects.some(p=>p.id===id))return false;next.projects=next.projects.filter(p=>p.id!==id);if(next.active===id)next.active=next.projects[0].id})}
@@ -88,7 +101,7 @@ const WPProjects=(()=>{
   function deleteConcept(id){return update(next=>{const p=next.projects.find(x=>x.id===next.active);if(!p.concepts.some(c=>c.id===id))return false;p.concepts=p.concepts.filter(c=>c.id!==id)})}
   function concept(id){const c=active().concepts.find(x=>x.id===id);return c?clone(c.draft):null}
   status();
-  return {active:()=>({id:active().id,name:active().name,updated:active().updated}),currentDraft:()=>clone(active().draft),list:()=>ws.projects.map(p=>({id:p.id,name:p.name,updated:p.updated,conceptCount:p.concepts.length,active:p.id===ws.active})),concepts:()=>active().concepts.map(c=>({id:c.id,name:c.name,updated:c.updated,design:clone(c.draft.design)})),draft,create,switchTo,rename,remove,saveConcept,deleteConcept,concept,flush:()=>pending,retry:enqueue,get error(){return error},get blocked(){return blocked}}
+  return {active:()=>({id:active().id,name:active().name,updated:active().updated}),currentDraft:()=>clone(active().draft),list:()=>ws.projects.map(p=>({id:p.id,name:p.name,updated:p.updated,conceptCount:p.concepts.length,active:p.id===ws.active})),concepts:()=>active().concepts.map(c=>({id:c.id,name:c.name,updated:c.updated,design:clone(c.draft.design)})),draft,create,backup,importProject,switchTo,rename,remove,saveConcept,deleteConcept,concept,flush:()=>pending,retry:enqueue,get error(){return error},get blocked(){return blocked}}
  }
  return {open,fresh,validRecord,MAX_PROJECTS,MAX_CONCEPTS};
 })();
