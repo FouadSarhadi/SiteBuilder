@@ -244,8 +244,19 @@ def main():
             expect(art.locator("img")).to_have_count(1)
             page.locator("#remove-component").click()
             expect(art).not_to_be_visible()
+            expect(page.locator("#restore-component")).to_be_visible()
+            expect(frame.locator(".wp-selection")).to_have_count(0)
+            expect(frame.locator(".wp-editor-toolbar")).to_be_hidden()
+            expect(frame.locator(".wp-resize")).to_be_hidden()
+            removed_photo=snapshot()
+            page.locator("#restore-component").click()
+            expect(art).to_be_visible()
+            expect(frame.locator(".wp-selection")).to_have_attribute("data-wp-component","home:art")
+            undo()
+            assert snapshot()==removed_photo
+            expect(page.locator("#restore-component")).to_be_visible()
             undo();expect(art).to_be_visible()
-            print("PASS: artwork, resize, photo and removal",flush=True)
+            print("PASS: artwork, resize, photo, removal, selection and restore",flush=True)
             # Registered media slots retain independent variants, photos, localized
             # descriptions and responsive overrides across composition reloads.
             select_region("work")

@@ -85,3 +85,6 @@ Project replacement (switch, create, import, reset, restore or comparison apply)
 
 ## E4f mobile editing shortcuts
 At widths up to 850 CSS px, the canvas toolbar includes a live region/component selection summary and Edit selection, which reveals the Inspector below the canvas and focuses its Back to canvas button. Navigation and Inspector each have a sticky mobile return button; return reveals and focuses Edit selection without changing project history. The canvas remains present above the selected panel; no automatic panel jump on selection. Desktop and Done editing presentation hide these shortcuts. Actual touch and device review remain pending.
+
+## E4g selection consistency
+A removed component remains selected in the Inspector, with an explicit Restore action; selection summary shows Removed. A dormant component or container unavailable in the current layout is Inspector-only and labeled Not visible; its settings are retained. The canvas only highlights the actual selected visible node, never a parent substitute, and hides floating actions/resize for invisible selections. Remove requires a visible registered component. Selecting another region/component continues normally. Undo and restore preserve canonical state.

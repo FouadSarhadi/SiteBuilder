@@ -192,3 +192,7 @@ Automated evidence: CI #60 passed E4a. E4b source syntax and local stylesheet de
 ### E4f review additions — mobile editing shortcuts
 - [ ] At 320/390/768 CSS px, tap a registered text/art element. Selection summary reflects the selected region/component; Edit selection opens the relevant Inspector without needing to reach the top toolbar. Back to canvas stays reachable while scrolling the Inspector/Navigation and returns to the current canvas without losing selection or changing history.
 - [ ] Test portrait/landscape, physical touch, keyboard focus, 44px shortcut targets, page scroll and iframe scroll. Verify desktop and Done editing do not show mobile editing shortcuts. CI #63 editor/preservation green, active-site canceled; newer complete verification pending.
+
+### E4g review additions — component selection consistency
+- [ ] Select artwork or text, Remove component, confirm no unrelated section outline or floating toolbar/resize handle; Inspector remains on that removed component with Restore. Restore and Undo/Redo should affect the same item only. Select an unavailable/hidden item via tree where possible; settings persist, selection label distinguishes Not visible, no actions appear over other geometry. Verify actual EN/FA canvas.
+- [ ] Require a complete green CI run at the final candidate: #63 and #64 were canceled in part by newer pushes under current concurrency policy; no full pass claimed for those commits.

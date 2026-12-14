@@ -52,7 +52,7 @@
   if(WPModel.isMedia(selectedKey)){const key=selectedKey,ids=WPModel.artIds.filter(id=>id!=='photo'||WPModel.photoFor(state(),key));const current=state().components[key]?.asset||'original';const next=ids[(ids.indexOf(current)+delta+ids.length)%ids.length];change('Replaced '+WPModel.media[key].label,s=>{WPModel.component(s,key).asset=next;delete s.components[key].removed})}
   else if(!selectedKey){const list=region(selectedRegion).variants;const n=list.findIndex(v=>v.id===state().variants[selectedRegion]);changeVariant(selectedRegion,list[(n+delta+list.length)%list.length].id)}
  }
- function remove(){if(selectedKey){const key=selectedKey;change('Removed component',s=>{WPModel.component(s,key).removed=true});selectedKey=null;selectRegion(selectedRegion,null,false)}
+ function remove(){if(selectedKey){const key=selectedKey;if(WPModel.isGroup(key)||state().components[key]?.removed||!canvas.components(selectedRegion).some(item=>item.key===key&&item.visible))return;change('Removed component',s=>{WPModel.component(s,key).removed=true})}
   else if(state().order.includes(selectedRegion)){const id=selectedRegion;change('Removed '+region(id).en,s=>{if(!s.removed.includes(id))s.removed.push(id)});const next=state().order.find(x=>!state().removed.includes(x))||'header';selectRegion(next,null,false)}}
  function move(from,to,after=false){change('Moved '+region(from).en,s=>WPModel.move(s,from,to,after))}
  function moveItem(group,from,to,after=false){const keys=canvas.groups(selectedRegion).find(g=>g.id===group)?.keys||[];change('Moved component',s=>WPModel.moveItem(s,group,keys,from,to,after))}
@@ -172,9 +172,12 @@
   const target=$('inspector');target.replaceChildren();const info=region(selectedRegion),current=variant(selectedRegion);if(!info)return;
   const removed=state().removed.includes(selectedRegion);
   const selectionName=info.en+(selectedKey?' / '+(WPModel.isGroup(selectedKey)?WPModel.groups[selectedKey].label:WPModel.isMedia(selectedKey)?WPModel.media[selectedKey].label:'Text'): '');
-  const mobileLabel=$('mobile-selection-label'),mobileName=selectionName+(removed?' · Removed':'');if(mobileLabel.textContent!==mobileName)mobileLabel.textContent=mobileName;
+  const selectedItem=selectedKey&&!WPModel.isGroup(selectedKey)?canvas.components(info.id).find(c=>c.key===selectedKey):null;
+  const selectionRemoved=removed||!!state().components[selectedKey]?.removed;
+  const dormant=!!selectedKey&&canvas.ready&&(WPModel.isGroup(selectedKey)?!canvas.groups(info.id).some(g=>g.id===selectedKey):!selectedItem?.visible)&&!selectionRemoved;
+  const mobileLabel=$('mobile-selection-label'),mobileName=selectionName+(selectionRemoved?' · Removed':dormant?' · Not visible':'');if(mobileLabel.textContent!==mobileName)mobileLabel.textContent=mobileName;
   const title=node('h3','',selectionName);title.id='inspector-selection';title.tabIndex=-1;title.style.margin='12px 0 4px';target.append(title);
-  target.append(node('p','hint',removed?'This region is removed. Restore it to edit.':selectedKey?(WPModel.isGroup(selectedKey)?'Editing the selected container.':'Editing this component only.'):'Select a component or container below or on the canvas.'));
+  target.append(node('p','hint',removed?'This region is removed. Restore it to edit.':selectionRemoved?'This component is removed. Restore it to edit.':dormant?'This selection is not visible in the current layout. Its settings are preserved.':selectedKey?(WPModel.isGroup(selectedKey)?'Editing the selected container.':'Editing this component only.'):'Select a component or container below or on the canvas.'));
   if(removed){target.append(button('Restore '+info.en,()=>change('Restored '+info.en,s=>s.removed=s.removed.filter(id=>id!==info.id)),'primary'));return}
   if(WPModel.isGroup(selectedKey)){renderGroupInspector(target,info,selectedKey);return}
   if(!selectedKey){
@@ -191,7 +194,7 @@
   }else{
    const item=canvas.components(selectedRegion).find(c=>c.key===selectedKey),c=state().components[selectedKey]||{};
    target.append(button('← Select region',()=>selectRegion(selectedRegion,null,false)));
-   if(c.removed){target.append(button('Restore component',()=>change('Restored component',s=>delete WPModel.component(s,selectedKey).removed),'primary'))}
+   if(c.removed){const key=selectedKey;target.append(button('Restore component',()=>change('Restored component',s=>delete WPModel.component(s,key).removed),'primary','restore-component'))}
    else if(WPModel.isMedia(selectedKey)&&item?.type==='art'){
     const g=group('Artwork alternatives','library'),actions=row();const p=button('‹',()=>cycle(-1),'','art-prev'),n=button('›',()=>cycle(1),'','art-next');p.setAttribute('aria-label','Previous artwork');n.setAttribute('aria-label','Next artwork');actions.append(p,node('span','variant-name',WPCanvas.artNames[c.asset||'original']),n);g.append(actions,button('Replace artwork',openLibrary,'','replace-art'));
     const key=selectedKey,upload=node('input');upload.type='file';upload.id='art-upload';upload.accept='image/png,image/jpeg,image/webp';upload.onchange=async()=>{const f=upload.files[0];if(!f)return;const session=draftSession,request=Symbol(),initialPhoto=WPModel.photoFor(state(),key),initialComponent=JSON.stringify(state().components[key]||{});photoRequests.set(key,request);if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>250000){notice('Choose a PNG, JPEG or WebP under 250 KB.');return}try{const data=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(f)});const image=new Image();image.src=data;await image.decode();if(session!==draftSession||photoRequests.get(key)!==request||initialPhoto!==WPModel.photoFor(state(),key)||initialComponent!==JSON.stringify(state().components[key]||{})||state().removed.includes(key.split(':')[0])){notice('Artwork import canceled because the draft or target changed.');return}if(image.naturalWidth*image.naturalHeight>16000000)throw Error('Image dimensions too large');if(WPModel.photoTotal(state(),key)+data.length>WPModel.PHOTO_LIMIT){notice('Local artwork storage limit reached. Reset or replace an existing upload.');return}change('Imported local artwork',s=>{if(!WPModel.setPhoto(s,key,data))return;const part=WPModel.component(s,key);part.asset='photo';delete part.removed})}catch{if(session===draftSession&&photoRequests.get(key)===request)notice('Could not decode this image.')}finally{if(photoRequests.get(key)===request)photoRequests.delete(key);upload.value=''}};g.append(field('Import photo · max 250 KB',upload));
@@ -213,7 +216,7 @@
     const down=button('Later →',()=>moveItem(item.group,item.key,keys[idx+1],true),'','item-later');down.disabled=idx<0||idx===keys.length-1;
     actions.append(up,down);g.append(node('p','hint',layout?.label||'Compatible group'),actions,button('Edit parent container',()=>selectRegion(info.id,item.group,false),'','edit-parent-container'),button('Duplicate component',duplicate,'','duplicate-component'));target.append(g)
    }
-   const g=group('Component actions');if(!c.removed)g.append(button('Remove component',remove,'danger','remove-component'));g.append(button('Reset component',()=>{const key=selectedKey;change('Reset component',s=>{delete s.components[key];delete s.text[lang][key];if(WPModel.isMedia(key)){if(key==='home:art')s.photo=null;else delete s.photos[key]}})}));target.append(g)
+   const g=group('Component actions');if(!c.removed&&item?.visible)g.append(button('Remove component',remove,'danger','remove-component'));g.append(button('Reset component',()=>{const key=selectedKey;change('Reset component',s=>{delete s.components[key];delete s.text[lang][key];if(WPModel.isMedia(key)){if(key==='home:art')s.photo=null;else delete s.photos[key]}})}));target.append(g)
   }
   const groups=canvas.groups(info.id);
   if(groups.length){if(!selectedKey){const containers=group('Containers','containerLayout');for(const layout of groups)containers.append(button('Edit '+layout.label,()=>selectRegion(info.id,layout.id,false),'container-entry'));target.append(containers)}const g=group('Insert component','components'),item=canvas.components(info.id).find(c=>c.key===selectedKey);

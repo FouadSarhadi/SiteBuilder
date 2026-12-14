@@ -187,7 +187,9 @@ const WPCanvas=(()=>{
   function updateSelection(scroll=false){
    selectedNode?.classList.remove('wp-selection');selectedNode=null;
    if(!doc||!editing){if(toolbar)toolbar.hidden=true;if(handle)handle.hidden=true;return}
-   let el=selected();if(!rectVisible(el))el=getRegion(selection.region);
+   const el=selected();
+   // A hidden or dormant selection belongs to the inspector only. Never
+   // draw its component actions over the geometry of a different element.
    if(!rectVisible(el)){if(toolbar)toolbar.hidden=true;if(handle)handle.hidden=true;return}
    selectedNode=el;el.classList.add('wp-selection');
    if(scroll)el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});

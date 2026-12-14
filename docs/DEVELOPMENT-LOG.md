@@ -228,3 +228,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E4f mobile editing navigation
 - Added narrow-screen selection summary, canvas-to-inspector shortcut and sticky return controls, explicit focus/scroll transfer and larger touch targets. Desktop and presentation unchanged. Expanded mobile browser test checks selected text access, returning to canvas and project isolation. CI #63 editor/preservation passed; active-site canceled, #64 pending at inspection. New hosted verification pending.
+
+## 2026-12-15 — E4g component selection consistency
+- Hidden/dormant selection no longer highlights its parent section or shows mismatched floating actions. Removing a registered component retains Inspector selection and Restore, undo/redo remains canonical; state summary distinguishes removed/not visible. Added remove/restore/undo browser checks. Prior CI runs canceled by newer pushes; final candidate needs full green run. Hosted result pending.
