@@ -27,9 +27,8 @@
  const region=id=>catalog.sections.find(s=>s.id===id);
  const variant=id=>region(id).variants.find(v=>v.id===state().variants[id]);
  const helpBtn=(key,label)=>{const b=button('? ',()=>{},'help');b.dataset.help=key;b.setAttribute('aria-label','Help: '+label);return b};
- function notice(message){
-  const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3200);
- }
+ const notices=WPNotice.init($('notice'));
+ function notice(message,duration){notices.show(message,duration)}
  function storageStatus(info){$('save-status').textContent=info.error?'Not saved — '+info.error:info.pending?'Saving locally…':'Saved on this device';$('save-status').dataset.saved=String(!info.error&&!info.pending);projectUI?.renderStatus()}
  const projects=await WPProjects.open(WPModel.load(initial,catalog,options),draft=>WPModel.sanitize(draft,initial,catalog,options),storageStatus);
  function save(){projects.draft(state())}
@@ -253,6 +252,7 @@
  assetLibrary=WPLibrary.init({catalog,onView:view=>{if(view==='design')designSystem.render()},targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
  projectUI=WPProjectUI.init({store:projects,switchProject,createProject,deleteProject,restoreConcept});projectUI.render();
  WPCompare.init({state,options,labels,catalog,foundation,research,recipes:styleConfig.recipes,recipeFields,language:()=>lang,concepts:()=>projects.concepts(),concept:id=>projects.concept(id),saveConcept:async(label,draft)=>{if(!projects.saveConcept(label,WPModel.sanitize(draft,initial,catalog,options)))return {ok:false,message:'Could not add concept. Check the project limit and storage budget.'};await projects.flush();return {ok:!projects.error,message:projects.error?'Concept added in memory, but not saved: '+projects.error:'Saved candidate as a local concept.'}},apply:draft=>{selectedKey=null;selectedRegion='home';layoutScope='all';change('Applied comparison candidate',s=>Object.assign(s,WPModel.sanitize(draft,initial,catalog,options)),true)}});
- renderTree();renderDesign();renderHistory();canvas.render(state(),lang,true);canvas.setViewport(viewport);
+ const sharing=WPShare.init({state,notice,apply:p=>{let ok=false;change('Applied shared palette',s=>{ok=WPShare.apply(s,p)},true);return ok}});
+ renderTree();renderDesign();renderHistory();canvas.render(state(),lang,true);canvas.setViewport(viewport);sharing.receive();
  window.webPaletteEditor={snapshot:()=>WPModel.clone(state()),projects:()=>projects.list(),concepts:()=>projects.concepts(),flush:()=>projects.flush()};
 })().catch(err=>{document.getElementById('loading').textContent='Editor unavailable: '+err.message;document.documentElement.dataset.editorReady='error'});

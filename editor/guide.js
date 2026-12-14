@@ -1,6 +1,7 @@
 'use strict';
 const WPGuide=(()=>{
  const help={
+  sharePalette:['Palette sharing','Use Share palette in the header to copy a link with the five source colors and theme, color distribution and presence settings. It does not contain project text, images, fonts or saved concepts. Open the link on an accessible deployment of the editor and explicitly apply it to the current project, or cancel. Applying is undoable.'],
   compare:['Compare concepts','Open Compare in the header. Each candidate is a detached complete design. Edit its palette, theme, distribution, presence, typography, style or region layouts independently; duplicate, reorder or remove candidates. Add saved concepts or current drafts, up to ten. Overview specimens are schematic. Enable two live website previews and choose their candidates, viewport and language for a real comparison. Apply replaces the active draft as one undoable edit; closing discards temporary candidates, unless you explicitly save one as a concept.'],
   projects:['Local projects and concepts','Use the project name in the header to create, rename, duplicate or switch named projects. Your current draft autosaves in this browser. Save a concept to keep a complete independent snapshot; Restore replaces the current draft as one undoable edit. Switching projects starts a new session history. Projects and images stay on this device; no cloud sync. Delete only when you no longer need a project or concept.'],
   structure:['Page structure','Select a region to inspect it. Drag the grip on a content row to reorder sections; header and footer remain anchored. The inspector also has keyboard-friendly move buttons. Removing a region is reversible with Undo or Restore removed sections.'],
@@ -44,7 +45,7 @@ const WPGuide=(()=>{
  function start(){if($('tour-dialog').open)return;previous=$('help-dialog').open?(helpTrigger||$('guide')):document.activeElement;if($('help-dialog').open)$('help-dialog').close();restorePresentation=document.body.classList.contains('presenting');if(restorePresentation)$('edit-mode').click();restoreView=['page','library','design'].find(id=>$(id+'-tab')?.getAttribute('aria-pressed')==='true')||'page';$('page-tab').click();step=0;$('tour-dialog').showModal();render();$('tour-next').focus()}
  function close(){if($('tour-dialog').open)$('tour-dialog').close()}
  function init(){
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const entry=help[b.dataset.help];if(!entry)return;helpTrigger=b;$('help-tour').hidden=!!b.closest('#compare-dialog');$('help-title').textContent=entry[0];$('help-content').textContent=entry[1];$('help-dialog').showModal()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const entry=help[b.dataset.help];if(!entry)return;helpTrigger=b;$('help-tour').hidden=!!b.closest('dialog');$('help-title').textContent=entry[0];$('help-content').textContent=entry[1];$('help-dialog').showModal()});
   $('guide').onclick=start;$('help-tour').onclick=start;$('help-close').onclick=$('help-done').onclick=()=>$('help-dialog').close();
   $('tour-back').onclick=()=>{if(step>0){step--;render()}};
   $('tour-next').onclick=()=>{if(step<steps.length-1){step++;render()}else close()};

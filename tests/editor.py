@@ -959,6 +959,62 @@ def main():
             expect(frame.locator("html")).to_have_attribute("data-wp-fonts-ready","true")
             expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             print("PASS: real local font import, metadata grouping, duplicate/error handling, independent EN/FA weights, live comparison, reload and undo",flush=True)
+            # Palette-only link carries no private project assets and is
+            # explicit/cancellable. Clipboard status must remain above modals.
+            import json
+            from urllib.parse import urlparse, unquote, quote
+            share_before=snapshot()
+            page.context.grant_permissions(["clipboard-read","clipboard-write"],origin=origin)
+            page.locator("#share-button").click()
+            expect(page.locator("#share-dialog")).to_be_visible()
+            url=page.locator("#share-url").input_value()
+            parsed=json.loads(unquote(urlparse(url).fragment[len("palette="):]))
+            assert set(parsed)=={"name","family","colors","theme","mode","tone"}
+            assert parsed["colors"]==next(p["colors"] for p in share_before["customPalettes"] if p["id"]==share_before["design"]["palette"])
+            page.locator("#share-copy").click()
+            expect(page.locator("#share-message")).to_have_text("Palette link copied.")
+            assert page.evaluate("navigator.clipboard.readText()")==url
+            expect(page.locator("#notice")).to_be_visible()
+            assert page.locator("#notice").evaluate("el=>el.parentElement.id")=="share-dialog"
+            assert page.locator("#notice").evaluate("el=>el.matches(':popover-open')")
+            page.get_by_role("button",name="Help: palette sharing",exact=True).click()
+            expect(page.locator("#help-dialog")).to_be_visible()
+            expect(page.locator("#notice")).to_be_visible()
+            assert page.locator("#notice").evaluate("el=>el.parentElement.id")=="help-dialog"
+            assert page.locator("#notice").evaluate("el=>el.matches(':popover-open')")
+            expect(page.locator("#help-tour")).not_to_be_visible()
+            page.locator("#help-done").click()
+            expect(page.locator("#share-dialog")).to_be_visible()
+            assert page.locator("#notice").evaluate("el=>el.parentElement.id")=="share-dialog"
+            page.locator("#share-cancel").click()
+            assert snapshot()==share_before
+            page.evaluate("hash=>location.hash=hash",urlparse(url).fragment)
+            expect(page.locator("#share-title")).to_have_text("Open shared palette")
+            assert snapshot()==share_before
+            page.locator("#share-cancel").click()
+            expect(page.locator("#share-dialog")).not_to_be_visible()
+            assert page.evaluate("location.hash")=="" and snapshot()==share_before
+            changed={**parsed,"name":"Incoming palette","colors":["#101820","#263645","#DE8133","#DDBB99","#FFFFFF"],"theme":"light","mode":"mono","tone":"quiet"}
+            fragment="palette="+quote(json.dumps(changed))
+            page.evaluate("hash=>location.hash=hash",fragment)
+            expect(page.locator("#share-title")).to_have_text("Open shared palette")
+            page.locator("#share-apply").click()
+            wait_ready()
+            after=snapshot()
+            assert after["design"]["theme"]=="light" and after["design"]["mode"]=="mono" and after["design"]["tone"]=="quiet"
+            assert after["customPalettes"][-1]["colors"]==changed["colors"]
+            for key in ("text","components","photos","photo","fonts","typography","variants","groupLayouts","radii"):
+                assert after[key]==share_before[key],key
+            undo();wait_ready()
+            assert snapshot()==share_before
+            page.evaluate("location.hash='palette=%7B'")
+            expect(page.locator("#notice")).to_contain_text("Invalid palette link")
+            assert page.evaluate("location.hash")=="" and snapshot()==share_before
+            page.locator("#share-button").click()
+            page.screenshot(path=str(OUT/"palette-sharing.png"))
+            page.locator("#share-cancel").click()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            print("PASS: palette-only sharing, explicit apply/cancel, clipboard, nested top-layer notices, validation and undo",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

@@ -186,3 +186,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E2e local typography management
 - CI #50 passed. Added bounded metadata-aware TTF/OTF/WOFF imports, actual browser validation, SHA-256 dedupe, family/weight grouping, variable wght ranges, independent heading/body and EN/FA settings, font status and reset/removal. Project state stores validated local faces; snapshots and comparison preserve them; actual renderer and gallery register only selected families via FontFace, no font bytes in URL. WOFF2 unsupported and reported explicitly. No fonts bundled or uploaded. Synthetic metadata fixtures and state checks passed with UTF-16BE shim; browser regression uses installed Liberation Sans regular/bold system fixtures, hosted result pending.
+
+## 2026-12-15 — E2f sharing and modal feedback
+- CI #51 at 44626e9 passed in full. Added toolbar palette sharing, narrow validated fragment payload, preview and explicit undoable application, duplicate reuse, clipboard fallback. Added modal-stack-aware accessible notice with top-layer popover/fallback and nested-help guard. Standalone validation and syntax passed; editor regression covers clipboard, nested dialog visibility, link scope, apply/cancel and malformed input. Hosted result pending. No legacy root migration.

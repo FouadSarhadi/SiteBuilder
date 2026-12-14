@@ -40,3 +40,6 @@ All are open unless explicitly marked informational. User observations are not a
 | MR-15 | M | Explain flow interactions and foundations precisely, including 4+4 candidate type systems vs root 3+3, material/rhythm/scale, browser widths, roles/contrast and motion. | Docs clarified; local retest open |
 | MR-16 | H | User reports styles not implemented; remote separate style lab contains 14 recipes, production integration not done. Verify correct local branch, direct route and loaded controls before classifying route/runtime bug. S5 review remains open. | Open |
 | MR-17 | M | Repeated Chrome DevTools discovery 404 benign; favicon.ico missing, provide actual lightweight favicon and verify real asset/route requests. Root 200/304 normal. | Favicon open, DevTools informational |
+
+### Unified editor follow-up (2026-12-15)
+The following are new-editor implementations, not claims that legacy root defects are fixed: MR-02/03 comparison CI #49; MR-04/05/07/10 custom palette/reset/search/JSON CI #50; MR-09 local font import and weight grouping CI #51 editor passed (WOFF2 remains unsupported); MR-11 modal-aware notices and MR-12 main-header palette sharing implemented in E2f, hosted regression pending. MR-06 identity board, MR-08 legacy draggable toolbox, MR-01/13/14/15/16/17 and operator visual/local retest remain open. No root integration approval.
