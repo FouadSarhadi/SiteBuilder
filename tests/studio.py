@@ -76,7 +76,8 @@ try:
         el('#approach button').nth(2).click(); expect(el('#approach button').nth(2)).to_have_attribute('aria-pressed','true')
         case=el('#work .v13-case-link').first; case.click(); expect(el('#v13Case')).to_be_visible(); el('#v13CaseNext').click()
         page.keyboard.press('Escape'); expect(el('#v13Case')).not_to_be_visible(); expect(case).to_be_focused()
-        assert el('#work .project-art').count()==3
+        # The dialog's close handler restores the live artwork asynchronously.
+        expect(el('#work .project-art')).to_have_count(3)
         page.set_viewport_size({'width':390,'height':844}); el('#mobileNav').click(); expect(el('#mobileNav')).to_have_attribute('aria-expanded','true')
         page.keyboard.press('Escape'); expect(el('#mobileNav')).to_have_attribute('aria-expanded','false')
         # v12 moves the original form into the visible inline project brief.

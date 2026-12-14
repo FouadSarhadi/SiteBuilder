@@ -11,7 +11,7 @@ IDs are stable; evidence from P0 audit is preliminary, not design approval. Prio
 | P0-01 | H | Portfolio dominates desktop scroll; pricing/insights lengthy on mobile | P0 audit metrics | P0/P1 | Open |
 | P0-02 | H | Dense studio controls, unclear visitor/operator separation | Inventory, P0 audit | P0/P1 | Open |
 | P0-03 | H | Actual Persian font load/weights and typography quality unverified | Fallback capture logs | P0 | Open |
-| P0-04 | H | Basic settings reload verified; broader custom/identity persistence and edge cases | Run #3; local studio smoke PASS | P0 | Partial: new hosted studio test pending |
+| P0-04 | H | Basic settings reload verified; broader custom/identity persistence and edge cases | Run #3; local studio smoke PASS | P0 | Partial: run #4 reached and passed reload assertions; later artwork count failed, correction awaiting CI |
 | P0-05 | H | Keyboard focus, Escape, touch, reduced motion and accessible labels need review | P0 audit | P0 | Open |
 | P0-06 | M | Color presence and five heroes across sections need review | v23/P0 audit | P0 | Open |
 | P0-07 | M | Repeated exhibition-scale art competes with hierarchy | P0 audit | P1–P3 | Open |
