@@ -40,3 +40,5 @@ CI #24 verified zero axe violations across nine audited views; incomplete rules 
 Composition library: `python scripts/verify.py compositions` verifies catalog uniqueness, all isolated alternatives on representative desktop/mobile EN/FA states, full preset compositions across six widths/two locales, URL persistence, shared region/interaction contracts and directory links. Screenshots and metrics in test-results/wireframes/compositions. No production state access. Review actual visual variety and all remaining interaction wireflows separately; smoke is not design approval.
 
 CI #26 demonstrated an overflow in the 320px EN editorial composition after all isolated options and the first two full presets passed. Keep the six-width complete-composition test; do not replace it with isolated tests. The assertion now reports overflowing DOM elements for targeted correction.
+
+CI #27 confirmed the editorial correction; cinematic 320px overflow diagnostics identified .art.composition-art. Added a scoped visual-led studio correction. Preserve all 142 composition states and mixed interaction checks.

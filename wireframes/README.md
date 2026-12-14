@@ -9,3 +9,5 @@ Required: shared section purpose, content priority, readable order, behavior, ac
 Review [PRODUCT-ARCHITECTURE.md](../docs/PRODUCT-ARCHITECTURE.md) and ROADMAP for Gates A/B/C1/C2; L2 deferred. Use `python scripts/verify.py wireframes` for master, `python scripts/verify.py compositions` for library and combined previews.
 
 CI #26: all isolated variants passed; editorial at 320px exposed a wide preview overflow. Scoped correction in progress, see STATUS and development log. Full-library verification remains pending.
+
+CI #27: editorial now passes all 12 states; cinematic 320px revealed a second art-sizing issue, corrected for the next run. Verification remains pending.
