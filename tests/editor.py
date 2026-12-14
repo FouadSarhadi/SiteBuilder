@@ -1187,6 +1187,93 @@ def main():
             expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             assert snapshot()==backup_before
             print("PASS: real project backup download, invalid asset/version rejection, cancel, separate IDs and concept copies, transactional import, reload",flush=True)
+            # Presentation is the actual single-language delivered HTML, not
+            # another approximate preview. Exercise real download and file://.
+            import tempfile
+            delivery_before=snapshot()
+            page.locator("#page-tab").click()
+            select_region("home")
+            page.locator('[data-group="home:copy"]').click()
+            page.locator("#layout-scope").select_option("all")
+            page.locator("#layout-gap").select_option("24")
+            page.locator("#layout-scope").select_option("mobile")
+            page.locator("#layout-gap").select_option("8")
+            select_region("insights")
+            page.locator("#remove-section").click()
+            delivery_state=snapshot()
+            assert "insights" in delivery_state["removed"]
+            assert delivery_state["groupLayouts"]["home:copy"]["mobile"]["gap"]=="8"
+            original_projects=page.evaluate("window.webPaletteEditor.projects()")
+            page.locator("#delivery-button").click()
+            expect(page.locator("#delivery-dialog")).to_be_visible()
+            delivered=page.frame_locator("#delivery-preview")
+            expect(delivered.locator("html")).to_have_attribute("data-delivery-ready","true",timeout=45000)
+            expect(page.locator("#delivery-download")).to_be_enabled(timeout=45000)
+            expect(delivered.locator(".review,.style-tools,.wp-editor-toolbar,.annotation")).to_have_count(0)
+            expect(delivered.locator("#insights")).to_have_count(0)
+            expect(delivered.locator(".site-header .wp-brand-mark img")).to_have_count(1)
+            expect(delivered.locator("#home h1")).to_have_text(delivery_state["text"]["en"]["home:heroTitle"])
+            assert page.locator("#delivery-preview").get_attribute("sandbox")=="allow-scripts"
+            with tempfile.TemporaryDirectory() as directory:
+                for locale in ("en","fa"):
+                    if locale=="fa":
+                        page.locator("#delivery-language").select_option(locale)
+                        expect(delivered.locator("html")).to_have_attribute("lang","fa",timeout=45000)
+                        expect(delivered.locator("html")).to_have_attribute("data-delivery-ready","true",timeout=45000)
+                    expect(page.locator("#delivery-download")).to_be_enabled(timeout=45000)
+                    page.locator("#delivery-width").select_option("390")
+                    expect(delivered.locator('[data-wp-group="home:copy"]')).to_have_css("gap","8px")
+                    page.locator("#delivery-width").select_option("1440")
+                    expect(delivered.locator('[data-wp-group="home:copy"]')).to_have_css("gap","24px")
+                    with page.expect_download() as downloaded:
+                        page.locator("#delivery-download").click()
+                    html=Path(downloaded.value.path()).read_text(encoding="utf-8")
+                    assert html.startswith("<!doctype html>")
+                    assert "web-palette-workspace-v1" not in html and "saved concept" not in html.lower()
+                    assert "data:font/ttf;base64," in html
+                    assert "data:image/png;base64," in html
+                    target=Path(directory)/("delivery-"+locale+".html")
+                    target.write_text(html,encoding="utf-8")
+                    offline=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+                    requests=[]; failures=[]
+                    offline.on("request",lambda req:requests.append(req.url) if req.url.startswith(("http://","https://")) else None)
+                    offline.on("pageerror",lambda e:failures.append(str(e)))
+                    offline.route("http://**/*",lambda route:route.abort())
+                    offline.route("https://**/*",lambda route:route.abort())
+                    offline.goto(target.as_uri())
+                    expect(offline.locator("html")).to_have_attribute("data-delivery-ready","true")
+                    expect(offline.locator("html")).to_have_attribute("lang",locale)
+                    expect(offline.locator("html")).to_have_attribute("dir","rtl" if locale=="fa" else "ltr")
+                    expect(offline.locator("#insights")).to_have_count(0)
+                    expect(offline.locator('[data-copy="studioAccess"],.composition-language,.wp-editor-toolbar')).to_have_count(0)
+                    expect(offline.locator('[data-wp-group="home:copy"]')).to_have_css("gap","24px")
+                    assert offline.evaluate("()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0)")
+                    offline.evaluate("document.fonts.ready")
+                    assert offline.evaluate("()=>[...document.fonts].some(f=>f.family.startsWith('WPFont_')&&f.status==='loaded')")
+                    expect(offline.locator("#stage-0, #step-0")).to_have_count(1)
+                    offline.locator("#step-0").click()
+                    offline.locator("#step-0").press("ArrowLeft" if locale=="fa" else "ArrowRight")
+                    expect(offline.locator("#step-1")).to_have_attribute("aria-selected","true")
+                    expect(offline.locator("#stage-name")).to_have_text("تعریف" if locale=="fa" else "Define")
+                    offline.set_viewport_size({"width":390,"height":844})
+                    expect(offline.locator('[data-wp-group="home:copy"]')).to_have_css("gap","8px")
+                    assert offline.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                    if offline.locator("#menu").is_visible():
+                        offline.locator("#menu").click()
+                        expect(offline.locator("#menu")).to_have_attribute("aria-expanded","true")
+                        offline.keyboard.press("Escape")
+                        expect(offline.locator("#menu")).to_have_attribute("aria-expanded","false")
+                    assert not requests,requests
+                    assert not failures,failures
+                    offline.screenshot(path=str(OUT/("delivery-"+locale+"-mobile.png")),full_page=True)
+                    offline.close()
+            page.locator("#delivery-close").click()
+            expect(page.locator(".delivery-source")).to_have_count(0)
+            assert snapshot()==delivery_state
+            assert page.evaluate("window.webPaletteEditor.projects()")==original_projects
+            for _ in range(3): undo()
+            assert snapshot()==delivery_before
+            print("PASS: clean offline HTML delivery, English and Persian, responsive overrides, embedded assets, no network requests and project isolation",flush=True)
             # Workspace layout changes are view preferences, not project edits.
             workspace_before=snapshot()
             page.locator("#workspace-reset").click()
