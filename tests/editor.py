@@ -50,7 +50,7 @@ def main():
                 page.locator("#undo").click()
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
-            page.locator('[data-help="structure"]').click()
+            page.get_by_role("button",name="Help: page structure",exact=True).click()
             expect(page.locator("#help-dialog")).to_be_visible()
             expect(page.locator("#help-content")).to_contain_text("Drag")
             page.locator("#help-done").click()
@@ -69,6 +69,27 @@ def main():
             page.keyboard.press("Escape")
             expect(page.locator("#tour-dialog")).not_to_be_visible()
             expect(page.locator("#guide")).to_be_focused()
+            # Guide can be opened from clean presentation; restore previous mode on exit.
+            page.locator("#edit-mode").click()
+            expect(page.locator("#structure-panel")).not_to_be_visible()
+            page.locator("#guide").click()
+            expect(page.locator("#structure-panel")).to_be_visible()
+            page.locator("#tour-next").click()
+            expect(page.locator("#structure-panel")).to_have_class(__import__("re").compile("tour-target"))
+            page.screenshot(path=str(OUT/"guide.png"))
+            page.locator("#tour-skip").click()
+            expect(page.locator("#structure-panel")).not_to_be_visible()
+            expect(page.locator("#guide")).to_be_focused()
+            page.locator("#edit-mode").click()
+            # Help → full guide returns focus to the original question-mark control.
+            help_button=page.get_by_role("button",name="Help: page structure",exact=True)
+            help_button.click()
+            page.locator("#help-tour").click()
+            expect(page.locator("#tour-progress")).to_have_text("Step 1 of 7")
+            page.keyboard.press("Escape")
+            expect(help_button).to_be_focused()
+            assert snapshot()==before
+            print("PASS: guide, replay, focus, presentation mode and contextual help",flush=True)
             # Independent variants and library draft/cancel.
             select_region("home")
             page.locator("#variant-next").click()
@@ -87,6 +108,7 @@ def main():
             page.locator('[data-choose="minimal"]').click()
             page.locator("#library-apply").click()
             wait_variant("header","minimal");wait_ready()
+            print("PASS: variants and replacement library",flush=True)
             # Keyboard-accessible movement and reversible deletion.
             select_region("work")
             page.locator("#move-up").click()
@@ -103,6 +125,7 @@ def main():
                 page.locator('#section-tree [data-region="home"]'),target_position={"x":45,"y":3})
             assert snapshot()["order"][0]=="work",snapshot()["order"]
             undo();assert snapshot()["order"][0]=="home"
+            print("PASS: section movement, drag and removal",flush=True)
             # Canvas selection and direct inline content editing.
             heading=frame.locator('#home h1[data-copy="heroTitle"]')
             heading.click()
@@ -116,6 +139,7 @@ def main():
             heading.press("Enter")
             expect(heading).to_have_text("A new heading.")
             assert snapshot()["text"]["en"]["home:heroTitle"]=="A new heading."
+            print("PASS: direct text editing",flush=True)
             # Artwork variants, live size control, local photo, removal + undo.
             select_art()
             page.locator("#art-next").click()
@@ -139,13 +163,14 @@ def main():
             page.mouse.up()
             assert snapshot()["components"]["home:art"]["width"]>40
             undo();assert snapshot()["components"]["home:art"]["width"]==40
-            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=")
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAIAAADkharWAAAAF0lEQVR4nGPc4qbFQApgIkn1qIYRpAEAuuwBPA+6k74AAAAASUVORK5CYII=")
             page.locator("#art-upload").set_input_files({"name":"pixel.png","mimeType":"image/png","buffer":png})
             expect(art).to_have_attribute("data-wp-asset","photo",timeout=10000)
             expect(art.locator("img")).to_have_count(1)
             page.locator("#remove-component").click()
             expect(art).not_to_be_visible()
             undo();expect(art).to_be_visible()
+            print("PASS: artwork, resize, photo and removal",flush=True)
             # Shared real style bridge and independent palette/shape inputs.
             page.locator("#design-theme").select_option("dark")
             wait_ready();expect(frame.locator("body")).to_have_attribute("data-sp-theme","dark")

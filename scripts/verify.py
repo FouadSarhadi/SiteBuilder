@@ -28,6 +28,7 @@ BROWSER = [
 SUITES = {
     "quick": QUICK,
     "browser": BROWSER,
+    "browser-core": [step for step in BROWSER if step != ["tests/editor.py"]],
     "full": [["tests/baseline.py"], *QUICK, *BROWSER, ["tests/baseline_audit.py"], ["tests/p0_reference.py"]],
     "migration": [["tests/parity.py"]],
     "audit": [["tests/baseline_audit.py"]],

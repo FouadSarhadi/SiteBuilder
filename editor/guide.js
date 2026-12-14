@@ -19,18 +19,27 @@ const WPGuide=(()=>{
   ['Undo, preview and continue',help.history[1]+' Use Done editing for a clean preview.','history-tools','Top toolbar → Undo / Redo / Done editing']
  ];
  const $=id=>document.getElementById(id);
- let step=0,previous=null,highlight=null;
+ let step=0,previous=null,highlight=null,helpTrigger=null,restorePresentation=false;
  function clear(){highlight?.classList.remove('tour-target');highlight=null}
- function render(){clear();const [title,body,target,context]=steps[step];$('tour-progress').textContent='Step '+(step+1)+' of '+steps.length;$('tour-title').textContent=title;$('tour-content').textContent=body;$('tour-context').textContent=context;$('tour-back').disabled=step===0;$('tour-next').textContent=step===steps.length-1?'Finish':'Next';highlight=$(target);highlight?.classList.add('tour-target');highlight?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})}
- function start(){if($('help-dialog').open)$('help-dialog').close();previous=document.activeElement;step=0;if(!$('tour-dialog').open)$('tour-dialog').showModal();render();$('tour-next').focus()}
+ function place(){
+  const d=$('tour-dialog');if(!d.open)return;const margin=12,w=window.innerWidth,h=window.innerHeight;
+  const rect=highlight?.getBoundingClientRect();const dw=d.offsetWidth,dh=d.offsetHeight;
+  let x=(w-dw)/2,y=(h-dh)/2;
+  if(w<720){y=h-dh-margin;}
+  else if(rect&&rect.width<w*.8){const right=rect.right+16,left=rect.left-dw-16;if(right+dw<=w-margin)x=right;else if(left>=margin)x=left;else x=rect.left< w/2?w-dw-margin:margin;y=rect.top+16;}
+  else if(rect){y=rect.top>dh+margin?rect.top-dh-margin:h-dh-margin;}
+  d.style.left=Math.max(margin,Math.min(w-dw-margin,x))+'px';d.style.top=Math.max(margin,Math.min(h-dh-margin,y))+'px';
+ }
+ function render(){clear();const [title,body,target,context]=steps[step];$('tour-progress').textContent='Step '+(step+1)+' of '+steps.length;$('tour-title').textContent=title;$('tour-content').textContent=body;$('tour-context').textContent=context;$('tour-back').disabled=step===0;$('tour-next').textContent=step===steps.length-1?'Finish':'Next';highlight=$(target);highlight?.classList.add('tour-target');highlight?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});place();requestAnimationFrame(place)}
+ function start(){if($('tour-dialog').open)return;previous=$('help-dialog').open?(helpTrigger||$('guide')):document.activeElement;if($('help-dialog').open)$('help-dialog').close();restorePresentation=document.body.classList.contains('presenting');if(restorePresentation)$('edit-mode').click();step=0;$('tour-dialog').showModal();render();$('tour-next').focus()}
  function close(){if($('tour-dialog').open)$('tour-dialog').close()}
  function init(){
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const entry=help[b.dataset.help];if(!entry)return;$('help-title').textContent=entry[0];$('help-content').textContent=entry[1];$('help-dialog').showModal()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const entry=help[b.dataset.help];if(!entry)return;helpTrigger=b;$('help-title').textContent=entry[0];$('help-content').textContent=entry[1];$('help-dialog').showModal()});
   $('guide').onclick=start;$('help-tour').onclick=start;$('help-close').onclick=$('help-done').onclick=()=>$('help-dialog').close();
   $('tour-back').onclick=()=>{if(step>0){step--;render()}};
   $('tour-next').onclick=()=>{if(step<steps.length-1){step++;render()}else close()};
   $('tour-close').onclick=$('tour-skip').onclick=close;
-  $('tour-dialog').addEventListener('close',()=>{clear();if(previous?.isConnected&&previous.getClientRects().length)previous.focus();else $('guide').focus()});
+  window.addEventListener('resize',place);$('tour-dialog').addEventListener('close',()=>{clear();if(restorePresentation&& !document.body.classList.contains('presenting'))$('edit-mode').click();restorePresentation=false;if(previous?.isConnected&&previous.getClientRects().length)previous.focus();else $('guide').focus()});
  }
  return {init};
 })();
