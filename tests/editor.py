@@ -224,6 +224,73 @@ def main():
             expect(art).not_to_be_visible()
             undo();expect(art).to_be_visible()
             print("PASS: artwork, resize, photo and removal",flush=True)
+            # Registered media slots retain independent variants, photos, localized
+            # descriptions and responsive overrides across composition reloads.
+            select_region("work")
+            page.locator('[data-component="work:formaArt"]').click()
+            expect(page.locator("#art-next")).to_be_visible()
+            forma=frame.locator('[data-wp-component="work:formaArt"]')
+            orbit=frame.locator('[data-wp-component="work:orbitArt"]')
+            expect(forma).to_have_attribute("data-wp-asset","original")
+            page.locator("#art-next").click()
+            expect(forma).to_have_attribute("data-wp-asset","geometry")
+            expect(orbit).to_have_attribute("data-wp-asset","original")
+            expect(art).to_have_attribute("data-wp-asset","photo")
+            page.locator("#replace-art").click()
+            expect(page.locator('[data-choose="chair"]')).to_be_visible()
+            page.locator('[data-choose="chair"]').click()
+            page.locator("#library-cancel").click()
+            expect(forma).to_have_attribute("data-wp-asset","geometry")
+            page.locator("#replace-art").click()
+            page.locator('[data-choose="chair"]').click()
+            page.locator("#library-apply").click()
+            expect(forma).to_have_attribute("data-wp-asset","chair")
+            # A second valid PNG, generated independently of the hero fixture.
+            import struct, zlib
+            def chunk(kind,data):
+                return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+            second_png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",2,2,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\x00"+b"\x20\x80\xd0"*2)*2))+chunk(b"IEND",b"")
+            page.locator("#art-upload").set_input_files({"name":"cover.png","mimeType":"image/png","buffer":second_png})
+            expect(forma).to_have_attribute("data-wp-asset","photo")
+            assert snapshot()["photos"]["work:formaArt"]!=snapshot()["photo"]
+            page.locator("#art-alt").fill("Blue portfolio artwork")
+            page.locator("#art-alt").press("Tab")
+            expect(forma.locator("img")).to_have_attribute("alt","Blue portfolio artwork")
+            page.locator("#viewport").select_option("1440")
+            expect(page.locator("#size-override")).to_have_text("Override desktop width")
+            page.locator("#art-width").press("Home")
+            assert snapshot()["components"]["work:formaArt"]["width"]==35
+            page.locator("#viewport").select_option("390")
+            expect(page.locator("#size-override")).to_have_text("Override mobile width")
+            page.locator("#size-override").click()
+            page.locator("#art-width").press("End")
+            assert snapshot()["components"]["work:formaArt"]["widths"]["mobile"]==100
+            assert snapshot()["components"]["work:formaArt"]["width"]==35
+            assert forma.evaluate("el=>el.style.width")=="100%"
+            page.locator("#viewport").select_option("1440")
+            expect(page.locator("#size-override")).to_have_text("Override desktop width")
+            assert forma.evaluate("el=>el.style.width")=="35%"
+            page.locator("#viewport").select_option("390")
+            expect(page.locator("#size-inherit")).to_be_visible()
+            page.locator("#size-inherit").click()
+            assert forma.evaluate("el=>el.style.width")=="35%"
+            undo()
+            assert forma.evaluate("el=>el.style.width")=="100%"
+            page.locator("#clear-photo").click()
+            expect(forma).to_have_attribute("data-wp-asset","original")
+            assert "work:formaArt" not in snapshot()["photos"]
+            expect(art).to_have_attribute("data-wp-asset","photo")
+            undo()
+            expect(forma).to_have_attribute("data-wp-asset","photo")
+            select_region("work")
+            page.locator("#variant-next").click()
+            wait_variant("work","grid");wait_ready()
+            expect(forma).to_have_attribute("data-wp-asset","photo")
+            expect(forma.locator("img")).to_have_attribute("alt","Blue portfolio artwork")
+            expect(orbit).to_have_attribute("data-wp-asset","original")
+            select_region("insights")
+            expect(page.locator('[data-layer="insights:searchArt"]')).to_be_visible()
+            print("PASS: independent media, descriptions, library apply/cancel, responsive sizing and variant persistence",flush=True)
             # Shared real style bridge and independent palette/shape inputs.
             page.locator("#design-theme").select_option("dark")
             wait_ready();expect(frame.locator("body")).to_have_attribute("data-sp-theme","dark")
@@ -250,6 +317,9 @@ def main():
             assert snapshot()==saved
             expect(duplicate).to_have_text("Independent supporting copy.")
             expect(action).to_have_text("Learn more")
+            expect(forma).to_have_attribute("data-wp-asset","photo")
+            expect(forma.locator("img")).to_have_attribute("alt","Blue portfolio artwork")
+            assert snapshot()["components"]["work:formaArt"]["widths"]["mobile"]==100
             assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})

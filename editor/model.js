@@ -2,7 +2,38 @@
 const WPModel=(()=>{
   const KEY='web-palette-editor-v1';
   const clone=x=>JSON.parse(JSON.stringify(x));
-  const artIds=['original','geometry','dashboard','diagram','photo'];
+  const artIds=['original','geometry','dashboard','diagram','chair','progress','photo'];
+  // Stable semantic keys survive the composer's structural variants. Optional
+  // slots are dormant when their compatible layout is not selected.
+  const media={
+    'home:art':{selector:'.hero-art',label:'Hero artwork'},
+    'work:formaArt':{selector:'.feature-art',label:'Forma artwork'},
+    'work:orbitArt':{selector:'article:has(> h3[data-copy="orbit"]) .small-art',label:'Orbit artwork'},
+    'work:apertureArt':{selector:'article:has(> h3[data-copy="aperture"]) .small-art',label:'Aperture artwork'},
+    'work:indexArt':{selector:'.case-preview .art',label:'Case index preview'},
+    'studio:portraitArt':{selector:'.studio-layout > .composition-art',label:'Studio visual'},
+    'approach:stageArt':{selector:'.stage-art',label:'Process illustration'},
+    'approach:hubArt':{selector:'.process-hub',label:'Process diagram'},
+    'insights:searchArt':{selector:'article:has(h3[data-copy="note1"]) .journal-art',label:'Search cover'},
+    'insights:designArt':{selector:'article:has(h3[data-copy="note2"]) .journal-art',label:'Design cover'},
+    'insights:strategyArt':{selector:'article:has(h3[data-copy="note3"]) .journal-art',label:'Strategy cover'},
+    'services:seoArt':{selector:'.service:has(> h3[data-copy="seo"]) .composition-art',label:'Search evidence'},
+    'services:webArt':{selector:'.service:has(> h3[data-copy="web"]) .composition-art',label:'Web evidence'},
+    'services:strategyArt':{selector:'.service:has(> h3[data-copy="strategy"]) .composition-art',label:'Strategy evidence'}
+  };
+  const PHOTO_LIMIT=1200000;
+  const validPhoto=v=>typeof v==='string'&&v.length<=350000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+  const isMedia=key=>Object.hasOwn(media,key);
+  const photoFor=(s,key)=>key==='home:art'?s.photo:s.photos?.[key];
+  function photoTotal(s,except=null){return (except==='home:art'?0:(s.photo?.length||0))+Object.entries(s.photos||{}).reduce((sum,[key,value])=>sum+(key===except?0:value.length),0)}
+  function setPhoto(s,key,data){if(!isMedia(key)||!validPhoto(data)||photoTotal(s,key)+data.length>PHOTO_LIMIT)return false;if(key==='home:art')s.photo=data;else s.photos[key]=data;return true}
+  const bucket=width=>width<=700?'mobile':'desktop';
+  const boundedWidth=v=>Math.max(35,Math.min(100,Math.round(v)));
+  function mediaWidth(s,key,viewport){const c=s.components[key]||{};return c.widths?.[bucket(viewport)]??c.width??100}
+  function widthScope(s,key,viewport){const b=bucket(viewport);return Number.isFinite(s.components[key]?.widths?.[b])?b:'all'}
+  function setWidth(s,key,value,scope){if(!isMedia(key)||!Number.isFinite(value))return;const c=component(s,key);if(scope==='all')c.width=boundedWidth(value);else if(['mobile','desktop'].includes(scope))(c.widths||(c.widths={}))[scope]=boundedWidth(value)}
+  function clearWidth(s,key,scope){const c=s.components[key];if(!c)return;if(scope==='all')delete c.width;else if(c.widths){delete c.widths[scope];if(!Object.keys(c.widths).length)delete c.widths}}
+  const canSize=(s,key)=>isMedia(key)&&!(key==='home:art'&&['immersive','manifesto'].includes(s.variants.home));
   // Explicit compatible containers: only these direct-child flows are movable/insertable.
   const groups={
     'home:copy':{selector:'.hero-copy',label:'Hero copy',kind:'copy'},
@@ -20,7 +51,7 @@ const WPModel=(()=>{
   const insertKinds={copy:['p','h2'],actions:['a']};
   const templateText={p:{en:'Add your supporting text here.',fa:'متن توضیحی خود را اینجا اضافه کنید.'},h2:{en:'New heading',fa:'عنوان جدید'},a:{en:'Learn more',fa:'اطلاعات بیشتر'}};
   function create(catalog,styleDefaults){
-    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,instances:{},groupOrder:{}};
+    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{}};
   }
   function sanitize(raw,base,catalog,options){
     const s=clone(base);if(!raw||raw.schema!==1)return s;
@@ -32,11 +63,17 @@ const WPModel=(()=>{
     for(const [key,value] of Object.entries(raw.components||{})){
       if(!/^[a-z]+:[A-Za-z0-9]+$/.test(key)||!value||typeof value!=='object')continue;
       const out={};if(value.removed===true)out.removed=true;
-      if(key==='home:art'){if(artIds.includes(value.asset))out.asset=value.asset;if(Number.isFinite(value.width))out.width=Math.max(35,Math.min(100,value.width));}
+      if(isMedia(key)){
+        if(artIds.includes(value.asset))out.asset=value.asset;
+        if(Number.isFinite(value.width))out.width=boundedWidth(value.width);
+        const widths={};for(const b of ['mobile','desktop'])if(Number.isFinite(value.widths?.[b]))widths[b]=boundedWidth(value.widths[b]);if(Object.keys(widths).length)out.widths=widths;
+        if(value.alt&&typeof value.alt==='object'){const alt={};for(const l of ['en','fa'])if(typeof value.alt[l]==='string')alt[l]=value.alt[l].slice(0,180);if(Object.keys(alt).length)out.alt=alt}
+      }
       s.components[key]=out;
     }
-    if(typeof raw.photo==='string'&&raw.photo.length<=350000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(raw.photo))s.photo=raw.photo;
-    if(!s.photo&&s.components['home:art']?.asset==='photo')delete s.components['home:art'].asset;
+    if(validPhoto(raw.photo))setPhoto(s,'home:art',raw.photo);
+    for(const [key,data] of Object.entries(raw.photos||{}))if(key!=='home:art')setPhoto(s,key,data);
+    for(const key of Object.keys(media))if(!photoFor(s,key)&&s.components[key]?.asset==='photo')delete s.components[key].asset;
     // Optional additive fields retain compatibility with existing schema-1 drafts.
     for(const [key,value] of Object.entries(raw.instances||{}).slice(0,40)){
       if(!keyOK(key)||!/:item[a-f0-9]{32}$/.test(key)||!value||!Object.hasOwn(groups,value.group)||!key.startsWith(value.group.split(':')[0]+':'))continue;
@@ -82,5 +119,5 @@ const WPModel=(()=>{
       redo(){if(!redo.length)return;const next=redo.pop();undo.push({state:current,label:next.label,reload:next.reload});current=next.state;onChange('Redid '+next.label,next.reload)}
     }
   }
-  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink};
+  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize};
 })();
