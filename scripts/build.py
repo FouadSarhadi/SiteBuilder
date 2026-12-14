@@ -12,7 +12,7 @@ SRC = ROOT / "src"
 TEMPLATE = SRC / "index.template.html"
 OUTPUT = ROOT / "index.html"
 BASELINE = ROOT / "archive" / "versions" / "v23.html"
-INCLUDE = re.compile(rb"<!-- @include ([a-z0-9_./-]+) -->")
+INCLUDE = re.compile(rb"<!-- @include ([a-z0-9_./-]+) -->|/\* @include ([a-z0-9_./-]+) \*/")
 
 
 def assemble() -> bytes:
@@ -20,7 +20,7 @@ def assemble() -> bytes:
     seen: set[Path] = set()
 
     def include(match: re.Match[bytes]) -> bytes:
-        relative = match.group(1).decode("ascii")
+        relative = (match.group(1) or match.group(2)).decode("ascii")
         path = (SRC / relative).resolve()
         if not path.is_relative_to(SRC.resolve()) or path == TEMPLATE.resolve():
             raise ValueError(f"Invalid source include: {relative}")
@@ -28,12 +28,10 @@ def assemble() -> bytes:
             raise ValueError(f"Duplicate source include: {relative}")
         seen.add(path)
         content = path.read_bytes()
-        if b"<!-- @include" in content:
-            raise ValueError(f"Nested include not supported: {relative}")
-        return content
+        return INCLUDE.sub(include, content)
 
     result = INCLUDE.sub(include, template)
-    if not seen or b"<!-- @include" in result:
+    if not seen or b"<!-- @include" in result or b"/* @include" in result:
         raise ValueError("No includes or unresolved include marker")
     return result
 

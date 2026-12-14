@@ -10,3 +10,5 @@
 - Modular migration: verify mechanical extraction rebuilds v23 byte-for-byte before semantic changes. Later require deterministic generated export (CI stale-output check), same-environment reference comparisons and all existing browser/preservation tests; preserve exact state/asset behavior. No claim of parity before tests run.
 
 - M1 build: `python scripts/build.py --check --baseline` verifies exact v23 parity without writing; `python scripts/build.py` regenerates index.html; CI checks export freshness on every run. Baseline flag is appropriate until approved semantic changes; immutable archive tests remain permanent.
+
+- Data URI includes are build-time only. During M2–M3 verify unchanged output SHA and preserve the nine map order/bytes, palette count, locale order and storage persistence; avoid comparing fallback captures from different environments.
