@@ -171,7 +171,9 @@
  function drawInspector(){
   const target=$('inspector');target.replaceChildren();const info=region(selectedRegion),current=variant(selectedRegion);if(!info)return;
   const removed=state().removed.includes(selectedRegion);
-  const title=node('h3','',info.en+(selectedKey?' / '+(WPModel.isGroup(selectedKey)?WPModel.groups[selectedKey].label:WPModel.isMedia(selectedKey)?WPModel.media[selectedKey].label:'Text'):''));title.id='inspector-selection';title.tabIndex=-1;title.style.margin='12px 0 4px';target.append(title);
+  const selectionName=info.en+(selectedKey?' / '+(WPModel.isGroup(selectedKey)?WPModel.groups[selectedKey].label:WPModel.isMedia(selectedKey)?WPModel.media[selectedKey].label:'Text'): '');
+  const mobileLabel=$('mobile-selection-label'),mobileName=selectionName+(removed?' · Removed':'');if(mobileLabel.textContent!==mobileName)mobileLabel.textContent=mobileName;
+  const title=node('h3','',selectionName);title.id='inspector-selection';title.tabIndex=-1;title.style.margin='12px 0 4px';target.append(title);
   target.append(node('p','hint',removed?'This region is removed. Restore it to edit.':selectedKey?(WPModel.isGroup(selectedKey)?'Editing the selected container.':'Editing this component only.'):'Select a component or container below or on the canvas.'));
   if(removed){target.append(button('Restore '+info.en,()=>change('Restored '+info.en,s=>s.removed=s.removed.filter(id=>id!==info.id)),'primary'));return}
   if(WPModel.isGroup(selectedKey)){renderGroupInspector(target,info,selectedKey);return}

@@ -225,3 +225,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E4e project-state safety
 - Draft-session invalidation on project replacement, per-slot photo read/target guards, and session-bound palette/font imports prevent stale asynchronous completions. Conditional beforeunload warning for pending/error saves, transaction lock/status during project backup import. Added delayed real photo read across switch-away/back regression. Guide/checklist updated; hosted verification pending. No claim that browser warnings guarantee saving.
+
+## 2026-12-15 — E4f mobile editing navigation
+- Added narrow-screen selection summary, canvas-to-inspector shortcut and sticky return controls, explicit focus/scroll transfer and larger touch targets. Desktop and presentation unchanged. Expanded mobile browser test checks selected text access, returning to canvas and project isolation. CI #63 editor/preservation passed; active-site canceled, #64 pending at inspection. New hosted verification pending.

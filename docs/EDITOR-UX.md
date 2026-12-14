@@ -82,3 +82,6 @@ Page region/group/layer buttons retain focus across tree reconstruction where th
 
 ## E4e asynchronous operations
 Project replacement (switch, create, import, reset, restore or comparison apply) invalidates pending artwork/font/palette reads, including a return to the same project ID. Artwork commits only for the newest request in a slot when its captured component/photo and region remain compatible. Save status installs a browser navigation warning while writes are pending or failed; browsers may suppress the warning, especially on forced closure or mobile. Keep backups. Transactional project import locks ordinary store mutations until the revision-checked commit completes. No cloud synchronization.
+
+## E4f mobile editing shortcuts
+At widths up to 850 CSS px, the canvas toolbar includes a live region/component selection summary and Edit selection, which reveals the Inspector below the canvas and focuses its Back to canvas button. Navigation and Inspector each have a sticky mobile return button; return reveals and focuses Edit selection without changing project history. The canvas remains present above the selected panel; no automatic panel jump on selection. Desktop and Done editing presentation hide these shortcuts. Actual touch and device review remain pending.

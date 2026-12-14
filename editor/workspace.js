@@ -29,8 +29,16 @@ const WPWorkspace=(()=>{
    else p[side==='left'?'showLeft':'showRight']=true;
    render();if(!temporary)save()
   }
+  function navigateMobile(side,focus=false){
+   if(!mq.matches||document.body.classList.contains('presenting'))return;
+   mobile=side;render();
+   const target=$(side==='canvas'?'mobile-inspect':side==='left'?'navigation-return':'inspector-return');
+   target?.scrollIntoView({block:'nearest',behavior:'instant'});if(focus)target?.focus({preventScroll:true});
+  }
+  $('mobile-inspect').onclick=()=>navigateMobile('right',true);
+  $('navigation-return').onclick=$('inspector-return').onclick=()=>navigateMobile('canvas',true);
   function toggle(side){
-   if(mq.matches){mobile=mobile===side?'canvas':side;render();if(mobile!=='canvas')$(side==='left'?'structure-panel':'inspector-panel').scrollIntoView({block:'start',behavior:'instant'});return}
+   if(mq.matches){navigateMobile(mobile===side?'canvas':side);return}
    const p=temporary||prefs,key=side==='left'?'showLeft':'showRight';
    p[key]=!p[key];render();if(!temporary)save()
   }
@@ -44,7 +52,7 @@ const WPWorkspace=(()=>{
    for(const event of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(event,end);
    grip.addEventListener('keydown',e=>{let next=Number(grip.getAttribute('aria-valuenow'));if(e.key==='Home')next=defaults()[side];else if(e.key==='End')next=max;else if(e.key==='ArrowLeft'||e.key==='ArrowRight')next+=(e.key==='ArrowRight'?1:-1)*direction*(e.shiftKey?40:12);else return;e.preventDefault();e.stopPropagation();resize(next);if(!temporary)save()})
   }
-  $('workspace-canvas').onclick=()=>{if(mq.matches){mobile='canvas';render()}else{const p=temporary||prefs;if(p.showLeft||p.showRight){p.showLeft=false;p.showRight=false}else{p.showLeft=true;p.showRight=true}render();if(!temporary)save()}};
+  $('workspace-canvas').onclick=()=>{if(mq.matches){navigateMobile('canvas')}else{const p=temporary||prefs;if(p.showLeft||p.showRight){p.showLeft=false;p.showRight=false}else{p.showLeft=true;p.showRight=true}render();if(!temporary)save()}};
   $('workspace-reset').onclick=()=>{if(temporary)temporary=defaults();else prefs=defaults();mobile='canvas';render();if(!temporary)save()};
   const sync=()=>render();mq.addEventListener('change',sync);window.addEventListener('resize',sync);
   // Guide temporarily reveals targets and restores the operator's chrome.

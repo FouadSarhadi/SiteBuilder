@@ -1408,6 +1408,23 @@ def main():
             page.locator("#workspace-canvas").click()
             expect(left).not_to_be_visible()
             expect(right).not_to_be_visible()
+            # Mobile direct selection -> inspector -> canvas, without reaching
+            # the top-level toolbar or changing the draft.
+            frame.locator('#home h1[data-copy="heroTitle"]').click()
+            expect(page.locator("#mobile-selection-label")).to_contain_text("Text")
+            page.locator("#mobile-inspect").click()
+            expect(right).to_be_visible()
+            expect(page.locator("#component-text")).to_be_visible()
+            expect(page.locator("#inspector-return")).to_be_focused()
+            page.locator("#inspector-return").click()
+            expect(right).not_to_be_visible()
+            expect(page.locator("#mobile-inspect")).to_be_focused()
+            page.locator("#toggle-left").click()
+            expect(left).to_be_visible()
+            page.locator("#navigation-return").click()
+            expect(left).not_to_be_visible()
+            expect(page.locator("#mobile-inspect")).to_be_focused()
+            assert snapshot()==workspace_before
             page.locator("#guide").click()
             page.locator("#tour-next").click()
             expect(left).to_be_visible()

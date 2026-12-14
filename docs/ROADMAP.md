@@ -179,3 +179,5 @@ E4b hosted verification: [CI #61](https://github.com/FouadSarhadi/web-palette/ac
 E4d keyboard continuity: CI #62 editor/preservation passed; active-site final evidence pending at inspection. Preserve Page/Inspector control focus across rebuilds and expose separator pixel width/End behavior; update Guide and regression. Verify new CI, then continue remaining release-candidate audit. No intermediate manual review requested.
 
 E4e project safety: guard asynchronous asset imports by draft session and photo target; prevent conflicting store mutations during transactional import and warn on pending/failed saves before navigation. Verify hosted regressions, then remaining mobile/visual and release-candidate consolidation. CI #63 still running at inspection; no final approval.
+
+E4f mobile navigation: contextual selection summary, direct Edit selection / Back to canvas shortcuts and larger tap targets on narrow editor. CI #63 editor/preservation passed; active-site canceled, #64 pending at inspection. Verify full hosted result for latest candidate, then final audit and consolidated manual review. Do not equate browser emulation with actual mobile usability.

@@ -188,3 +188,7 @@ Automated evidence: CI #60 passed E4a. E4b source syntax and local stylesheet de
 - [ ] Start a large allowed photo/font/palette import, switch projects before it completes, including switching back. Late results must not mutate either draft or undo history. Replace a pending photo target or reset the draft; stale import must not overwrite the replacement.
 - [ ] Check Saving locally / Saved on this device and visible errors. On pending/failed save, try leaving the page (cancel any browser warning and export a backup if needed). After a confirmed save, normal navigation should not warn. Browser warnings are best-effort, not a substitute for backups.
 - [ ] During validated project import confirmation, verify the workspace reports saving and does not permit conflicting project edits until completion. Existing data remains intact on errors; CI regression pending.
+
+### E4f review additions — mobile editing shortcuts
+- [ ] At 320/390/768 CSS px, tap a registered text/art element. Selection summary reflects the selected region/component; Edit selection opens the relevant Inspector without needing to reach the top toolbar. Back to canvas stays reachable while scrolling the Inspector/Navigation and returns to the current canvas without losing selection or changing history.
+- [ ] Test portrait/landscape, physical touch, keyboard focus, 44px shortcut targets, page scroll and iframe scroll. Verify desktop and Done editing do not show mobile editing shortcuts. CI #63 editor/preservation green, active-site canceled; newer complete verification pending.
