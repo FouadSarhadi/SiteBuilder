@@ -12,3 +12,6 @@ From repository root: `python -m pip install -r requirements-dev.txt` then `pyth
 See docs/TESTING.md and STATUS.md for scope and actual verification. Preserve original checksums; never change them to make active development pass. CI defines independent preservation and active-site jobs; preservation passes for all 23 required HTML archives. The optional `--references` check is expected to fail in a checkout without the 26 deferred binary references; see STATUS and manifest. Extended studio flow and persistence tests passed hosted CI #5–#7; real-font and broader accessibility/interaction checks remain open.
 
 Run `python tests/studio.py` for extended user interaction smoke on local HTTP (or explicit `INJECT_HTML=1` fallback; custom/identity reload skipped there). Checks palette CRUD/filter/favorites, JSON import/export and rejection, compare, contrast, identity and PNG board, keyboard service tabs, process, case viewer, mobile Escape and inline demo brief. It is a functional smoke, not a full accessibility or visual review.
+
+- `python scripts/impact.py --check`: source wiring and ordered wrapper chain contract.
+- `python tests/connections.py`: connected palette/theme/mode/presence, locale/process, identity/type, hero artwork, compare and board; combined reload in HTTP mode.

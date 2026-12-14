@@ -14,3 +14,5 @@
 - Data URI includes are build-time only. During M2–M3 verify unchanged output SHA and preserve the nine map order/bytes, palette count, locale order and storage persistence; avoid comparing fallback captures from different environments.
 
 - During M3–M5 no-design-change migration, CI explicitly runs `python scripts/build.py --check --baseline`. Keep the active parity flag until a deliberate approved change; continue immutable archive and freshness checks thereafter. Ordered include manifests preserve cascade, global scope and original initialization order.
+
+- M4 connection checks: `python scripts/impact.py --check` validates wired source and curated wrapper chains; `python tests/connections.py` covers combined shared-state propagation and persistence, not just individual feature smoke. Use `python scripts/impact.py <system-or-path>` before editing. Both run in CI. Maintain checks alongside deliberate contract changes; no automatic full dependency inference.

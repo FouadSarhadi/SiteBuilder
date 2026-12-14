@@ -1,0 +1,382 @@
+{
+  "schema": 1,
+  "notes": "System edges are bidirectional impact relationships, not ES import order. Cycles are intentional shared runtime coupling. Hook chains are actual classic-script initialization order. Update map and tests with any deliberate contract change.",
+  "systems": [
+    {
+      "id": "build",
+      "paths": [
+        "src/index.template.html",
+        "src/styles/legacy.css",
+        "src/legacy/studio-runtime.js",
+        "src/core/legacy-state-tokens.js"
+      ],
+      "depends": [],
+      "contracts": "Includes are ordered, unique, and byte-preserving. Generated index.html is never hand-edited.",
+      "tests": [
+        "tests/baseline.py",
+        "tests/active.py"
+      ]
+    },
+    {
+      "id": "state",
+      "paths": [
+        "src/core/state-storage.js",
+        "src/core/presence-state.js",
+        "src/core/legacy-render-state.js",
+        "src/presets/*"
+      ],
+      "depends": [
+        "tokens",
+        "shell"
+      ],
+      "contracts": "Preserve sudo-palette-studio-v2 and palette-studio-tone-v14 keys/value shapes, active/draft distinction, favorites and refresh/persist sequence. Presets: 96 stable IDs and five roles.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "tokens",
+      "paths": [
+        "src/core/color-math.js",
+        "src/core/semantic-tokens.js",
+        "src/core/contrast-contract.js"
+      ],
+      "depends": [
+        "state"
+      ],
+      "contracts": "tokens(p,t,m) uses v14Tone; return semantic CSS properties and 18 contrast pairs. Independent previews must not mutate active state.",
+      "tests": [
+        "tests/active.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "shell",
+      "paths": [
+        "src/sections/*.html",
+        "src/studio/shell.html"
+      ],
+      "depends": [
+        "styles",
+        "navigation",
+        "library",
+        "identity",
+        "hero",
+        "process",
+        "cases"
+      ],
+      "contracts": "Keep eight section IDs, header/footer anchors, static studio controls and live canvas/SVG IDs; dynamic behaviors move existing DOM nodes.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "styles",
+      "paths": [
+        "src/styles/base.css",
+        "src/styles/layers/*",
+        "src/styles/studio/*",
+        "src/styles/sections/*"
+      ],
+      "depends": [
+        "tokens",
+        "shell",
+        "identity",
+        "hero",
+        "locale",
+        "presentation"
+      ],
+      "contracts": "Cascade order is authoritative in styles/legacy.css. Root token names, data-hero/type/fa-type/presence, RTL, reduced motion and responsive rules are shared contracts.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/connections.py",
+        "tests/p0_reference.py"
+      ]
+    },
+    {
+      "id": "locale",
+      "paths": [
+        "src/locales/*",
+        "src/core/legacy-locale-init.js"
+      ],
+      "depends": [
+        "state",
+        "process",
+        "identity",
+        "presentation",
+        "typography",
+        "hero"
+      ],
+      "contracts": "setLanguage updates lang/dir, data-t labels, persistence and process state; later wrappers update identity, chapter labels and type preview. Feature patches must run before refresh.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "library",
+      "paths": [
+        "src/studio/palette-library.js",
+        "src/studio/contrast-import-export.js",
+        "src/studio/share-demo-entry.js"
+      ],
+      "depends": [
+        "state",
+        "tokens",
+        "shell",
+        "comparison",
+        "typography"
+      ],
+      "contracts": "Custom CRUD/favorite/import/export/share use same palette state, no duplicate library model; retain panel/dialog IDs and invalid import handling.",
+      "tests": [
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "navigation",
+      "paths": [
+        "src/sections/behavior/navigation-contact.js",
+        "src/sections/behavior/reading-motion.js"
+      ],
+      "depends": [
+        "shell",
+        "locale",
+        "presentation"
+      ],
+      "contracts": "Mobile nav, Escape, demo-only form and progress use existing anchors and no forced scroll.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/studio.py"
+      ]
+    },
+    {
+      "id": "process",
+      "paths": [
+        "src/sections/behavior/process.js",
+        "src/artwork/legacy-process-renderer.js",
+        "src/artwork/process-renderer.js",
+        "src/artwork/maps/v11-process.uri",
+        "src/artwork/maps/process-*.uri"
+      ],
+      "depends": [
+        "state",
+        "tokens",
+        "locale",
+        "artwork",
+        "presentation",
+        "shell"
+      ],
+      "contracts": "renderStage/currentStage/window.refreshProcessStage connect stage buttons, localized caption/evidence and material canvas. Four source maps retain order.",
+      "tests": [
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "artwork",
+      "paths": [
+        "src/artwork/signal-renderer.js",
+        "src/artwork/material-studies.js",
+        "src/artwork/maps/signal-classic.uri",
+        "src/artwork/maps/chair-study.uri",
+        "src/artwork/maps/studio-study.uri",
+        "src/artwork/maps/diffraction.uri"
+      ],
+      "depends": [
+        "tokens",
+        "state",
+        "shell",
+        "hero",
+        "process",
+        "comparison",
+        "identity"
+      ],
+      "contracts": "Preserve original maps, canvas dimensions, shared signalMap/image load invalidation, pixel recolor functions, SVG IDs; hero changes propagate to compare and board.",
+      "tests": [
+        "tests/connections.py",
+        "tests/p0_reference.py"
+      ]
+    },
+    {
+      "id": "cases",
+      "paths": [
+        "src/sections/behavior/case-viewer.js"
+      ],
+      "depends": [
+        "shell",
+        "locale",
+        "artwork",
+        "presentation"
+      ],
+      "contracts": "Move rather than clone live artwork; restore on dialog close, preserve IDs and focus return.",
+      "tests": [
+        "tests/studio.py"
+      ]
+    },
+    {
+      "id": "comparison",
+      "paths": [
+        "src/studio/comparison.js"
+      ],
+      "depends": [
+        "state",
+        "tokens",
+        "artwork",
+        "process",
+        "identity",
+        "hero",
+        "locale"
+      ],
+      "contracts": "Compare has independent theme/mode/IDs until Apply. Palette changes and hero map reload repaint compare, identity wrapper updates wordmarks.",
+      "tests": [
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "identity",
+      "paths": [
+        "src/studio/identity.js",
+        "src/studio/identity-board.js"
+      ],
+      "depends": [
+        "state",
+        "tokens",
+        "shell",
+        "comparison",
+        "artwork",
+        "locale",
+        "typography",
+        "hero"
+      ],
+      "contracts": "Preserve palette-studio-identity-v14, tone persistence, logo/title/header/footer/compare sync and 1600x1000 board export.",
+      "tests": [
+        "tests/studio.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "hero",
+      "paths": [
+        "src/sections/behavior/hero-library.js"
+      ],
+      "depends": [
+        "artwork",
+        "identity",
+        "locale",
+        "comparison",
+        "styles",
+        "shell"
+      ],
+      "contracts": "Five stable variants; signal default. palette-studio-hero-v22; switch map, bilingual hero copy, compare compositions and board repaint together.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "typography",
+      "paths": [
+        "src/studio/type-presence.js"
+      ],
+      "depends": [
+        "state",
+        "tokens",
+        "identity",
+        "locale",
+        "library",
+        "styles"
+      ],
+      "contracts": "Independent EN identity.type and FA palette-studio-fa-type-v23; update data-type/fa-type/presence, panel sample, tone chips and product library filter.",
+      "tests": [
+        "tests/smoke.py",
+        "tests/connections.py"
+      ]
+    },
+    {
+      "id": "presentation",
+      "paths": [
+        "src/sections/behavior/continuum.js",
+        "src/sections/behavior/identity-art-direction.js",
+        "src/sections/behavior/layers/*"
+      ],
+      "depends": [
+        "shell",
+        "styles",
+        "locale",
+        "state",
+        "tokens",
+        "process",
+        "artwork",
+        "identity",
+        "comparison",
+        "navigation"
+      ],
+      "contracts": "Chronological IIFEs are shared overrides, not independent pages. Preserve service tabs, live chapter navigation, artwork, process evidence, inline demo form, contrast and identity hooks.",
+      "tests": [
+        "tests/studio.py",
+        "tests/connections.py",
+        "tests/p0_reference.py"
+      ]
+    }
+  ],
+  "hooks": [
+    {
+      "symbol": "refresh",
+      "base": "src/core/legacy-render-state.js",
+      "wrappers": [
+        "src/sections/behavior/continuum.js",
+        "src/studio/comparison.js",
+        "src/sections/behavior/layers/18-signature.js",
+        "src/studio/type-presence.js"
+      ],
+      "contract": "base tokens/persist → brand contrast → process and compare → gallery CTA contrast → presence panel"
+    },
+    {
+      "symbol": "setLanguage",
+      "base": "src/core/legacy-locale-init.js",
+      "wrappers": [
+        "src/sections/behavior/identity-art-direction.js",
+        "src/sections/behavior/layers/15-motion.js",
+        "src/sections/behavior/layers/21-continuity.js",
+        "src/studio/type-presence.js"
+      ],
+      "contract": "base locale and process → identity → chapter labels cleanup → live index → type sample"
+    },
+    {
+      "symbol": "renderStage",
+      "base": "src/sections/behavior/process.js",
+      "wrappers": [
+        "src/artwork/process-renderer.js",
+        "src/sections/behavior/layers/19-material.js"
+      ],
+      "contract": "stage and caption → map render → localized stage evidence"
+    },
+    {
+      "symbol": "v14ApplyIdentity",
+      "base": "src/studio/identity.js",
+      "wrappers": [
+        "src/sections/behavior/layers/18-signature.js",
+        "src/sections/behavior/layers/20-diffraction.js",
+        "src/sections/behavior/layers/21-continuity.js",
+        "src/sections/behavior/hero-library.js",
+        "src/studio/type-presence.js"
+      ],
+      "contract": "wordmarks/persistence → chronological titles → hero title → final type preview and title"
+    },
+    {
+      "symbol": "v13RenderComparison",
+      "base": "src/studio/comparison.js",
+      "wrappers": [
+        "src/sections/behavior/identity-art-direction.js"
+      ],
+      "contract": "independent preview tokens and maps → identity wordmarks"
+    }
+  ]
+}
