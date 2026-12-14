@@ -31,7 +31,7 @@
   const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3200);
  }
  function save(){const ok=WPModel.persist(state());$('save-status').textContent=ok?'Saved on this device':'Not saved — storage unavailable';return ok}
- function sync(reload=false){renderTree();renderDesign();renderHistory();canvas.select(selectedRegion,selectedKey);canvas.render(state(),lang,reload);renderInspector()}
+ function sync(reload=false){if(selectedKey&&/:item[a-f0-9]{32}$/.test(selectedKey)&&!state().instances[selectedKey])selectedKey=null;renderTree();renderDesign();renderHistory();canvas.select(selectedRegion,selectedKey);canvas.render(state(),lang,reload);renderInspector()}
  const history=WPModel.history(WPModel.load(initial,catalog,options),(label,reload)=>{save();sync(reload);notice(label)});
  function change(label,mutator,reload=false){return history.change(label,mutator,reload)}
  function renderHistory(){$('undo').disabled=!history.canUndo;$('redo').disabled=!history.canRedo}
@@ -44,6 +44,17 @@
  function remove(){if(selectedKey){const key=selectedKey;change('Removed component',s=>{WPModel.component(s,key).removed=true});selectedKey=null;selectRegion(selectedRegion,null,false)}
   else if(state().order.includes(selectedRegion)){const id=selectedRegion;change('Removed '+region(id).en,s=>{if(!s.removed.includes(id))s.removed.push(id)});const next=state().order.find(x=>!state().removed.includes(x))||'header';selectRegion(next,null,false)}}
  function move(from,to,after=false){change('Moved '+region(from).en,s=>WPModel.move(s,from,to,after))}
+ function moveItem(group,from,to,after=false){const keys=canvas.groups(selectedRegion).find(g=>g.id===group)?.keys||[];change('Moved component',s=>WPModel.moveItem(s,group,keys,from,to,after))}
+ function insertComponent(group,kind,after=null,duplicate=null){
+  const g=canvas.groups(selectedRegion).find(g=>g.id===group);if(!g)return;
+  if(Object.keys(state().instances).length>=40){notice('This prototype supports up to 40 added components.');return}
+  let key;const texts={};let source=null,href=null;
+  if(duplicate){const def=state().instances[duplicate.key];source=def?.source||(!duplicate.added?duplicate.key:null);href=duplicate.href;
+   for(const l of ['en','fa'])if(typeof state().text[l][duplicate.key]==='string')texts[l]=state().text[l][duplicate.key];texts[lang]=canvas.currentText(duplicate.key)}
+  change(duplicate?'Duplicated component':'Added component',s=>{key=WPModel.insert(s,group,kind,g.keys,after,source,href,texts)});
+  if(key)selectRegion(selectedRegion,key,true)
+ }
+ function duplicate(){const item=canvas.components(selectedRegion).find(c=>c.key===selectedKey);if(!item?.group)return;const kind=item.tag==='a'?'a':item.tag==='p'?'p':'h2';insertComponent(item.group,kind,item.key,item)}
  function resize(width){change('Resized hero artwork',s=>WPModel.component(s,'home:art').width=width)}
  function editText(key,text){change('Edited text',s=>s.text[lang][key]=text.slice(0,1500))}
  function handleKey(e){if(!editing||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;
@@ -51,9 +62,9 @@
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();history.redo()}
  }
  const canvas=WPCanvas.create($('preview'),$('stage'),$('canvas'),{
-  select:selectRegion,cycle,library:openLibrary,remove,move,resize,text:editText,key:handleKey,
+  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,text:editText,key:handleKey,
   loading:()=>{document.documentElement.dataset.editorReady='loading';$('loading').hidden=false;$('loading').textContent='Rendering composition…';$('preview').style.visibility='hidden'},
-  ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderInspector();document.documentElement.dataset.editorReady='true'},
+  ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderTree();renderInspector();document.documentElement.dataset.editorReady='true'},
   error:message=>{$('loading').hidden=false;$('loading').textContent=message;document.documentElement.dataset.editorReady='error'}
  });
  function renderTree(){
@@ -64,7 +75,18 @@
    if(removable){const grip=node('span','grip','⠿');grip.title='Drag to move '+region(id).en;grip.setAttribute('aria-hidden','true');grip.draggable=true;grip.addEventListener('dragstart',e=>{dragged=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'});grip.addEventListener('dragend',()=>{dragged=null;tree.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});row.append(grip);
     row.addEventListener('dragover',e=>{if(dragged&&dragged!==id){e.preventDefault();row.classList.add('drop');e.dataTransfer.dropEffect='move'}});
     row.addEventListener('dragleave',()=>row.classList.remove('drop'));row.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();const rect=row.getBoundingClientRect();const from=dragged;dragged=null;move(from,id,e.clientY>rect.top+rect.height/2)})}
-   const b=button(region(id).en,()=>selectRegion(id),'region-select');b.setAttribute('aria-pressed',String(selectedRegion===id));b.append(node('span','variant',removed?'Removed · select to restore':variant(id).en));row.append(b);tree.append(row)
+   const b=button(region(id).en,()=>selectRegion(id),'region-select');b.setAttribute('aria-pressed',String(selectedRegion===id));b.append(node('span','variant',removed?'Removed · select to restore':variant(id).en));row.append(b);tree.append(row);
+   if(selectedRegion===id&&!removed&&canvas.ready){
+    const layers=node('div','layer-branch');
+    for(const g of canvas.groups(id)){
+     layers.append(node('div','layer-group',g.label));
+     for(const key of g.keys){const item=canvas.components(id).find(x=>x.key===key);if(!item)continue;
+      const line=node('div','layer-line');const part=button((state().components[key]?.removed?'[Hidden] ':'')+(item.text.slice(0,45)||item.name),()=>selectRegion(id,key),'layer-select');
+      part.dataset.layer=key;part.setAttribute('aria-pressed',String(selectedKey===key));line.append(part);layers.append(line)
+     }
+    }
+    if(layers.children.length)tree.append(layers)
+   }
   }
   $('restore-sections').disabled=!state().removed.length;
   const preset=catalog.presets.find(p=>catalog.sections.every(s=>p.choices[s.id]===state().variants[s.id]))?.id||'custom';$('preset').value=preset
@@ -108,7 +130,20 @@
    }else if(item?.type==='text'){
     const g=group('Content · '+(lang==='fa'?'Persian':'English'));const text=node('textarea');text.id='component-text';text.maxLength=1500;text.dir=lang==='fa'?'rtl':'ltr';text.value=state().text[lang][selectedKey]??canvas.currentText(selectedKey);const key=selectedKey;g.append(field('Text',text),button('Apply text',()=>editText(key,text.value),'primary','apply-text'));target.append(g)
    }else target.append(node('p','hint','This component is not present in the selected variant.'));
+   if(item?.group&&!c.removed){
+    const layout=canvas.groups(info.id).find(g=>g.id===item.group),keys=layout?.keys||[],idx=keys.indexOf(item.key),g=group('Component order','components'),actions=row();
+    const up=button('← Earlier',()=>moveItem(item.group,item.key,keys[idx-1]),'','item-earlier');up.disabled=idx<=0;
+    const down=button('Later →',()=>moveItem(item.group,item.key,keys[idx+1],true),'','item-later');down.disabled=idx<0||idx===keys.length-1;
+    actions.append(up,down);g.append(node('p','hint',layout?.label||'Compatible group'),actions,button('Duplicate component',duplicate,'','duplicate-component'));target.append(g)
+   }
    const g=group('Component actions');if(!c.removed)g.append(button('Remove component',remove,'danger','remove-component'));g.append(button('Reset component',()=>{const key=selectedKey;change('Reset component',s=>{delete s.components[key];delete s.text[lang][key]})}));target.append(g)
+  }
+  const groups=canvas.groups(info.id);
+  if(groups.length){const g=group('Insert component','components'),item=canvas.components(info.id).find(c=>c.key===selectedKey);
+   const targetGroup=select('insert-group',groups.map(x=>[x.id,x.label]),item?.group||groups[0].id),kind=select('insert-kind',[],'');
+   const refreshKinds=()=>{const def=groups.find(x=>x.id===targetGroup.value);kind.replaceChildren(...WPModel.insertKinds[def.kind].map(k=>new Option({p:'Paragraph',h2:'Heading',a:'Action link'}[k],k)))};
+   targetGroup.onchange=refreshKinds;refreshKinds();
+   g.append(field('Container',targetGroup),field('Type',kind),button('+ Add component',()=>insertComponent(targetGroup.value,kind.value,item?.group===targetGroup.value?item.key:null),'primary','add-component'));target.append(g)
   }
   const components=canvas.components(info.id);
   if(components.length){const g=group('Editable components'),list=node('div','component-list');for(const item of components){const label=item.type==='art'?'Artwork':item.name||item.key;const b=button((state().components[item.key]?.removed?'[Removed] ':item.visible?'':'[Not visible] ')+label,()=>selectRegion(info.id,item.key));b.dataset.component=item.key;b.setAttribute('aria-pressed',String(selectedKey===item.key));list.append(b)}g.append(list);target.append(g)}

@@ -3,8 +3,24 @@ const WPModel=(()=>{
   const KEY='web-palette-editor-v1';
   const clone=x=>JSON.parse(JSON.stringify(x));
   const artIds=['original','geometry','dashboard','diagram','photo'];
+  // Explicit compatible containers: only these direct-child flows are movable/insertable.
+  const groups={
+    'home:copy':{selector:'.hero-copy',label:'Hero copy',kind:'copy'},
+    'home:actions':{selector:'.hero-copy .actions',label:'Hero actions',kind:'actions'},
+    'services:head':{selector:'.section-head',label:'Section introduction',kind:'copy'},
+    'work:head':{selector:'.section-head',label:'Section introduction',kind:'copy'},
+    'approach:head':{selector:'.section-head',label:'Section introduction',kind:'copy'},
+    'pricing:head':{selector:'.section-head',label:'Section introduction',kind:'copy'},
+    'insights:head':{selector:'.section-head',label:'Section introduction',kind:'copy'},
+    'studio:copy':{selector:'.studio-layout > div:not(.art):not(.principles)',label:'Studio copy',kind:'copy'},
+    'contact:copy':{selector:'.contact-layout > div:first-child',label:'Contact copy',kind:'copy'}
+  };
+  const keyOK=k=>typeof k==='string'&&/^[a-z]+:[A-Za-z0-9]+$/.test(k);
+  const localLink=h=>typeof h==='string'&&/^#(?:home|services|work|studio|approach|pricing|insights|contact)$/.test(h)?h:'#contact';
+  const insertKinds={copy:['p','h2'],actions:['a']};
+  const templateText={p:{en:'Add your supporting text here.',fa:'متن توضیحی خود را اینجا اضافه کنید.'},h2:{en:'New heading',fa:'عنوان جدید'},a:{en:'Learn more',fa:'اطلاعات بیشتر'}};
   function create(catalog,styleDefaults){
-    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null};
+    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,instances:{},groupOrder:{}};
   }
   function sanitize(raw,base,catalog,options){
     const s=clone(base);if(!raw||raw.schema!==1)return s;
@@ -21,11 +37,42 @@ const WPModel=(()=>{
     }
     if(typeof raw.photo==='string'&&raw.photo.length<=350000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(raw.photo))s.photo=raw.photo;
     if(!s.photo&&s.components['home:art']?.asset==='photo')delete s.components['home:art'].asset;
+    // Optional additive fields retain compatibility with existing schema-1 drafts.
+    for(const [key,value] of Object.entries(raw.instances||{}).slice(0,40)){
+      if(!keyOK(key)||!/:item[a-f0-9]{32}$/.test(key)||!value||!Object.hasOwn(groups,value.group)||!key.startsWith(value.group.split(':')[0]+':'))continue;
+      if(!insertKinds[groups[value.group].kind].includes(value.kind))continue;
+      const item={group:value.group,kind:value.kind};
+      if(keyOK(value.source)&&value.source.startsWith(key.split(':')[0]+':')&&!/:item[a-f0-9]{32}$/.test(value.source))item.source=value.source;
+      if(item.kind==='a')item.href=localLink(value.href);
+      s.instances[key]=item;
+    }
+    for(const [group,keys] of Object.entries(raw.groupOrder||{})){
+      if(!Object.hasOwn(groups,group)||!Array.isArray(keys))continue;
+      const region=group.split(':')[0]+':';
+      s.groupOrder[group]=[...new Set(keys.filter(k=>keyOK(k)&&k.startsWith(region)&&(!/:item[a-f0-9]{32}$/.test(k)||s.instances[k]?.group===group)))].slice(0,80);
+    }
     return s;
   }
   function load(base,catalog,options){try{return sanitize(JSON.parse(localStorage.getItem(KEY)),base,catalog,options)}catch{return clone(base)}}
   function persist(state){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{return false}}
   function move(s,from,to,after=false){if(from===to||!s.order.includes(from)||!s.order.includes(to))return;const order=s.order.filter(id=>id!==from);order.splice(order.indexOf(to)+(after?1:0),0,from);s.order=order}
+  function ordered(s,group,keys){
+    const unique=[...new Set(keys)],available=new Set(unique);
+    const order=(s.groupOrder[group]||[]).filter(k=>available.has(k));
+    return [...order,...unique.filter(k=>!order.includes(k))];
+  }
+  function moveItem(s,group,keys,from,to,after=false){
+    if(!Object.hasOwn(groups,group)||from===to||!keys.includes(from)||!keys.includes(to))return;
+    const order=ordered(s,group,keys).filter(k=>k!==from);order.splice(order.indexOf(to)+(after?1:0),0,from);s.groupOrder[group]=order;
+  }
+  function insert(s,group,kind,keys,after=null,source=null,href=null,texts={}){
+    if(!Object.hasOwn(groups,group)||!insertKinds[groups[group].kind].includes(kind)||Object.keys(s.instances).length>=40)return null;
+    const key=group.split(':')[0]+':item'+crypto.randomUUID().replace(/-/g,'');
+    const item={group,kind};if(source&&keyOK(source)&&!/:item[a-f0-9]{32}$/.test(source))item.source=source;
+    if(kind==='a')item.href=localLink(href);s.instances[key]=item;
+    for(const lang of ['en','fa'])if(typeof texts[lang]==='string')s.text[lang][key]=texts[lang].slice(0,1500);
+    const order=ordered(s,group,keys);const pos=after&&order.includes(after)?order.indexOf(after)+1:order.length;order.splice(pos,0,key);s.groupOrder[group]=order;return key;
+  }
   function component(s,key){return s.components[key]||(s.components[key]={})}
   function history(initial,onChange){
     let current=clone(initial),undo=[],redo=[];
@@ -35,5 +82,5 @@ const WPModel=(()=>{
       redo(){if(!redo.length)return;const next=redo.pop();undo.push({state:current,label:next.label,reload:next.reload});current=next.state;onChange('Redid '+next.label,next.reload)}
     }
   }
-  return {create,sanitize,load,persist,move,component,history,clone,artIds};
+  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink};
 })();

@@ -157,3 +157,6 @@
 
 ## 2026-12-15 — E0 first regression follow-up
 - CI #41 existing browser suites and preservation/quick/launcher passed; editor suite stopped at ambiguous help selector, before other interactions. Corrected selector and invalid test PNG (checksum independently checked). Enhanced native modal guide placement next to targeted areas, replay from preview with restoration and original contextual trigger focus. Added corresponding tests, guide screenshot and dedicated parallel editor CI job, retaining full local suite and core CI coverage. No aesthetic/local approval or production changes.
+
+## 2026-12-15 — E1a component instances
+- CI #42 passed in full. Added group-constrained nested direct manipulation using a stable instance registry and explicit flow container contracts: home content/actions, five section intros, studio/contact copy. Add/duplicate text, headings and action links, reorder siblings via canvas grip or accessible inspector buttons, select nested layers, persist across locale/variant and reload, undo/redo. H1 duplication creates H2; no arbitrary link/HTML injection. Additive state defaults and validation preserve older schema-1 drafts; capped added components. Updated guide and browser regression coverage. JS parse and standalone state/history tests passed; new hosted browser result pending. Existing root/source and legacy routes retained.

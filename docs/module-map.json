@@ -439,7 +439,7 @@
         "library",
         "tokens"
       ],
-      "contracts": "First local-first editor uses the trusted same-origin real composer as a canvas, no copied section templates or production storage writes. State schema 1 with validated independent design inputs, region order/variants, registered text and hero artwork; reversible commands, contextual help and opt-in guide. Editor frame hides only review controls, no forced embedding geometry. No arbitrary HTML injection, production integration or SaaS cloud scope.",
+      "contracts": "First local-first editor uses the trusted same-origin real composer as a canvas, no copied section templates or production storage writes. State schema 1 with validated independent design inputs, region order/variants, registered text and hero artwork; reversible commands, contextual help and opt-in guide. Editor frame hides only review controls, no forced embedding geometry. No arbitrary HTML injection, production integration or SaaS cloud scope. E1a: additive schema-1 instances/groupOrder, explicit compatible direct-child containers, nested layer list, safe text/action insertion and sibling reordering; no arbitrary cross-group manipulation.",
       "tests": [
         "tests/editor.py",
         "tests/compositions.py",

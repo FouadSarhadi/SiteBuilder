@@ -140,6 +140,59 @@ def main():
             expect(heading).to_have_text("A new heading.")
             assert snapshot()["text"]["en"]["home:heroTitle"]=="A new heading."
             print("PASS: direct text editing",flush=True)
+            # Registered nested groups: genuine canvas drag, keyboard-friendly
+            # movement, insertion, duplication, locale and persistence.
+            select_region("home")
+            page.locator('[data-component="home:heroBody"]').click()
+            expect(page.locator("#item-earlier")).to_be_enabled()
+            page.locator("#item-earlier").click()
+            assert snapshot()["groupOrder"]["home:copy"][:2]==["home:heroBody","home:heroTitle"]
+            def hero_copy_order():
+                return frame.locator(".hero-copy > [data-wp-component]").evaluate_all("els=>els.map(e=>e.dataset.wpComponent)")
+            assert hero_copy_order()[:2]==["home:heroBody","home:heroTitle"]
+            undo()
+            assert hero_copy_order()[:2]==["home:heroTitle","home:heroBody"]
+            # The selected paragraph's grip supports native drag within the copy group.
+            page.locator('[data-component="home:heroBody"]').click()
+            grip=frame.get_by_role("button",name="Drag component within its group",exact=True)
+            grip.drag_to(heading,target_position={"x":6,"y":5})
+            assert hero_copy_order()[:2]==["home:heroBody","home:heroTitle"],hero_copy_order()
+            undo()
+            assert hero_copy_order()[:2]==["home:heroTitle","home:heroBody"]
+            # Duplicate a real paragraph and verify independently editable instance.
+            page.locator('[data-component="home:heroBody"]').click()
+            page.locator("#duplicate-component").click()
+            added=snapshot()["instances"]
+            assert len(added)==1
+            copy_key=next(iter(added))
+            assert added[copy_key]["group"]=="home:copy"
+            duplicate=frame.locator('[data-wp-component="'+copy_key+'"]')
+            expect(duplicate).to_have_text(frame.locator('[data-wp-component="home:heroBody"]').inner_text())
+            page.locator("#component-text").fill("Independent supporting copy.")
+            page.locator("#apply-text").click()
+            expect(duplicate).to_have_text("Independent supporting copy.")
+            assert frame.locator('[data-wp-component="home:heroBody"]').inner_text()!="Independent supporting copy."
+            # Insert an action in its own compatible container, undo/redo,
+            # and leave it saved for the later reload/RTL checks.
+            page.locator("#insert-group").select_option("home:actions")
+            expect(page.locator("#insert-kind")).to_have_value("a")
+            page.locator("#add-component").click()
+            items=snapshot()["instances"]
+            action_key=next(k for k in items if k!=copy_key)
+            action=frame.locator('[data-wp-component="'+action_key+'"]')
+            expect(action).to_have_attribute("href","#contact")
+            expect(action).to_have_text("Learn more")
+            assert frame.locator(".hero-copy .actions").locator('[data-wp-component="'+action_key+'"]').count()==1
+            undo();expect(action).to_have_count(0)
+            page.locator("#redo").click();expect(action).to_have_count(1)
+            select_region("home")
+            page.locator("#variant-next").click()
+            wait_variant("home","immersive");wait_ready()
+            expect(duplicate).to_have_text("Independent supporting copy.")
+            expect(action).to_have_text("Learn more")
+            undo();wait_variant("home","centered");wait_ready()
+            expect(page.locator('[data-layer="'+copy_key+'"]')).to_be_visible()
+            print("PASS: nested group move, drag, independent duplicate, insertion and layout persistence",flush=True)
             # Artwork variants, live size control, local photo, removal + undo.
             select_art()
             page.locator("#art-next").click()
@@ -184,6 +237,7 @@ def main():
             assert frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
             page.locator("#language").select_option("fa")
             wait_ready();expect(frame.locator("html")).to_have_attribute("dir","rtl")
+            expect(action).to_have_text("اطلاعات بیشتر")
             page.locator("#edit-mode").click()
             expect(page.locator("#structure-panel")).not_to_be_visible()
             expect(frame.locator(".wp-editor-toolbar")).not_to_be_visible()
@@ -194,6 +248,8 @@ def main():
             saved=snapshot()
             page.reload();wait_ready()
             assert snapshot()==saved
+            expect(duplicate).to_have_text("Independent supporting copy.")
+            expect(action).to_have_text("Learn more")
             assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
