@@ -8,3 +8,10 @@
 ## 2026-12-14 — first readiness implementation
 - Local immutable v23 copied; manifest of 50 selected file entries generated from actual bytes; original checksum unchanged. Original and P0 bundles and capture ZIP independently hashed; full historical image ZIP remains Library recovery artifact with checksum pending.
 - Reconciled docs and created architectural/issue/testing guidance. Prepared strict preservation checks and active invariants separately. See verification entry for actual executed results and remote transfer scope.
+
+## 2026-12-14 — first verified remote implementation
+- `177f49d`: 21 text file changes and immutable v23 path; all expected hashes plus active index verified. `c2daa0d`: v02/v03 exact historical source hashes verified; 31 remote files at this checkpoint. 20 predecessors and 26 binary references remain pending.
+- Local strict preservation plus references PASS (50 manifest paths), active invariants PASS (96 palettes, eight sections), SHA-256 immutable v23 PASS. `index.html` unchanged.
+- Extended smoke: all five hero variants, both type selectors, six widths × two locales; injected Playwright PASS, zero JS errors. HTTP mode attempted and blocked by sandbox administrator; no persistence pass claimed. Extended reference generator: eight injected cases PASS; no overflow/errors; fallback fonts only.
+- CI workflow prepared with separate preservation/active jobs, read-only permissions, pinned action commit SHAs resolved from official repos, Python 3.13/Playwright 1.57.0, HTTP smoke, screenshot artifacts. YAML parsed locally; full CI status not verified yet. Strict preservation expected to report missing remote archives. No design changes.
+- Next: finish archive transfers, validate CI on remote, resolve remaining workflow/persistence/font coverage, then R3/R4 review.

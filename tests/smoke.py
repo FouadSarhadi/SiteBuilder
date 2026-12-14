@@ -29,16 +29,29 @@ try:
         page.locator('#v22Hero').wait_for(state='attached',timeout=10000)
         assert page.evaluate('PRESETS.length')==96
         assert page.locator('#home').get_attribute('data-hero')=='signal'
-        page.locator('#studioBtn').click(); page.locator('#v22Hero').select_option('diffraction'); assert page.locator('#home').get_attribute('data-hero')=='diffraction'
+        page.locator('#studioBtn').click()
+        variants=page.locator('#v22Hero option').evaluate_all('(els)=>els.map(e=>e.value)')
+        assert len(variants)==5 and 'signal' in variants and 'diffraction' in variants,variants
+        for variant in variants:
+            page.locator('#v22Hero').select_option(variant)
+            assert page.locator('#home').get_attribute('data-hero')==variant,variant
         page.locator('#v22Hero').select_option('signal'); page.locator('#v23EnType').select_option('grotesk'); assert page.locator('html').get_attribute('data-type')=='grotesk'
         page.locator('#v23FaType').select_option('compact'); assert page.locator('html').get_attribute('data-fa-type')=='compact'
         page.locator('#dark').click(); page.locator('#next').click(); page.locator('#closePanel').click()
-        for width in (390,1440):
+        for width in (320,390,768,1024,1440,1920):
             page.set_viewport_size({'width':width,'height':900})
             for language in ('en','fa'):
                 page.evaluate('(l)=>setLanguage(l)',language)
+                assert page.locator('html').get_attribute('dir')==('rtl' if language=='fa' else 'ltr')
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(width,language)
+        if os.environ.get('INJECT_HTML')!='1':
+            page.evaluate("()=>{setLanguage('en');setTheme('dark');setMode('mono');select(palettes.find(p=>p.id==='product-iris'))}")
+            page.reload(wait_until='domcontentloaded'); page.locator('#v22Hero').wait_for(state='attached')
+            assert page.evaluate('()=>[lang,theme,mode,active.id]')==['en','dark','mono','product-iris']
+            assert page.locator('html').get_attribute('data-type')=='grotesk'
+            assert page.locator('html').get_attribute('data-fa-type')=='compact'
         assert not errors,errors
-        print('PASS: document load, palette count, hero selection, both typography settings, theme/palette navigation, 4 viewport/language overflow checks; no JS errors.')
+        print('PASS: document load, palette count, five hero variants, both typography settings, theme/palette navigation, 12 viewport/language reflow checks; no JS errors.')
+        print('Reload persistence: '+('SKIPPED (offline injection)' if os.environ.get('INJECT_HTML')=='1' else 'PASS'))
         browser.close()
 finally: server.shutdown()

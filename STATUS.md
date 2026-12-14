@@ -7,8 +7,13 @@
 
 ## Evidence and limitations
 - Prior injected Chromium smoke and eight P0 configurations passed no overflow or uncaught JS errors; fallback fonts, not served-origin persistence or accessibility certification. Reference metrics and original evidence are retained; see P0 audit.
-- Native Git HTTPS DNS failed in sandbox; connector supports named UTF-8 files but full binary archives/original history require separate authorized transfer. Historical files not assumed online until verified. Full strict preservation check must fail if required archives missing; no bypass.
+- Native Git HTTPS DNS failed in sandbox; connector supports named UTF-8 files but full binary archives/original history require separate authorized transfer. Remote readiness commit `c2daa0d` contains verified v23 immutable copy and v02/v03; 20 older HTML snapshots and 26 binary references remain pending. Full strict preservation check must fail if required archives missing; no bypass.
 - Open P0 work: actual fonts/weights, persistence, full studio flows, keyboard/touch/RTL, 1024/1920 widths, color presence and hierarchy. See issues.
+
+## Readiness verification (local)
+- `python tests/baseline.py --references`: PASS, all 50 manifest entries verified; `python tests/active.py`: PASS, 96 palettes and eight sections.
+- Expanded injected smoke: PASS, all five heroes, typography, 12 viewport/language combinations, no uncaught JS errors. HTTP smoke blocked by `ERR_BLOCKED_BY_ADMINISTRATOR`; storage reload is not verified locally.
+- Eight reference cases rerun with explicit injection: PASS, no horizontal overflow/JS errors. New CI workflow prepared with upstream action SHAs; remote run must be checked, not assumed successful.
 
 ## Next action
 Complete remaining R0 transfers and verification; reconcile docs, establish CI and obtain independent clean-checkout evidence. Only then finish P0 sample-site testing and blocker-only polish. User review before architecture/wireframes.

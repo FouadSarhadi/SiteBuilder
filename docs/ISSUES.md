@@ -4,8 +4,8 @@ IDs are stable; evidence from P0 audit is preliminary, not design approval. Prio
 
 | ID | Priority | Finding / reproduction | Evidence | Target | Status |
 |---|---|---|---|---|---|
-| R-01 | B | Historical snapshots and binary references absent from initial remote checkout | Main tree, archive manifest | R0 | Open until transfer verified |
-| R-02 | B | Baseline test originally requires immutable index.html and missing archives | tests/baseline.py | R2 | Split locally, verify CI |
+| R-01 | B | Historical snapshots and binary references absent from initial remote checkout | Main tree, archive manifest | R0 | Partial: v02/v03/v23 online; 20 HTML + 26 binary pending |
+| R-02 | B | Baseline test originally requires immutable index.html and missing archives | tests/baseline.py | R2 | Split online; local PASS; verify CI |
 | R-03 | B | Original native Git DNS unavailable | Recovery audit | R0/R3 | Open; preserve bundle |
 | R-04 | B | No verified CI or clean remote checkout | Main tree | R2/R3 | Open |
 | P0-01 | H | Portfolio dominates desktop scroll; pricing/insights lengthy on mobile | P0 audit metrics | P0/P1 | Open |
