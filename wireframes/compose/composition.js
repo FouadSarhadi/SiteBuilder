@@ -54,7 +54,7 @@
       preview.append(previewArt,previewName);group.before(preview);
       const cases=[...group.children];cases.forEach((item,i)=>{
         const b=make('button','case-choice');b.type='button';b.append(copy(item.querySelector('h3')));
-        b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{previewName.replaceChildren(copy(item.querySelector('h3')));cases.forEach((n,j)=>n.querySelector('.case-choice').setAttribute('aria-pressed',String(i===j)))};
+        b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{previewName.textContent=item.querySelector('h3').textContent;cases.forEach((n,j)=>n.querySelector('.case-choice').setAttribute('aria-pressed',String(i===j)))};
         item.prepend(b);
       });cases[0].querySelector('.case-choice').click();
     }
@@ -97,11 +97,17 @@
   if(only){document.body.classList.add('isolated');for(const s of catalog.sections)if(s.id!==only)root(s.id).classList.add('is-hidden');if(only==='header'||only==='footer')document.querySelector('main').classList.add('is-hidden');document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.hash!=='#'+only){const u=new URL(location.href);u.searchParams.delete('only');u.searchParams.delete('embed');u.hash=a.hash;a.href=u.href}})}
   if(q.get('embed')==='1')document.body.classList.add('embedded');
   if(q.get('editor')==='1')document.body.classList.add('editor-frame');
+  // Public-facing sample content is opt-in with the styled renderer.
+  if(q.get('style')&&q.get('style')!=='none'){
+    await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='sample-content.js';script.onload=resolve;script.onerror=()=>reject(Error('Sample content unavailable'));document.body.append(script)});
+    WPContent.prepare(document)
+  }
   // Start the master behavior after all variant nodes are present. It owns the shared translations.
   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='../master/master.js';script.onload=resolve;script.onerror=()=>reject(Error('Master behavior unavailable'));document.body.append(script)});
   const lang=document.getElementById('language');
   function updateExtras(){
     const fa=lang.value==='fa';for(const n of document.querySelectorAll('[data-en][data-fa]'))n.textContent=fa?n.dataset.fa:n.dataset.en;
+    const selectedCase=document.querySelector('.case-choice[aria-pressed=true]');if(selectedCase)selectedCase.click();
     languageButton.textContent=fa?'EN':'FA';
     status.textContent=(only?catalog.sections.find(s=>s.id===only)[fa?'fa':'en']+' / '+catalog.sections.find(s=>s.id===only).variants.find(v=>v.id===selection[only])[fa?'fa':'en']:catalog.sections.length+' independent regions')+' · Draft';
   }

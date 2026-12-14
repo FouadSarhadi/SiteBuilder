@@ -53,6 +53,10 @@ def main():
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
             assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"
+            expect(frame.locator('#home h1[data-copy="heroTitle"]')).to_have_text("Migrated legacy heading")
+            expect(frame.locator('#home p[data-copy="heroBody"]')).to_contain_text("SudoMedia brings web design")
+            expect(frame.locator('#work p[data-copy="formaDetail"]')).to_have_count(1)
+            expect(frame.locator('#insights p[data-copy="searchNote"]')).to_have_count(1)
             expect(page.locator("#active-project-name")).to_have_text("SudoMedia / Homepage")
             page.get_by_role("button",name="Help: page structure",exact=True).click()
             expect(page.locator("#help-dialog")).to_be_visible()
@@ -312,6 +316,8 @@ def main():
             page.locator("#language").select_option("fa")
             wait_ready();expect(frame.locator("html")).to_have_attribute("dir","rtl")
             expect(action).to_have_text("اطلاعات بیشتر")
+            expect(frame.locator('#home h1[data-copy="heroTitle"]')).to_have_text("وب‌سایت‌هایی برای دیده‌شدن.")
+            expect(frame.locator('#home p[data-copy="heroBody"]')).to_contain_text("سودومدیا")
             page.locator("#edit-mode").click()
             expect(page.locator("#structure-panel")).not_to_be_visible()
             expect(frame.locator(".wp-editor-toolbar")).not_to_be_visible()

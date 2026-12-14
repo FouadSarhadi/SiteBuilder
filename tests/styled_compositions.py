@@ -67,6 +67,8 @@ def main():
                     assert not any("/src/presets/" in r or "style-bridge.js" in r or "fonts.googleapis.com" in r for r in requests)
                     assert not page.locator("svg[data-study]").count()
                     assert not any("art-direction.js" in r for r in requests)
+                    assert not any("sample-content.js" in r for r in requests)
+                    expect(page.locator("#home h1")).to_have_text("Design for clarity. Search for growth.")
                     page.evaluate("localStorage.setItem('styled-review-sentinel','unchanged')")
                     storage=page.evaluate("JSON.stringify(localStorage)")
                     for recipe in RECIPES:
@@ -91,6 +93,12 @@ def main():
                         for width,lang in ((1440,"en"),(390,"fa")):
                             open_preview({"style":"minimal","home":variant,"lang":lang,"notes":"0","theme":"light" if lang=="en" else "dark"},width)
                             hero=page.locator("#home .hero-art")
+                            expect(page.locator("#home h1")).to_have_text("Websites built to be found." if lang=="en" else "وب‌سایت‌هایی برای دیده‌شدن.")
+                            expect(page.locator("#contact .sample-only")).to_contain_text("no message is sent" if lang=="en" else "پیامی ارسال نمی‌شود")
+                            for region,keys in (("work",("formaDetail","orbitDetail","apertureDetail")),("insights",("searchNote","designNote","growthNote"))):
+                                bodies=[page.locator(f'#{region} p[data-copy="{key}"]').text_content() for key in keys]
+                                assert len(set(bodies))==3 and all(bodies)
+                            expect(page.locator("#stage-text")).to_contain_text("Deliverable:" if lang=="en" else "خروجی:")
                             if study:
                                 expect(hero.locator('svg[data-study="'+study+'"]')).to_be_visible()
                                 assert hero.get_attribute("aria-label")
@@ -124,6 +132,11 @@ def main():
                     expect(page.locator(".service:visible")).to_have_count(1)
                     page.locator(".case-choice").nth(2).click()
                     expect(page.locator(".case-choice").nth(2)).to_have_attribute("aria-pressed","true")
+                    expect(page.locator(".case-preview strong")).to_have_text("اپرچر — فرم و متریال")
+                    page.locator("#language").select_option("en")
+                    expect(page.locator(".case-preview strong")).to_have_text("Aperture — form and material")
+                    page.locator("#language").select_option("fa")
+                    expect(page.locator(".case-preview strong")).to_have_text("اپرچر — فرم و متریال")
                     page.locator("#step-0").focus();page.keyboard.press("ArrowLeft")
                     expect(page.locator("#step-1")).to_have_attribute("aria-selected","true")
                     page.locator(".style-detail summary").nth(1).click()
