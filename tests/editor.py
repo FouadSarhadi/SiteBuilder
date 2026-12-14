@@ -31,6 +31,8 @@ def main():
             page.goto(origin+"/routes/")
             page.evaluate("localStorage.setItem('sudo-palette-studio-v2','{\\\"active\\\":\\\"product-iris\\\"}')")
             original=page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")
+            page.evaluate("""localStorage.setItem("web-palette-editor-v1", JSON.stringify({schema:1,text:{en:{"home:heroTitle":"Migrated legacy heading"}}}))""")
+            legacy=page.evaluate("localStorage.getItem('web-palette-editor-v1')")
             page.goto(origin+"/editor/")
             expect(page.locator("html")).to_have_attribute("data-editor-ready","true",timeout=30000)
             frame=page.frame_locator("#preview")
@@ -50,6 +52,8 @@ def main():
                 page.locator("#undo").click()
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
+            assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"
+            expect(page.locator("#active-project-name")).to_have_text("SudoMedia / Homepage")
             page.get_by_role("button",name="Help: page structure",exact=True).click()
             expect(page.locator("#help-dialog")).to_be_visible()
             expect(page.locator("#help-content")).to_contain_text("Drag")
@@ -316,6 +320,7 @@ def main():
             page.locator("#language").select_option("en")
             wait_ready();expect(heading).to_have_text("A new heading.")
             saved=snapshot()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             page.reload();wait_ready()
             assert snapshot()==saved
             expect(duplicate).to_have_text("Independent supporting copy.")
@@ -477,6 +482,7 @@ def main():
             page.locator("#language").select_option("en")
             wait_ready()
             with_layout=snapshot()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             page.reload();wait_ready()
             assert snapshot()==with_layout
             select_region("home")
@@ -564,11 +570,96 @@ def main():
             page.locator("#tour-skip").click()
             expect(page.locator("#design-panel")).to_be_visible()
             design_saved=snapshot()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             page.reload();wait_ready()
             assert snapshot()==design_saved
             assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--radius-card')")=="24px"
             assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
             print("PASS: integrated design tabs, HEX/family search, semantic roles, independent typography, shared corner overrides, guide and reload",flush=True)
+            # Named local projects migrate the previous draft without touching
+            # its backup or the original site's storage. Snapshots are complete.
+            base_project=page.evaluate("webPaletteEditor.projects()[0].id")
+            page.get_by_role("button",name="Help: local projects",exact=True).click()
+            expect(page.locator("#help-content")).to_contain_text("snapshot")
+            page.locator("#help-done").click()
+            page.locator("#projects-button").click()
+            expect(page.locator("#projects-dialog")).to_be_visible()
+            page.locator("#project-save-concept").click()
+            page.locator("#project-label").fill("Approved concept")
+            page.locator("#project-submit").click()
+            expect(page.locator("#concept-count")).to_have_text("1 / 10 concepts")
+            concept_id=page.evaluate("webPaletteEditor.concepts()[0].id")
+            base_row=page.locator('[data-project="'+base_project+'"]')
+            base_row.get_by_role("button",name="Rename",exact=True).click()
+            page.locator("#project-label").fill("Studio original")
+            page.locator("#project-submit").click()
+            expect(page.locator("#project-current")).to_have_text("Studio original")
+            base_row.get_by_role("button",name="Duplicate",exact=True).click()
+            page.locator("#project-label").fill("Client variation")
+            page.locator("#project-submit").click()
+            expect(page.locator("#project-current")).to_have_text("Client variation")
+            wait_ready()
+            assert snapshot()==design_saved
+            expect(page.locator("#undo")).to_be_disabled()
+            expect(page.locator("#concept-count")).to_have_text("0 / 10 concepts")
+            copy_id=page.evaluate("webPaletteEditor.projects().find(p=>p.active).id")
+            page.locator("#projects-close").click()
+            page.locator("#design-tab").click()
+            page.locator('[data-design-category="colors"]').click()
+            page.locator("#design-theme").select_option("light")
+            wait_ready()
+            copy_saved=snapshot()
+            assert copy_saved["design"]["theme"]=="light"
+            page.locator("#projects-button").click()
+            base_row.get_by_role("button",name="Open",exact=True).click()
+            wait_ready()
+            assert snapshot()==design_saved
+            expect(page.locator("#undo")).to_be_disabled()
+            # Restore is one reversible edit, not a destructive overwrite.
+            page.locator("#design-theme").select_option("light")
+            wait_ready()
+            altered=snapshot()
+            page.locator("#projects-button").click()
+            page.locator('[data-concept="'+concept_id+'"]').get_by_role("button",name="Restore",exact=True).click()
+            wait_ready()
+            assert snapshot()==design_saved
+            undo();wait_ready()
+            assert snapshot()==altered
+            page.locator("#redo").click();wait_ready()
+            assert snapshot()==design_saved
+            page.locator("#projects-button").click()
+            page.locator("#project-create").click()
+            page.locator("#project-label").fill("Fresh project")
+            page.locator("#project-submit").click()
+            wait_ready()
+            assert not snapshot()["text"]["en"]
+            assert snapshot()["design"]["palette"]=="product-ember"
+            assert snapshot()["photo"] is None
+            fresh_id=page.evaluate("webPaletteEditor.projects().find(p=>p.active).id")
+            page.locator("#projects-close").click()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            page.reload();wait_ready()
+            expect(page.locator("#active-project-name")).to_have_text("Fresh project / Homepage")
+            assert len(page.evaluate("webPaletteEditor.projects()"))==3
+            page.locator("#projects-button").click()
+            page.locator('[data-project="'+copy_id+'"]').get_by_role("button",name="Open",exact=True).click()
+            wait_ready()
+            assert snapshot()==copy_saved
+            page.locator("#projects-button").click()
+            base_row.get_by_role("button",name="Open",exact=True).click()
+            wait_ready()
+            assert snapshot()==design_saved
+            page.locator("#projects-button").click()
+            expect(page.locator('[data-concept="'+concept_id+'"]')).to_be_visible()
+            page.screenshot(path=str(OUT/"projects.png"))
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator('[data-project="'+fresh_id+'"]').get_by_role("button",name="Delete",exact=True).click()
+            expect(page.locator("#project-count")).to_have_text("2 / 12 projects")
+            page.locator("#projects-close").click()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            assert page.evaluate("localStorage.getItem('web-palette-editor-v1')")==legacy
+            assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
+            print("PASS: named projects, legacy migration, independent duplication, concepts, reversible restore, deletion and reload",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

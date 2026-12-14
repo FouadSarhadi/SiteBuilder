@@ -1,6 +1,7 @@
 'use strict';
 const WPGuide=(()=>{
  const help={
+  projects:['Local projects and concepts','Use the project name in the header to create, rename, duplicate or switch named projects. Your current draft autosaves in this browser. Save a concept to keep a complete independent snapshot; Restore replaces the current draft as one undoable edit. Switching projects starts a new session history. Projects and images stay on this device; no cloud sync. Delete only when you no longer need a project or concept.'],
   structure:['Page structure','Select a region to inspect it. Drag the grip on a content row to reorder sections; header and footer remain anchored. The inspector also has keyboard-friendly move buttons. Removing a region is reversible with Undo or Restore removed sections.'],
   assetLibrary:['Integrated library','Use the Library tab next to Page to search Components, Artwork and Layouts. Choose a target and Add or Replace, or drag a component/artwork grip onto a highlighted compatible canvas target. Layouts open a full-width alternative gallery; select a candidate and apply or cancel. All committed changes are undoable. On touch or keyboard, use the target selector and button.'],
   media:['Artwork and responsive size','Each registered image or illustration has independent variants and its own local photo. Change width globally, or create an override for the current desktop/mobile preview. The resize handle edits that scope. Use inherited width to remove an override. Some layout-controlled slots cannot be resized. Imported photos stay on this device and share a bounded storage budget.'],
@@ -18,7 +19,7 @@ const WPGuide=(()=>{
   library:['Alternatives','Browse full-width region previews or artwork alternatives. Search by name and choose the actual desktop/tablet/mobile preview width. Choose a candidate and Apply selection to commit, or Cancel to keep the current choice. The library uses the real composition renderer for section alternatives.']
  };
  const steps=[
-  ['Welcome to Web Palette','Use the editor to explore a real draft composition without altering the original sample site. This guide is always available from the header.','editor-layout','The editor has a page tree, a live canvas and a contextual inspector.'],
+  ['Welcome to Web Palette','Use the project menu in the header to keep named local projects and save design concepts. Explore a real draft composition without altering the original sample site. This guide is always available from the header.','editor-layout','The editor has a page tree, a live canvas and a contextual inspector.'],
   ['Build the page',help.structure[1],'structure-panel','Left sidebar → Page structure'],
   ['Edit on the canvas',help.canvas[1],'canvas','Center → Website canvas'],
   ['Replace and refine',help.inspector[1],'inspector-panel','Right sidebar → Inspector → Browse alternatives'],

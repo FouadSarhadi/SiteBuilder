@@ -22,7 +22,7 @@
  const defaults={style:'minimal',palette:'product-ember',theme:'light',mode:'full',tone:'balanced',enType:'editorial',faType:'modern',transparency:'auto'};
  for(const k of recipeFields)defaults[k]=recipe('minimal')[k];
  const initial=WPModel.create(catalog,defaults);
- let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null,layoutScope='all',designSystem=null;
+ let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null,layoutScope='all',designSystem=null,projectUI=null;
  const state=()=>history.state;
  const region=id=>catalog.sections.find(s=>s.id===id);
  const variant=id=>region(id).variants.find(v=>v.id===state().variants[id]);
@@ -30,9 +30,17 @@
  function notice(message){
   const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3200);
  }
- function save(){const ok=WPModel.persist(state());$('save-status').textContent=ok?'Saved on this device':'Not saved — storage unavailable';return ok}
+ function storageStatus(info){$('save-status').textContent=info.error?'Not saved — '+info.error:info.pending?'Saving locally…':'Saved on this device';$('save-status').dataset.saved=String(!info.error&&!info.pending);projectUI?.renderStatus()}
+ const projects=await WPProjects.open(WPModel.load(initial,catalog,options),draft=>WPModel.sanitize(draft,initial,catalog,options),storageStatus);
+ function save(){projects.draft(state())}
  function sync(reload=false){if(selectedKey&&/:item[a-f0-9]{32}$/.test(selectedKey)&&!state().instances[selectedKey])selectedKey=null;renderTree();renderDesign();renderHistory();canvas.select(selectedRegion,selectedKey);canvas.render(state(),lang,reload);renderInspector();assetLibrary?.render()}
- const history=WPModel.history(WPModel.load(initial,catalog,options),(label,reload)=>{save();sync(reload);notice(label)});
+ const makeHistory=draft=>WPModel.history(draft,(label,reload)=>{save();sync(reload);notice(label)});
+ let history=makeHistory(projects.currentDraft());
+ function openCurrentProject(){history=makeHistory(projects.currentDraft());selectedRegion='home';selectedKey=null;layoutScope='all';sync(true);projectUI?.render()}
+ function switchProject(id){if(!projects.switchTo(id))return false;openCurrentProject();return true}
+ function createProject(label,copyId=null){if(!projects.create(label,initial,copyId))return false;openCurrentProject();return true}
+ function deleteProject(id){const current=projects.active().id;if(!projects.remove(id))return false;if(projects.active().id!==current)openCurrentProject();return true}
+ function restoreConcept(id){const draft=projects.concept(id);if(!draft)return false;selectedKey=null;selectedRegion='home';layoutScope='all';change('Restored saved concept',s=>Object.assign(s,draft),true);return true}
  function change(label,mutator,reload=false){return history.change(label,mutator,reload)}
  function renderHistory(){$('undo').disabled=!history.canUndo;$('redo').disabled=!history.canRedo}
  function selectRegion(id,key=null,scroll=true){if(!region(id))return;if(selectedKey!==key)layoutScope='all';selectedRegion=id;selectedKey=key;canvas.select(id,key,scroll);renderTree();renderInspector();assetLibrary?.render()}
@@ -242,6 +250,7 @@
  $('reset-project').onclick=()=>{if(!confirm('Reset this local prototype? Undo can restore the previous design.'))return;change('Reset local prototype',s=>{Object.assign(s,WPModel.clone(initial))},true)};
  designSystem=WPDesign.init({state,options,labels,foundation,research,update:updateDesign,validRadius:WPModel.validRadius,radius:(key,value)=>change('Updated '+key+' corner',s=>WPModel.setRadius(s,key,value),true),resetRadii:()=>change('Reset corner overrides',s=>{s.radii={}},true)});
  assetLibrary=WPLibrary.init({catalog,onView:view=>{if(view==='design')designSystem.render()},targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
- renderTree();renderDesign();renderHistory();save();canvas.render(state(),lang,true);canvas.setViewport(viewport);
- window.webPaletteEditor={snapshot:()=>WPModel.clone(state())};
+ projectUI=WPProjectUI.init({store:projects,switchProject,createProject,deleteProject,restoreConcept});projectUI.render();
+ renderTree();renderDesign();renderHistory();canvas.render(state(),lang,true);canvas.setViewport(viewport);
+ window.webPaletteEditor={snapshot:()=>WPModel.clone(state()),projects:()=>projects.list(),concepts:()=>projects.concepts(),flush:()=>projects.flush()};
 })().catch(err=>{document.getElementById('loading').textContent='Editor unavailable: '+err.message;document.documentElement.dataset.editorReady='error'});
