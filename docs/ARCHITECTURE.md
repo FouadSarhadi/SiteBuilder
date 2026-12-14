@@ -39,3 +39,6 @@ CI #13 passed at the byte-identical mechanical checkpoint 0224592. `refresh` and
 
 ## M4 — final callback migration and local launcher
 Language, identity and comparison use the same synchronous registerAfter/runAfter mechanism; original registration order and direct initial calls are retained. All five tracked chains now have named registrations (16 total). Comparison base early return remains isolated so its post-callback still executes as before. Classic script and explicit manifest order retained; no new framework. `scripts/start.py` validates wiring, rebuilds and serves the generated export on loopback; `start.bat` locates Python and delegates. `--check` runs build/wiring without serving, `--port` selects an alternate port. It does not install browser-test dependencies, pull, commit or merge. M5 still requires same-environment visual parity evidence and operator L1 review.
+
+## M5 integration
+The editable source remains src, the generated standalone index remains independently usable, and historical archives are immutable. `tests/parity.py` compares the current generated page and original v23 under one controlled Chromium environment; it is migration evidence, not a permanent visual lock. Operator L1 gate follows green CI. No separate bundler or dependency added.

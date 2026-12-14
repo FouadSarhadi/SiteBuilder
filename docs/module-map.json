@@ -14,7 +14,8 @@
       "contracts": "Includes are ordered, unique, and byte-preserving. Generated index.html is never hand-edited.",
       "tests": [
         "tests/baseline.py",
-        "tests/active.py"
+        "tests/active.py",
+        "tests/parity.py"
       ]
     },
     {

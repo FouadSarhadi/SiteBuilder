@@ -17,3 +17,5 @@ Run `python tests/studio.py` for extended user interaction smoke on local HTTP (
 - `python tests/connections.py`: connected palette/theme/mode/presence, locale/process, identity/type, hero artwork, compare and board; combined reload in HTTP mode.
 
 - After M4 internal refactoring use `python scripts/build.py --check` (freshness); `--baseline` is for the historical mechanical checkpoint only. Keep `tests/baseline.py` permanent. `tests/connections.py` now checks migrated runtime registration order too.
+
+- `python tests/parity.py`: M5 migration comparison of v23 and current generated export (four states, six screenshots, layout/token/DOM checks). Outputs test-results/parity; retain as migration evidence. Not appropriate as a required equality check after approved redesigns.

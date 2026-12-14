@@ -19,3 +19,5 @@ Bilingual responsive design exploration and client-presentation tool built aroun
 
 ## Local checkpoints
 At substantial batch boundaries, the operator tests the exact feature-branch commit locally before the next major phase. See the checkpoint section in [ROADMAP](docs/ROADMAP.md) and the active request in [STATUS](STATUS.md). Hosted CI is not a substitute for this review. No extra approval for each small patch.
+
+For the L1 migration checkpoint, automated comparison is `python tests/parity.py` after installing dev dependencies. Ordinary local review only requires `start.bat`.
