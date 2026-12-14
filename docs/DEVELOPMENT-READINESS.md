@@ -3,7 +3,7 @@
 Status: proposed execution plan, 2026-12-14. No visual redesign authorized by this document. Work on `chore/development-readiness`; base `main` at b88a582. No automatic merge. This preparation precedes further P0 homepage polishing, not a replacement for P0–P9 or checkpoint A.
 
 ## Verified starting point
-- GitHub main has 17 files: original v23 index (blob b74075f840f4b7f5b85d8f5b0d827c506011f2ef), eight Markdown project/test documents plus other supporting text files, palette inventory, original checksum, tests and P0 metrics. All transferred hashes matched local source. No workflows exist.
+- GitHub main has 17 files: original v23 index (blob b74075f840f4b7f5b85d8f5b0d827c506011f2ef), nine Markdown project/test documents plus other supporting text files, palette inventory, original checksum, tests and P0 metrics. All transferred hashes matched local source. No workflows exist.
 - Local recovered bundle has original main 8232424, local P0 branch b13509b and tag baseline-v23. Remote main is a separate import history; do not pretend those original commits or tag are remote.
 - Local archive has 22 HTML snapshots, 17 selected historical reference images, eight P0 viewport screenshots and one overview. Full-page P0 captures are in a 12-entry supplementary ZIP. Original 110-image historical archive is separate. The assets are not yet all online.
 - README, STATUS, DECISIONS, HANDOFF and P0-AUDIT contain stale remote/recovery instructions. The current baseline test requires 22 archived HTML files absent from remote and locks mutable index.html to the original checksum.
