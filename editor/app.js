@@ -6,7 +6,8 @@
  const field=(label,control)=>{const wrap=node('label','field',label);wrap.append(control);return wrap};
  const select=(id,items,value)=>{const el=node('select');el.id=id;el.replaceChildren(...items.map(([v,n])=>new Option(n,v)));el.value=value;return el};
  const json=async path=>{const res=await fetch(path);if(!res.ok)throw Error(path+' unavailable');return res.json()};
- WPGuide.init();
+ const workspace=WPWorkspace.init();
+ WPGuide.init(workspace);
  const [catalog,foundation,styleConfig,research]=await Promise.all([json('../wireframes/catalog.json'),json('../foundations/catalog.json'),json('../foundations/styles/recipes.json'),json('../foundations/style-research.json')]);
  const recipeFields=['shape','surface','border','elevation','rhythm'];
  const recipe=id=>styleConfig.recipes.find(r=>r.id===id);
@@ -245,13 +246,13 @@
  $('restore-sections').onclick=()=>change('Restored all regions',s=>s.removed=[]);
  $('viewport').onchange=()=>{viewport=$('viewport').value;canvas.setViewport(viewport);$('canvas-label').textContent='Homepage · '+(viewport==='fit'?'Fit':viewport+' px')};
  $('language').onchange=()=>{lang=$('language').value;canvas.render(state(),lang,true);renderInspector()};
- $('edit-mode').onclick=()=>{editing=!editing;document.body.classList.toggle('presenting',!editing);$('edit-mode').textContent=editing?'Done editing':'Edit website';$('edit-mode').setAttribute('aria-pressed',String(editing));canvas.setEditing(editing);canvas.fit()};
+ $('edit-mode').onclick=()=>{editing=!editing;document.body.classList.toggle('presenting',!editing);$('edit-mode').textContent=editing?'Done editing':'Edit website';$('edit-mode').setAttribute('aria-pressed',String(editing));canvas.setEditing(editing);workspace.render();canvas.fit()};
  $('reset-project').onclick=()=>{if(!confirm('Reset this local prototype? Undo can restore the previous design.'))return;change('Reset local prototype',s=>{Object.assign(s,WPModel.clone(initial))},true)};
  const identityUI=WPIdentity.init({state,foundation,research,language:()=>lang,apply:id=>change('Updated brand identity',s=>{s.identity=WPIdentity.clean(id)})});
  $('identity-button').onclick=identityUI.openEdit;$('board-button').onclick=identityUI.openBoard;
  const paletteUI=WPPaletteUI.init({selected:()=>WPModel.selectedPalette(state()),save:(id,data,baseline)=>{let saved=null;change('Saved custom palette',s=>{saved=WPModel.savePalette(s,id,data,baseline)},true);return !!saved},remove:id=>change('Deleted custom palette',s=>WPModel.removePalette(s,id),true)});
  designSystem=WPDesign.init({state,options,labels,foundation,research,update:updateDesign,editPalette:p=>paletteUI.open(p),projectId:()=>projects.active().id,importFonts:items=>{let count=0;change('Imported local font faces',s=>{count=WPFonts.merge(s,items)});return count},fontSetting:(l,r,k,v)=>change('Updated '+l.toUpperCase()+' '+r+' '+k,s=>WPFonts.set(s,l,r,k,v)),removeFont:key=>change('Removed local font family',s=>WPFonts.removeFamily(s,key)),resetType:l=>change('Reset '+l.toUpperCase()+' typography overrides',s=>{s.typography[l]={}}),importPalettes:items=>{let count=0;change('Imported palettes',s=>{count=WPModel.importPalettes(s,items)},true);return count},validRadius:WPModel.validRadius,radius:(key,value)=>change('Updated '+key+' corner',s=>WPModel.setRadius(s,key,value),true),resetRadii:()=>change('Reset corner overrides',s=>{s.radii={}},true)});
- assetLibrary=WPLibrary.init({catalog,onView:view=>{if(view==='design')designSystem.render()},targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
+ assetLibrary=WPLibrary.init({catalog,onView:view=>{workspace.show('left');if(view==='design')designSystem.render()},targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
  projectUI=WPProjectUI.init({store:projects,switchProject,createProject,deleteProject,restoreConcept});projectUI.render();
  WPCompare.init({state,options,labels,catalog,foundation,research,recipes:styleConfig.recipes,recipeFields,language:()=>lang,concepts:()=>projects.concepts(),concept:id=>projects.concept(id),saveConcept:async(label,draft)=>{if(!projects.saveConcept(label,WPModel.sanitize(draft,initial,catalog,options)))return {ok:false,message:'Could not add concept. Check the project limit and storage budget.'};await projects.flush();return {ok:!projects.error,message:projects.error?'Concept added in memory, but not saved: '+projects.error:'Saved candidate as a local concept.'}},apply:draft=>{selectedKey=null;selectedRegion='home';layoutScope='all';change('Applied comparison candidate',s=>Object.assign(s,WPModel.sanitize(draft,initial,catalog,options)),true)}});
  const sharing=WPShare.init({state,notice,apply:p=>{let ok=false;change('Applied shared palette',s=>{ok=WPShare.apply(s,p)},true);return ok}});
