@@ -16,3 +16,6 @@ The workspace fetches the generated standalone index and appends preview-bridge.
 ## Verification
 
 Run `python scripts/verify.py quick`, `python scripts/verify.py browser`, or independently `python tests/workspace.py`. Install Playwright via requirements-dev.txt and `python -m playwright install chromium` for browser checks. Screenshots in test-results/workspace; CI uploads them. Use `python scripts/impact.py workspace` before changing shared preview contracts. L2 local review covers startup, exact widths, fixtures, isolation, dialogs, reload/reset, and normal-site preferences.
+
+## L2 checkpoint (verified CI #19, commit 4259170)
+Close the previous server, pull the feature branch and run `start.bat --workspace`. Try full and section views, fixed widths, shared fixture combinations, real dialogs and service/process/case interactions, URL reload and reset. Open the normal site and verify its settings did not change. Report local issues or approval; Phase 3 does not start until the operator accepts L2. CI evidence uses Chromium with external fonts blocked.

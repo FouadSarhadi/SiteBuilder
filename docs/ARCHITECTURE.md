@@ -47,3 +47,5 @@ M5 verification: CI #16 passed at 109e960, including all four DOM/token snapshot
 
 ## Phase 2 — development workspace
 The workspace/ directory is an independent dev harness, not part of src or the generated export. It loads real index.html, appends a narrow fixture bridge inside an opaque-origin sandbox iframe, and isolates sections by hiding DOM siblings (not copying or removing them). Preview settings are URL fixtures, independent from product localStorage. Uses existing runtime entry points, dialog launchers and actual preset inventory. Fixed widths are literal iframe viewport widths. See workspace/README.md and module-map.json workspace system. scripts/verify.py delegates to independent tests; CI uses the same quick/browser/migration suites. start.py --workspace selects the preview URL while default launcher stays unchanged.
+
+Phase 2 verification: CI #19 on 4259170 passed all workspace and existing product tests, preservation and v23 reference parity. Preview is deliberately not an independently mountable component system; shared DOM remains present. L2 awaits local review, including normal-origin settings isolation.
