@@ -15,7 +15,7 @@ const WPLibrary=(()=>{
   const btn=(text,fn,cls='')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
   let view='page',category='components';
   const query=$('asset-search'),results=$('asset-results'),status=$('asset-count');
-  function setView(next){view=next;$('page-tools').hidden=next!=='page';$('asset-panel').hidden=next!=='library';$('page-tab').setAttribute('aria-pressed',String(next==='page'));$('library-tab').setAttribute('aria-pressed',String(next==='library'));if(next==='library')render()}
+  function setView(next){if(!['page','library','design'].includes(next))return;view=next;$('page-tools').hidden=next!=='page';$('asset-panel').hidden=next!=='library';$('design-panel').hidden=next!=='design';for(const id of ['page','library','design'])$(id+'-tab').setAttribute('aria-pressed',String(next===id));if(next==='library')render();api.onView?.(next)}
   function setCategory(next){category=next;for(const b of $('asset-categories').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.category===next));render()}
   function dragCard(card,descriptor){
    const grip=el('span','asset-grip','⠿');grip.title='Drag onto a compatible canvas target';grip.setAttribute('aria-hidden','true');grip.draggable=true;
@@ -52,7 +52,7 @@ const WPLibrary=(()=>{
    if(!count)frag.append(el('p','empty-library','No matching items. Try another search.'));
    results.replaceChildren(frag);status.textContent=count+' '+(category==='sections'?'layouts':'items');
   }
-  $('page-tab').onclick=()=>setView('page');$('library-tab').onclick=()=>setView('library');
+  $('page-tab').onclick=()=>setView('page');$('library-tab').onclick=()=>setView('library');$('design-tab').onclick=()=>setView('design');
   $('asset-categories').addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(b)setCategory(b.dataset.category)});
   query.addEventListener('input',render);$('asset-clear').onclick=()=>{query.value='';render();query.focus()};
   return {render,setView,get view(){return view}};

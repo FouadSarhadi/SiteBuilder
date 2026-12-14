@@ -292,13 +292,16 @@ def main():
             expect(page.locator('[data-layer="insights:searchArt"]')).to_be_visible()
             print("PASS: independent media, descriptions, library apply/cancel, responsive sizing and variant persistence",flush=True)
             # Shared real style bridge and independent palette/shape inputs.
+            page.locator("#design-tab").click()
             page.locator("#design-theme").select_option("dark")
             wait_ready();expect(frame.locator("body")).to_have_attribute("data-sp-theme","dark")
+            page.locator('[data-design-category="material"]').click()
             page.locator("#design-style").select_option("glass")
             wait_ready();expect(frame.locator("body")).to_have_attribute("data-sp-style","glass")
             page.locator("#design-shape").select_option("square")
             wait_ready();assert snapshot()["design"]["style"]=="glass"
             assert snapshot()["design"]["theme"]=="dark"
+            page.locator("#page-tab").click()
             # Preview mode, actual responsive width, locale and persistence.
             page.locator("#viewport").select_option("390")
             assert frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
@@ -496,6 +499,76 @@ def main():
             expect(page.locator("#layout-mode")).to_be_visible()
             expect(frame.locator(".wp-selection")).to_have_attribute("data-wp-group","home:copy")
             print("PASS: responsive container layout, field inheritance, group selection, reset, RTL and reload",flush=True)
+            # Integrated design system uses the same resolved colors and corner
+            # overrides as the actual composition, independent of layout.
+            page.locator("#design-tab").click()
+            expect(page.locator("#design-panel")).to_be_visible()
+            expect(page.locator("#page-tools")).not_to_be_visible()
+            expect(page.locator("#design-palette-count")).to_contain_text("96 palettes")
+            query=page.locator("#design-palette-search")
+            query.fill("not-a-palette")
+            expect(page.locator("#design-palette-count")).to_have_text("0 palettes")
+            query.fill("7856d6")
+            expect(page.locator('[data-palette="product-iris"]')).to_be_visible()
+            page.locator("#design-family").select_option("Violet")
+            page.locator("#design-collection").select_option("Product")
+            page.locator('[data-palette="product-iris"]').click()
+            wait_ready()
+            assert snapshot()["design"]["palette"]=="product-iris"
+            assert frame.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.state.palette")=="product-iris"
+            query.fill("#7856D6")
+            expect(page.locator('[data-palette="product-iris"]')).to_have_attribute("aria-pressed","true")
+            expect(page.locator("#design-evidence .role-row")).to_have_count(8)
+            assert page.locator("#design-contrast .contrast-row").count()>6
+            assert snapshot()["variants"]==saved["variants"]
+            page.locator('[data-design-category="type"]').click()
+            page.locator("#design-enType").select_option("technical")
+            wait_ready()
+            page.locator("#design-faType").select_option("literary")
+            wait_ready()
+            expect(page.locator('.type-card[lang="en"]')).to_contain_text("IBM Plex Sans")
+            expect(page.locator('.type-card[lang="fa"]')).to_have_attribute("dir","rtl")
+            expect(page.locator('.type-card[lang="fa"]')).to_contain_text("Noto Naskh Arabic")
+            page.locator("#language").select_option("fa")
+            wait_ready()
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--sp-display')").startswith('"Noto Naskh Arabic"')
+            page.locator("#language").select_option("en")
+            wait_ready()
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--sp-display')").startswith('"IBM Plex Sans"')
+            page.locator('[data-design-category="material"]').click()
+            page.locator("#design-radius-card").fill("24")
+            page.locator("#design-radius-card").press("Tab")
+            wait_ready()
+            assert snapshot()["radii"]["card"]=="24"
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--radius-card')")=="24px"
+            assert page.locator("#design-material-specimen").evaluate("el=>el.style.getPropertyValue('--radius-card')")=="24px"
+            page.locator("#design-style").select_option("liquid-glass")
+            wait_ready()
+            assert snapshot()["radii"]["card"]=="24"
+            assert snapshot()["design"]["palette"]=="product-iris"
+            page.locator("#design-surface").select_option("flat")
+            wait_ready()
+            expect(frame.locator("body")).to_have_attribute("data-sp-surface","flat")
+            assert snapshot()["design"]["style"]=="liquid-glass"
+            page.locator("#design-reset-radii").click()
+            wait_ready()
+            assert snapshot()["radii"]=={}
+            undo();wait_ready()
+            assert snapshot()["radii"]["card"]=="24"
+            page.screenshot(path=str(OUT/"design-system.png"))
+            page.locator("#guide").click()
+            expect(page.locator("#page-tools")).to_be_visible()
+            for _ in range(4):
+                page.locator("#tour-next").click()
+            expect(page.locator("#design-panel")).to_be_visible()
+            page.locator("#tour-skip").click()
+            expect(page.locator("#design-panel")).to_be_visible()
+            design_saved=snapshot()
+            page.reload();wait_ready()
+            assert snapshot()==design_saved
+            assert frame.locator("body").evaluate("el=>el.style.getPropertyValue('--radius-card')")=="24px"
+            assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
+            print("PASS: integrated design tabs, HEX/family search, semantic roles, independent typography, shared corner overrides, guide and reload",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

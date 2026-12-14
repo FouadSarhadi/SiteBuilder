@@ -59,6 +59,9 @@ const WPModel=(()=>{
     maxWidth:['50','60','75','85','100']
   };
   const layoutScopes=['all','desktop','mobile'];
+  const radiusKeys=['control','field','card','dialog','chip','media','icon'];
+  const validRadius=v=>typeof v==='string'&&/^\d+$/.test(v)&&(+v<=64||+v===9999);
+  function setRadius(s,key,value){if(!radiusKeys.includes(key))return false;if(value===''){delete s.radii[key];return true}if(!validRadius(value))return false;s.radii[key]=String(+value);return true}
   const isGroup=id=>Object.hasOwn(groups,id);
   function cleanLayout(value){
     const out={};for(const [field,allowed] of Object.entries(layoutFields))if(allowed.includes(value?.[field]))out[field]=value[field];return out
@@ -86,7 +89,7 @@ const WPModel=(()=>{
   const insertKinds={copy:['p','h2'],actions:['a']};
   const templateText={p:{en:'Add your supporting text here.',fa:'متن توضیحی خود را اینجا اضافه کنید.'},h2:{en:'New heading',fa:'عنوان جدید'},a:{en:'Learn more',fa:'اطلاعات بیشتر'}};
   function create(catalog,styleDefaults){
-    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{}};
+    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{},radii:{}};
   }
   function sanitize(raw,base,catalog,options){
     const s=clone(base);if(!raw||raw.schema!==1)return s;
@@ -129,6 +132,7 @@ const WPModel=(()=>{
         (s.groupLayouts[id]||(s.groupLayouts[id]={}))[scope]=valid
       }
     }
+    for(const key of radiusKeys)if(validRadius(raw.radii?.[key]))setRadius(s,key,raw.radii[key]);
     return s;
   }
   function load(base,catalog,options){try{return sanitize(JSON.parse(localStorage.getItem(KEY)),base,catalog,options)}catch{return clone(base)}}
@@ -160,5 +164,5 @@ const WPModel=(()=>{
       redo(){if(!redo.length)return;const next=redo.pop();undo.push({state:current,label:next.label,reload:next.reload});current=next.state;onChange('Redid '+next.label,next.reload)}
     }
   }
-  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout};
+  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout,radiusKeys,validRadius,setRadius};
 })();

@@ -22,7 +22,7 @@
  const defaults={style:'minimal',palette:'product-ember',theme:'light',mode:'full',tone:'balanced',enType:'editorial',faType:'modern',transparency:'auto'};
  for(const k of recipeFields)defaults[k]=recipe('minimal')[k];
  const initial=WPModel.create(catalog,defaults);
- let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null,layoutScope='all';
+ let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer,assetLibrary=null,alternativeDisposers=[],libraryTrigger=null,layoutScope='all',designSystem=null;
  const state=()=>history.state;
  const region=id=>catalog.sections.find(s=>s.id===id);
  const variant=id=>region(id).variants.find(v=>v.id===state().variants[id]);
@@ -117,15 +117,8 @@
   $('restore-sections').disabled=!state().removed.length;
   const preset=catalog.presets.find(p=>catalog.sections.every(s=>p.choices[s.id]===state().variants[s.id]))?.id||'custom';$('preset').value=preset
  }
- const designControls={};
- function buildDesign(){
-  for(const [key,items] of Object.entries(options)){
-   const control=select('design-'+key,items,state().design[key]);designControls[key]=control;
-   control.onchange=()=>{change('Updated '+labels[key],s=>{s.design[key]=control.value;if(key==='style'){for(const k of recipeFields)s.design[k]=recipe(control.value)[k]}},true)};
-   $('design-controls').append(field(labels[key],control))
-  }
- }
- function renderDesign(){for(const [key,el] of Object.entries(designControls))el.value=state().design[key]}
+ function updateDesign(key,value){if(!options[key]?.some(([v])=>v===value))return;change('Updated '+labels[key],s=>{s.design[key]=value;if(key==='style')for(const k of recipeFields)s.design[k]=recipe(value)[k]},true)}
+ function renderDesign(){designSystem?.render()}
  function group(title,help=null){const el=node('section','group'),heading=node('div','panel-title');heading.append(node('h3','',title));if(help)heading.append(helpBtn(help,title));el.append(heading);return el}
  function row(){return node('div','inline-actions')}
  const layoutLabels={mode:'Arrangement',gap:'Item gap',padding:'Inner padding',align:'Cross-axis alignment',justify:'Distribution',columns:'Grid columns',textAlign:'Text alignment',maxWidth:'Maximum width'};
@@ -247,7 +240,8 @@
  $('language').onchange=()=>{lang=$('language').value;canvas.render(state(),lang,true);renderInspector()};
  $('edit-mode').onclick=()=>{editing=!editing;document.body.classList.toggle('presenting',!editing);$('edit-mode').textContent=editing?'Done editing':'Edit website';$('edit-mode').setAttribute('aria-pressed',String(editing));canvas.setEditing(editing);canvas.fit()};
  $('reset-project').onclick=()=>{if(!confirm('Reset this local prototype? Undo can restore the previous design.'))return;change('Reset local prototype',s=>{Object.assign(s,WPModel.clone(initial))},true)};
- assetLibrary=WPLibrary.init({catalog,targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
- buildDesign();renderTree();renderDesign();renderHistory();save();canvas.render(state(),lang,true);canvas.setViewport(viewport);
+ designSystem=WPDesign.init({state,options,labels,foundation,research,update:updateDesign,validRadius:WPModel.validRadius,radius:(key,value)=>change('Updated '+key+' corner',s=>WPModel.setRadius(s,key,value),true),resetRadii:()=>change('Reset corner overrides',s=>{s.radii={}},true)});
+ assetLibrary=WPLibrary.init({catalog,onView:view=>{if(view==='design')designSystem.render()},targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
+ renderTree();renderDesign();renderHistory();save();canvas.render(state(),lang,true);canvas.setViewport(viewport);
  window.webPaletteEditor={snapshot:()=>WPModel.clone(state())};
 })().catch(err=>{document.getElementById('loading').textContent='Editor unavailable: '+err.message;document.documentElement.dataset.editorReady='error'});
