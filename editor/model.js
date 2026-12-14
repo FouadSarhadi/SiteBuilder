@@ -2,7 +2,7 @@
 const WPModel=(()=>{
   const KEY='web-palette-editor-v1';
   const clone=x=>JSON.parse(JSON.stringify(x));
-  const artIds=['original','geometry','dashboard','diagram','chair','progress','photo'];
+  const artIds=['original','geometry','dashboard','diagram','chair','progress','searchConsole','brandSystem','responsiveStudy','materialStudy','processMap','photo'];
   // Stable semantic keys survive the composer's structural variants. Optional
   // slots are dormant when their compatible layout is not selected.
   const media={

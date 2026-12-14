@@ -65,6 +65,8 @@ def main():
                     expect(page.locator("html")).to_have_attribute("data-composition-ready","true")
                     assert not page.locator(".styled-preview").count()
                     assert not any("/src/presets/" in r or "style-bridge.js" in r or "fonts.googleapis.com" in r for r in requests)
+                    assert not page.locator("svg[data-study]").count()
+                    assert not any("art-direction.js" in r for r in requests)
                     page.evaluate("localStorage.setItem('styled-review-sentinel','unchanged')")
                     storage=page.evaluate("JSON.stringify(localStorage)")
                     for recipe in RECIPES:
@@ -83,6 +85,23 @@ def main():
                                 if (w,lang) in ((1440,"en"),(390,"fa")):
                                     page.locator("main.shell").screenshot(path=str(OUT/f"{preset}-{style}-{w}-{lang}.png"),animations="disabled")
                         print("STYLED PRESET:",preset,style,"12 states",flush=True)
+                    # Distinct default studies, and a deliberately image-free manifesto.
+                    variants={"split":"brandSystem","centered":"responsiveStudy","immersive":"materialStudy","asymmetric":"searchConsole","manifesto":None}
+                    for variant,study in variants.items():
+                        for width,lang in ((1440,"en"),(390,"fa")):
+                            open_preview({"style":"minimal","home":variant,"lang":lang,"notes":"0","theme":"light" if lang=="en" else "dark"},width)
+                            hero=page.locator("#home .hero-art")
+                            if study:
+                                expect(hero.locator('svg[data-study="'+study+'"]')).to_be_visible()
+                                assert hero.get_attribute("aria-label")
+                                assert page.locator("#home h1").evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")<=61
+                            else:
+                                expect(hero).not_to_be_visible()
+                                assert page.locator("#home h1").evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")<=84
+                            expect(page.locator('#work svg[data-study="brandSystem"]')).to_be_visible()
+                            expect(page.locator('#approach svg[data-study="processMap"]')).to_be_visible()
+                            page.locator("#home").screenshot(path=str(OUT/f"hero-{variant}-{width}-{lang}.png"),animations="disabled")
+                    print("CREATIVE ART: five hero treatments at desktop EN and mobile FA; shared semantic studies and bounded headings",flush=True)
                     params={"preset":"cinematic","style":"liquid-glass","lang":"fa","theme":"dark","home":"centered","work":"index","enType":"graphic","faType":"literary","shape":"square","r-control":"9999","transparency":"opaque"}
                     ev=open_preview(params,390)
                     assert ev["selection"]["home"]=="centered" and ev["selection"]["work"]=="index"

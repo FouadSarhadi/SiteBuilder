@@ -1,6 +1,7 @@
 'use strict';
 const WPCanvas=(()=>{
- const artNames={original:'Original wireframe',geometry:'Geometric object',dashboard:'Dashboard specimen',diagram:'Dotted technical diagram',chair:'Design object / chair',progress:'Progress illustration',photo:'Uploaded photo'};
+ const artNames={original:'Original composition art',geometry:'Geometric object',dashboard:'Dashboard specimen',diagram:'Dotted technical diagram',chair:'Design object / chair',progress:'Progress illustration',photo:'Uploaded photo'};
+ Object.assign(artNames,Object.fromEntries(Object.entries(WPArt.entries).map(([id,e])=>[id,e.name])));
  const artSVG={
  original:'<svg viewBox="0 0 300 170" aria-hidden="true"><g fill="none" stroke="currentColor"><rect x="90" y="20" width="120" height="130"/><ellipse cx="150" cy="85" rx="120" ry="54" transform="rotate(-23 150 85)"/><path d="M150 15L211 85 150 155 89 85Z"/><path d="M25 85H275M150 0V170" stroke-dasharray="5 7"/></g></svg>',
  geometry:'<svg viewBox="0 0 300 180" aria-hidden="true"><rect x="98" y="33" width="104" height="104" rx="3" transform="rotate(18 150 85)" fill="var(--sp-presence,var(--accent,#aaa))" stroke="currentColor"/><circle cx="163" cy="82" r="42" fill="none" stroke="currentColor" stroke-width="2"/><path d="M75 143L221 30M44 145H256" stroke="currentColor" stroke-width="5" fill="none"/></svg>',
@@ -45,7 +46,7 @@ const WPCanvas=(()=>{
  .wp-editing [data-wp-group]:hover{outline:1px dashed #197b6560;outline-offset:-1px}\n .wp-library-target{outline:2px dashed #197b65!important;outline-offset:-2px!important}\n .wp-library-over{outline:3px solid #197b65!important;outline-offset:-2px!important;background-color:#197b6515!important}
  .wp-art-specimen{max-width:100%;overflow:hidden;min-height:0!important;flex:1;align-content:center}\n .wp-art-image{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;min-width:0}
  .wp-art-specimen{display:grid;place-items:center;width:100%;min-height:80px;color:inherit}
- .wp-art-specimen svg{width:100%;height:auto;max-height:100%;min-width:0}
+ .wp-study{display:grid;place-items:center;width:100%;min-width:0;overflow:hidden}.wp-study-svg{display:block;width:100%;height:auto;max-height:100%;stroke:none!important}\n .wp-art-specimen svg{width:100%;height:auto;max-height:100%;min-width:0}
  `;
  function urlFor(state,lang,only=null){
   const u=new URL('../wireframes/compose/',location.href);
@@ -61,6 +62,7 @@ const WPCanvas=(()=>{
   const box=doc.createElement('div');box.className='wp-art-specimen';
   if(id==='photo'&&photo){const img=doc.createElement('img');img.className='wp-art-image';img.src=photo;img.alt='Uploaded artwork';box.append(img)}
   else if(artSVG[id])box.innerHTML=artSVG[id];
+  else if(WPArt.entries[id])box.append(WPArt.node(doc,id));
   else box.textContent=artNames[id]||'Original wireframe';
   return box
  }
@@ -168,7 +170,7 @@ const WPCanvas=(()=>{
      const photo=WPModel.photoFor(model,key),asset=c.asset==='photo'&&!photo?'original':c.asset||'original';
      if(item.el.dataset.wpAsset!==asset||(asset==='photo'&&item.photo!==photo)){
       if(asset==='original'){item.el.replaceChildren(...item.baseArt.map(n=>n.cloneNode(true)));if(item.baseLabel===null)item.el.removeAttribute('aria-label');else item.el.setAttribute('aria-label',item.baseLabel);if(item.baseRole===null)item.el.removeAttribute('role');else item.el.setAttribute('role',item.baseRole)}
-      else {item.el.replaceChildren(artNode(doc,asset,photo));item.el.setAttribute('role','img');item.el.setAttribute('aria-label',item.name+' — '+artNames[asset])}
+      else {item.el.replaceChildren(artNode(doc,asset,photo));item.el.setAttribute('role','img');item.el.setAttribute('aria-label',WPArt.entries[asset]?.label[language==='fa'?1:0]||item.name+' — '+artNames[asset])}
       item.el.dataset.wpAsset=asset;item.photo=photo
      }
      if(asset==='photo'){

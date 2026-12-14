@@ -27,7 +27,7 @@ const WPCompare=(()=>{
    const d=c.draft,p=WPModel.selectedPalette(d),e=StyleEngine.resolve({...d.design,radii:d.radii,paletteOverride:p},api.research.shapeProfiles.find(p=>p.id===d.design.shape),flags());
    const box=el('div','compare-specimen');box.dataset.hero=d.variants.home;box.dataset.theme=d.design.theme;
    for(const [k,v] of Object.entries(e.vars))if(k.startsWith('--style-')||k.startsWith('--radius-'))box.style.setProperty(k,v);
-   const lang=$('compare-language').value,type=api.foundation.typography[lang].find(t=>t.id===d.design[lang+'Type']);box.dir=lang==='fa'?'rtl':'ltr';
+   const lang=$('compare-language').value,type=api.foundation.typography[lang].find(t=>t.id===d.design[lang+'Type']);box.dir=lang==='fa'?'rtl':'ltr';box.style.setProperty('--sp-presence',e.vars['--presence-surface']);
    const header=el('div','compare-mini-header',d.identity?d.identity.first+d.identity.second+'.':lang==='fa'?'سودومدیا':'SudoMedia'),line=el('div','compare-mini-nav');line.append(el('i'),el('i'),el('i'));header.append(line);box.append(header);
    const body=el('div','compare-mini-body'),copy=el('div','compare-mini-copy');
    const title=el('strong','compare-mini-title',(d.text[lang]['home:heroTitle']||(lang==='fa'?'طراحی با هدف':'Design with purpose.')).slice(0,90));

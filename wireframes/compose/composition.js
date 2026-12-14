@@ -117,6 +117,8 @@
     try{
       await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='style-bridge.js';script.onload=resolve;script.onerror=()=>reject(Error('Style bridge unavailable'));document.body.append(script)});
       await mountStyledComposition(catalog,selection);
+      await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='art-direction.js';script.onload=resolve;script.onerror=()=>reject(Error('Artwork registry unavailable'));document.body.append(script)});
+      WPArt.decorate(document,selection,lang.value);lang.addEventListener('change',()=>WPArt.relabel(document,lang.value));
     }catch(error){
       document.documentElement.dataset.styleReady='error';
       document.body.classList.remove('styled-preview');

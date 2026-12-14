@@ -6,7 +6,7 @@ const WPLibrary=(()=>{
   {id:'h2',name:'Heading',category:'Text',desc:'A new secondary heading in a content group.',sample:'Section heading'},
   {id:'a',name:'Action link',category:'Actions',desc:'An internal link in a registered action group.',sample:'Learn more →'}
  ];
- const artCategories={geometry:'Objects',chair:'Objects',dashboard:'Interfaces',diagram:'Diagrams',progress:'Diagrams'};
+ const artCategories={geometry:'Objects',chair:'Objects',dashboard:'Interfaces',diagram:'Diagrams',progress:'Diagrams',...Object.fromEntries(Object.entries(WPArt.entries).map(([id,e])=>[id,e.category]))};
  const norm=v=>String(v||'').toLocaleLowerCase().trim();
  const matches=(query,...values)=>norm(query).split(/\s+/).every(word=>norm(values.join(' ')).includes(word));
  function init(api){

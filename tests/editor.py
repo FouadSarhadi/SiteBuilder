@@ -390,6 +390,21 @@ def main():
             expect(art).to_have_attribute("data-wp-asset","dashboard")
             undo()
             assert snapshot()==saved
+            # Curated artwork is a real registered asset, not a screenshot.
+            search.fill("responsive website")
+            expect(page.locator("#asset-count")).to_have_text("1 items")
+            study=page.locator('[data-asset="responsiveStudy"]')
+            expect(study.locator('svg[data-study="responsiveStudy"]')).to_be_visible()
+            study.locator(".asset-target").select_option("home:art")
+            study.get_by_role("button",name="Replace",exact=True).click()
+            expect(art).to_have_attribute("data-wp-asset","responsiveStudy")
+            expect(art.locator('svg[data-study="responsiveStudy"]')).to_be_visible()
+            assert snapshot()["components"]["home:art"]["asset"]=="responsiveStudy"
+            page.screenshot(path=str(OUT/"creative-artwork.png"))
+            undo()
+            expect(art).to_have_attribute("data-wp-asset","photo")
+            assert snapshot()==saved
+            search.fill("dashboard")
             page.screenshot(path=str(OUT/"integrated-library.png"))
             # Browse specific region variants; real header strips retain
             # desktop aspect ratio and independent viewport selection.
