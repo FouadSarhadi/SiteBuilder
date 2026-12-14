@@ -25,3 +25,5 @@ Run `python tests/studio.py` for extended user interaction smoke on local HTTP (
 
 - `python scripts/verify.py audit` / `python tests/baseline_audit.py`: 96 layout, 48 token, 30 presence states; targeted touch/keyboard and AX tree diagnostics. `full` includes audit. Reports in test-results/audit.
 - `python scripts/verify.py fonts` / `python tests/font_probe.py`: optional actual external font load/weight and platform glyph-font report; network-dependent and explicitly diagnostic, not part of deterministic full suite.
+
+- Independent axe smoke (optional locally, executed in CI): `npm install --prefix test-results/axe-deps --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.11.1`, then `python scripts/verify.py axe`. Requires Playwright Chromium and Node/npm only for this diagnostic; `AXE_JS` may point to an installed matching axe.min.js. Results in test-results/audit/axe.json. Scan completion does not mean zero findings or WCAG conformance; review violations and incomplete nodes. Ordinary preview remains Python-only.

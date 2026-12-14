@@ -25,6 +25,7 @@ SUITES = {
     "migration": [["tests/parity.py"]],
     "audit": [["tests/baseline_audit.py"]],
     "fonts": [["tests/font_probe.py"]],
+    "axe": [["tests/axe_audit.py"]],
 }
 
 def main():

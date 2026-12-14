@@ -45,6 +45,9 @@ jobs:
       - name: Actual font probe (network-dependent diagnostic)
         if: always() && steps.chromium.outcome == 'success'
         run: python scripts/verify.py fonts
+      - name: Install pinned test-only accessibility scanner
+        run: npm install --prefix test-results/axe-deps --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.11.1
+      - run: python scripts/verify.py axe
       - name: M5 migration parity (v23 reference)
         run: python scripts/verify.py migration
       - name: Generate reference evidence

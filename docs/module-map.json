@@ -75,7 +75,8 @@
         "tests/smoke.py",
         "tests/studio.py",
         "tests/connections.py",
-        "tests/baseline_audit.py"
+        "tests/baseline_audit.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -100,7 +101,8 @@
         "tests/connections.py",
         "tests/p0_reference.py",
         "tests/baseline_audit.py",
-        "tests/font_probe.py"
+        "tests/font_probe.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -123,7 +125,8 @@
         "tests/studio.py",
         "tests/connections.py",
         "tests/baseline_audit.py",
-        "tests/font_probe.py"
+        "tests/font_probe.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -144,7 +147,8 @@
       "tests": [
         "tests/studio.py",
         "tests/connections.py",
-        "tests/baseline_audit.py"
+        "tests/baseline_audit.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -162,7 +166,8 @@
       "tests": [
         "tests/smoke.py",
         "tests/studio.py",
-        "tests/baseline_audit.py"
+        "tests/baseline_audit.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -247,7 +252,8 @@
       "contracts": "Compare has independent theme/mode/IDs until Apply. Palette changes and hero map reload repaint compare, identity wrapper updates wordmarks.",
       "tests": [
         "tests/studio.py",
-        "tests/connections.py"
+        "tests/connections.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -269,7 +275,8 @@
       "contracts": "Preserve palette-studio-identity-v14, tone persistence, logo/title/header/footer/compare sync and 1600x1000 board export.",
       "tests": [
         "tests/studio.py",
-        "tests/connections.py"
+        "tests/connections.py",
+        "tests/axe_audit.py"
       ]
     },
     {
@@ -337,7 +344,8 @@
         "tests/studio.py",
         "tests/connections.py",
         "tests/p0_reference.py",
-        "tests/baseline_audit.py"
+        "tests/baseline_audit.py",
+        "tests/axe_audit.py"
       ]
     },
     {
