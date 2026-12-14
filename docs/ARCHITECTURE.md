@@ -42,3 +42,5 @@ Language, identity and comparison use the same synchronous registerAfter/runAfte
 
 ## M5 integration
 The editable source remains src, the generated standalone index remains independently usable, and historical archives are immutable. `tests/parity.py` compares the current generated page and original v23 under one controlled Chromium environment; it is migration evidence, not a permanent visual lock. Operator L1 gate follows green CI. No separate bundler or dependency added.
+
+M5 verification: CI #16 passed at 109e960, including all four DOM/token snapshots and six exact screenshot comparisons. L1 operator verdict remains pending; this is controlled fallback-font parity, not full accessibility or real-font approval.
