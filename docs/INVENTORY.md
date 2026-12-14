@@ -26,3 +26,6 @@ v1 54 static palettes; v2 84, five-section interactive site; v3–v8 redesign an
 
 ## P0 open tasks
 Complete element-level inventory with source selectors, screenshots, responsive states, role/relationships, status and rationale. Record spacing/alignment, heading hierarchy, content density, control conflicts, overlapping/focus issues, font availability, color presence per section, and actual user journey blockers. Do not approve the preliminary retain/refine labels without review. Preserve a reference matrix of actual v23 screenshots; historical refs are not substitutes. Use four reference palettes and actual Persian/English text. Fix only blockers before P1/P2; document everything else for design consolidation.
+
+## Readiness inventory note
+`archive/manifest.json` inventories 23 HTML files (22 predecessors plus v23), selected historical images, P0 images and metrics with checksums. Presence in the manifest does not imply a file is on GitHub. See STATUS/development log for transfer results. Preserve all five hero variants and 96 palette entries in the baseline; element-level design classification remains P0 work.

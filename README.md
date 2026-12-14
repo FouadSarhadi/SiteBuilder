@@ -1,19 +1,18 @@
-# SudoMedia Palette Studio
+# SudoMedia Palette Studio (web-palette)
 
-A standalone bilingual, responsive design exploration and client-presentation tool, built around a premium SEO/digital agency homepage. This repository is a preservation checkpoint, not a redesign or production agency site.
+Bilingual responsive design exploration and client-presentation tool built around a premium digital-agency sample homepage. The content, case studies, prices and form are illustrative; this is not a live agency site.
 
-## Run
-Open `index.html` in Chrome/Firefox, or run `python -m http.server 8000` from the repository root and visit http://localhost:8000/. No build step or backend. Serving via localhost is recommended for reliable storage behavior. Google Fonts requests require network access; the site has fallbacks.
+## Quickstart
+- Clone https://github.com/FouadSarhadi/web-palette and check out the intended development branch. Main is the imported v23 checkpoint; preparation is on `chore/development-readiness`.
+- From the root, run `python -m http.server 8000` and visit http://localhost:8000/. No build step/backend. Local HTTP is necessary for storage testing; external Persian fonts require network access.
+- Set up a virtual environment, run `python -m pip install -r requirements-dev.txt`, then `python -m playwright install chromium`. See [test commands](tests/README.md).
 
-## Start here
-- `AGENTS.md`: project-wide rules and working method.
-- `STATUS.md`: verified baseline, known issues, next task.
-- `docs/ROADMAP.md`: approved-in-principle consolidation plan and acceptance gates.
-- `docs/INVENTORY.md`: initial implementation/asset inventory; P0 should complete component-level auditing.
-- `docs/HANDOFF.md`: copy-ready next-session prompt.
-- `docs/palette-inventory.json`: extracted 96 built-in palettes, unmodified.
-- `archive/versions/`: original 54-palette HTML and v2–v22; current v23 is `index.html`.
-- `references/`: selected historical screenshots and latest control/presence evidence; not all are from v23.
-- `tests/`: baseline checks.
+## Read before developing
+1. [AGENTS.md](AGENTS.md) — working rules and approvals.
+2. [STATUS.md](STATUS.md) — current checkpoint and blockers.
+3. [Readiness plan](docs/DEVELOPMENT-READINESS.md) and [roadmap](docs/ROADMAP.md) — preparation R0–R4, then P0–P9.
+4. [Architecture](docs/ARCHITECTURE.md), [inventory](docs/INVENTORY.md), [issues](docs/ISSUES.md), [P0 audit](docs/P0-AUDIT.md).
+5. [Decisions](docs/DECISIONS.md), [development log](docs/DEVELOPMENT-LOG.md), [changelog](CHANGELOG.md), [handoff](docs/HANDOFF.md).
+6. [Testing strategy](docs/TESTING.md), [references](references/README.md), [archive manifest](archive/manifest.json), [wireframes](wireframes/README.md).
 
-Original active HTML is preserved byte-for-byte. Check with `sha256sum -c docs/baseline.sha256` from the root. Do not overwrite the archived snapshots. All case studies, claims, analytics and prices are illustrative; the enquiry form does not send data.
+`index.html` is the active prototype. `archive/versions/v23.html` is the immutable baseline; earlier snapshots and images are tracked in the manifest (some transfers are pending). Original local Git graph is preserved separately in the bundle, not the remote graph. Never modify historical source. Run `python tests/baseline.py` for strict preservation verification and `python tests/active.py` for active app invariants. See STATUS for availability and test limitations.

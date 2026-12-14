@@ -1,5 +1,11 @@
-# Baseline tests
+# Development tests
 
-`python tests/baseline.py` verifies the preservation checkpoint (checksum intentionally fails if index.html is modified; update baseline checksum deliberately only when freezing a new checkpoint). `pip install playwright` then `playwright install chromium` enables `python tests/smoke.py` on local HTTP. Optionally set CHROMIUM_PATH to a local browser. If navigation is blocked in a sandbox, `INJECT_HTML=1` uses document injection, which cannot verify origin-dependent persistence. Smoke checks are limited; see STATUS.md. Fonts are deliberately blocked by smoke test; perform a real font-loading review separately. P0 still needs broader visual and interaction testing.
+From repository root: `python -m pip install -r requirements-dev.txt` then `python -m playwright install chromium`. Linux CI may need `python -m playwright install --with-deps chromium`.
 
-`CHROMIUM_PATH=/usr/bin/chromium python tests/p0_reference.py` generates the offline P0 reference matrix, screenshot captures and metrics under `test-results/p0/` (override via `P0_OUTPUT`). This deliberately injects HTML, blocks external font requests, uses reduced motion and fresh browser pages; it does not verify served-origin behavior. Source must remain unchanged for baseline verification. See `docs/P0-AUDIT.md`.
+- `python tests/baseline.py`: immutable archived v23, original inventory and 22 predecessors; fails if required files missing.
+- `python tests/baseline.py --references`: also check all selected reference hashes. Not a substitute for archive recovery.
+- `python tests/active.py`: active palette and section invariants; permits intentional visual changes.
+- `python tests/smoke.py`: local HTTP browser check; external fonts intentionally blocked. Set `CHROMIUM_PATH` for installed browser, `INJECT_HTML=1` only for explicit offline fallback (no origin persistence). 
+- `python tests/p0_reference.py`: representative screenshots and metrics in `test-results/p0/` (or `P0_OUTPUT`). Currently injected/fallback-font evidence; served-origin mode still planned.
+
+See docs/TESTING.md and STATUS.md for scope and actual verification. Preserve original checksums; never change them to make active development pass. CI and expanded user-flow/real-font checks remain readiness work.

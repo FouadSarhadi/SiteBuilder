@@ -1,0 +1,8 @@
+# Testing strategy
+
+- Preservation: immutable v23 checksum and exact 96-palette inventory, eight section IDs, 22 predecessor HTML files and manifest checksums. Fail on missing historical source; never silently skip. Reference evidence checks can run separately; binary archives outside Git are recorded, not claimed present.
+- Active invariants: independently validate valid unique palette IDs and five-color data, required baseline IDs/sections unless deliberately approved changes update contract. No byte-identical active requirement. Browser smoke tests operate on active source.
+- Browser: local HTTP first, injected document only explicitly offline. Existing smoke checks hero/type/theme/navigation and responsive overflow; extend to all hero variants, persistence, custom CRUD, import/export, dialogs, identity/board, comparison, keyboard and touch in P0/expanded coverage. Real fonts separate network-dependent check.
+- Reference: 320/390/768/1024/1440/1920; Persian and English; light/dark; Ember/Citron/Iris/Carbon. Representative CI, broader matrix as needed. Output screenshots and metrics; record actual browser/font/motion settings. No automatic aesthetic approval or premature pixel-perfect gate.
+- Accessibility: keyboard, focus, labels, contrast, reflow, reduced motion, automated axe or equivalent follow-up. Automated checks do not establish conformance.
+- CI: read-only, pinned dependencies, Playwright Chromium, source and browser tests, artifacts on failure. No deployment or automatic merge. Actual run URL/status must be logged before R4; local fallback results are not CI results.

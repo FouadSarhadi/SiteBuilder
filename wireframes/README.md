@@ -1,0 +1,3 @@
+# Wireframe workspace — reserved
+
+No approved wireframes yet. After R4 and P0 gate A, P1 defines visitor and studio journeys, P2 master homepage structure and P3 section, responsive and interaction wireflows. Record purpose, content priority, reading order, relative regions, responsive rules and interaction states for header, all eight sections, footer and studio flows. Use flexible contracts: mandatory semantics/behavior, flexible grid/spacing, artistic freedom. Figma or browser prototypes; no fixed pixel coordinates or premature high-fidelity themes. Keep design proposals and approved specs clearly distinguished.

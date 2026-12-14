@@ -8,3 +8,8 @@
 
 ## Continuation: preserve the original graph (2026-12-14)
 Use `FouadSarhadi/web-palette` as the remote. Recover the actual v23 bundle, retain original `main` and `baseline-v23`, and work on `feat/p0-consolidation`. Keep the remote uninitialized until the original graph can be pushed; do not replace it with a docs-only history. Record fresh evidence separately from historical captures. No homepage layout, artwork or theme changes before the P0 review establishes what needs fixing.
+
+## Readiness decisions (2026-12-14)
+- D07 (verified): Remote `FouadSarhadi/web-palette` main holds v23 and imported text files at b88a582; this supersedes the uninitialized-remote instruction above. Original local graph remains recoverable via bundle, no rewrite of remote main.
+- D08 (operator direction): Complete preparation and logs before further sample-site polish. Work on `chore/development-readiness`; R0–R4 precede remaining P0 and preserve existing gates. No layout changes in readiness.
+- D09 (implementation): Immutable archive v23 holds original checksum; active source checks protect behavior, not byte identity forever. CI read-only, evidence-producing, no deployment. Preserve missing archives independently and record transfer limitations.

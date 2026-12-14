@@ -43,3 +43,6 @@ Design observations are preliminary. Existing typography, contrast and editorial
 2. Verify real font files and weights (Persian and English independently) and assess typography at 320–1920px. Current fallback screenshots cannot approve typography.
 3. Review color presence across all sections and five hero variants; test selected role contrast, not just a single hero. Finish reference matrix including 1024/1920 widths, pointer/touch and motion states.
 4. Fix only demonstrated test-blocking usability defects, then rerun tests. Record changes and obtain operator review at checkpoint A. P1 information architecture and P2/P3 wireframes follow; no premature high-fidelity redesign.
+
+## Remote correction (Dec 14, 2026)
+Remote main is now populated with verified v23 source and text files at b88a582. The earlier uninitialized-remote instruction is superseded; do not rewrite main to import the original graph. Readiness branch tracks archive transfers and CI. Historical injected measurements above remain valid for their stated scope only. No new visual approval or source changes.

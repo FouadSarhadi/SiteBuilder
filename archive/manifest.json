@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "original_main": "82324249eba34780c204958c90648f9d5ff1559c",
+  "original_p0": "b13509b3724fdfba8c3d8e9de0bfffadd275717f",
+  "original_tag": "baseline-v23",
+  "entries": [
+    {
+      "path": "archive/versions/v01-original-54.html",
+      "bytes": 398219,
+      "sha256": "ab1e25dd3bfe4ed3bbccbfb1215cc8805f9f64d2fcc5ea926568df4792232560",
+      "git_blob": "a4e83eb3dd0627c45787de308a8386f478ddd6aa",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v02.html",
+      "bytes": 60185,
+      "sha256": "b51ca44f56042a54449d90b847db9f1d60a1bf557f773a7a4ac3e9d72f2eec60",
+      "git_blob": "9d4c8a557a9167d7b37c4f865b926f10ce48b1e6",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v03.html",
+      "bytes": 80616,
+      "sha256": "e31cee74f3eccf7d20da6870abbc9368f534fc10ab7d867bf42386cd3fff2846",
+      "git_blob": "4509a37d6e6d75c6f67d7866bbb8fc034f80fe82",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v04.html",
+      "bytes": 430037,
+      "sha256": "7c8398621b841a47314233573b0a2d332d0c0f3c014b553f2cc91ae8331dde74",
+      "git_blob": "21666799275e33abe32bf65175344a2312bbc2ce",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v05.html",
+      "bytes": 502192,
+      "sha256": "2982654d9d968e8286767634fa3f60c7d9275e5314ab6341f49f742294bd2ff0",
+      "git_blob": "0e555a6a9fee7e75e4d576520c2fa2f249d14eea",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v06.html",
+      "bytes": 598871,
+      "sha256": "c21021ddce1f55bdf6547c521fc74512c7d907b707094983e66a595ed2785ee9",
+      "git_blob": "1e935f252461cb05d33f9e5ea88eaff521306164",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v07.html",
+      "bytes": 656586,
+      "sha256": "53628ae4f4c3549a9915ca79fdbd891363d99944b4438065689b4ce91a18d890",
+      "git_blob": "1b8df261af736c6c88c14790b3baab328b414de1",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v08.html",
+      "bytes": 677056,
+      "sha256": "286614a0b5a006f7be89c247cb486c9cfdc979493a67f3cde954c905c534283d",
+      "git_blob": "7ffde58dd1c2ae0f844fb8cba2b339e8fdabc02a",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v09.html",
+      "bytes": 501084,
+      "sha256": "2e9b842202d10bffaf608eda0b2a05df872e74f1f310d3e84c41d75c56d477f3",
+      "git_blob": "637270e4fcc3db8d2d40f6dd5dff050f36bf978b",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v10.html",
+      "bytes": 610877,
+      "sha256": "9d94631227c3fc117d03bc6a0146c50bc3cd30877b164a044187c43d568ee7e3",
+      "git_blob": "b00bacecaa575a5223de8758be5ac3668456a67a",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v11.html",
+      "bytes": 736416,
+      "sha256": "9c71d029489fd861bd41c06d4c8ae6c36d211c1d8515731d941118ba504b0de3",
+      "git_blob": "0f1d4f923a3df4094b48b192e316268dd6f38bce",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v12.html",
+      "bytes": 753063,
+      "sha256": "8b9c6f2f35ae1733e7ff737f2c1e723773608cfb1f742fc6b86053c0761f9dc8",
+      "git_blob": "94c6354c322773fb028fbd2dd193a0a836069615",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v13.html",
+      "bytes": 1020986,
+      "sha256": "b3d626ed6be4ccd566d09ef8ecc296eac1d3fc7742d054a9bca1c6a29c336ca1",
+      "git_blob": "c52e8bd222786f917bec7349496b09c8eb0f7fbd",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v14.html",
+      "bytes": 1044833,
+      "sha256": "d91f5b4e92944b3f8711634a591311b124658b310ac55eff27dbd212890d439c",
+      "git_blob": "aa083e5c9b7fee673ea375b65119d9ebee1407c4",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v15.html",
+      "bytes": 1060044,
+      "sha256": "e4f42c458f2d7f512dee7176c19204d09a786e1871770b1b3e00b6006ce64ada",
+      "git_blob": "7484d5ea39e7dc305263864ef13952c729f45b13",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v16.html",
+      "bytes": 1081918,
+      "sha256": "4db52b59a8ea79c0c131097a62e04532888a678ff203253929868ac53dc7d20c",
+      "git_blob": "aedf15e9e2b8340601eb769473893aa4938bb718",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v17.html",
+      "bytes": 1096785,
+      "sha256": "80363e8825bc755b205fb7dae6b95618ce1a15b064717a8c90a434110492dcb5",
+      "git_blob": "5fbcfdc98a0920bf45f33a94368e506e0ec9c38f",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v18.html",
+      "bytes": 1118598,
+      "sha256": "355ed31be3012798f6b919bf2ccf94594ecd6a7507943fcaa6da6efc498c432d",
+      "git_blob": "e4929934605bcc703025fc2c5456117b3f5f80c5",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v19.html",
+      "bytes": 1156687,
+      "sha256": "6edd7be668b402c967d7245fab2561cc1b8e1309f03adebcbea45ea6f46f3c0b",
+      "git_blob": "8960e0dd9c55183343626fcfcd625a3e34aada42",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v20.html",
+      "bytes": 1181475,
+      "sha256": "db9f71d5c295a4d4eb6e9b18946dba1ea96960f7d3acb315f8b10cb7d7cdf229",
+      "git_blob": "309501e2cae1f5ac511d055731ea3ced23f556f8",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v21.html",
+      "bytes": 1197662,
+      "sha256": "23a29af4364856bab5219713d35cb0aa3f1aae897e810c8a97363ffd0cf1e254",
+      "git_blob": "7832d96d0815f7216536cbb38d0b36402829c4bc",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v22.html",
+      "bytes": 1420381,
+      "sha256": "53561e145598666a2e2f15a9fa3bd42e3b121d2a2a9c12e212a88b61ab6428e8",
+      "git_blob": "6067b2f34da656ea140ee232486730b09b496892",
+      "kind": "historical-html"
+    },
+    {
+      "path": "archive/versions/v23.html",
+      "bytes": 1431701,
+      "sha256": "0757495117296537203162659934fe40d945e00407c4292adda5a893edf14790",
+      "git_blob": "b74075f840f4b7f5b85d8f5b0d827c506011f2ef",
+      "kind": "immutable-v23"
+    },
+    {
+      "path": "references/SudoMedia-v13-compare.png",
+      "bytes": 279170,
+      "sha256": "4ba257ee093de888f77b456626bb792e8637c44578907b0e82cb35a57d966483",
+      "git_blob": "f5dff64b14d1dfef20ae0c76d3a1060a3190d6a6",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v14-brand-board.png",
+      "bytes": 282817,
+      "sha256": "e5fbf403aa1e9fc36999efd37c1d9b5bb12d64af3ac2d974782c6db4ba8f3609",
+      "git_blob": "b345bb5eb4fe7d3b91156cd4cf2e283c331fcb27",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v17-aperture.png",
+      "bytes": 171792,
+      "sha256": "cb4d3ed02002c150093ef4ca85819cfb6b8ff4c969d2f05775bb6a8c464cc020",
+      "git_blob": "d67af80f688f1066a5e62f1a2aa74ae98f6da073",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v17-forma.png",
+      "bytes": 400070,
+      "sha256": "7f936ed2a8c8c08c00fa274eb8841b141c9919d2d9b3d8fde279c2fdfe2debce",
+      "git_blob": "a93e47ab99786e8d82d4440e07fb1483626bc322",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v17-orbit.png",
+      "bytes": 68763,
+      "sha256": "3ccc130055ba5a77e5c8bec268e74661ba7a987e4f1a4a29f91de420ff7da24f",
+      "git_blob": "d249529aa1a9b38a4f0cc9934c71971330e9b44a",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v19-design.png",
+      "bytes": 310807,
+      "sha256": "d61f44c5b8991195cfe93f7192eeebc72f8edf59ef04e2e4d006c3df3dcd3c4d",
+      "git_blob": "d762b6cf77d727538f87e4363e9aa844a767826f",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v19-materials.png",
+      "bytes": 831415,
+      "sha256": "006fe8cebf007b90651a7dead1f9a599e8cb6103ed0bfce02ff604802db525f5",
+      "git_blob": "9da5b622e43436bdeda909684ade74816e790256",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v19-process.png",
+      "bytes": 376920,
+      "sha256": "630a9c707c79269d21cf3386db1d5a6b6d853f251ed05a0ca96f4a50ac81c711",
+      "git_blob": "d8d89483ca42b8337140bd5b6568a40f77cbda43",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v19-strategy.png",
+      "bytes": 303954,
+      "sha256": "8d1c4aa850329ac155c44bb7bfcd7cd8594a08f6c3e2426b741f399cc9506233",
+      "git_blob": "cc90dd2cb30f4c0e86aee6df9f91c6a410fd885f",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v21-dark.png",
+      "bytes": 4216029,
+      "sha256": "451ac41507ea5bf44a42db992f93a1bbb652054ae8772bd27784a28680740e01",
+      "git_blob": "c94c3d55c23320e125dbfdeba5a0216e506f95f0",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v21-mobile.png",
+      "bytes": 1866058,
+      "sha256": "2d5a2c86516493ff9eaf5731cf8bd4ac1834cfd2970de279101ef769691b19f1",
+      "git_blob": "5b715b80cd64b1c843ab67bef6e0231d94da8de0",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v21-persian.png",
+      "bytes": 3831081,
+      "sha256": "9d4353afebbab4c65bfb97d37e071df59adce1d937ce82f1e2be289685bbd7af",
+      "git_blob": "b9034fca778e0f688f3257913c50a3adfdd89f4c",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v22-hero-variants.jpg",
+      "bytes": 257418,
+      "sha256": "3a437d7675ecd8e7edef90ab1e6d6b244dd42660674a31c744d7c3d96c125630",
+      "git_blob": "8bf660e85606d9e694d993ba2f7eb5bb8549a45c",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v22-light.png",
+      "bytes": 4211222,
+      "sha256": "69a56f52e286f49a5a3b4702c995ee6f55eb658ae3000a96b2dadabc995dbf45",
+      "git_blob": "a7d46ac5960e29cdcb57487635ba26482edbb353",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v23-controls.png",
+      "bytes": 290735,
+      "sha256": "dfdd3cccb05d713889c3bd6bf86b0091799e73f3e655a425318b71cd8ff1f896",
+      "git_blob": "c6cdb94af2859ee0535a9be96b68aa69e641113d",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/SudoMedia-v23-presence.jpg",
+      "bytes": 136407,
+      "sha256": "578e3b9f493cb266cd81e83ec3dde9315da5340ff5d49aa9f0df7d3b1c578ab1",
+      "git_blob": "9bdf824e3e742d46f608497f2ef263d4483e53f2",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/hero-history-contact.jpg",
+      "bytes": 97446,
+      "sha256": "a858e9a6366472cbcdd033e8204795a7b85c924b66f94a4bc08d5e0a95de861e",
+      "git_blob": "8539eac49eef5a7c633408824a0d0075a7fdd3f7",
+      "kind": "historical-reference"
+    },
+    {
+      "path": "references/p0/1440-en-dark-product-citron-hero.png",
+      "bytes": 326935,
+      "sha256": "66f946a000332d5a6718e9c923c18d871253ae757df411dfc851b251155aa98e",
+      "git_blob": "c1d2625e5916c44565883167e3908aef0feaeefd",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/1440-en-light-product-ember-hero.png",
+      "bytes": 327702,
+      "sha256": "0a3cf5c6090c1deaac1dbe4b78337e9e5782c3155daf83870886b9c86f156831",
+      "git_blob": "f44ff70caa7412c40e3a15e54cfdb80bdd366916",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/1440-fa-dark-product-iris-hero.png",
+      "bytes": 273070,
+      "sha256": "7314b765a44886febe9db3033a0563b1093ebc9e9808697b593479c95379faf5",
+      "git_blob": "4397e83a04d48d8c2f56896174a9e05345f367b1",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/1440-fa-light-product-ember-hero.png",
+      "bytes": 266296,
+      "sha256": "5ef95bb478097e1e01b80c3293782604237a546bf1e093f3849654e6c3fcdf0f",
+      "git_blob": "30d27a723a68946367208d213b5f4ee36da4269d",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/320-en-light-product-citron-hero.png",
+      "bytes": 93973,
+      "sha256": "f480d8f913b4c7a8af876b1629f69e924d31bb51f25844157129c34b3a52f184",
+      "git_blob": "6492335baa41fd0de1666fc2abb6b6fe36ae86e7",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/390-en-dark-product-mono-hero.png",
+      "bytes": 119759,
+      "sha256": "05b3add2833acfc325c3ca2546dc55ae4f37768073d22b6dc0b392321ad6ea9a",
+      "git_blob": "7499d6d5d0021211e8c3ea12d7bd45de7f342609",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/390-fa-light-product-ember-hero.png",
+      "bytes": 105510,
+      "sha256": "f3f3379374c6fe324731621dd58487f5741bf79265e13cc308f1dbfd677153ff",
+      "git_blob": "b56e8c3d3cba419c88308971f1a9598a54cedd53",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/768-fa-dark-product-mono-hero.png",
+      "bytes": 137646,
+      "sha256": "9131da409d86ee4d26295049c2dd530e9107e34c5c4e6057d0da705eedfe97d7",
+      "git_blob": "9b2e0ffbfd64e24506f4def2db0a2a98e8a7aa1b",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/metrics.json",
+      "bytes": 13488,
+      "sha256": "c88fff454b17cd12c8b8a8a345a2719e64bafafe10e85c7f94a8a612265c5cae",
+      "git_blob": "c81285fa94aa87849b5c6a824baa8aa1b8ea8de3",
+      "kind": "p0-evidence"
+    },
+    {
+      "path": "references/p0/section-overview.jpg",
+      "bytes": 164326,
+      "sha256": "efea84c759662fe2829c741bc3c483a0f80223df7e7c43fc49a37d5b22ab4926",
+      "git_blob": "09ca11467bb6beb6a1cacb778f024ecf6b9b6c86",
+      "kind": "p0-evidence"
+    }
+  ],
+  "external_archives": [
+    {
+      "name": "SudoMedia-Palette-Studio-v23.bundle",
+      "bytes": 19945770,
+      "sha256": "c41d2245e6fdcc25e8d6d9508e0cd81d2149fd4683f36903b7bb88cba7129acd",
+      "location": "ChatGPT project/Library recovery artifact; not GitHub"
+    },
+    {
+      "name": "web-palette-p0.bundle",
+      "bytes": 21717080,
+      "sha256": "85ce2c79d06a7e9bb4e34a84e0bd09ef3f930634fc0650ff4ee8b8a4a7f8e5c1",
+      "location": "ChatGPT project/Library recovery artifact; not GitHub"
+    },
+    {
+      "name": "web-palette-p0-reference-captures.zip",
+      "bytes": 11090014,
+      "sha256": "fe245b89c2621267d4826a5f00ba3a6b370af4bb6df1be49b683e3aaec48a3a3",
+      "location": "ChatGPT project/Library recovery artifact; not GitHub"
+    },
+    {
+      "name": "SudoMedia-Historical-Previews.zip",
+      "bytes": 218957678,
+      "location": "ChatGPT Library; hash not yet independently verified in this session"
+    }
+  ]
+}
