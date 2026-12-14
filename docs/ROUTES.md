@@ -13,6 +13,7 @@ Start `start.bat` from the repository root (or `python scripts/start.py`). The d
 | [http://127.0.0.1:8000/wireframes/master/](http://127.0.0.1:8000/wireframes/master/) | Original structured master draft (one option, not required layout) |
 | [http://127.0.0.1:8000/wireframes/compose/](http://127.0.0.1:8000/wireframes/compose/) | Independent combined wireframe preview; query-selected layout per region |
 | [http://127.0.0.1:8000/wireframes/flows/](http://127.0.0.1:8000/wireframes/flows/) | Clickable draft interaction wireflows with real workspace fixture links |
+| [http://127.0.0.1:8000/foundations/](http://127.0.0.1:8000/foundations/) | Visual grammar review lab using real token engine |
 | [http://127.0.0.1:8000/archive/versions/v23.html](http://127.0.0.1:8000/archive/versions/v23.html) | Immutable original v23 reference; avoid editing archive |
 
 ## Actual website sections and developer fixtures
@@ -42,3 +43,5 @@ Composition parameters: `preset`, `lang=en|fa`, `only=REGION` (optional isolatio
 `start.bat` opens root; `start.bat --workspace` opens workspace. The server serves all listed pages. Run `python scripts/verify.py compositions` to test route links, catalog, independent selections and responsive/RTL preview. Add any future real route here and to routes/index.html; do not invent URLs for planned pages.
 
 Wireflow review links: [Studio Compare](http://127.0.0.1:8000/wireframes/flows/?flow=studio&state=compare&lang=en), [Persian demo validation](http://127.0.0.1:8000/wireframes/flows/?flow=contact&state=invalid&lang=fa). Parameters `flow`, `state`, `lang` select a diagram. See [flows.json](../wireframes/flows/flows.json) for valid IDs. These are simulated state diagrams, not live product changes. Run `python scripts/verify.py flows` for verification.
+
+Foundations examples: [Editorial Ember](http://127.0.0.1:8000/foundations/), [Dark Iris / technical](http://127.0.0.1:8000/foundations/?palette=product-iris&theme=dark&en=technical&fa=technical&material=soft), [Bold Citron / graphic](http://127.0.0.1:8000/foundations/?palette=product-citron&tone=bold&en=graphic&fa=literary&scale=expressive). All nine selectors are URL fixtures: palette, theme, mode, tone, en, fa, scale, rhythm, material. [Catalog](../foundations/catalog.json) defines the choices. Review only; no production storage changes.

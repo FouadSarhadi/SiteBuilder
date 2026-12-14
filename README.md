@@ -19,6 +19,7 @@ After running `start.bat`, use the links below (default port 8000). The complete
 | First master draft | [Original master](http://127.0.0.1:8000/wireframes/master/) |
 | Combined wireframe | [Compose](http://127.0.0.1:8000/wireframes/compose/) |
 | Interaction state diagrams | [Wireflows](http://127.0.0.1:8000/wireframes/flows/) |
+| Visual foundations review | [Foundations](http://127.0.0.1:8000/foundations/) |
 | Historical reference | [v23](http://127.0.0.1:8000/archive/versions/v23.html) |
 
 ## Start developing

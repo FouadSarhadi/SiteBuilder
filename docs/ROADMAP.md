@@ -66,6 +66,7 @@ Phase 6 candidate: [SECTION-CONTRACTS.md](SECTION-CONTRACTS.md) defines region p
 Required: section purpose, content hierarchy, reading order, behavior, accessible reflow, shared tokens. Guidelines: alignment, column ratios, section heights, spacing, color distribution. Freedom: artwork, image crops, asymmetry, grid breaks, visual motifs, transitions. Example hero requires headline, supporting copy and primary CTA; artwork and secondary CTA optional. No fixed coordinates, fixed-height mobile layouts or compulsory sculpture. A manifesto and cinematic hero can both comply.
 
 ### Provisional foundations
+Phase 7 review candidate: [VISUAL-FOUNDATIONS.md](VISUAL-FOUNDATIONS.md) and /foundations/ lab. Compare actual semantic tokens, eight candidate type systems, rhythm/scale/material options and motion independently of composition. No production changes or D1 approval.
 Desktop 12-column, tablet 8, mobile 4; content max ~1280–1440px; desktop margins 48–80px, mobile 20–24px; 4/8px spacing increments. Micro 4–12, component 16–32, composition 32–64, section 64–128, exhibition 128+ px. These are hypotheses, not locked requirements. Design tokens → semantic roles → components → patterns → sections → compositions. English and Persian typography separate, curated 8–12 systems over time; actual licensed font availability and type scales, weights, numerals, optical sizing, body and label roles. Font families are not enough.
 
 ## Product identity direction

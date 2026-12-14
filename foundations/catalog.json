@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "typography": {
+    "en": [
+      {
+        "id": "modern",
+        "name": "Modern / Manrope",
+        "display": "Manrope",
+        "body": "Manrope",
+        "weight": 700,
+        "letter": "-.045em",
+        "dir": "ltr",
+        "source": "manrope",
+        "description": "Geometric, approachable and confident."
+      },
+      {
+        "id": "editorial",
+        "name": "Editorial / Source Serif 4",
+        "display": "Source Serif 4",
+        "body": "Manrope",
+        "weight": 600,
+        "letter": "-.035em",
+        "dir": "ltr",
+        "source": "sourceserif4",
+        "description": "Editorial contrast, serif headline and geometric body."
+      },
+      {
+        "id": "graphic",
+        "name": "Graphic / Space Grotesk",
+        "display": "Space Grotesk",
+        "body": "Manrope",
+        "weight": 700,
+        "letter": "-.045em",
+        "dir": "ltr",
+        "source": "spacegrotesk",
+        "description": "Distinct graphic headline and quiet readable body."
+      },
+      {
+        "id": "technical",
+        "name": "Technical / IBM Plex Sans",
+        "display": "IBM Plex Sans",
+        "body": "IBM Plex Sans",
+        "weight": 600,
+        "letter": "-.025em",
+        "dir": "ltr",
+        "source": "ibmplexsans",
+        "description": "Precise, systematic and compact."
+      }
+    ],
+    "fa": [
+      {
+        "id": "modern",
+        "name": "Modern / Vazirmatn",
+        "display": "Vazirmatn",
+        "body": "Vazirmatn",
+        "weight": 800,
+        "letter": "normal",
+        "dir": "rtl",
+        "source": "vazirmatn",
+        "description": "Contemporary Persian text and headings."
+      },
+      {
+        "id": "editorial",
+        "name": "Editorial / Amiri",
+        "display": "Amiri",
+        "body": "Vazirmatn",
+        "weight": 700,
+        "letter": "normal",
+        "dir": "rtl",
+        "source": "amiri",
+        "description": "Naskh-inspired headline and modern body."
+      },
+      {
+        "id": "technical",
+        "name": "Technical / Noto Sans Arabic",
+        "display": "Noto Sans Arabic",
+        "body": "Noto Sans Arabic",
+        "weight": 700,
+        "letter": "normal",
+        "dir": "rtl",
+        "source": "notosansarabic",
+        "description": "Neutral Arabic-script system; evaluate Persian glyphs."
+      },
+      {
+        "id": "literary",
+        "name": "Literary / Noto Naskh Arabic",
+        "display": "Noto Naskh Arabic",
+        "body": "Noto Sans Arabic",
+        "weight": 700,
+        "letter": "normal",
+        "dir": "rtl",
+        "source": "notonaskharabic",
+        "description": "Literary headline with quiet sans body."
+      }
+    ]
+  },
+  "rhythms": [
+    {
+      "id": "compact",
+      "name": "Compact",
+      "gap": 12,
+      "section": 32,
+      "pad": 16
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "gap": 24,
+      "section": 64,
+      "pad": 24
+    },
+    {
+      "id": "exhibition",
+      "name": "Exhibition",
+      "gap": 40,
+      "section": 104,
+      "pad": 32
+    }
+  ],
+  "scales": [
+    {
+      "id": "quiet",
+      "name": "Quiet",
+      "display": 44,
+      "heading": 28,
+      "body": 16
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "display": 60,
+      "heading": 36,
+      "body": 17
+    },
+    {
+      "id": "expressive",
+      "name": "Expressive",
+      "display": 88,
+      "heading": 44,
+      "body": 18
+    }
+  ],
+  "materials": [
+    {
+      "id": "flat",
+      "name": "Flat / precise",
+      "radius": 2,
+      "shadow": "none",
+      "border": "var(--strong-line)"
+    },
+    {
+      "id": "soft",
+      "name": "Soft / layered",
+      "radius": 16,
+      "shadow": "0 10px 30px #00000012",
+      "border": "var(--line)"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial / open",
+      "radius": 0,
+      "shadow": "none",
+      "border": "var(--line)"
+    }
+  ],
+  "default": {
+    "palette": "product-ember",
+    "theme": "light",
+    "mode": "full",
+    "tone": "balanced",
+    "en": "editorial",
+    "fa": "modern",
+    "rhythm": "balanced",
+    "scale": "balanced",
+    "material": "flat"
+  },
+  "roles": [
+    "--ink",
+    "--paper",
+    "--dark-surface",
+    "--brand",
+    "--support",
+    "--bg",
+    "--fg",
+    "--surface",
+    "--gallery",
+    "--gallery-2",
+    "--accent",
+    "--on-accent",
+    "--accent-text",
+    "--muted",
+    "--line",
+    "--strong-line",
+    "--tint",
+    "--presence-surface",
+    "--presence-feature",
+    "--art-accent",
+    "--art-support",
+    "--art-line"
+  ]
+}

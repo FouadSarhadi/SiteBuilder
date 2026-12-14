@@ -35,3 +35,5 @@ CI #23 found 20 rendered violation occurrences; targeted corrections follow. Axe
 - `python scripts/verify.py compositions`: validates route directory, catalog variants/presets, all isolated options, responsive/RTL compositions and URL state. Evidence under test-results/wireframes/compositions; also included in browser/full. No new runtime packages.
 
 - `python scripts/verify.py flows`: ten draft interaction diagrams, graph and browser state/action checks in EN/FA, URL/focus/reset/back and storage isolation; included in browser/full. Outputs under test-results/wireframes/flows.
+
+- `python scripts/verify.py foundations`: visual foundations lab, actual palette/token functions, 48 reference color states, 32 independent type/width combinations, six grids, URL/controls/reduced motion/storage; network-dependent candidate font/glyph evidence. Included in browser/full; evidence test-results/foundations.
