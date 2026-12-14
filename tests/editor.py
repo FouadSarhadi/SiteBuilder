@@ -98,10 +98,22 @@ def main():
             expect(help_button).to_be_focused()
             assert snapshot()==before
             print("PASS: guide, replay, focus, presentation mode and contextual help",flush=True)
+            # Keyboard selection survives tree rebuilds and renderer reloads.
+            home_tree=page.locator('#section-tree [data-region="home"] .region-select')
+            home_tree.focus()
+            home_tree.press("Enter")
+            expect(home_tree).to_be_focused()
+            group_tree=page.locator('#section-tree [data-group="home:copy"]')
+            group_tree.focus()
+            group_tree.press("Enter")
+            expect(group_tree).to_be_focused()
+            expect(group_tree).to_have_attribute("aria-pressed","true")
             # Independent variants and library draft/cancel.
             select_region("home")
-            page.locator("#variant-next").click()
+            page.locator("#variant-next").focus()
+            page.locator("#variant-next").press("Enter")
             wait_variant("home","centered");wait_ready()
+            expect(page.locator("#variant-next")).to_be_focused()
             assert snapshot()["variants"]["home"]=="centered"
             undo();wait_variant("home","split");wait_ready()
             page.locator("#redo").click();wait_variant("home","centered");wait_ready()
@@ -119,7 +131,9 @@ def main():
             print("PASS: variants and replacement library",flush=True)
             # Keyboard-accessible movement and reversible deletion.
             select_region("work")
-            page.locator("#move-up").click()
+            page.locator("#move-up").focus()
+            page.locator("#move-up").press("Enter")
+            expect(page.locator("#move-up")).to_be_focused()
             assert snapshot()["order"][:3]==["home","work","services"]
             assert frame.locator("main > section").evaluate_all("els=>els.map(e=>e.id)")[:3]==["home","work","services"]
             undo()
@@ -1312,6 +1326,11 @@ def main():
             grip.focus()
             grip.press("Shift+ArrowRight")
             assert left.bounding_box()["width"]>=width+39
+            grip.press("Home")
+            assert abs(left.bounding_box()["width"]-width)<=1
+            expect(grip).to_have_attribute("aria-valuetext",str(round(width))+" pixels")
+            grip.press("End")
+            assert left.bounding_box()["width"]>=width
             grip.press("Home")
             assert abs(left.bounding_box()["width"]-width)<=1
             g=grip.bounding_box()

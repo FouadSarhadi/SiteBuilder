@@ -179,3 +179,7 @@ Automated evidence: CI #60 passed E4a. E4b source syntax and local stylesheet de
 ### E4c review additions — delivery readiness and removed content
 - [ ] Present / Export: Download stays disabled while preparing and enables only when the exact-file preview initializes. Change language rapidly, close/reopen, then export; confirm the selected language matches the file. If preparation fails, Retry preview should restore the frozen snapshot without altering project history.
 - [ ] Remove Approach, export a file, and confirm the section and its stage description payload are absent. Undo restores the original project. CI #61 verifies the prior E4b; new error/retry and removed-stage automated checks pending.
+
+### E4d review additions — keyboard editing continuity
+- [ ] Tab to a Page region and activate with Enter; focus stays on the region. Select a group or layer using Enter; focus stays on the selected row. In Inspector activate variant arrows or move controls repeatedly with the keyboard, including after canvas reload; focus remains on the same action or a meaningful fallback when unavailable. Confirm focus indicators and normal Tab order.
+- [ ] Focus each visible desktop separator; arrow keys adjust width, Shift changes increment, Home restores default, End requests maximum subject to space. Screen reader should announce pixel width. Verify project history remains unchanged by workspace resizing. Actual assistive technology and local review pending.

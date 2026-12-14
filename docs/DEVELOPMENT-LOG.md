@@ -219,3 +219,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E4c delivery audit
 - CI #61 green for E4b. Corrected readiness gating (unique preview-only fragment, frame/source/origin validation, 15-second timeout and explicit retry), and omitted process-stage payload when the process region is absent. Browser checks added for invalid delivery stylesheet/retry and deleted-stage export payload. Hosted verification pending. Updated README, ROUTES, HANDOFF and canonical review evidence; no source archive or main changes.
+
+## 2026-12-15 — E4d keyboard editing continuity
+- Preserve Page tree focus by region/group/layer and Inspector action/select/range focus by stable identifier or contextual fallback across synchronous and async rebuilds. Workspace separator announces pixel width, End requests maximum, Home resets; guide updated. Keyboard regression covers tree selection, repeated variant/position actions and divider semantics. Hosted verification pending; no full accessibility claim.

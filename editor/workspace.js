@@ -18,7 +18,7 @@ const WPWorkspace=(()=>{
    layout.dataset.left=String(p.showLeft);layout.dataset.right=String(p.showRight);layout.dataset.mobile=mobile;
    for(const [side,name] of [['left','Left'],['right','Right']]){
     const b=$('toggle-'+side),open=small?mobile===side:p['show'+name];b.setAttribute('aria-pressed',String(open));b.title=(open?'Hide ':'Show ')+(side==='left'?'navigation':'inspector');
-    const grip=$('resize-'+side);grip.setAttribute('aria-valuenow',String(side==='left'?left:right))
+    const grip=$('resize-'+side);grip.setAttribute('aria-valuenow',String(side==='left'?left:right));grip.setAttribute('aria-valuetext',(side==='left'?left:right)+' pixels')
    }
    $('workspace-canvas').setAttribute('aria-pressed',String(small?mobile==='canvas':!p.showLeft&&!p.showRight));
   }
@@ -42,7 +42,7 @@ const WPWorkspace=(()=>{
    grip.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId&&drag.side===side)resize(drag.width+(e.clientX-drag.x)*direction)});
    function end(e){if(drag?.id!==e.pointerId||drag.side!==side)return;drag=null;document.body.classList.remove('workspace-resizing');if(!temporary)save()}
    for(const event of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(event,end);
-   grip.addEventListener('keydown',e=>{let next=Number(grip.getAttribute('aria-valuenow'));if(e.key==='Home')next=defaults()[side];else if(e.key==='ArrowLeft'||e.key==='ArrowRight')next+=(e.key==='ArrowRight'?1:-1)*direction*(e.shiftKey?40:12);else return;e.preventDefault();e.stopPropagation();resize(next);if(!temporary)save()})
+   grip.addEventListener('keydown',e=>{let next=Number(grip.getAttribute('aria-valuenow'));if(e.key==='Home')next=defaults()[side];else if(e.key==='End')next=max;else if(e.key==='ArrowLeft'||e.key==='ArrowRight')next+=(e.key==='ArrowRight'?1:-1)*direction*(e.shiftKey?40:12);else return;e.preventDefault();e.stopPropagation();resize(next);if(!temporary)save()})
   }
   $('workspace-canvas').onclick=()=>{if(mq.matches){mobile='canvas';render()}else{const p=temporary||prefs;if(p.showLeft||p.showRight){p.showLeft=false;p.showRight=false}else{p.showLeft=true;p.showRight=true}render();if(!temporary)save()}};
   $('workspace-reset').onclick=()=>{if(temporary)temporary=defaults();else prefs=defaults();mobile='canvas';render();if(!temporary)save()};

@@ -76,3 +76,6 @@ Present / Export in the top toolbar freezes a copy of the active draft, renders 
 
 ## E4c delivery readiness
 Download is enabled only after the actual script-only sandbox reports initialized runtime using a unique preview-only fragment, current frame identity and opaque origin. The fragment is not included in the downloaded file. Missing or invalid styles, initialization timeout and other preparation failures leave Download disabled with an explicit Retry preview action for the frozen snapshot. Removed process regions contribute no stage-description payload. Hosted regression pending.
+
+## E4d keyboard continuity
+Page region/group/layer buttons retain focus across tree reconstruction where the same control remains available; fallback is the selected region. Inspector buttons, selects and width ranges retain focus across edits and asynchronous canvas readiness, falling back to the opposite movement button at a boundary or the selection heading. Text entry is not covered by this focus-retention change. Desktop separator announces pixel width; End requests its maximum subject to available space, Home restores default. This is a scoped improvement, not full accessibility certification.
