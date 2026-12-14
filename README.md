@@ -20,6 +20,7 @@ After running `start.bat`, use the links below (default port 8000). The complete
 | Combined wireframe | [Compose](http://127.0.0.1:8000/wireframes/compose/) |
 | Interaction state diagrams | [Wireflows](http://127.0.0.1:8000/wireframes/flows/) |
 | Visual foundations review | [Foundations](http://127.0.0.1:8000/foundations/) |
+| Shape and style specimens | [Style lab](http://127.0.0.1:8000/foundations/styles/) |
 | Historical reference | [v23](http://127.0.0.1:8000/archive/versions/v23.html) |
 
 ## Start developing
@@ -44,4 +45,4 @@ Verification: `python scripts/verify.py quick` (no browser packages); `python sc
 
 Baseline quality audit: `python scripts/verify.py audit` (deterministic browser matrix and interactions), `python scripts/verify.py fonts` (network-dependent font diagnostics). See docs/P0-AUDIT.md. L2 remains pending by operator-requested deferral.
 
-Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/VISUAL-STYLE-RESEARCH.md) and [research catalog](foundations/style-research.json) define independent shapes, surfaces, visual directions and design-system-inspired profiles. Research only; new style specimens are not yet implemented. Existing /foundations/ lab remains available.
+Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/VISUAL-STYLE-RESEARCH.md) and [research catalog](foundations/style-research.json) define independent shapes, surfaces, visual directions and design-system-inspired profiles. S2 and initial S3 review specimens now live at /foundations/styles/; existing /foundations/ lab remains available. Advanced S4 styles and S5 integrated composition review remain upcoming.

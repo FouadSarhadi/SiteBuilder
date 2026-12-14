@@ -64,5 +64,6 @@ jobs:
             test-results/audit/
             test-results/wireframes/
             test-results/foundations/
+            test-results/styles/
           if-no-files-found: warn
           retention-days: 14

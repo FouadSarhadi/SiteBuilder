@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "status": "review-only",
+  "recipes": [
+    {
+      "id": "minimal",
+      "shape": "sharp",
+      "surface": "flat",
+      "border": "quiet",
+      "elevation": "none",
+      "rhythm": "exhibition"
+    },
+    {
+      "id": "flat",
+      "shape": "moderate",
+      "surface": "flat",
+      "border": "strong",
+      "elevation": "none",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "editorial",
+      "shape": "square",
+      "surface": "editorial",
+      "border": "quiet",
+      "elevation": "none",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "neobrutal",
+      "shape": "square",
+      "surface": "tonal",
+      "border": "bold",
+      "elevation": "hard",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "glass",
+      "shape": "soft",
+      "surface": "glass",
+      "border": "quiet",
+      "elevation": "soft",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "material3",
+      "shape": "pill",
+      "surface": "tonal",
+      "border": "quiet",
+      "elevation": "soft",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "fluent2",
+      "shape": "moderate",
+      "surface": "acrylic",
+      "border": "quiet",
+      "elevation": "soft",
+      "rhythm": "compact"
+    },
+    {
+      "id": "apple-hig",
+      "shape": "continuous",
+      "surface": "soft",
+      "border": "quiet",
+      "elevation": "soft",
+      "rhythm": "balanced"
+    }
+  ],
+  "surfaces": [
+    [
+      "flat",
+      "Solid / flat"
+    ],
+    [
+      "soft",
+      "Soft solid"
+    ],
+    [
+      "editorial",
+      "Open / editorial"
+    ],
+    [
+      "tonal",
+      "Tonal layered"
+    ],
+    [
+      "glass",
+      "Frosted glass"
+    ],
+    [
+      "acrylic",
+      "Selective acrylic-inspired"
+    ]
+  ],
+  "borders": [
+    [
+      "quiet",
+      "Quiet / meaningful control edges"
+    ],
+    [
+      "strong",
+      "Strong"
+    ],
+    [
+      "bold",
+      "Bold outline"
+    ]
+  ],
+  "elevations": [
+    [
+      "none",
+      "None"
+    ],
+    [
+      "soft",
+      "Soft"
+    ],
+    [
+      "hard",
+      "Hard offset"
+    ]
+  ],
+  "layouts": [
+    [
+      "bento",
+      "Bento"
+    ],
+    [
+      "centered",
+      "Centered"
+    ],
+    [
+      "list",
+      "Editorial list"
+    ]
+  ],
+  "defaults": {
+    "style": "minimal",
+    "palette": "product-ember",
+    "theme": "light",
+    "mode": "full",
+    "tone": "balanced",
+    "language": "en",
+    "type": "modern",
+    "layout": "bento",
+    "transparency": "auto",
+    "compare": "none"
+  }
+}

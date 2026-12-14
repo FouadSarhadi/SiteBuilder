@@ -37,3 +37,5 @@ CI #23 found 20 rendered violation occurrences; targeted corrections follow. Axe
 - `python scripts/verify.py flows`: ten draft interaction diagrams, graph and browser state/action checks in EN/FA, URL/focus/reset/back and storage isolation; included in browser/full. Outputs under test-results/wireframes/flows.
 
 - `python scripts/verify.py foundations`: visual foundations lab, actual palette/token functions, 48 reference color states, 32 independent type/width combinations, six grids, URL/controls/reduced motion/storage; network-dependent candidate font/glyph evidence. Included in browser/full; evidence test-results/foundations.
+
+- `python scripts/verify.py styles`: review-only shared style specimens, 64 recipe and 48 shape/width combinations, six mode/presence combinations, comparison, independent overrides, fallback and interaction checks; artifacts test-results/styles.

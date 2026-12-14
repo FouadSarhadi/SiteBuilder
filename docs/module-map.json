@@ -379,6 +379,27 @@
       "tests": [
         "tests/workspace.py"
       ]
+    },
+    {
+      "id": "style-lab",
+      "paths": [
+        "foundations/style-research.json",
+        "foundations/styles/recipes.json",
+        "foundations/styles/index.html",
+        "foundations/styles/styles.css",
+        "foundations/styles/engine.js",
+        "foundations/styles/lab.js"
+      ],
+      "depends": [
+        "tokens",
+        "library",
+        "typography",
+        "styles"
+      ],
+      "contracts": "Review-only direct imports of actual palette and token functions; isolated explicit input state, no product storage. Shape and surface resolution independent of palette/type/layout; compare uses shared view and independent recipe defaults. Feature and opaque fallbacks; no product integration.",
+      "tests": [
+        "tests/styles.py"
+      ]
     }
   ],
   "hooks": [
