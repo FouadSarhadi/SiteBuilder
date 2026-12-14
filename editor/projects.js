@@ -44,7 +44,7 @@ const WPProjects=(()=>{
   })
  }
  async function open(legacy,sanitize,onStatus){
-  let db=null,ws=fresh(legacy),revision=null,blocked=false,error='',pending=Promise.resolve(),generation=0;
+  let db=null,ws=fresh(legacy),revision=null,blocked=false,error='',pending=Promise.resolve(),generation=0,importing=false;
   try{
    db=await openDB();const raw=await read(db);
    if(raw!==undefined){ws=validRecord(raw,sanitize);revision=raw.revision}
@@ -53,6 +53,7 @@ const WPProjects=(()=>{
   const active=()=>ws.projects.find(p=>p.id===ws.active);
   function status(){onStatus?.({pending:!blocked&&generation!==0,error,blocked})}
   function enqueue(){
+   if(importing)return pending;
    if(blocked){status();return Promise.resolve(false)}
    const serial=++generation;error='';status();
    // Coalesce superseded queued saves, but never mark the newest state saved
@@ -72,8 +73,8 @@ const WPProjects=(()=>{
    });
    return pending
   }
-  function update(mutator){const next=clone(ws);if(mutator(next)===false)return false;if(JSON.stringify(next).length>LIMIT)return false;ws=next;enqueue();return true}
-  function draft(value){active().draft=clone(value);active().updated=stamp();enqueue()}
+  function update(mutator){if(importing)return false;const next=clone(ws);if(mutator(next)===false)return false;if(JSON.stringify(next).length>LIMIT)return false;ws=next;enqueue();return true}
+  function draft(value){if(importing)return false;active().draft=clone(value);active().updated=stamp();enqueue()}
   function create(label,initial,copyId=null){
    if(!name(label)||ws.projects.length>=MAX_PROJECTS)return false;
    return update(next=>{const source=copyId&&next.projects.find(p=>p.id===copyId);if(copyId&&!source)return false;const p=project(label,source?source.draft:initial);next.projects.push(p);next.active=p.id})
@@ -81,15 +82,18 @@ const WPProjects=(()=>{
   function backup(id){const p=ws.projects.find(x=>x.id===id);if(!p)return null;return clone({name:p.name,updated:p.updated,draft:p.draft,concepts:p.concepts.map(c=>({name:c.name,updated:c.updated,draft:c.draft}))})}
   async function importProject(source){
    // Publish the new project only after its revision-checked transaction commits.
+   if(importing)throw Error('A project import is already in progress.');
    await pending;
-   if(blocked||error||!db||generation)throw Error('Save or reload the current workspace before importing.');
+   if(importing||blocked||error||!db||generation)throw Error('Save or reload the current workspace before importing.');
    if(ws.projects.length>=MAX_PROJECTS)throw Error('Local project limit reached (12).');
    const next=clone(ws),names=new Set(next.projects.map(p=>p.name));let label=source.name,i=1;
    while(names.has(label)){const suffix=i===1?' (imported)':' (imported '+i+')';label=source.name.slice(0,80-suffix.length)+suffix;i++}
    const p=project(label,sanitize(source.draft));p.concepts=source.concepts.map(c=>({id:uid(),name:c.name,updated:c.updated,draft:sanitize(c.draft)}));next.projects.push(p);next.active=p.id;next.revision=(revision??0)+1;
    if(JSON.stringify(next).length>LIMIT)throw Error('Local workspace storage budget reached. No project imported.');
-   try{revision=await write(db,next,revision);ws=next;status();return true}
-   catch(e){if(String(e.message).includes('another tab')){blocked=true;error=e.message;status()}throw Error('Project import was not saved; existing projects unchanged. '+(e.message||String(e)))}
+   importing=true;onStatus?.({pending:true,error:'',blocked:false});
+   try{revision=await write(db,next,revision);ws=next;return true}
+   catch(e){if(String(e.message).includes('another tab')){blocked=true;error=e.message}throw Error('Project import was not saved; existing projects unchanged. '+(e.message||String(e)))}
+   finally{importing=false;status()}
   }
   function switchTo(id){if(id===ws.active)return true;return update(next=>{if(!next.projects.some(p=>p.id===id))return false;next.active=id})}
   function rename(id,label){if(!name(label))return false;return update(next=>{const p=next.projects.find(x=>x.id===id);if(!p)return false;p.name=name(label);p.updated=stamp()})}

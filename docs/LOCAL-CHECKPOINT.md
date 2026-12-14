@@ -183,3 +183,8 @@ Automated evidence: CI #60 passed E4a. E4b source syntax and local stylesheet de
 ### E4d review additions — keyboard editing continuity
 - [ ] Tab to a Page region and activate with Enter; focus stays on the region. Select a group or layer using Enter; focus stays on the selected row. In Inspector activate variant arrows or move controls repeatedly with the keyboard, including after canvas reload; focus remains on the same action or a meaningful fallback when unavailable. Confirm focus indicators and normal Tab order.
 - [ ] Focus each visible desktop separator; arrow keys adjust width, Shift changes increment, Home restores default, End requests maximum subject to space. Screen reader should announce pixel width. Verify project history remains unchanged by workspace resizing. Actual assistive technology and local review pending.
+
+### E4e review additions — state safety
+- [ ] Start a large allowed photo/font/palette import, switch projects before it completes, including switching back. Late results must not mutate either draft or undo history. Replace a pending photo target or reset the draft; stale import must not overwrite the replacement.
+- [ ] Check Saving locally / Saved on this device and visible errors. On pending/failed save, try leaving the page (cancel any browser warning and export a backup if needed). After a confirmed save, normal navigation should not warn. Browser warnings are best-effort, not a substitute for backups.
+- [ ] During validated project import confirmation, verify the workspace reports saving and does not permit conflicting project edits until completion. Existing data remains intact on errors; CI regression pending.

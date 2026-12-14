@@ -49,7 +49,7 @@ const WPDesign=(()=>{
   create.id='design-palette-new';edit.id='design-palette-edit';importBtn.id='design-palette-import';exportBtn.id='design-palette-export';
   const file=el('input');file.type='file';file.accept='.json,application/json';file.id='design-palette-file';file.hidden=true;
   const feedback=el('p','project-error');feedback.id='design-palette-feedback';feedback.setAttribute('role','status');feedback.hidden=true;
-  file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>500000)throw Error('Palette file is too large (500 KB limit).');const project=api.projectId(),items=WPModel.parsePalettes(await f.text());if(project!==api.projectId())throw Error('Project changed during import. Nothing imported.');const n=api.importPalettes(items);if(n<0)throw Error('Custom palette limit reached. No palettes imported.');feedback.textContent=n+' new palette'+(n===1?'':'s')+' imported.';feedback.classList.remove('project-error')}catch(e){feedback.textContent=e.message;feedback.classList.add('project-error')}finally{feedback.hidden=false;file.value=''}};
+  file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>500000)throw Error('Palette file is too large (500 KB limit).');const session=api.draftSession(),items=WPModel.parsePalettes(await f.text());if(session!==api.draftSession())throw Error('Draft changed during import. Nothing imported.');const n=api.importPalettes(items);if(n<0)throw Error('Custom palette limit reached. No palettes imported.');feedback.textContent=n+' new palette'+(n===1?'':'s')+' imported.';feedback.classList.remove('project-error')}catch(e){feedback.textContent=e.message;feedback.classList.add('project-error')}finally{feedback.hidden=false;file.value=''}};
   actions.append(create,edit,importBtn,exportBtn);
   color.append(heading('Palette browser','designColors'),actions,file,feedback,q,filterRow,count,result,paging);
   const resetFilter=()=>{page=0;renderPalettes()};q.oninput=family.onchange=collection.onchange=resetFilter;
@@ -75,10 +75,10 @@ const WPDesign=(()=>{
   const fontImport=btn('Import fonts',()=>fontFile.click());fontImport.id='design-font-import';
   const fontFile=el('input');fontFile.type='file';fontFile.multiple=true;fontFile.accept='.ttf,.otf,.woff,.woff2';fontFile.id='design-font-files';fontFile.hidden=true;
   const fontFeedback=el('p','hint');fontFeedback.id='design-font-feedback';fontFeedback.setAttribute('role','status');
-  fontFile.onchange=async()=>{const files=[...fontFile.files],project=api.projectId();if(!files.length)return;
+  fontFile.onchange=async()=>{const files=[...fontFile.files],session=api.draftSession();if(!files.length)return;
    fontImport.disabled=true;fontFeedback.textContent='Reading and validating local fonts…';
    try{if(files.length>WPFonts.MAX_FACES)throw Error('Choose at most 18 faces at once.');const items=[];for(const f of files)items.push(await WPFonts.read(f));
-    if(project!==api.projectId())throw Error('Project changed during import. Nothing imported.');
+    if(session!==api.draftSession())throw Error('Draft changed during import. Nothing imported.');
     const n=api.importFonts(items);if(n<0)throw Error('Project font limit reached: 18 faces, 2.4 MB encoded data. No faces imported.');
     fontFeedback.textContent=n+' new font face'+(n===1?'':'s')+' imported.';fontFeedback.classList.remove('project-error')
    }catch(e){fontFeedback.textContent=e.message;fontFeedback.classList.add('project-error')}finally{fontImport.disabled=false;fontFile.value=''}

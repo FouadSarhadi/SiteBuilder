@@ -79,3 +79,6 @@ Download is enabled only after the actual script-only sandbox reports initialize
 
 ## E4d keyboard continuity
 Page region/group/layer buttons retain focus across tree reconstruction where the same control remains available; fallback is the selected region. Inspector buttons, selects and width ranges retain focus across edits and asynchronous canvas readiness, falling back to the opposite movement button at a boundary or the selection heading. Text entry is not covered by this focus-retention change. Desktop separator announces pixel width; End requests its maximum subject to available space, Home restores default. This is a scoped improvement, not full accessibility certification.
+
+## E4e asynchronous operations
+Project replacement (switch, create, import, reset, restore or comparison apply) invalidates pending artwork/font/palette reads, including a return to the same project ID. Artwork commits only for the newest request in a slot when its captured component/photo and region remain compatible. Save status installs a browser navigation warning while writes are pending or failed; browsers may suppress the warning, especially on forced closure or mobile. Keep backups. Transactional project import locks ordinary store mutations until the revision-checked commit completes. No cloud synchronization.

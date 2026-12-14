@@ -639,6 +639,31 @@ def main():
             expect(page.locator("#concept-count")).to_have_text("0 / 10 concepts")
             copy_id=page.evaluate("webPaletteEditor.projects().find(p=>p.active).id")
             page.locator("#projects-close").click()
+            # Hold a real photo read until after switching away and back.
+            # The old asynchronous result must not edit either draft.
+            page.locator("#page-tab").click()
+            select_art()
+            page.evaluate("""() => {
+                const original=FileReader.prototype.readAsDataURL;
+                window.releasePhotoRead=null;
+                FileReader.prototype.readAsDataURL=function(file){
+                    FileReader.prototype.readAsDataURL=original;
+                    window.releasePhotoRead=()=>original.call(this,file);
+                };
+            }""")
+            page.locator("#art-upload").set_input_files({"name":"stale.png","mimeType":"image/png","buffer":png})
+            page.wait_for_function("typeof window.releasePhotoRead==='function'")
+            page.locator("#projects-button").click()
+            base_row.get_by_role("button",name="Open",exact=True).click()
+            wait_ready()
+            assert snapshot()==design_saved
+            page.locator("#projects-button").click()
+            page.locator('[data-project="'+copy_id+'"]').get_by_role("button",name="Open",exact=True).click()
+            wait_ready()
+            page.evaluate("window.releasePhotoRead()")
+            expect(page.locator("#notice")).to_contain_text("Artwork import canceled",timeout=10000)
+            assert snapshot()==design_saved
+            expect(page.locator("#undo")).to_be_disabled()
             page.locator("#design-tab").click()
             page.locator('[data-design-category="colors"]').click()
             page.locator("#design-theme").select_option("light")

@@ -222,3 +222,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E4d keyboard editing continuity
 - Preserve Page tree focus by region/group/layer and Inspector action/select/range focus by stable identifier or contextual fallback across synchronous and async rebuilds. Workspace separator announces pixel width, End requests maximum, Home resets; guide updated. Keyboard regression covers tree selection, repeated variant/position actions and divider semantics. Hosted verification pending; no full accessibility claim.
+
+## 2026-12-15 — E4e project-state safety
+- Draft-session invalidation on project replacement, per-slot photo read/target guards, and session-bound palette/font imports prevent stale asynchronous completions. Conditional beforeunload warning for pending/error saves, transaction lock/status during project backup import. Added delayed real photo read across switch-away/back regression. Guide/checklist updated; hosted verification pending. No claim that browser warnings guarantee saving.
