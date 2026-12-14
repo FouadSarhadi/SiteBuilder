@@ -62,5 +62,6 @@ jobs:
             test-results/parity/
             test-results/workspace/
             test-results/audit/
+            test-results/wireframes/
           if-no-files-found: warn
           retention-days: 14

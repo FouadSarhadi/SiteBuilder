@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SudoMedia — Master wireframe · Draft</title>
+<link rel="stylesheet" href="master.css">
+<script defer src="master.js"></script>
+</head>
+<body>
+<aside class="review" aria-label="Wireframe review controls">
+  <div class="review-copy"><strong>MASTER WIREFRAME / V0.1</strong><span>Draft · not approved · no final design</span></div>
+  <div class="review-actions">
+    <label>Language <select id="language"><option value="en">English</option><option value="fa">فارسی</option></select></label>
+    <label class="check"><input id="notes" type="checkbox" checked> Show rationale</label>
+    <a href="../../workspace/">Dev workspace</a><a href="../../index.html">Existing site</a>
+  </div>
+</aside>
+<header class="site-header shell">
+  <a class="wordmark" href="#home" aria-label="SudoMedia, home">SDM<span>.</span></a>
+  <nav id="navigation" aria-label="Primary navigation"><a href="#services" data-copy="navServices">Services</a><a href="#work" data-copy="navWork">Work</a><a href="#approach" data-copy="navApproach">Approach</a><a href="#pricing" data-copy="navPricing">Pricing</a></nav>
+  <div class="header-actions"><a href="../../index.html" class="quiet" data-copy="studioAccess">Palette Studio ↗</a><a href="#contact" class="action" data-copy="start">Start a project</a><button type="button" id="menu" aria-expanded="false" aria-controls="navigation" data-copy="menu">Menu</button></div>
+</header>
+<main class="shell">
+  <section id="home" class="region hero">
+    <div class="label" data-copy="heroLabel">01 / OFFER</div>
+    <div class="hero-layout">
+      <div class="hero-copy">
+        <h1 data-copy="heroTitle">Design for clarity. Search for growth.</h1>
+        <p class="intro" data-copy="heroBody">A concise statement of who we help, what we build and why it matters.</p>
+        <div class="actions"><a href="#contact" class="action" data-copy="start">Start a project</a><a href="#work" class="quiet" data-copy="viewWork">View concepts →</a></div>
+      </div>
+      <div class="art hero-art" role="img" data-label="heroArt" aria-label="Optional hero artwork region"><span data-copy="heroArt">Optional signature artwork</span><svg viewBox="0 0 300 170" aria-hidden="true"><rect x="90" y="20" width="120" height="130"/><ellipse cx="150" cy="85" rx="120" ry="54" transform="rotate(-23 150 85)"/><path d="M150 15L211 85 150 155 89 85Z"/><path d="M25 85H275M150 0V170" stroke-dasharray="5 7"/></svg></div>
+    </div>
+    <p class="annotation" data-copy="heroNote">Primary offer first. Signature art is optional; retain all five hero variants.</p>
+  </section>
+  <section id="services" class="region">
+    <div class="label" data-copy="servicesLabel">02 / FIT</div>
+    <div class="section-head"><h2 data-copy="servicesTitle">Find the right expertise.</h2><p data-copy="servicesBody">Three distinct propositions, each with a concrete outcome.</p></div>
+    <div class="service-grid">
+      <article class="service"><span class="number">01</span><h3 data-copy="seo">Search & SEO</h3><p data-copy="seoBody">Discover demand, improve visibility and measure progress.</p><details><summary data-copy="scope">Explore scope</summary><p data-copy="seoDetail">Technical review, research, content and ongoing iteration.</p></details></article>
+      <article class="service"><span class="number">02</span><h3 data-copy="web">Web & experience</h3><p data-copy="webBody">Make the offer understandable and the experience usable.</p><details><summary data-copy="scope">Explore scope</summary><p data-copy="webDetail">Information architecture, responsive design and implementation.</p></details></article>
+      <article class="service"><span class="number">03</span><h3 data-copy="strategy">Growth & strategy</h3><p data-copy="strategyBody">Connect positioning, priorities and measurement.</p><details><summary data-copy="scope">Explore scope</summary><p data-copy="strategyDetail">Discovery, roadmap and meaningful indicators.</p></details></article>
+    </div>
+    <p class="annotation" data-copy="servicesNote">Scan all three services before exploring optional detail. Existing art and tab system remain alternatives.</p>
+  </section>
+  <section id="work" class="region">
+    <div class="label" data-copy="workLabel">03 / EVIDENCE</div>
+    <div class="section-head"><h2 data-copy="workTitle">Selected concepts.</h2><p data-copy="workBody">Illustrative studies, not commissioned client work.</p></div>
+    <div class="featured"><div class="art feature-art"><span>FORMA / FEATURED</span><svg viewBox="0 0 300 180" aria-hidden="true"><rect x="50" y="25" width="200" height="130"/><path d="M80 130L135 55 190 115 224 72M50 155L250 25"/></svg></div><article class="feature-copy"><span class="number">01 / FORMA</span><h3 data-copy="forma">A cohesive brand experience.</h3><p data-copy="formaBody">Feature one study with its design intent and scope.</p><details><summary data-copy="concept">View concept detail</summary><p data-copy="conceptNote">Draft detail region; the final design can reuse the original live case viewer.</p></details></article></div>
+    <div class="support-grid">
+      <article><div class="art small-art"><span>ORBIT / 02</span><svg viewBox="0 0 200 80" aria-hidden="true"><path d="M15 65L50 40 80 50 120 20 165 30 185 10"/><path d="M15 10V70H185"/></svg></div><h3 data-copy="orbit">An analytical interface.</h3><details><summary data-copy="concept">View concept detail</summary><p data-copy="conceptNote">Draft detail region; the final design can reuse the original live case viewer.</p></details></article>
+      <article><div class="art small-art"><span>APERTURE / 03</span><svg viewBox="0 0 200 80" aria-hidden="true"><rect x="20" y="10" width="160" height="60"/><path d="M20 70L80 10M80 70L140 10M140 70L180 30"/></svg></div><h3 data-copy="aperture">An architectural visual system.</h3><details><summary data-copy="concept">View concept detail</summary><p data-copy="conceptNote">Draft detail region; the final design can reuse the original live case viewer.</p></details></article>
+    </div>
+    <p class="annotation" data-copy="workNote">One featured project, two supporting concepts. Full exhibition remains an alternative; no art is deleted.</p>
+  </section>
+  <section id="studio" class="region studio-region">
+    <div class="label" data-copy="studioLabel">04 / DIFFERENTIATOR</div>
+    <div class="studio-layout"><div><h2 data-copy="studioTitle">An independent point of view.</h2><p class="intro" data-copy="studioBody">Explain how the agency thinks and works, without repeating the hero.</p></div><div class="principles"><p><b>01</b><span data-copy="principle1">Clarity before ornament</span></p><p><b>02</b><span data-copy="principle2">Systems, not isolated screens</span></p><p><b>03</b><span data-copy="principle3">Measured improvement</span></p></div></div>
+    <p class="annotation" data-copy="studioNote">A quieter, typography-led pause. Material studies remain optional supporting evidence.</p>
+  </section>
+  <section id="approach" class="region">
+    <div class="label" data-copy="processLabel">05 / METHOD</div>
+    <div class="section-head"><h2 data-copy="processTitle">A clear path from idea to outcome.</h2><p data-copy="processBody">Show what happens next and what each stage produces.</p></div>
+    <div class="stages" role="tablist" aria-label="Process wireframe stages">
+      <button role="tab" id="step-0" aria-controls="stage-panel" aria-selected="true" data-step="0"><b>01</b><span data-copy="step1">Discover</span></button>
+      <button role="tab" id="step-1" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-step="1"><b>02</b><span data-copy="step2">Define</span></button>
+      <button role="tab" id="step-2" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-step="2"><b>03</b><span data-copy="step3">Create</span></button>
+      <button role="tab" id="step-3" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-step="3"><b>04</b><span data-copy="step4">Evolve</span></button>
+    </div>
+    <div class="stage-panel" id="stage-panel" role="tabpanel" aria-labelledby="step-0" tabindex="0"><div><h3 id="stage-name">Discover</h3><p id="stage-text">Audience research and baseline review.</p></div><div class="art stage-art"><span data-copy="stageArt">Optional stage evidence / art</span></div></div>
+    <p class="annotation" data-copy="processNote">Preserve the real four-stage system and localized deliverables; artwork supports the sequence, not the other way around.</p>
+  </section>
+  <section id="pricing" class="region">
+    <div class="label" data-copy="pricingLabel">06 / SCOPE</div>
+    <div class="section-head"><h2 data-copy="pricingTitle">Choose an engagement.</h2><p data-copy="pricingBody">Compare scope and fit; no fabricated prices or results.</p></div>
+    <div class="plans"><article><span class="number">01</span><h3 data-copy="plan1">Foundation</h3><p data-copy="plan1Body">A focused starting point.</p><a href="#contact" class="quiet" data-copy="discuss">Discuss scope →</a></article><article class="preferred"><span class="number">02</span><h3 data-copy="plan2">Growth system</h3><p data-copy="plan2Body">An integrated design and growth engagement.</p><a href="#contact" class="action" data-copy="discuss">Discuss scope →</a></article><article><span class="number">03</span><h3 data-copy="plan3">Partnership</h3><p data-copy="plan3Body">Ongoing iteration and collaboration.</p><a href="#contact" class="quiet" data-copy="discuss">Discuss scope →</a></article></div>
+    <details class="scope-details"><summary data-copy="compareScope">Compare detailed scope</summary><p data-copy="scopeNote">Expandable comparison region; exact deliverables and prices are not defined by this wireframe.</p></details>
+    <p class="annotation" data-copy="pricingNote">Comparable card structure, optional detailed matrix. Mobile scanning should not depend on oversized art.</p>
+  </section>
+  <section id="insights" class="region">
+    <div class="label" data-copy="insightsLabel">07 / EXPERTISE</div>
+    <div class="section-head"><h2 data-copy="insightsTitle">Field notes.</h2><p data-copy="insightsBody">Readable previews and explicit reading affordance.</p></div>
+    <div class="journal"><article><div class="art journal-art"><span>01 / SEARCH</span></div><div><h3 data-copy="note1">The anatomy of a query.</h3><details><summary data-copy="read">Read note</summary><p data-copy="noteDetail">Short editorial preview. Existing covers and text will be reused when appropriate.</p></details></div></article><article><div class="art journal-art"><span>02 / DESIGN</span></div><div><h3 data-copy="note2">The quiet power of systems.</h3><details><summary data-copy="read">Read note</summary><p data-copy="noteDetail">Short editorial preview. Existing covers and text will be reused when appropriate.</p></details></div></article><article><div class="art journal-art"><span>03 / STRATEGY</span></div><div><h3 data-copy="note3">Growth is a system.</h3><details><summary data-copy="read">Read note</summary><p data-copy="noteDetail">Short editorial preview. Existing covers and text will be reused when appropriate.</p></details></div></article></div>
+    <p class="annotation" data-copy="insightsNote">A compact magazine rhythm; retain all three original covers as reusable assets.</p>
+  </section>
+  <section id="contact" class="region contact-region">
+    <div class="label" data-copy="contactLabel">08 / ACTION</div>
+    <div class="contact-layout"><div><h2 data-copy="contactTitle">Let's make the next step clear.</h2><p class="intro" data-copy="contactBody">Explain what happens after an enquiry. This is a non-submitting design draft.</p></div><div class="brief" aria-label="Illustrative form layout"><p data-copy="brief">Project brief / field regions</p><div data-copy="name">Name</div><div data-copy="email">Email</div><div data-copy="interest">Service of interest</div><div class="message-region" data-copy="message">Project message</div><span class="action mock-submit" data-copy="submit">Preview brief</span></div></div>
+    <p class="annotation" data-copy="contactNote">One primary project action. Actual inline demo form and validation remain in the real site, not duplicated here.</p>
+  </section>
+</main>
+<footer class="site-footer shell"><a class="wordmark" href="#home">SDM.</a><nav aria-label="Footer navigation"><a href="#services" data-copy="navServices">Services</a><a href="#work" data-copy="navWork">Work</a><a href="#insights" data-copy="navInsights">Insights</a><a href="#contact" data-copy="navContact">Contact</a></nav><span data-copy="footer">Draft / content hierarchy only</span></footer>
+</body></html>
