@@ -1,0 +1,460 @@
+{
+  "schema": 1,
+  "status": "research-only; not consumed by runtime or approved",
+  "sourceDate": "2026-12-14",
+  "shapeProfiles": [
+    {
+      "id": "square",
+      "name": "Square",
+      "radiiPx": {
+        "control": 0,
+        "field": 0,
+        "card": 0,
+        "dialog": 0
+      },
+      "status": "research-candidate"
+    },
+    {
+      "id": "sharp",
+      "name": "Sharp / slight",
+      "radiiPx": {
+        "control": 2,
+        "field": 2,
+        "card": 4,
+        "dialog": 4
+      },
+      "status": "research-candidate"
+    },
+    {
+      "id": "moderate",
+      "name": "Moderately rounded",
+      "radiiPx": {
+        "control": 6,
+        "field": 8,
+        "card": 12,
+        "dialog": 16
+      },
+      "status": "research-candidate"
+    },
+    {
+      "id": "soft",
+      "name": "Soft rounded",
+      "radiiPx": {
+        "control": 12,
+        "field": 12,
+        "card": 24,
+        "dialog": 28
+      },
+      "status": "research-candidate"
+    },
+    {
+      "id": "pill",
+      "name": "Capsule controls",
+      "radiiPx": {
+        "control": 9999,
+        "field": 12,
+        "card": 20,
+        "dialog": 24
+      },
+      "status": "research-candidate"
+    },
+    {
+      "id": "continuous",
+      "name": "Continuous / squircle-inspired",
+      "radiiPx": {
+        "control": 10,
+        "field": 12,
+        "card": 24,
+        "dialog": 28
+      },
+      "status": "research-candidate",
+      "enhancement": "Feature-detect corner-shape; regular rounded fallback; no clipping focus or hit targets."
+    },
+    {
+      "id": "chamfer",
+      "name": "Chamfered / cut",
+      "radiiPx": {
+        "control": 8,
+        "field": 8,
+        "card": 12,
+        "dialog": 16
+      },
+      "status": "research-candidate",
+      "enhancement": "Feature-detect corner-shape; regular rounded fallback; no clipping focus or hit targets."
+    },
+    {
+      "id": "mixed",
+      "name": "Mixed geometry",
+      "radiiPx": {
+        "control": 9999,
+        "field": 4,
+        "card": 0,
+        "dialog": 12
+      },
+      "status": "research-candidate"
+    }
+  ],
+  "styles": [
+    {
+      "id": "minimal",
+      "name": "Minimalism",
+      "kind": "direction",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "restrained decoration",
+        "clear typographic hierarchy",
+        "deliberate whitespace"
+      ],
+      "risk": "Weak affordances if too reduced.",
+      "sourceKeys": [
+        "minimal",
+        "flat"
+      ]
+    },
+    {
+      "id": "flat",
+      "name": "Flat / Flat 2.0",
+      "kind": "surface",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "solid fills",
+        "simple geometry",
+        "clear controls; optional restrained elevation"
+      ],
+      "risk": "Do not remove interaction signifiers.",
+      "sourceKeys": [
+        "flat"
+      ]
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial / Swiss-inspired",
+      "kind": "direction",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "typography-led hierarchy",
+        "rules and alignment",
+        "asymmetric grid and controlled rhythm"
+      ],
+      "risk": "Reading hierarchy must survive narrow RTL; not a historical reproduction.",
+      "sourceKeys": []
+    },
+    {
+      "id": "neobrutal",
+      "name": "Neobrutalism",
+      "kind": "direction",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "bold outlines",
+        "hard offset shadows",
+        "strong color blocks",
+        "direct typography"
+      ],
+      "risk": "Avoid color clashes, excessive emphasis, clipped offset shadows.",
+      "sourceKeys": [
+        "brutal"
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "Glassmorphism",
+      "kind": "surface",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "translucent panels",
+        "blurred backdrop",
+        "subtle edges",
+        "layered depth"
+      ],
+      "risk": "Actual composited text contrast; opaque fallback.",
+      "sourceKeys": [
+        "glass",
+        "blur",
+        "reduced"
+      ]
+    },
+    {
+      "id": "material3",
+      "name": "Material 3 / Expressive-inspired",
+      "kind": "system-inspired",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "semantic tonal surfaces",
+        "shape scale",
+        "visible states",
+        "expressive hierarchy and motion"
+      ],
+      "risk": "Not an official or conformant Material implementation.",
+      "sourceKeys": [
+        "material"
+      ]
+    },
+    {
+      "id": "fluent2",
+      "name": "Fluent 2-inspired",
+      "kind": "system-inspired",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "restrained shape hierarchy",
+        "solid base",
+        "layered elevation",
+        "selective acrylic-like overlays"
+      ],
+      "risk": "Mica-like web treatment is not native Mica.",
+      "sourceKeys": [
+        "fluent",
+        "fluentShape",
+        "fluentElevation"
+      ]
+    },
+    {
+      "id": "apple-hig",
+      "name": "Apple HIG-inspired",
+      "kind": "system-inspired",
+      "batch": 1,
+      "status": "research-candidate",
+      "traits": [
+        "content-first hierarchy",
+        "consistent nested shapes",
+        "clear controls",
+        "restrained interface chrome"
+      ],
+      "risk": "Not native Apple UI; no proprietary assets assumed.",
+      "sourceKeys": [
+        "apple"
+      ]
+    },
+    {
+      "id": "liquid-glass",
+      "name": "Liquid Glass-inspired",
+      "kind": "surface",
+      "batch": 2,
+      "status": "research-candidate",
+      "traits": [
+        "selective floating navigation",
+        "translucency",
+        "edge highlights",
+        "optional optical effects"
+      ],
+      "risk": "Web approximation only; no promise of native refraction or platform behavior.",
+      "sourceKeys": [
+        "apple",
+        "liquid",
+        "blur",
+        "reduced"
+      ]
+    },
+    {
+      "id": "neumorph",
+      "name": "Neumorphism / Soft UI",
+      "kind": "surface",
+      "batch": 2,
+      "status": "research-candidate",
+      "traits": [
+        "same-tone raised and inset surfaces",
+        "paired directional shadows"
+      ],
+      "risk": "Low contrast boundaries; explicit input/control/focus states required.",
+      "sourceKeys": [
+        "skeuo",
+        "flat"
+      ]
+    },
+    {
+      "id": "clay",
+      "name": "Claymorphism",
+      "kind": "surface",
+      "batch": 2,
+      "status": "research-candidate",
+      "traits": [
+        "inflated forms",
+        "inner highlight and shade",
+        "soft outer shadow",
+        "colored tactile surfaces"
+      ],
+      "risk": "Reserve heavy depth for selective elements; test text and control contrast.",
+      "sourceKeys": [
+        "clay"
+      ]
+    },
+    {
+      "id": "skeuomorphic",
+      "name": "Skeuomorphism / tactile",
+      "kind": "surface",
+      "batch": 2,
+      "status": "research-candidate",
+      "traits": [
+        "physical material metaphors",
+        "texture",
+        "directional lighting"
+      ],
+      "risk": "No ornamental texture behind essential text or unlicensed imagery.",
+      "sourceKeys": [
+        "skeuo"
+      ]
+    },
+    {
+      "id": "luxury",
+      "name": "Luxury / quiet premium",
+      "kind": "direction",
+      "batch": 2,
+      "status": "research-candidate",
+      "traits": [
+        "generous whitespace",
+        "restrained detail",
+        "precise typography and imagery"
+      ],
+      "risk": "No mandatory black/gold or serif; avoid illegible thin type.",
+      "sourceKeys": []
+    },
+    {
+      "id": "carbon",
+      "name": "IBM Carbon-inspired / technical",
+      "kind": "system-inspired",
+      "batch": 2,
+      "status": "research-candidate",
+      "traits": [
+        "structured grid",
+        "productive density",
+        "precise boundaries",
+        "data-oriented hierarchy"
+      ],
+      "risk": "Not an official Carbon implementation; adapt for editorial site.",
+      "sourceKeys": [
+        "carbon"
+      ]
+    },
+    {
+      "id": "organic",
+      "name": "Organic / soft geometric",
+      "kind": "direction",
+      "batch": 3,
+      "status": "research-candidate",
+      "traits": [
+        "curves",
+        "asymmetry",
+        "natural or flowing forms"
+      ],
+      "risk": "Preserve predictable reading and interaction order.",
+      "sourceKeys": []
+    },
+    {
+      "id": "graphic",
+      "name": "Graphic / Bauhaus-inspired",
+      "kind": "direction",
+      "batch": 3,
+      "status": "research-candidate",
+      "traits": [
+        "geometric motifs",
+        "strong contrast",
+        "typographic composition"
+      ],
+      "risk": "Not a historical reconstruction; decorative forms cannot obscure content.",
+      "sourceKeys": []
+    },
+    {
+      "id": "retro",
+      "name": "Retro / tactile digital",
+      "kind": "direction",
+      "batch": 3,
+      "status": "research-candidate",
+      "traits": [
+        "period-inspired graphic vocabulary",
+        "selective texture",
+        "distinct type"
+      ],
+      "risk": "Avoid novelty at the expense of clarity.",
+      "sourceKeys": []
+    },
+    {
+      "id": "maximal",
+      "name": "Expressive / maximalist",
+      "kind": "direction",
+      "batch": 3,
+      "status": "research-candidate",
+      "traits": [
+        "layered graphics",
+        "strong rhythm",
+        "deliberate visual abundance"
+      ],
+      "risk": "Require clear primary action and quiet reading regions.",
+      "sourceKeys": []
+    }
+  ],
+  "compositionPatterns": {
+    "source": "wireframes/catalog.json",
+    "note": "Bento, grid, list, centered, split, immersive and asymmetric are composition choices, not surface presets."
+  },
+  "systemReferences": [
+    {
+      "name": "Apple HIG",
+      "sourceKeys": [
+        "apple",
+        "liquid"
+      ]
+    },
+    {
+      "name": "Google Material 3 Expressive",
+      "sourceKeys": [
+        "material"
+      ]
+    },
+    {
+      "name": "Microsoft Fluent 2",
+      "sourceKeys": [
+        "fluent",
+        "fluentShape",
+        "fluentElevation"
+      ]
+    },
+    {
+      "name": "IBM Carbon",
+      "sourceKeys": [
+        "carbon"
+      ]
+    },
+    {
+      "name": "Atlassian",
+      "sourceKeys": [
+        "atlassian",
+        "tokens"
+      ]
+    },
+    {
+      "name": "GOV.UK",
+      "sourceKeys": [
+        "gov"
+      ]
+    }
+  ],
+  "sources": {
+    "minimal": "https://www.nngroup.com/articles/characteristics-minimalism/",
+    "flat": "https://www.nngroup.com/articles/flat-design/",
+    "brutal": "https://www.nngroup.com/articles/neobrutalism/",
+    "glass": "https://www.nngroup.com/articles/glassmorphism/",
+    "skeuo": "https://www.nngroup.com/articles/skeuomorphism/",
+    "clay": "https://www.smashingmagazine.com/2022/03/claymorphism-css-ui-design-trend/",
+    "apple": "https://developer.apple.com/design/human-interface-guidelines/materials",
+    "liquid": "https://developer.apple.com/documentation/technologyoverviews/liquid-glass",
+    "material": "https://design.google/library/expressive-material-design-google-research",
+    "fluent": "https://fluent2.microsoft.design/material/",
+    "fluentShape": "https://fluent2.microsoft.design/shapes/",
+    "fluentElevation": "https://fluent2.microsoft.design/elevation/",
+    "carbon": "https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/guidelines",
+    "atlassian": "https://atlassian.design/foundations/radius/",
+    "tokens": "https://atlassian.design/foundations/tokens/design-tokens/",
+    "gov": "https://design-system.service.gov.uk/styles/",
+    "radius": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius",
+    "corner": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape",
+    "blur": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter",
+    "reduced": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-transparency",
+    "wcag": "https://www.w3.org/TR/WCAG22/"
+  }
+}

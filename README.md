@@ -43,3 +43,5 @@ After running `start.bat`, open http://127.0.0.1:8000/workspace/ (or use `start.
 Verification: `python scripts/verify.py quick` (no browser packages); `python scripts/verify.py browser` (install dev dependencies first); `python scripts/verify.py full` (includes preservation and reference captures). Each independent test remains runnable; CI uses the same suites. Migration parity is `python scripts/verify.py migration`.
 
 Baseline quality audit: `python scripts/verify.py audit` (deterministic browser matrix and interactions), `python scripts/verify.py fonts` (network-dependent font diagnostics). See docs/P0-AUDIT.md. L2 remains pending by operator-requested deferral.
+
+Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/VISUAL-STYLE-RESEARCH.md) and [research catalog](foundations/style-research.json) define independent shapes, surfaces, visual directions and design-system-inspired profiles. Research only; new style specimens are not yet implemented. Existing /foundations/ lab remains available.
