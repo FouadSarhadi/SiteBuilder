@@ -20,3 +20,18 @@
 .specimen[data-style=carbon] .panel{gap:10px}
 @media(forced-colors:active){.specimen .panel,.specimen .stage{background:Canvas!important;box-shadow:none!important}.specimen .panel::after{display:none}.specimen input,.specimen button{box-shadow:none!important}}
 @media(prefers-reduced-transparency:reduce){.specimen[data-surface=liquid] .panel::after{display:none}}
+
+/* S3/S4 visual review: quiet surfaces are no longer framed by a compulsory
+   colored slab. Every change preserves the selected material and geometry. */
+.specimen[data-surface=flat] .stage,.specimen[data-surface=editorial] .stage{padding:0;background:var(--style-bg)}
+.specimen[data-surface=flat] .media,.specimen[data-surface=editorial] .media{background:var(--style-solid);border-style:dashed}
+.specimen[data-style=minimal][data-surface=flat][data-border=quiet] .panel{background:var(--style-bg)}
+.specimen[data-style=luxury][data-surface=editorial] .hero-panel{padding-block:clamp(20px,4vw,56px)}
+.specimen[data-style=carbon][data-surface=flat] .stage{gap:8px}
+.specimen[data-style=carbon][data-rhythm=exhibition] .stage{gap:var(--style-gap)}
+.specimen[data-surface=glass][data-transparent=true] .stage{background:radial-gradient(ellipse at 10% 15%,var(--style-back-b),transparent 65%),linear-gradient(125deg,var(--style-back-a),var(--style-back-b))}
+.specimen[data-surface=liquid][data-transparent=true] .stage{background:linear-gradient(128deg,var(--style-back-a) 0 22%,var(--style-back-b) 45% 57%,var(--style-back-a) 83% 100%)}
+.specimen[data-surface=liquid][data-transparent=true] .panel::after{box-shadow:inset 0 2px 2px #ffffffc0,inset 0 -2px 2px #ffffff40}
+.specimen[data-surface=clay] .panel{box-shadow:inset 0 3px 5px #ffffff50,inset 0 -4px 6px #00000016,var(--style-shadow)}
+.specimen[data-surface=clay][data-elevation=none] .panel{box-shadow:inset 0 3px 5px #ffffff50,inset 0 -4px 6px #00000016}
+@media(forced-colors:active){.specimen .stage,.specimen .panel,.specimen .media{background:Canvas!important}.specimen .panel::after{display:none}}

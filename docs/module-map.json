@@ -398,7 +398,8 @@
       ],
       "contracts": "Review-only direct imports of actual palette and token functions; isolated explicit input state, no product storage. Shape and surface resolution independent of palette/type/layout; compare uses shared view and independent recipe defaults. Feature and opaque fallbacks; no product integration.",
       "tests": [
-        "tests/styles.py"
+        "tests/styles.py",
+        "tests/style_rendered.py"
       ]
     }
   ],

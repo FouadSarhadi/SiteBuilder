@@ -36,6 +36,7 @@ SUITES = {
     "flows": [["tests/flows.py"]],
     "foundations": [["tests/foundations.py"]],
     "styles": [["tests/styles.py"]],
+    "style-rendered": [["tests/style_rendered.py"]],
 }
 
 def main():
