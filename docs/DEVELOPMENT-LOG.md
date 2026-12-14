@@ -189,3 +189,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E2f sharing and modal feedback
 - CI #51 at 44626e9 passed in full. Added toolbar palette sharing, narrow validated fragment payload, preview and explicit undoable application, duplicate reuse, clipboard fallback. Added modal-stack-aware accessible notice with top-layer popover/fallback and nested-help guard. Standalone validation and syntax passed; editor regression covers clipboard, nested dialog visibility, link scope, apply/cancel and malformed input. Hosted result pending. No legacy root migration.
+
+## 2026-12-15 — E2g identity and board
+- CI #52 editor failure at immediate fragment cleanup assertion on share cancellation; core/preservation passed. Corrected synchronous dismiss and Escape cleanup. Added project-local nullable identity, bounded raster logo upload/validation, draft light/dark previews and reversible apply/reset to native wordmark. Real composer header/footer and comparison/gallery rendering. Added real 1600×1000 canvas brand-board PNG with palette source swatches, light/dark applications, language/theme and typography evidence; explicit font fallback caveat. Standalone identity state/history and JS parse passed. Browser regression includes actual PNG signature/dimensions, pixel swatches and snapshot persistence; hosted result pending.

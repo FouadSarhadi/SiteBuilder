@@ -43,3 +43,5 @@ All are open unless explicitly marked informational. User observations are not a
 
 ### Unified editor follow-up (2026-12-15)
 The following are new-editor implementations, not claims that legacy root defects are fixed: MR-02/03 comparison CI #49; MR-04/05/07/10 custom palette/reset/search/JSON CI #50; MR-09 local font import and weight grouping CI #51 editor passed (WOFF2 remains unsupported); MR-11 modal-aware notices and MR-12 main-header palette sharing implemented in E2f, hosted regression pending. MR-06 identity board, MR-08 legacy draggable toolbox, MR-01/13/14/15/16/17 and operator visual/local retest remain open. No root integration approval.
+
+E2g: MR-11 nested modal notice and clipboard checks reached/passed before CI #52 failed at MR-12 incoming-link cancellation cleanup. Fixed cleanup synchronously; full regression pending. MR-06 unified editor has direct Design identity and PNG actions, actual canvas export, independent snapshot state and new browser checks; local/visual approval pending. Legacy root issues not closed.

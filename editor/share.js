@@ -38,12 +38,14 @@ const WPShare=(()=>{
    $('share-out').hidden=true;$('share-apply').hidden=false;$('share-cancel').textContent='Cancel';message('');dialog.showModal()
   }
   $('share-button').onclick=open;
-  $('share-close').onclick=$('share-cancel').onclick=()=>dialog.close();
+  function dismiss(){if(mode==='in')clearHash();dialog.close()}
+  $('share-close').onclick=$('share-cancel').onclick=dismiss;
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
   $('share-copy').onclick=async()=>{
    try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText($('share-url').value);if(dialog.open&&mode==='out'){message('Palette link copied.');api.notice('Palette link copied.')}}catch{if(dialog.open&&mode==='out'){$('share-url').focus();$('share-url').select();message('Clipboard unavailable. The link is selected; copy it manually.');api.notice('Link selected for manual copy.')}}
   };
-  $('share-apply').onclick=()=>{if(!incoming)return;if(!api.apply(incoming)){message('Custom palette limit reached. No changes applied.');return}dialog.close()};
-  dialog.addEventListener('close',()=>{if(mode==='in')clearHash();incoming=null;$('share-button').focus()});
+  $('share-apply').onclick=()=>{if(!incoming)return;if(!api.apply(incoming)){message('Custom palette limit reached. No changes applied.');return}dismiss()};
+  dialog.addEventListener('close',()=>{if(dialog.open)return;if(mode==='in')clearHash();incoming=null;$('share-button').focus()});
   window.addEventListener('hashchange',receive);
   return {receive}
  }

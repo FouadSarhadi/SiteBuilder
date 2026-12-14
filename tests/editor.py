@@ -1015,6 +1015,92 @@ def main():
             page.locator("#share-cancel").click()
             expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             print("PASS: palette-only sharing, explicit apply/cancel, clipboard, nested top-layer notices, validation and undo",flush=True)
+            # Brand identity is a project snapshot; dialog drafts never change
+            # the real header/footer until applied. PNG is an actual canvas export.
+            identity_before=snapshot()
+            assert identity_before["identity"] is None
+            page.locator("#design-tab").click()
+            page.locator("#identity-button").click()
+            expect(page.locator("#identity-dialog")).to_be_visible()
+            page.locator("#identity-first").fill("Studio")
+            page.locator("#identity-second").fill("North")
+            page.locator("#identity-mark").select_option("diamond")
+            expect(page.locator("#identity-light")).to_contain_text("StudioNorth.")
+            expect(page.locator("#identity-dark")).to_contain_text("StudioNorth.")
+            page.locator("#identity-cancel").click()
+            assert snapshot()==identity_before
+            page.locator("#identity-button").click()
+            page.locator("#identity-first").fill("Studio")
+            page.locator("#identity-second").fill("North")
+            page.locator("#identity-mark").select_option("diamond")
+            page.locator("#identity-apply").click()
+            expect(frame.locator(".site-header .wordmark")).to_contain_text("StudioNorth.")
+            expect(frame.locator(".site-footer .wordmark")).to_contain_text("StudioNorth.")
+            expect(frame.locator(".site-header .wordmark")).to_have_attribute("aria-label","StudioNorth, home")
+            assert snapshot()["identity"]["mark"]=="diamond"
+            undo()
+            assert snapshot()==identity_before
+            expect(frame.locator(".site-header .wordmark")).to_have_text("SDM.")
+            page.locator("#redo").click()
+            expect(frame.locator(".site-header .wordmark")).to_contain_text("StudioNorth.")
+            page.locator("#identity-button").click()
+            page.locator("#identity-reset").click()
+            expect(page.locator("#identity-first")).to_have_value("SD")
+            page.locator("#identity-cancel").click()
+            assert snapshot()["identity"]["first"]=="Studio"
+            page.locator("#identity-button").click()
+            page.locator("#identity-upload").set_input_files({"name":"bad.png","mimeType":"image/png","buffer":b"not an image"})
+            expect(page.locator("#identity-error")).to_be_visible()
+            logo=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAIAAADkharWAAAAF0lEQVR4nGPc4qbFQApgIkn1qIYRpAEAuuwBPA+6k74AAAAASUVORK5CYII=")
+            page.locator("#identity-upload").set_input_files({"name":"mark.png","mimeType":"image/png","buffer":logo})
+            expect(page.locator("#identity-mark")).to_have_value("upload")
+            page.locator("#identity-apply").click()
+            expect(frame.locator(".site-header .wp-brand-mark img")).to_have_count(1)
+            expect(frame.locator(".site-footer .wp-brand-mark img")).to_have_count(1)
+            identity_saved=snapshot()
+            assert identity_saved["identity"]["logo"].startswith("data:image/png;base64,")
+            page.locator("#board-button").click()
+            expect(page.locator("#board-dialog")).to_be_visible()
+            expect(page.locator("#board-download")).to_be_enabled(timeout=30000)
+            expect(page.locator("#board-status")).to_contain_text("PNG ready")
+            canvas=page.locator("#brand-board-canvas")
+            assert canvas.evaluate("el=>[el.width,el.height]")==[1600,1000]
+            colors=next(p["colors"] for p in identity_saved["customPalettes"] if p["id"]==identity_saved["design"]["palette"])
+            expected=[[int(code[i:i+2],16) for i in (1,3,5)]+[255] for code in colors]
+            pixels=canvas.evaluate("el=>Array.from({length:5},(_,i)=>Array.from(el.getContext('2d').getImageData(80+i*296,340,1,1).data))")
+            assert pixels==expected,(pixels,expected)
+            page.locator("#board-theme").select_option("dark")
+            page.locator("#board-language").select_option("fa")
+            expect(page.locator("#board-meta")).to_contain_text("dark · FA")
+            expect(page.locator("#board-download")).to_be_enabled(timeout=30000)
+            with page.expect_download() as downloaded:
+                page.locator("#board-download").click()
+            data=Path(downloaded.value.path()).read_bytes()
+            assert data[:8]==b"\x89PNG\r\n\x1a\n"
+            import struct
+            assert struct.unpack(">II",data[16:24])==(1600,1000)
+            assert len(data)>10000
+            (OUT/"brand-board.png").write_bytes(data)
+            page.locator("#board-close").click()
+            assert snapshot()==identity_saved
+            page.locator("#compare-button").click()
+            expect(page.locator('[data-candidate="candidate-1"] .compare-mini-header')).to_contain_text("StudioNorth.")
+            page.locator("#compare-live").check()
+            expect(page.locator(".compare-live-card[data-ready='true']")).to_have_count(2,timeout=30000)
+            expect(page.frame_locator('[data-compare-frame="0"]').locator(".site-header .wordmark")).to_contain_text("StudioNorth.")
+            page.locator("#compare-cancel").click()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            page.reload();wait_ready()
+            assert snapshot()==identity_saved
+            expect(frame.locator(".site-header .wp-brand-mark img")).to_have_count(1)
+            page.locator("#design-tab").click()
+            page.locator("#identity-button").click()
+            page.locator("#identity-native").click()
+            expect(frame.locator(".site-header .wordmark")).to_have_text("SDM.")
+            assert snapshot()["identity"] is None
+            undo()
+            assert snapshot()==identity_saved
+            print("PASS: identity draft/apply/cancel, logo, wordmark, real 1600x1000 PNG, custom swatches, comparison and reload",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")
