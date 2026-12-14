@@ -32,3 +32,5 @@
 
 ## Active operator review checkpoint — 2026-12-14
 Operator returned to PC. Verified runnable branch feat/modular-source at `10ee8b440d0ac5ca2b0a1e80ecb0022000db9abf`, [CI #36](https://github.com/FouadSarhadi/web-palette/actions/runs/49315907345) success, both jobs. [LOCAL-CHECKPOINT.md](docs/LOCAL-CHECKPOINT.md) consolidates deferred L2/L3 and B/C1/C2/D1/S5 review. Verdict pending; L1 accepted. No confirmed automated blocker, manual incomplete ARIA/contrast, Windows fonts, touch, performance and visual quality remain open. Documentation-only checkpoint; stop new production integration until explicit operator verdict or deferral. Main unchanged. L4 integrated production components still future.
+
+- Operator selected upstream Anti Slop v4.1.1 (pinned 823aa67) instead of a custom skill. All seven skill directories installed under .agents/skills/; verified upstream blob hashes and preserved notices. AGENTS.md and docs/ANTI-SLOP.md record usage. No production code change; manual-review website fixes still pending unless applied locally, checkpoint verdict remains open.
