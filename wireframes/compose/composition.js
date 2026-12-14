@@ -106,5 +106,21 @@
   }
   lang.addEventListener('change',updateExtras);languageButton.onclick=()=>{lang.value=lang.value==='fa'?'en':'fa';lang.dispatchEvent(new Event('change',{bubbles:true}))};updateExtras();
   if(q.get('notes')==='0'||q.get('embed')==='1'){const notes=document.getElementById('notes');notes.checked=false;notes.dispatchEvent(new Event('change'))}
+  // Neutral wireframes remain dependency-free. Style integration is opt-in.
+  const styleURL=new URL(location.href);
+  if(!styleURL.searchParams.get('style')||styleURL.searchParams.get('style')==='none'){
+    const styledLink=make('a','','Style this composition');styledLink.id='open-styled-composition';
+    styleURL.searchParams.set('style','minimal');styledLink.href=styleURL.href;
+    document.querySelector('.review-actions').append(styledLink);
+  }else{
+    try{
+      await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='style-bridge.js';script.onload=resolve;script.onerror=()=>reject(Error('Style bridge unavailable'));document.body.append(script)});
+      await mountStyledComposition(catalog,selection);
+    }catch(error){
+      document.documentElement.dataset.styleReady='error';
+      document.body.classList.remove('styled-preview');
+      const warning=make('p','','Styled preview unavailable: '+error.message);warning.setAttribute('role','status');document.querySelector('.review-copy').append(warning);
+    }
+  }
   document.documentElement.dataset.compositionReady='true';
 })().catch(err=>{document.body.textContent='Composition unavailable: '+err.message;document.documentElement.dataset.compositionReady='error'});

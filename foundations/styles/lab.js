@@ -52,6 +52,11 @@ function render(){
   $('status').textContent=config.recipes.length+' implemented review recipes · '+research.shapeProfiles.length+' shape profiles · '+PRESETS.length+' real palettes · '+(changed?'Custom overrides':'Recipe defaults');
   $('features').textContent='Active surface: '+(active.evidence.transparent?'bounded translucent backdrop':active.evidence.glass?'opaque fallback':'solid')+' · Corners: '+active.evidence.corner+' · '+meta(s.style).risk;
   window.styleEvidence={state:s,active:active.evidence,reference:result[1]?.evidence||null};save(s);
+  const full=new URL('../../wireframes/compose/',location.href);
+  for(const key of ['style','palette','theme','mode','tone','shape','surface','border','elevation','rhythm','transparency'])full.searchParams.set(key,s[key]);
+  full.searchParams.set('lang',s.language);full.searchParams.set(s.language+'Type',s.type);
+  for(const [key,value] of Object.entries(s.radii))full.searchParams.set('r-'+key,value);
+  $('full-composition').href=full.href;
 }
 async function main(){
   [research,config,foundation]=await Promise.all(['../style-research.json','recipes.json','../catalog.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' unavailable');return r.json()}));
