@@ -24,7 +24,7 @@ const WPCompare=(()=>{
   function message(text){$('compare-message').textContent=text||'';$('compare-message').hidden=!text}
   function label(key,value){return api.options[key]?.find(([v])=>v===value)?.[1]||value}
   function specimen(c){
-   const d=c.draft,p=PRESETS.find(p=>p.id===d.design.palette),e=StyleEngine.resolve({...d.design,radii:d.radii},api.research.shapeProfiles.find(p=>p.id===d.design.shape),flags());
+   const d=c.draft,p=WPModel.selectedPalette(d),e=StyleEngine.resolve({...d.design,radii:d.radii,paletteOverride:p},api.research.shapeProfiles.find(p=>p.id===d.design.shape),flags());
    const box=el('div','compare-specimen');box.dataset.hero=d.variants.home;box.dataset.theme=d.design.theme;
    for(const [k,v] of Object.entries(e.vars))if(k.startsWith('--style-')||k.startsWith('--radius-'))box.style.setProperty(k,v);
    const lang=$('compare-language').value,type=api.foundation.typography[lang].find(t=>t.id===d.design[lang+'Type']);box.dir=lang==='fa'?'rtl':'ltr';
@@ -46,7 +46,7 @@ const WPCompare=(()=>{
    const card=cards.get(c.id);if(!card)return;
    card.querySelector('.compare-card-name').textContent=c.name;
    card.querySelector('.compare-thumb').replaceChildren(specimen(c));
-   card.querySelector('.compare-meta').textContent=label('palette',c.draft.design.palette)+' · '+label('theme',c.draft.design.theme)+' · '+label('style',c.draft.design.style);
+   card.querySelector('.compare-meta').textContent=WPModel.selectedPalette(c.draft).name+' · '+label('theme',c.draft.design.theme)+' · '+label('style',c.draft.design.style);
    card.querySelector('.compare-layout-label').textContent=api.catalog.sections.find(s=>s.id==='home').variants.find(v=>v.id===c.draft.variants.home)?.en||c.draft.variants.home
   }
   function buildCard(c){
@@ -66,7 +66,7 @@ const WPCompare=(()=>{
    $('compare-count').textContent=list.length+' / '+MAX+' candidates';$('compare-add').disabled=list.length>=MAX;$('compare-add-concept').disabled=list.length>=MAX||!api.concepts().length
   }
   function update(key,value){
-   const c=work.get(selected);if(!c||!api.options[key]?.some(([v])=>v===value))return;
+   const c=work.get(selected);if(!c||!(key==='palette'?WPModel.paletteOptions(c.draft):api.options[key])?.some(([v])=>v===value))return;
    c.draft.design[key]=value;
    if(key==='style'){const r=api.recipes.find(r=>r.id===value);for(const field of api.recipeFields)c.draft.design[field]=r[field]}
    updateCard(c);renderDetail();refreshLive(c.id);message('')
@@ -77,7 +77,7 @@ const WPCompare=(()=>{
    details.append(title,field('Name',name),el('p','hint','Only this candidate changes. The active project and other candidates remain unchanged.'));
    const controls=el('div','compare-detail-controls');
    for(const key of ['palette','theme','mode','tone','enType','faType','style','shape','surface','border','elevation','rhythm','transparency']){
-    const s=select(api.labels[key],api.options[key],c.draft.design[key],value=>{update(key,value);details.querySelector('[data-compare-field="'+key+'"]')?.focus({preventScroll:true})});s.dataset.compareField=key;controls.append(field(api.labels[key],s))
+    const s=select(api.labels[key],key==='palette'?WPModel.paletteOptions(c.draft):api.options[key],c.draft.design[key],value=>{update(key,value);details.querySelector('[data-compare-field="'+key+'"]')?.focus({preventScroll:true})});s.dataset.compareField=key;controls.append(field(api.labels[key],s))
    }
    for(const region of api.catalog.sections){
     const s=select(region.en+' layout',region.variants.map(v=>[v.id,v.en]),c.draft.variants[region.id],value=>{c.draft.variants[region.id]=value;updateCard(c);refreshLive(c.id)});s.dataset.compareRegion=region.id;controls.append(field(region.en+' layout',s))

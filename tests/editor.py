@@ -762,6 +762,121 @@ def main():
             assert snapshot()==compare_before
             expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
             print("PASS: independent comparison, 2/5/10 bounded overview, two real previews, save/cancel/apply/undo",flush=True)
+            # Project-local custom palettes: immutable built-in source, draft
+            # reset/cancel, atomic import, export and complete snapshot fidelity.
+            import json
+            page.locator("#design-tab").click()
+            page.locator('[data-design-category="colors"]').click()
+            palette_before=snapshot()
+            page.locator("#design-palette").select_option("product-iris")
+            wait_ready()
+            builtin=snapshot()
+            page.locator("#design-palette-edit").click()
+            expect(page.locator("#palette-dialog")).to_be_visible()
+            original_hex=page.locator("#palette-hex-2").input_value()
+            page.locator("#palette-hex-2").fill("#F06435")
+            page.locator("#palette-default").click()
+            expect(page.locator("#palette-hex-2")).to_have_value(original_hex)
+            page.locator("#palette-hex-2").fill("#F06435")
+            page.locator("#palette-cancel").click()
+            assert snapshot()==builtin
+            page.locator("#design-palette-edit").click()
+            page.locator("#palette-name").fill("Custom Iris")
+            page.locator("#palette-hex-2").fill("#F06435")
+            page.locator("#palette-save").click()
+            wait_ready()
+            custom=snapshot()
+            custom_id=custom["design"]["palette"]
+            assert custom_id.startswith("custom-")
+            assert custom["customPalettes"][0]["colors"][2]=="#F06435"
+            assert custom["customPalettes"][0]["baseline"]["colors"][2]==original_hex
+            assert frame.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.resolved.vars['--brand']")=="#F06435"
+            page.locator("#design-palette-search").fill("f06435")
+            expect(page.locator('[data-palette="'+custom_id+'"]')).to_be_visible()
+            page.locator("#design-palette-edit").click()
+            page.locator("#palette-default").click()
+            expect(page.locator("#palette-hex-2")).to_have_value(original_hex)
+            page.locator("#palette-cancel").click()
+            assert snapshot()==custom
+            # Save a complete custom concept, then edit its project palette.
+            page.locator("#compare-button").click()
+            page.locator("#compare-name").fill("Custom original")
+            page.locator("#compare-name").press("Tab")
+            page.locator("#compare-save-concept").click()
+            expect(page.locator("#compare-message")).to_contain_text("Saved candidate")
+            page.locator("#compare-cancel").click()
+            page.locator("#design-palette-edit").click()
+            page.locator("#palette-hex-2").fill("abc")
+            page.locator("#palette-save").click()
+            wait_ready()
+            assert snapshot()["customPalettes"][0]["colors"][2]=="#AABBCC"
+            page.locator("#compare-button").click()
+            page.locator("#compare-concept-source").select_option(label="Custom original")
+            page.locator("#compare-add-concept").click()
+            page.locator("#compare-live").check()
+            page.locator("#compare-slot-1").select_option("candidate-3")
+            expect(page.locator(".compare-live-card[data-ready='true']")).to_have_count(2,timeout=30000)
+            live0=page.frame_locator('[data-compare-frame="0"]')
+            live1=page.frame_locator('[data-compare-frame="1"]')
+            assert live0.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.resolved.vars['--brand']")=="#AABBCC"
+            assert live1.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.resolved.vars['--brand']")=="#F06435"
+            page.locator("#compare-cancel").click()
+            assert snapshot()["customPalettes"][0]["colors"][2]=="#AABBCC"
+            page.locator("#design-palette-edit").click()
+            page.locator("#palette-default").click()
+            page.locator("#palette-save").click()
+            wait_ready()
+            assert snapshot()["customPalettes"][0]["colors"][2]==original_hex
+            undo();wait_ready()
+            assert snapshot()["customPalettes"][0]["colors"][2]=="#AABBCC"
+            # Malformed and partly invalid files must not partially import.
+            before_import=snapshot()
+            valid={"name":"Imported moss","family":"Test family","colors":["#112233","#223344","#0A8967","#AABBCC","#FFFFFF"]}
+            for payload in ("{",json.dumps({"palettes":[valid,{"name":"Invalid","colors":["red"]}]})):
+                page.locator("#design-palette-file").set_input_files({"name":"bad.json","mimeType":"application/json","buffer":payload.encode()})
+                expect(page.locator("#design-palette-feedback")).to_contain_text("Wrong JSON format")
+                assert snapshot()==before_import
+            payload=json.dumps({"palettes":[valid,valid]}).encode()
+            page.locator("#design-palette-file").set_input_files({"name":"valid.json","mimeType":"application/json","buffer":payload})
+            expect(page.locator("#design-palette-feedback")).to_have_text("1 new palette imported.")
+            wait_ready()
+            assert len(snapshot()["customPalettes"])==2
+            assert snapshot()["design"]["palette"]==custom_id
+            page.locator("#design-palette-file").set_input_files({"name":"valid.json","mimeType":"application/json","buffer":payload})
+            expect(page.locator("#design-palette-feedback")).to_have_text("0 new palettes imported.")
+            with page.expect_download() as downloaded:
+                page.locator("#design-palette-export").click()
+            exported=json.loads(Path(downloaded.value.path()).read_text())
+            assert len(exported["palettes"])==2
+            assert exported["palettes"][0]["colors"][2]=="#AABBCC"
+            assert exported["palettes"][0]["baseline"]["colors"][2]==original_hex
+            page.locator("#design-palette-search").fill("")
+            page.locator("#design-collection").select_option("Custom")
+            expect(page.locator("#design-palette-count")).to_contain_text("2 palettes")
+            page.locator("#design-family").select_option("Test family")
+            expect(page.locator("#design-palette-count")).to_contain_text("1 palettes")
+            page.locator("#design-palette-new").click()
+            page.locator("#palette-name").fill("New source")
+            page.locator("#palette-hex-2").fill("#33AABB")
+            page.locator("#palette-save").click()
+            wait_ready()
+            assert snapshot()["customPalettes"][-1]["baseline"]["colors"][2]=="#33AABB"
+            page.locator("#design-palette-edit").click()
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#palette-delete").click()
+            wait_ready()
+            assert len(snapshot()["customPalettes"])==2
+            assert snapshot()["design"]["palette"]=="product-ember"
+            undo();wait_ready()
+            assert len(snapshot()["customPalettes"])==3
+            custom_saved=snapshot()
+            expect(page.locator("#save-status")).to_have_attribute("data-saved","true",timeout=15000)
+            page.reload();wait_ready()
+            assert snapshot()==custom_saved
+            assert frame.locator("body").evaluate("el=>el.ownerDocument.defaultView.styledCompositionEvidence.resolved.vars['--brand']")=="#33AABB"
+            page.locator("#design-tab").click()
+            page.screenshot(path=str(OUT/"custom-palettes.png"))
+            print("PASS: custom palette editing/reset/cancel, validated JSON import/export, snapshot isolation and renderer persistence",flush=True)
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")

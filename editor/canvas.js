@@ -50,6 +50,7 @@ const WPCanvas=(()=>{
   u.searchParams.set('lang',lang);u.searchParams.set('notes','0');u.searchParams.set('editor','1');
   for(const [k,v] of Object.entries(state.variants))u.searchParams.set(k,v);
   for(const [k,v] of Object.entries(state.design))u.searchParams.set(k,v);
+  const palette=WPModel.selectedPalette(state);if(palette.collection==='Custom')u.searchParams.set('custom-colors',palette.colors.map(c=>c.slice(1)).join(','));
   for(const [k,v] of Object.entries(state.radii||{}))if(WPModel.radiusKeys.includes(k)&&WPModel.validRadius(v))u.searchParams.set('r-'+k,v);
   if(only)u.searchParams.set('only',only);
   return u.href

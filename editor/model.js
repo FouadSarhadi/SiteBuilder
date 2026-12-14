@@ -88,15 +88,50 @@ const WPModel=(()=>{
   const localLink=h=>typeof h==='string'&&/^#(?:home|services|work|studio|approach|pricing|insights|contact)$/.test(h)?h:'#contact';
   const insertKinds={copy:['p','h2'],actions:['a']};
   const templateText={p:{en:'Add your supporting text here.',fa:'متن توضیحی خود را اینجا اضافه کنید.'},h2:{en:'New heading',fa:'عنوان جدید'},a:{en:'Learn more',fa:'اطلاعات بیشتر'}};
+  const MAX_PALETTES=100;
+  const normalizeHex=v=>{if(typeof v!=='string')return null;let x=v.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(x))x=x.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(x)?'#'+x.toUpperCase():null};
+  function paletteData(raw){
+    if(!raw||typeof raw.name!=='string'||!raw.name.trim()||raw.name.trim().length>80||typeof raw.family!=='string'||!raw.family.trim()||raw.family.trim().length>40||!Array.isArray(raw.colors)||raw.colors.length!==5)return null;
+    const colors=raw.colors.map(normalizeHex);if(colors.some(x=>!x))return null;
+    return {name:raw.name.trim(),family:raw.family.trim(),colors}
+  }
+  const paletteId=id=>typeof id==='string'&&/^custom-[a-f0-9]{32}$/.test(id);
+  function paletteList(s){return [...PRESETS,...(s.customPalettes||[])]}
+  function selectedPalette(s){return paletteList(s).find(p=>p.id===s.design.palette)||PRESETS[0]}
+  function paletteOptions(s){return paletteList(s).map(p=>[p.id,p.name])}
+  function savePalette(s,id,data,baseline=data){
+    const p=paletteData(data),original=paletteData(baseline);if(!p||!original)return null;
+    const list=s.customPalettes,existing=list.find(x=>x.id===id);
+    if(existing){Object.assign(existing,p);s.design.palette=id;return id}
+    if(id||list.length>=MAX_PALETTES)return null;
+    id='custom-'+crypto.randomUUID().replace(/-/g,'');list.push({id,...p,collection:'Custom',baseline:original});s.design.palette=id;return id
+  }
+  function removePalette(s,id){s.customPalettes=s.customPalettes.filter(p=>p.id!==id);if(s.design.palette===id)s.design.palette=PRESETS[0].id}
+  function parsePalettes(text){
+    if(typeof text!=='string'||text.length>500000)throw Error('Palette file is too large (500 KB limit).');
+    let raw;try{raw=JSON.parse(text)}catch{throw Error('Wrong JSON format: invalid JSON.')}
+    const arr=Array.isArray(raw)?raw:raw?.palettes;
+    if(!Array.isArray(arr)||arr.length>MAX_PALETTES||!arr.every(p=>paletteData(p)))throw Error('Wrong JSON format: expected up to 100 palettes with name, family and five HEX colors.');
+    return arr.map(p=>{const data=paletteData(p);return {...data,baseline:paletteData(p.baseline)||data}})
+  }
+  function importPalettes(s,items){
+    const list=s.customPalettes,keys=new Set(list.map(p=>JSON.stringify([p.name,p.family,p.colors])));
+    const fresh=[];for(const p of items){const key=JSON.stringify([p.name,p.family,p.colors]);if(keys.has(key))continue;keys.add(key);fresh.push(p)}
+    if(list.length+fresh.length>MAX_PALETTES)return -1;
+    const chosen=s.design.palette;for(const p of fresh)savePalette(s,null,p,p.baseline);s.design.palette=chosen;return fresh.length
+  }
   function create(catalog,styleDefaults){
-    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{},radii:{}};
+    return {schema:1,variants:clone(catalog.presets[0].choices),order:catalog.sections.filter(s=>!['header','footer'].includes(s.id)).map(s=>s.id),removed:[],design:{...styleDefaults},text:{en:{},fa:{}},components:{},photo:null,photos:{},instances:{},groupOrder:{},groupLayouts:{},radii:{},customPalettes:[]};
   }
   function sanitize(raw,base,catalog,options){
     const s=clone(base);if(!raw||raw.schema!==1)return s;
     for(const region of catalog.sections)if(region.variants.some(v=>v.id===raw.variants?.[region.id]))s.variants[region.id]=raw.variants[region.id];
     if(Array.isArray(raw.order)&&raw.order.length===s.order.length&&new Set(raw.order).size===s.order.length&&raw.order.every(id=>s.order.includes(id)))s.order=[...raw.order];
     if(Array.isArray(raw.removed))s.removed=[...new Set(raw.removed.filter(id=>s.order.includes(id)))];
-    for(const [key,items] of Object.entries(options))if(items.some(([v])=>v===raw.design?.[key]))s.design[key]=raw.design[key];
+    const seen=new Set();for(const p of (Array.isArray(raw.customPalettes)?raw.customPalettes:[]).slice(0,MAX_PALETTES)){
+      const data=paletteData(p);if(!data||!paletteId(p.id)||seen.has(p.id))continue;seen.add(p.id);s.customPalettes.push({id:p.id,...data,collection:'Custom',baseline:paletteData(p.baseline)||data})
+    }
+    for(const [key,items] of Object.entries(options))if((key==='palette'?paletteOptions(s):items).some(([v])=>v===raw.design?.[key]))s.design[key]=raw.design[key];
     for(const lang of ['en','fa'])for(const [key,value] of Object.entries(raw.text?.[lang]||{}))if(/^[a-z]+:[A-Za-z0-9]+$/.test(key)&&typeof value==='string'&&value.length<=1500)s.text[lang][key]=value;
     for(const [key,value] of Object.entries(raw.components||{})){
       if(!/^[a-z]+:[A-Za-z0-9]+$/.test(key)||!value||typeof value!=='object')continue;
@@ -164,5 +199,5 @@ const WPModel=(()=>{
       redo(){if(!redo.length)return;const next=redo.pop();undo.push({state:current,label:next.label,reload:next.reload});current=next.state;onChange('Redid '+next.label,next.reload)}
     }
   }
-  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout,radiusKeys,validRadius,setRadius};
+  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout,radiusKeys,validRadius,setRadius,MAX_PALETTES,normalizeHex,paletteData,paletteList,selectedPalette,paletteOptions,savePalette,removePalette,parsePalettes,importPalettes};
 })();

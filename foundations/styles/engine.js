@@ -11,7 +11,9 @@ const StyleEngine=(()=>{
   }
   function resolve(input,profile,flags){
     theme=input.theme;mode=input.mode;v14Tone=input.tone;
-    const t=tokens(PRESETS.find(p=>p.id===input.palette),theme,mode);
+    const override=input.paletteOverride;
+    const palette=override&&Array.isArray(override.colors)&&override.colors.length===5&&override.colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))?override:PRESETS.find(p=>p.id===input.palette);
+    const t=tokens(palette||PRESETS[0],theme,mode);
     const bg=t['--bg'],fg=t['--fg'],panel=t['--surface'];
     const tonal=v23SafeTint(panel,t['--brand'],.18,fg);
     // Different material families need different staging, not a compulsory

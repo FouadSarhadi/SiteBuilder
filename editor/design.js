@@ -36,19 +36,30 @@ const WPDesign=(()=>{
   }
   const color=panels.colors,chosen=el('div','chosen-palette');color.append(chosen);
   const q=el('input');q.type='search';q.id='design-palette-search';q.placeholder='Name or HEX';q.setAttribute('aria-label','Search palettes');
-  const families=[...new Set(PRESETS.map(p=>p.family))].sort(),collections=[...new Set(PRESETS.map(p=>p.collection))].sort();
+  const families=[...new Set(PRESETS.map(p=>p.family))].sort(),collections=[...new Set([...PRESETS.map(p=>p.collection),'Custom'])].sort();
   const family=select('design-family',[['','All families'],...families.map(x=>[x,x])]),collection=select('design-collection',[['','All collections'],...collections.map(x=>[x,x])]);
   const filterRow=el('div','design-filters');filterRow.append(field('Family',family),field('Collection',collection));
   const result=el('div','palette-results');result.id='design-palette-results';
   const count=el('p','subtle');count.id='design-palette-count';count.setAttribute('role','status');
   const paging=el('div','design-paging'),prev=btn('‹ Previous',()=>{page--;renderPalettes()}),next=btn('Next ›',()=>{page++;renderPalettes()});prev.id='design-palette-prev';next.id='design-palette-next';paging.append(prev,next);
-  color.append(heading('Palette browser','designColors'),q,filterRow,count,result,paging);
+  const actions=el('div','palette-header-actions'),create=btn('+ New',()=>api.editPalette(null)),edit=btn('Customize',()=>api.editPalette(WPModel.selectedPalette(api.state()))),importBtn=btn('Import JSON',()=>file.click()),exportBtn=btn('Export JSON',()=>{
+   const data={schema:1,palettes:api.state().customPalettes.map(p=>({name:p.name,family:p.family,colors:p.colors,baseline:p.baseline}))};
+   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='web-palette-custom.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  });
+  create.id='design-palette-new';edit.id='design-palette-edit';importBtn.id='design-palette-import';exportBtn.id='design-palette-export';
+  const file=el('input');file.type='file';file.accept='.json,application/json';file.id='design-palette-file';file.hidden=true;
+  const feedback=el('p','project-error');feedback.id='design-palette-feedback';feedback.setAttribute('role','status');feedback.hidden=true;
+  file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>500000)throw Error('Palette file is too large (500 KB limit).');const project=api.projectId(),items=WPModel.parsePalettes(await f.text());if(project!==api.projectId())throw Error('Project changed during import. Nothing imported.');const n=api.importPalettes(items);if(n<0)throw Error('Custom palette limit reached. No palettes imported.');feedback.textContent=n+' new palette'+(n===1?'':'s')+' imported.';feedback.classList.remove('project-error')}catch(e){feedback.textContent=e.message;feedback.classList.add('project-error')}finally{feedback.hidden=false;file.value=''}};
+  actions.append(create,edit,importBtn,exportBtn);
+  color.append(heading('Palette browser','designColors'),actions,file,feedback,q,filterRow,count,result,paging);
   const resetFilter=()=>{page=0;renderPalettes()};q.oninput=family.onchange=collection.onchange=resetFilter;
   function swatches(p){const bar=el('div','palette-strips');for(const code of p.colors){const sw=el('span');sw.style.backgroundColor=code;sw.title=code;bar.append(sw)}bar.setAttribute('aria-label',p.colors.join(', '));return bar}
   function renderPalettes(){
-   const selected=api.state().design.palette,p=PRESETS.find(x=>x.id===selected);
+   const state=api.state(),selected=state.design.palette,p=WPModel.selectedPalette(state),all=WPModel.paletteList(state);
+   const oldFamily=family.value;family.replaceChildren(new Option('All families',''),...[...new Set(all.map(p=>p.family))].sort().map(x=>new Option(x,x)));family.value=[...family.options].some(o=>o.value===oldFamily)?oldFamily:'';
+   edit.textContent=p.collection==='Custom'?'Edit palette':'Customize';exportBtn.disabled=!state.customPalettes.length;
    if(p){chosen.replaceChildren(el('strong','',p.name),swatches(p),el('p','palette-hex',p.colors.join(' · ')))}
-   const filtered=PRESETS.filter(p=>paletteMatches(p,q.value,family.value,collection.value)),size=12;
+   const filtered=all.filter(p=>paletteMatches(p,q.value,family.value,collection.value)),size=12;
    page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(filtered.length/size)-1)));
    count.textContent=filtered.length+' palettes'+(filtered.length?' · '+(page*size+1)+'–'+Math.min(filtered.length,(page+1)*size):'');
    prev.disabled=page===0;next.disabled=(page+1)*size>=filtered.length;
@@ -95,7 +106,7 @@ const WPDesign=(()=>{
   function renderEvidence(){
    const s=api.state(),d=s.design,profile=api.research.shapeProfiles.find(p=>p.id===d.shape);
    const flags={backdrop:CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)'),squircle:CSS.supports('corner-shape','squircle'),bevel:CSS.supports('corner-shape','bevel'),reducedTransparency:matchMedia('(prefers-reduced-transparency: reduce)').matches,forcedColors:matchMedia('(forced-colors: active)').matches};
-   const e=StyleEngine.resolve({...d,radii:s.radii},profile,flags);
+   const e=StyleEngine.resolve({...d,radii:s.radii,paletteOverride:WPModel.selectedPalette(s)},profile,flags);
    evidenceBox.replaceChildren();
    for(const [key,name] of roles){const v=e.vars[key];const line=el('div','role-row'),sw=el('span','role-swatch');sw.style.backgroundColor=v;line.append(sw,el('span','',name),el('code','',v));evidenceBox.append(line)}
    contrast.replaceChildren(el('p','hint','Resolver checks only; not a full website accessibility audit.'));
@@ -107,7 +118,7 @@ const WPDesign=(()=>{
    for(const [key,input] of Object.entries(radii)){input.value=s.radii?.[key]??'';input.placeholder=String(e.rad[key])+' px default';input.setCustomValidity('')}
    reset.disabled=!Object.keys(s.radii||{}).length
   }
-  function render(){const s=api.state();for(const [k,c] of Object.entries(controls))c.value=s.design[k];renderPalettes();renderEvidence();if(shown==='type')renderType()}
+  function render(){const s=api.state();controls.palette.replaceChildren(...WPModel.paletteOptions(s).map(([v,n])=>new Option(n,v)));for(const [k,c] of Object.entries(controls))c.value=s.design[k];renderPalettes();renderEvidence();if(shown==='type')renderType()}
   const reduce=matchMedia('(prefers-reduced-transparency: reduce)'),forced=matchMedia('(forced-colors: active)');reduce.addEventListener('change',renderEvidence);forced.addEventListener('change',renderEvidence);
   render();return {render,show,get section(){return shown}}
  }

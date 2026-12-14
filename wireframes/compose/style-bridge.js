@@ -24,6 +24,11 @@ async function mountStyledComposition(catalog,selection){
     shape:research.shapeProfiles.map(s=>[s.id,s.name]),surface:config.surfaces,border:config.borders,elevation:config.elevations,
     rhythm:foundation.rhythms.map(r=>[r.id,r.name]),transparency:[['auto','Auto / preference'],['opaque','Opaque']]
   };
+  // Editor-only explicit five-color snapshot. Never modify the built-in catalog.
+  const rawColors=q.get('custom-colors')?.split(',');
+  const customId=q.get('palette');
+  const custom=q.get('editor')==='1'&&/^custom-[a-f0-9]{32}$/.test(customId||'')&&rawColors?.length===5&&rawColors.every(c=>/^[a-f0-9]{6}$/i.test(c))?{id:customId,colors:rawColors.map(c=>'#'+c.toUpperCase())}:null;
+  if(custom)choices.palette.push([custom.id,'Custom palette snapshot']);
   const state={};
   for(const [key,options] of Object.entries(choices))state[key]=allowed(q.get(key),options,selectedRecipe[key]||defaults[key]||'modern');
   state.style=selectedRecipe.id;
@@ -57,7 +62,7 @@ async function mountStyledComposition(catalog,selection){
   document.body.classList.add('styled-preview');
   const language=document.getElementById('language');
   function render(){
-    const profile=byId(research.shapeProfiles,state.shape),evidence=StyleEngine.resolve({...state,radii},profile,flags());
+    const profile=byId(research.shapeProfiles,state.shape),evidence=StyleEngine.resolve({...state,radii,paletteOverride:custom&&state.palette===custom.id?custom:null},profile,flags());
     const body=document.body;
     // The neutral wireframe already uses --ink/--paper/--accent for different
     // purposes. Only pass adapter-prefixed variables, never overwrite its
@@ -73,7 +78,7 @@ async function mountStyledComposition(catalog,selection){
     body.style.setProperty('--sp-display',stack(type.display));body.style.setProperty('--sp-body',stack(type.body));body.style.setProperty('--sp-weight',type.weight);body.style.setProperty('--sp-letter',type.letter);
     const u=new URL(location.href);for(const [k,v] of Object.entries(state))u.searchParams.set(k,v);
     for(const key of StyleEngine.components){if(key in radii)u.searchParams.set('r-'+key,radii[key]);else u.searchParams.delete('r-'+key)}
-    history.replaceState(null,'',u);const n=new URL(u.href);for(const key of Object.keys(state))n.searchParams.delete(key);for(const key of StyleEngine.components)n.searchParams.delete('r-'+key);neutral.href=n.href;
+    history.replaceState(null,'',u);const n=new URL(u.href);for(const key of Object.keys(state))n.searchParams.delete(key);for(const key of StyleEngine.components)n.searchParams.delete('r-'+key);n.searchParams.delete('custom-colors');neutral.href=n.href;
     const minimum=Math.min(...evidence.pairs.map(p=>p.r));
     status.textContent=name(state.style)+' · '+type.display+' / '+type.body+' · '+(evidence.transparent?'Selective optical hero; solid content panels':evidence.glass?'Opaque optical fallback':'Solid / material surfaces')+' · '+evidence.corner+' corners · calculated minimum '+minimum.toFixed(2)+':1. Artwork and copy remain placeholders.';
     window.styledCompositionEvidence={state:{...state,radii:{...radii}},selection:{...selection},language:lang,resolved:evidence};
