@@ -71,6 +71,25 @@ try:
         expect(el('#home [data-t=hero1]')).to_have_text('دیده شوید.')
         expect(el('#services .v21-register-name')).to_have_text('تخصص‌ها')
         el('#closePanel').click()
+        # The original site keeps explanatory artwork and removes the redundant
+        # contact motif. Reduced motion shows the complete progress sequence.
+        expect(el('#contact .v20-close-motif')).to_have_count(0)
+        expect(el('.v21-transition .v21-sequence')).to_have_count(2)
+        expect(el('.v21-sequence .v21-node')).to_have_count(8)
+        expect(el('.v21-transition-b rect[fill="url(#v21dots)"]')).to_have_count(1)
+        assert page.evaluate("()=>[...document.querySelectorAll('.v21-node-fill')].every(e=>getComputedStyle(e).opacity==='1')")
+        assert el('#home h1').evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")<=64
+        assert el('#contact h2').evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")<=60
+        page.emulate_media(reduced_motion='no-preference')
+        page.evaluate("()=>window.scrollTo({top:0,behavior:'instant'})")
+        page.wait_for_function("()=>Number(document.querySelector('.v21-transition-a').style.getPropertyValue('--v21-motion'))===0")
+        assert el('.v21-transition-a .v21-node-fill').last.evaluate("e=>Number(getComputedStyle(e).opacity)") == 0
+        page.evaluate("()=>{const r=document.querySelector('.v21-transition-a').getBoundingClientRect();window.scrollTo({top:scrollY+r.top-innerHeight*.65,behavior:'instant'})}")
+        page.wait_for_function("()=>{const v=Number(document.querySelector('.v21-transition-a').style.getPropertyValue('--v21-motion'));return v>0&&v<1}")
+        page.evaluate("()=>{const r=document.querySelector('.v21-transition-a').getBoundingClientRect();window.scrollTo({top:scrollY+r.top-innerHeight*.1,behavior:'instant'})}")
+        page.wait_for_function("()=>Number(document.querySelector('.v21-transition-a').style.getPropertyValue('--v21-motion'))===1")
+        assert el('.v21-transition-a .v21-node-fill').last.evaluate("e=>Number(getComputedStyle(e).opacity)") == 1
+        page.emulate_media(reduced_motion='reduce')
         el('#approach .process-step').nth(2).click()
         expect(el('#v19StageIndex')).to_have_text('STAGE / 03')
         expect(el('#v19EvidenceA')).to_have_text(page.evaluate("fa.v19Stage3a"))

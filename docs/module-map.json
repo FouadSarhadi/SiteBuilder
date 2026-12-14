@@ -95,7 +95,7 @@
         "locale",
         "presentation"
       ],
-      "contracts": "Cascade order is authoritative in styles/legacy.css. Root token names, data-hero/type/fa-type/presence, RTL, reduced motion and responsive rules are shared contracts. Final scoped accessibility layer corrects confirmed rendered contrast issues; maintain surface-aware colors and axe checks.",
+      "contracts": "Cascade order is authoritative in styles/legacy.css. Root token names, data-hero/type/fa-type/presence, RTL, reduced motion and responsive rules are shared contracts. Final scoped accessibility layer corrects confirmed rendered contrast issues; maintain surface-aware colors and axe checks. E3d: scoped late EN/FA hero/contact headline bounds and wrap; root art sequence progress and reduced-motion styles.",
       "tests": [
         "tests/smoke.py",
         "tests/connections.py",
@@ -339,7 +339,7 @@
         "comparison",
         "navigation"
       ],
-      "contracts": "Chronological IIFEs are shared overrides, not independent pages. Preserve service tabs, live chapter navigation, artwork, process evidence, inline demo form, contrast and identity hooks.",
+      "contracts": "Chronological IIFEs are shared overrides, not independent pages. Preserve service tabs, live chapter navigation, artwork, process evidence, inline demo form, contrast and identity hooks. E3d: continuity plates use four explanatory nodes and scroll-driven fill/trace; reduced motion completes the art; redundant contact motif not mounted. Existing language/identity/stage hooks retained.",
       "tests": [
         "tests/studio.py",
         "tests/connections.py",

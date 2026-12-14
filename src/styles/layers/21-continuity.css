@@ -26,3 +26,10 @@ html[lang=en][data-type=editorial] :is(.sectionhead h2,#studio h2,#contact h2){l
 
 
 .v21-register{padding-inline:3px}#contact .v21-register{max-width:var(--max,1280px);margin-inline:auto;width:calc(100% - var(--gutter)*2)}.v21-transition svg{direction:ltr}
+
+/* A restrained, explanatory sequence; only the progress is animated. */
+.v21-sequence .v21-node-fill{opacity:clamp(0,calc(var(--v21-motion,1)*4 - var(--v21-order)),1)}
+.v21-sequence .v21-trace{stroke-dashoffset:calc(1 - var(--v21-motion,1))}
+.v21-transition h3{font-size:clamp(28px,3.8vw,52px);line-height:1.13}
+@media(max-width:760px){.v21-transition h3{font-size:clamp(27px,6.6vw,40px)}.v21-transition .v21-graphic{height:auto;min-height:0;max-height:160px}}
+@media(prefers-reduced-motion:reduce){.v21-sequence .v21-node-fill{opacity:1!important}}

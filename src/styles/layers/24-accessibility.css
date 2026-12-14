@@ -6,3 +6,19 @@
 #contact .v21-register{color:var(--paper);border-color:var(--art-line)}
 #contact .v21-register b{color:var(--art-accent)}
 #contact .v21-register .v21-notch,#contact .v21-register:after{background:var(--art-accent)}
+
+/* Late scoped typography overrides: preserve the hierarchy of each hero
+   without relying on unusually large headlines or forced no-wrap. */
+html[lang=en][data-type] #home[data-hero] .hero-copy h1{font-size:clamp(42px,5.1vw,76px);line-height:1.04;letter-spacing:-.05em}
+html[lang=en][data-type] #home[data-hero="manifesto"] .hero-copy h1{font-size:clamp(48px,7vw,100px)}
+html[lang=fa][data-fa-type] #home[data-hero] .hero-copy h1{font-size:clamp(36px,4.2vw,64px);line-height:1.32;letter-spacing:normal}
+html[lang=fa][data-fa-type] #home[data-hero="manifesto"] .hero-copy h1{font-size:clamp(42px,5.5vw,82px)}
+#home[data-hero] .hero-copy h1>span{white-space:normal!important;overflow-wrap:break-word}
+#home[data-hero] .hero-copy h1>span:first-child{max-width:100%}
+html[lang=en][data-type] #contact .cta h2{font-size:clamp(40px,5.1vw,76px);line-height:1.05;max-width:12ch}
+html[lang=fa][data-fa-type] #contact .cta h2{font-size:clamp(34px,4.3vw,60px);line-height:1.32;max-width:14ch}
+@media(max-width:760px){
+html[lang=en][data-type] #home[data-hero] .hero-copy h1,html[lang=en][data-type] #home[data-hero="manifesto"] .hero-copy h1{font-size:clamp(34px,9vw,54px)}
+html[lang=fa][data-fa-type] #home[data-hero] .hero-copy h1,html[lang=fa][data-fa-type] #home[data-hero="manifesto"] .hero-copy h1{font-size:clamp(31px,8vw,48px)}
+html[lang=en][data-type] #contact .cta h2,html[lang=fa][data-fa-type] #contact .cta h2{font-size:clamp(32px,8vw,48px)}
+}
