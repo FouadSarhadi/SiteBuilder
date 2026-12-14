@@ -40,6 +40,7 @@ jobs:
         id: chromium
         run: python -m playwright install --with-deps chromium
       - run: python tests/smoke.py
+      - run: python tests/studio.py
       - name: Generate reference evidence
         if: always() && steps.chromium.outcome == 'success'
         run: python tests/p0_reference.py

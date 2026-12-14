@@ -9,3 +9,5 @@ From repository root: `python -m pip install -r requirements-dev.txt` then `pyth
 - `python tests/p0_reference.py`: representative screenshots and metrics in `test-results/p0/` (or `P0_OUTPUT`). Uses local HTTP by default; `INJECT_HTML=1` explicitly selects offline injection. External fonts are blocked in both modes.
 
 See docs/TESTING.md and STATUS.md for scope and actual verification. Preserve original checksums; never change them to make active development pass. CI defines independent preservation and active-site jobs; the former is expected to fail until all archives arrive. Expanded user-flow/real-font checks remain open.
+
+Run `python tests/studio.py` for extended user interaction smoke on local HTTP (or explicit `INJECT_HTML=1` fallback; custom/identity reload skipped there). Checks palette CRUD/filter/favorites, JSON import/export and rejection, compare, contrast, identity and PNG board, keyboard service tabs, process, case viewer, mobile Escape and inline demo brief. It is a functional smoke, not a full accessibility or visual review.

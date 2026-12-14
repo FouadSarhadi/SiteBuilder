@@ -1,2 +1,5 @@
 # Visual references
 Historical selected screenshots and P0 reference evidence are listed with hashes in `../archive/manifest.json`. Historical captures represent their own versions, not approved v23 designs. P0 metrics cover eight representative injected Chromium cases with fallback fonts and reduced motion. Full-page P0 capture ZIP and 110-image historical ZIP are external recovery archives; see manifest. Missing images on remote must be disclosed until transfer verified. Reproduce via `tests/p0_reference.py`; new output goes to ignored `test-results/p0/`, not into historical paths. See tests/README.md and P0 audit.
+
+## Hosted CI evidence
+[Run #3](https://github.com/FouadSarhadi/web-palette/actions/runs/49264045430) generated eight reference cases using real local HTTP on Ubuntu 24.04, with fallback fonts and reduced motion. No JS errors or horizontal overflow. Download the `palette-reference-1` artifact from that run (artifact 16740125376; 14-day retention). These are fresh captures, not byte-identical substitutes for the original archived binary images.

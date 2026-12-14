@@ -19,3 +19,9 @@
 ## CI run #1 and runner correction
 - [Run #1](https://github.com/FouadSarhadi/web-palette/actions/runs/49262891948) at `318a7b2`: preservation explicitly reports 20 missing predecessor HTML files; existing archive hashes passed. Browser job failed installing Playwright 1.57.0 on Ubuntu 26.04 (ubuntu-latest). No hosted browser result claimed.
 - Pin both jobs to Ubuntu 24.04, run active static checks before browser install, and only attempt screenshots if browser install succeeds. Rerun and inspect actual job results. No source edits.
+
+## 2026-12-14 — archive completion and green CI
+- [Run #2](https://github.com/FouadSarhadi/web-palette/actions/runs/49263081259) confirmed Ubuntu 24.04 fixed the runner and served-origin settings persistence passed; preservation failed only for 20 missing HTML snapshots.
+- `0dfbd0d`: restored every missing historical HTML by filename; all 23 archived HTML blobs match manifest, index unchanged. [Run #3](https://github.com/FouadSarhadi/web-palette/actions/runs/49264045430) passed both jobs; 23 manifest files verified with SHA-256 from clean checkout, 12 viewport/locale reflow checks, five heroes, 96 palettes, eight sections, reload persistence, eight reference captures with zero overflow or JS errors. Artifact 16740125376 uploaded (10,971,600 bytes; 14-day retention).
+- Added tests/studio.py: actual UI CRUD/favorite/filter/import/export, compare/swap, contrast dialog, identity/PNG board, English/Persian service keyboard navigation, process selection, case viewer focus return, mobile Escape, inline demo project brief. Injected local PASS; real-origin custom and identity reload to be verified in next CI. Corrected the initial test's stale CTA selector to the actual inline form. No HTML change.
+- Original 26 binary screenshots not yet online; source archives are complete. Full historical bundle and screenshot archive remain preserved separately. Native history import and binary transfer remain open.
