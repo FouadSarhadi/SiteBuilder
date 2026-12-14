@@ -11,6 +11,6 @@
  document.querySelector('#contact .cta')?.append(makeMotif('v20-close-motif'));
  Object.assign(en,{hero1:'Be seen.',hero2:'Be chosen.',heroDesc:'Search, design and technology, thoughtfully connected. We create digital experiences that earn attention and turn it into lasting value.'});
  Object.assign(fa,{hero1:'دیده شوید.',hero2:'انتخاب شوید.',heroDesc:'جست‌وجو، طراحی و فناوری در کنار هم. تجربه‌های دیجیتالی می‌سازیم که توجه مخاطب را جلب می‌کنند و به ارزشی ماندگار تبدیل می‌شوند.'});
- const identity=v14ApplyIdentity;v14ApplyIdentity=function(){identity();document.title=v14Name()+' — Palette Studio v20 | Diffraction'};
+ registerAfter('v14ApplyIdentity','diffraction-title',()=>{document.title=v14Name()+' — Palette Studio v20 | Diffraction'});
  v14ApplyIdentity();setLanguage(lang);refresh();
 })();

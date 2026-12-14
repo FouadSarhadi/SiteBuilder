@@ -8,7 +8,7 @@
  const mark=document.createElement('span');mark.className='v15-art-badge';mark.setAttribute('aria-hidden','true');mark.innerHTML='<span>STUDY<br><b>15</b><br>SDM / 01</span>';art.append(mark);
  document.querySelector('.edition-line span:last-child').textContent='VOL. 20 — DIFFRACTION';
  const cleanChapterLabels=()=>document.querySelectorAll('.sectionhead .eyebrow').forEach(el=>{el.textContent=el.textContent.replace(/^\s*[0-9۰-۹٠-٩]{2}\s*\/\s*/, '')});
- const oldLanguage=setLanguage;setLanguage=function(l){oldLanguage(l);cleanChapterLabels()};cleanChapterLabels();
+ registerAfter('setLanguage','chapter-label-cleanup',cleanChapterLabels);cleanChapterLabels();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  if('IntersectionObserver' in window&&!reduced.matches){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('v15-entered');observer.unobserve(entry.target)}}},{threshold:.14,rootMargin:'0px 0px -2% 0px'});document.querySelectorAll('#services .v12-service-layout,#work .project-art,#studio .manifesto-copy,#approach .process-art,#pricing .pricing,#insights .journal-card,#contact .v12-brief').forEach(el=>observer.observe(el));}
 })();

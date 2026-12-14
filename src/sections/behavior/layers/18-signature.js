@@ -11,7 +11,7 @@
  const steps=document.createElement('div');steps.className='v18-contact-steps';steps.innerHTML=[1,2,3].map(i=>`<div><small>0${i} /</small><span data-t="v18Step${i}"></span></div>`).join('');document.querySelector('#contact .cta-copy').append(steps);
  // Maintain the gallery CTA's foreground on every palette, including custom ones.
  registerAfter('refresh','gallery-cta-contrast',()=>{document.documentElement.style.setProperty('--v18-art-button',best(applied['--art-accent']))});
- const oldIdentity=v14ApplyIdentity;v14ApplyIdentity=function(){oldIdentity();document.title=v14Name()+' — Palette Studio v20 | Diffraction'};
+ registerAfter('v14ApplyIdentity','signature-title',()=>{document.title=v14Name()+' — Palette Studio v20 | Diffraction'});
  // A bounded optical zoom, tied to scroll progress; no scroll hijacking, no hidden content.
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');let queued=false;const home=document.querySelector('#home');
  function frame(){queued=false;if(reduce.matches){home.style.removeProperty('--v18-hero-scale');return}const r=home.getBoundingClientRect();const progress=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height)));home.style.setProperty('--v18-hero-scale',String(1+progress*.065));}

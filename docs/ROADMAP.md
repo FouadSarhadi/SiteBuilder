@@ -21,7 +21,7 @@ Two connected experiences: premium bilingual agency sample site for visitors; re
 | 10 Product identities & studio (old P8) | Curate complete presets, composition variants, saved designs, compare and presentation | Review identity independence and quality |
 | 11 Full polish & release (old P9) | Cross-device usability, accessibility, performance, production handoff, final review | G: release approval |
 
-Review gates are useful milestones, not compulsory bureaucracy. Small implementation batches within a phase need not wait for extra approval unless they change approved design/behavior or have a genuine blocker.
+Review gates are useful milestones, not compulsory bureaucracy. Small implementation batches within a phase need not wait for extra approval unless they change approved design/behavior or have a genuine blocker. Operator local testing is required at substantial runnable checkpoints below, not every commit.
 
 ## Phase 0 — close recovery, do not restart it
 - Done: imported main; verified all 23 exact HTML snapshots, immutable v23 checksum and active source; clean hosted checkout, pinned Ubuntu/Python/Playwright, preservation/active smoke, extended studio CRUD/compare/board/persistence, reference captures. CI #5/#6 green.
@@ -79,3 +79,17 @@ Review end-to-end architecture, UX, typography, hierarchy, art direction, respon
 Agency examples: https://www.instrument.com/ ; https://www.basicagency.com/ ; https://locomotive.ca/en ; https://wearecollins.com/ ; https://clay.global/ ; https://websima.com/ ; https://www.dmsafir.com/projects/ ; https://onliner.co/ ; https://webima.co/. Study clarity, typography, art direction, commercial trust; do not clone. Tools: https://www.realtimecolors.com/ ; https://www.happyhues.co/ ; https://huemint.com/ ; https://leonardocolor.io/ ; https://www.radix-ui.com/colors . Professional references: Design Council Double Diamond, NN/g wireflows and usability, Figma Auto Layout and variants, W3C Arabic/Persian layout requirements and WCAG 2.2, Design Tokens Community Group format, web.dev Core Web Vitals, Playwright visual comparisons. Previous research did not independently test all agency live interactions; refresh when necessary.
 
 
+
+## Local operator checkpoints (Windows)
+Stop at a stable runnable commit after a substantial implementation batch; do not automatically advance to the next major phase until the operator tests locally and approves or reports fixes. Mark pending/passed/failed in STATUS with exact branch/commit, CI result, a concise checklist and the operator's actual verdict. Never self-approve a local gate or claim Windows verification from Linux CI.
+
+| Checkpoint | When | Local focus |
+|---|---|---|
+| L1 — modular source | After M5 integration and parity checks | Launch start.bat, whole page, EN/FA, palette/presence/hero, service/process/case, compare/board, persistence |
+| L2 — development workspace | After Phase 2 | Preview routes, shared fixture controls, rebuild and checks; no duplicated design |
+| L3 — test-ready baseline | Phase 3 / Gate A | Real fonts, layout, accessibility, local feel and representative combinations |
+| L4 — first integrated visual system | After Phase 8 or first substantial runnable component batch, before broader implementation | Components, responsive, RTL, shared tokens |
+| L5 — cohesive reference | Phase 9 / E-F | Full reference page and visitor/studio flows |
+| L6 — studio & release | Phase 10 and final Phase 11 (separate recorded verdicts) | Saved identities/compositions, compare/export, final UX and release |
+
+Architecture/wireframe design reviews B/C/D still apply; local checkpoints apply to runnable batches. Add another checkpoint only when meaningful risk or scope warrants it. Windows launcher is start.bat (Python 3.10+, no package install for preview); use a consistent loopback URL and port for persistence. For each checkpoint provide pull/switch instructions and distinguish new test profiles from old origin storage. Fix issues in bounded batches and repeat the affected checkpoint before advancing.

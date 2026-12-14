@@ -9,8 +9,8 @@
  const enFonts={editorial:'Georgia,serif',grotesk:'Arial,Helvetica,sans-serif',classic:'Georgia,serif'},faFonts={modern:'Vazirmatn,Tahoma,Arial,sans-serif',editorial:'Amiri,"Noto Naskh Arabic","Times New Roman",serif',compact:'Tahoma,Vazirmatn,Arial,sans-serif'};
  function syncType(){root.dataset.faType=faType;$('v23EnType').value=v14Identity.type;$('v23FaType').value=faType;let s=$('v23TypeSample');s.textContent=lang==='fa'?'دیده شوید. انتخاب شوید.':'Be seen. Be chosen.';s.dir=lang==='fa'?'rtl':'ltr';s.style.fontFamily=lang==='fa'?faFonts[faType]:enFonts[v14Identity.type];s.style.fontStyle=lang==='en'&&v14Identity.type==='editorial'?'italic':'normal';s.style.fontWeight=v14Identity.type==='grotesk'||lang==='fa'?'700':'400';try{localStorage.setItem('palette-studio-fa-type-v23',faType)}catch{}}
  $('v23EnType').onchange=()=>{v14Identity.type=$('v23EnType').value;v14ApplyIdentity();syncType()};$('v23FaType').onchange=()=>{faType=$('v23FaType').value;syncType()};
- const oldIdentity=v14ApplyIdentity;v14ApplyIdentity=function(){oldIdentity();syncType();document.title=v14Name()+' — Palette Studio v23 | Product Systems'};
- const oldLanguage=setLanguage;setLanguage=function(l){oldLanguage(l);syncType()};
+ registerAfter('v14ApplyIdentity','type-and-title',()=>{syncType();document.title=v14Name()+' — Palette Studio v23 | Product Systems'});
+ registerAfter('setLanguage','type-preview',syncType);
  registerAfter('refresh','presence-panel',()=>{root.dataset.presence=v14Tone;note.textContent=active.description||'';$('v23ToneNote').textContent={quiet:'Neutral sections; accent stays on buttons and signature details.',balanced:'Soft brand-tinted surfaces and controlled accents.',bold:'Strong tinted galleries and colored editorial section headers.'}[v14Tone];const chips=explain.querySelectorAll('i');['--bg','--presence-surface','--accent'].forEach((k,i)=>chips[i].style.background=applied[k])});
  v14ApplyIdentity();refresh();
 })();

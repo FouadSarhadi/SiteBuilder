@@ -354,13 +354,25 @@
     {
       "symbol": "setLanguage",
       "base": "src/core/legacy-locale-init.js",
-      "wrappers": [
-        "src/sections/behavior/identity-art-direction.js",
-        "src/sections/behavior/layers/15-motion.js",
-        "src/sections/behavior/layers/21-continuity.js",
-        "src/studio/type-presence.js"
-      ],
-      "contract": "base locale and process → identity → chapter labels cleanup → live index → type sample"
+      "contract": "base locale and process → identity → chapter labels cleanup → live index → type sample",
+      "registrations": [
+        {
+          "path": "src/sections/behavior/identity-art-direction.js",
+          "id": "identity-sync"
+        },
+        {
+          "path": "src/sections/behavior/layers/15-motion.js",
+          "id": "chapter-label-cleanup"
+        },
+        {
+          "path": "src/sections/behavior/layers/21-continuity.js",
+          "id": "chapter-navigation"
+        },
+        {
+          "path": "src/studio/type-presence.js",
+          "id": "type-preview"
+        }
+      ]
     },
     {
       "symbol": "renderStage",
@@ -380,22 +392,40 @@
     {
       "symbol": "v14ApplyIdentity",
       "base": "src/studio/identity.js",
-      "wrappers": [
-        "src/sections/behavior/layers/18-signature.js",
-        "src/sections/behavior/layers/20-diffraction.js",
-        "src/sections/behavior/layers/21-continuity.js",
-        "src/sections/behavior/hero-library.js",
-        "src/studio/type-presence.js"
-      ],
-      "contract": "wordmarks/persistence → chronological titles → hero title → final type preview and title"
+      "contract": "wordmarks/persistence → chronological titles → hero title → final type preview and title",
+      "registrations": [
+        {
+          "path": "src/sections/behavior/layers/18-signature.js",
+          "id": "signature-title"
+        },
+        {
+          "path": "src/sections/behavior/layers/20-diffraction.js",
+          "id": "diffraction-title"
+        },
+        {
+          "path": "src/sections/behavior/layers/21-continuity.js",
+          "id": "continuity-title"
+        },
+        {
+          "path": "src/sections/behavior/hero-library.js",
+          "id": "hero-title"
+        },
+        {
+          "path": "src/studio/type-presence.js",
+          "id": "type-and-title"
+        }
+      ]
     },
     {
       "symbol": "v13RenderComparison",
       "base": "src/studio/comparison.js",
-      "wrappers": [
-        "src/sections/behavior/identity-art-direction.js"
-      ],
-      "contract": "independent preview tokens and maps → identity wordmarks"
+      "contract": "independent preview tokens and maps → identity wordmarks",
+      "registrations": [
+        {
+          "path": "src/sections/behavior/identity-art-direction.js",
+          "id": "comparison-wordmarks"
+        }
+      ]
     }
   ]
 }

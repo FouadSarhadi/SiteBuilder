@@ -4,7 +4,7 @@ Bilingual responsive design exploration and client-presentation tool built aroun
 
 ## Quickstart
 - Clone https://github.com/FouadSarhadi/web-palette and check out the intended development branch. Main is the imported v23 checkpoint; modular work is on `feat/modular-source`.
-- From the root, run `python -m http.server 8000` and visit http://localhost:8000/. No backend; the checked-in standalone export is ready to serve. Edit src/ and run `python scripts/build.py` to regenerate it; `python scripts/build.py --check` verifies freshness. Local HTTP is necessary for storage testing; external Persian fonts require network access.
+- **Windows:** double-click `start.bat` in the repo root (Python 3.10+ required). It checks module wiring, rebuilds the standalone export, starts a loopback-only HTTP server at http://127.0.0.1:8000/ and opens your browser. Keep the window open; Ctrl+C stops it. If the port is occupied, use `start.bat --port 8001`. On other platforms run `python scripts/start.py`. No backend; the checked-in standalone export is ready to serve. Edit src/ and run `python scripts/build.py` to regenerate it; `python scripts/build.py --check` verifies freshness. Use the same URL/port on repeated tests to retain localStorage (localhost and 127.0.0.1 are different origins). Local HTTP is necessary for storage testing; external Persian fonts require network access.
 - Set up a virtual environment, run `python -m pip install -r requirements-dev.txt`, then `python -m playwright install chromium`. See [test commands](tests/README.md).
 
 ## Start developing
@@ -16,3 +16,6 @@ Bilingual responsive design exploration and client-presentation tool built aroun
 6. On demand: [Testing strategy](docs/TESTING.md), [references](references/README.md), [archive manifest](archive/manifest.json), [wireframes](wireframes/README.md).
 
 `src/` contains the editable source; `index.html` is the generated standalone prototype. `archive/versions/v23.html` is the immutable baseline; earlier snapshots and images are tracked in the manifest (some transfers are pending). Original local Git graph is preserved separately in the bundle, not the remote graph. Never modify historical source. Run `python tests/baseline.py` for strict preservation verification and `python tests/active.py` for active app invariants. See STATUS for availability and test limitations.
+
+## Local checkpoints
+At substantial batch boundaries, the operator tests the exact feature-branch commit locally before the next major phase. See the checkpoint section in [ROADMAP](docs/ROADMAP.md) and the active request in [STATUS](STATUS.md). Hosted CI is not a substitute for this review. No extra approval for each small patch.

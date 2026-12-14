@@ -26,6 +26,6 @@
  try{localStorage.setItem('palette-studio-hero-v22',chosen)}catch{};
  }
  selectHero.addEventListener('change',()=>{chosen=selectHero.value;update()});
- const identity=v14ApplyIdentity;v14ApplyIdentity=function(){identity();document.title=v14Name()+' — Palette Studio v22 | Hero Library'};
+ registerAfter('v14ApplyIdentity','hero-title',()=>{document.title=v14Name()+' — Palette Studio v22 | Hero Library'});
  v14ApplyIdentity();update();
 })();
