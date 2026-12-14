@@ -24,7 +24,7 @@ function specimen(s,key){
   const evidence=StyleEngine.resolve(s,profile(s.shape),flags()),t=copy[s.language],type=foundation.typography[s.language].find(x=>x.id===s.type);
   const wrap=node('article','specimen-wrap');wrap.dataset.slot=key;
   const title=node('div','specimen-label');title.append(node('strong','',meta(s.style).name),node('span','',profile(s.shape).name+' · '+s.surface+' · '+s.layout));
-  const main=node('div','specimen');main.dataset.style=s.style;main.dataset.surface=s.surface;main.dataset.border=s.border;main.dataset.transparent=String(evidence.transparent);main.dataset.corner=evidence.corner;main.lang=s.language;main.dir=s.language==='fa'?'rtl':'ltr';
+  const main=node('div','specimen');main.dataset.style=s.style;main.dataset.surface=s.surface;main.dataset.elevation=s.elevation;main.dataset.border=s.border;main.dataset.transparent=String(evidence.transparent);main.dataset.corner=evidence.corner;main.lang=s.language;main.dir=s.language==='fa'?'rtl':'ltr';
   for(const [k,v] of Object.entries(evidence.vars))main.style.setProperty(k,v);
   const font=(n)=>'"'+n+'", '+(s.language==='fa'?'Tahoma, Arial, sans-serif':'Arial, sans-serif');
   main.style.setProperty('--body-font',font(type.body));main.style.setProperty('--display-font',font(type.display));main.style.setProperty('--display-weight',type.weight);

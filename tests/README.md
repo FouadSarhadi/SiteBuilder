@@ -39,3 +39,5 @@ CI #23 found 20 rendered violation occurrences; targeted corrections follow. Axe
 - `python scripts/verify.py foundations`: visual foundations lab, actual palette/token functions, 48 reference color states, 32 independent type/width combinations, six grids, URL/controls/reduced motion/storage; network-dependent candidate font/glyph evidence. Included in browser/full; evidence test-results/foundations.
 
 - `python scripts/verify.py styles`: review-only shared style specimens, 64 recipe and 48 shape/width combinations, six mode/presence combinations, comparison, independent overrides, fallback and interaction checks; artifacts test-results/styles.
+
+S4 expands styles.py to 14 recipes / 112 reference states and verifies advanced material CSS effects, overrides and optical fallback. Same command; existing tests retained.

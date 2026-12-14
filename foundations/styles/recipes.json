@@ -65,6 +65,54 @@
       "border": "quiet",
       "elevation": "soft",
       "rhythm": "balanced"
+    },
+    {
+      "id": "liquid-glass",
+      "shape": "continuous",
+      "surface": "liquid",
+      "border": "quiet",
+      "elevation": "soft",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "neumorph",
+      "shape": "soft",
+      "surface": "relief",
+      "border": "quiet",
+      "elevation": "relief",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "clay",
+      "shape": "soft",
+      "surface": "clay",
+      "border": "quiet",
+      "elevation": "soft",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "skeuomorphic",
+      "shape": "moderate",
+      "surface": "tactile",
+      "border": "strong",
+      "elevation": "soft",
+      "rhythm": "balanced"
+    },
+    {
+      "id": "luxury",
+      "shape": "sharp",
+      "surface": "editorial",
+      "border": "quiet",
+      "elevation": "none",
+      "rhythm": "exhibition"
+    },
+    {
+      "id": "carbon",
+      "shape": "square",
+      "surface": "flat",
+      "border": "strong",
+      "elevation": "none",
+      "rhythm": "compact"
     }
   ],
   "surfaces": [
@@ -91,6 +139,22 @@
     [
       "acrylic",
       "Selective acrylic-inspired"
+    ],
+    [
+      "liquid",
+      "Liquid Glass-inspired optical surface"
+    ],
+    [
+      "relief",
+      "Same-tone relief"
+    ],
+    [
+      "clay",
+      "Clay-like volume"
+    ],
+    [
+      "tactile",
+      "Tactile / physical material"
     ]
   ],
   "borders": [
@@ -119,6 +183,10 @@
     [
       "hard",
       "Hard offset"
+    ],
+    [
+      "relief",
+      "Raised / inset relief"
     ]
   ],
   "layouts": [

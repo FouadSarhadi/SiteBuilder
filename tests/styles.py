@@ -18,7 +18,7 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     assert len(CAT["shapeProfiles"])==8
-    assert {r["id"] for r in RECIPES["recipes"]}=={r["id"] for r in CAT["styles"] if r["batch"]==1}
+    assert {r["id"] for r in RECIPES["recipes"]}=={r["id"] for r in CAT["styles"] if r["batch"]<=2}
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(ROOT)))
     Thread(target=server.serve_forever,daemon=True).start()
     url=f"http://127.0.0.1:{server.server_port}/foundations/styles/"
@@ -37,7 +37,7 @@ def main():
                 page.goto(url)
                 expect(page.locator("html")).to_have_attribute("data-ready","true")
                 expect(page.locator("#palette option")).to_have_count(96)
-                expect(page.locator("#style option")).to_have_count(8)
+                expect(page.locator("#style option")).to_have_count(14)
                 page.evaluate("localStorage.setItem('style-sentinel','unchanged')")
                 storage=page.evaluate("JSON.stringify(localStorage)")
                 def choose(key,value):page.locator("#"+key).select_option(value)
@@ -123,16 +123,40 @@ def main():
                     report["extra"].append(evidence()["state"])
                 page.locator("#reset-style").click()
                 assert evidence()["state"]["layout"]=="list"
+                # Advanced treatments: material geometry remains independently overrideable,
+                # and optical effects must disappear in opaque/unsupported mode.
+                page.set_viewport_size({"width":390,"height":900})
+                for style in ("liquid-glass","neumorph","clay","skeuomorphic","luxury","carbon"):
+                    choose("style",style);choose("shape","square");ev=evidence()
+                    assert ev["active"]["rad"]["card"]==0
+                    panel=page.locator('[data-slot=active] .panel').first
+                    if style=="liquid-glass":
+                        choose("transparency","opaque");ev=evidence()
+                        assert not ev["active"]["transparent"]
+                        assert panel.evaluate("el=>getComputedStyle(el).backdropFilter")=="none"
+                        choose("transparency","auto")
+                        # Explicitly exercise unsupported capability path in resolver.
+                        assert page.evaluate("""()=>!StyleEngine.resolve(styleEvidence.state,profile(styleEvidence.state.shape),
+                            {backdrop:false,squircle:false,bevel:false,reducedTransparency:false,forcedColors:false}).transparent""")
+                    if style=="neumorph":
+                        assert panel.evaluate("el=>getComputedStyle(el).boxShadow")!="none"
+                        choose("elevation","none")
+                        assert panel.evaluate("el=>getComputedStyle(el).boxShadow")=="none"
+                    if style in ("clay","skeuomorphic"):
+                        assert "gradient" in panel.evaluate("el=>getComputedStyle(el).backgroundImage")
+                    choose("surface","flat")
+                    assert panel.evaluate("el=>getComputedStyle(el).backgroundImage")=="none"
+                    evidence()
                 assert page.evaluate("JSON.stringify(localStorage)")==storage
                 assert not errors,errors
                 page.locator("#reset-all").click()
                 page.set_viewport_size({"width":1440,"height":900})
                 choose("compare","neobrutal");choose("style","glass")
                 page.screenshot(path=str(OUT/"glass-vs-brutal.png"),full_page=True)
-                for style in ("minimal","editorial","material3","fluent2","apple-hig"):
+                for style in ("minimal","editorial","material3","fluent2","apple-hig","liquid-glass","neumorph","clay","skeuomorphic","luxury","carbon"):
                     choose("style",style);page.screenshot(path=str(OUT/(style+".png")),full_page=True)
-                assert len(report["recipes"])==64 and len(report["shapes"])==48 and len(report["extra"])==6
-                print("PASS: style lab 64 recipe/palette/theme states, 48 shape/width states, six distribution/presence combinations, independent overrides, comparison, fallback, RTL, interactions and storage isolation.")
+                assert len(report["recipes"])==112 and len(report["shapes"])==48 and len(report["extra"])==6
+                print("PASS: style lab 112 recipe/palette/theme states, 48 shape/width states, six distribution/presence combinations, independent overrides, comparison, fallback, RTL, interactions and storage isolation.")
             except Exception:
                 page.screenshot(path=str(OUT/"failure.png"),full_page=True)
                 raise
