@@ -231,3 +231,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — E4g component selection consistency
 - Hidden/dormant selection no longer highlights its parent section or shows mismatched floating actions. Removing a registered component retains Inspector selection and Restore, undo/redo remains canonical; state summary distinguishes removed/not visible. Added remove/restore/undo browser checks. Prior CI runs canceled by newer pushes; final candidate needs full green run. Hosted result pending.
+
+## 2026-12-15 — RC1 consolidated review
+- CI #66 passed all three jobs at `99c2bda0f25854b2bf9650023e9e51085a8a5ecb`, verifying combined E4c–g plus existing archive/root/style/editor regressions. Reference artifacts generated: editor-reference-1 and palette-reference-1. No manual visual verdict inferred. Consolidated operator review by workflow, preserved historical checklist by immutable Git link, reconciled entry-point/status/roadmap/issue/handoff instructions. Documentation-only change. Functional freeze pending operator report; MR-01 unidentified and other visual/local verdicts remain open.

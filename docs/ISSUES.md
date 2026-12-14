@@ -53,3 +53,20 @@ E2i: CI #54 green verifies E2h root drag, sharing placement, HEX, RTL, interlude
 E3b CI #57 green verifies creative SVG registry and hero variants. E3c refines styled-only bilingual sample copy, exhibition/pricing/footer differences and mobile typography hierarchy; existing root art issues MR-01/13 and visual acceptance remain open. No manual approval or full website delivery claimed.
 
 E3d: CI #58 green. MR-13 root contact motif removed, abstract transition plates replaced by explanatory sequences, scroll fill and v21dots retained, root hero/contact heading sizes restrained; new hosted regression pending, aesthetic acceptance remains open. MR-01 unresolved: source search-window dots are static decorative markup and not confirmed as reported section-five bottom-right element. Final review must identify exact element (URL/section/screenshot or DOM selector) before a targeted correction; do not assume decorative search-window dots are the same issue. Manual-review requirements are maintained in LOCAL-CHECKPOINT.md.
+
+## RC1 disposition — 2026-12-15
+[CI #66](https://github.com/FouadSarhadi/web-palette/actions/runs/49421645896) passed at `99c2bda0f25854b2bf9650023e9e51085a8a5ecb`; supersedes historical pending hosted results. The historical MR table records reported issues, not current failure counts. None are manually closed without operator feedback. Use docs/LOCAL-CHECKPOINT.md for actions (not a second checklist).
+
+| Issue(s) | Current disposition |
+|---|---|
+| MR-01 | Unidentified three-dot element; obtain exact route/section/variant/viewport and screenshot or selector. No fix claimed. |
+| MR-02/03 | Independent two-candidate root comparison and up-to-ten detached editor candidates implemented; two live frames only. Real device performance/manual review pending. |
+| MR-04/05/07/10/11/12 | Root and editor corrections implemented as applicable: reset, JSON, HEX, visible feedback and share placement; combined hosted suites green, local retest pending. |
+| MR-06 | Root/editor identity and actual PNG board available; discoverability/visual review pending. |
+| MR-08 | Root draggable toolbox and editor resizable panels implemented; physical touch/keyboard review pending. |
+| MR-09 | Bounded local TTF/OTF/WOFF import in editor only, independent family/weight; WOFF2 unsupported. Local glyph/fallback review pending. |
+| MR-13 | Curated styled art/copy and root transition/contact/H1 refinements implemented; aesthetic approval pending. |
+| MR-14/15/16 | Unified editor primary; separate labs/routes documented. Local discovery and design verdict pending; no root production integration. |
+| MR-17 | Explicit SVG favicon implemented; benign DevTools and possible favicon.ico probes documented. Local regression pending. |
+
+Additional E4 safeguards (delivery readiness/retry, state isolation, keyboard continuity, mobile panel shortcuts, selection restore) verified in combined hosted suite. No release blocker reported by CI, but operator review and actual device/accessibility/aesthetic approval remain necessary.
