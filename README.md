@@ -13,7 +13,8 @@ After running `start.bat`, use the links below (default port 8000). The complete
 
 | Page | Local link |
 |---|---|
-| Actual website / Palette Studio | [Root](http://127.0.0.1:8000/) |
+| Unified visual editor (primary design workspace) | [Editor](http://127.0.0.1:8000/editor/) |
+| Original website / Palette Studio | [Root](http://127.0.0.1:8000/) |
 | Development workspace | [Workspace](http://127.0.0.1:8000/workspace/) |
 | Wireframe alternatives | [Composition library](http://127.0.0.1:8000/wireframes/) |
 | First master draft | [Original master](http://127.0.0.1:8000/wireframes/master/) |
@@ -34,7 +35,7 @@ After running `start.bat`, use the links below (default port 8000). The complete
 `src/` contains the editable source; `index.html` is the generated standalone prototype. `archive/versions/v23.html` is the immutable baseline; earlier snapshots and images are tracked in the manifest (some transfers are pending). Original local Git graph is preserved separately in the bundle, not the remote graph. Never modify historical source. Run `python tests/baseline.py` for strict preservation verification and `python tests/active.py` for active app invariants. See STATUS for availability and test limitations.
 
 ## Local checkpoints
-At substantial batch boundaries, the operator tests the exact feature-branch commit locally before the next major phase. See the checkpoint section in [ROADMAP](docs/ROADMAP.md) and the active request in [STATUS](STATUS.md). Hosted CI is not a substitute for this review. No extra approval for each small patch.
+The operator explicitly deferred intermediate manual checks through E3/E4 release-candidate preparation. Use the single consolidated [LOCAL-CHECKPOINT](docs/LOCAL-CHECKPOINT.md) after the release-candidate audit; record the exact tested branch/commit and verdict. Hosted CI is not a substitute for final local/design approval.
 
 For the L1 migration checkpoint, automated comparison is `python tests/parity.py` after installing dev dependencies. Ordinary local review only requires `start.bat`.
 
@@ -43,17 +44,17 @@ After running `start.bat`, open http://127.0.0.1:8000/workspace/ (or use `start.
 
 Verification: `python scripts/verify.py quick` (no browser packages); `python scripts/verify.py browser` (install dev dependencies first); `python scripts/verify.py full` (includes preservation and reference captures). Each independent test remains runnable; CI uses the same suites. Migration parity is `python scripts/verify.py migration`.
 
-Baseline quality audit: `python scripts/verify.py audit` (deterministic browser matrix and interactions), `python scripts/verify.py fonts` (network-dependent font diagnostics). See docs/P0-AUDIT.md. L2/L3 review now requested by operator; verdicts pending.
+Baseline quality audit: `python scripts/verify.py audit` (deterministic browser matrix and interactions), `python scripts/verify.py fonts` (network-dependent font diagnostics). See docs/P0-AUDIT.md. L2/L3 and later design verdicts remain pending in the consolidated review.
 
 Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/VISUAL-STYLE-RESEARCH.md) and [research catalog](foundations/style-research.json) define independent shapes, surfaces, visual directions and design-system-inspired profiles. S2 and initial S3 review specimens now live at /foundations/styles/; existing /foundations/ lab remains available. S4 and S5 review prototypes are implemented and CI verified; visual and local review remain pending.
 
 S5 styled composition review: [local centered/luxury pilot](http://127.0.0.1:8000/wireframes/compose/?preset=centered&style=luxury). The existing composer has an opt-in style mode and a neutral return; all route/query references in docs/ROUTES.md. Provisional review, not a replacement for the real site.
 
 ## Current local review
-[Consolidated local checkpoint](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source, verified runnable commit 10ee8b4, CI #36 green. Pull, run start.bat, use the checklist to report PASS/FIX/DEFER. No production integration or local/design approval inferred.
+[Consolidated local checkpoint](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source; E4b verified by [CI #61](https://github.com/FouadSarhadi/web-palette/actions/runs/49419183854) at 5e45bfe. Release-candidate audit is active; final operator review is deferred until the checklist is refreshed against the exact candidate. No production integration or local/design approval inferred.
 
 ## Anti Slop agent skills
 [Anti Slop v4.1.1](docs/ANTI-SLOP.md) is installed at project scope in `.agents/skills/`, pinned to the operator-selected upstream revision. It is an optional, project-scoped review resource, primarily for focused post-design audits; no mandatory invocation, aesthetic restrictions or delivery gate. AGENTS.md defines the project policy. No additional runtime dependencies.
 
-## Visual editor prototype (E0)
-After starting the local server, open [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/). Use Guide for a replayable seven-step introduction and the circled ? buttons for contextual help. Edit the existing composer in a separate local draft (not the original root site): section layouts/reorder/remove, selected text and hero artwork, global design settings, responsive preview, undo/redo. See [EDITOR-UX.md](docs/EDITOR-UX.md), [ROADMAP.md](docs/ROADMAP.md) and [ROUTES.md](docs/ROUTES.md). Verify with `python scripts/verify.py editor` after dev dependency installation. Prototype, not full SaaS release; local review pending.
+## Visual editor (E0–E4)
+After starting the local server, open [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/). Use Guide for a replayable seven-step introduction and the circled ? buttons for contextual help. Edit the existing composer in a separate local draft (not the original root site): registered section and component editing, compatible drag/drop and replacement, responsive layout/media, independent design controls, local project/concept management, comparison, complete backup and clean single-language offline HTML delivery. Undo/redo remains project-session scoped. See [EDITOR-UX.md](docs/EDITOR-UX.md), [ROADMAP.md](docs/ROADMAP.md) and [ROUTES.md](docs/ROUTES.md). Verify with `python scripts/verify.py editor` after dev dependency installation. Prototype, not full SaaS release; local review pending.

@@ -1,4 +1,6 @@
-# Consolidated local review — December 14, 2026
+# Consolidated local review — historical December 14 checkpoint and current December 15 preparation
+
+**Current preparation (December 15):** E4b verified at `5e45bfe` by [CI #61](https://github.com/FouadSarhadi/web-palette/actions/runs/49419183854). Intermediate manual checks are deferred by the operator. Release-candidate audit is active; the exact candidate SHA and final checklist will be refreshed before requesting the single manual review. The earlier checkpoint immediately below is historical, not the current review target.
 
 Branch: `feat/modular-source`
 Verified runnable commit: `10ee8b440d0ac5ca2b0a1e80ecb0022000db9abf`
@@ -173,3 +175,7 @@ Automated evidence: CI #60 passed E4a. E4b source syntax and local stylesheet de
 - [ ] Export EN and FA separately. Open both .html files directly from disk, preferably offline or in a fresh browser. Verify correct language/direction, selected local font faces and embedded images, no external requests, no project IDs/history/concepts or storage effects. Built-in web fonts may fall back; assess that limitation explicitly.
 - [ ] Test mobile navigation and Escape, section anchor links, disclosures, process keyboard tabs, service and case choices where selected; removed sections should not leave broken links. Verify exported content is suitable for sharing and has no hidden deleted content.
 - [ ] Confirm presentation width/language changes and closing do not mutate draft, history or project storage; downloaded page has no functioning contact form/backend or live language switcher. Confirm licenses and intended delivery workflow. Keep editable .webpalette.json backups separately; do not treat HTML output as production hosting or a complete SaaS release.
+
+### E4c review additions — delivery readiness and removed content
+- [ ] Present / Export: Download stays disabled while preparing and enables only when the exact-file preview initializes. Change language rapidly, close/reopen, then export; confirm the selected language matches the file. If preparation fails, Retry preview should restore the frozen snapshot without altering project history.
+- [ ] Remove Approach, export a file, and confirm the section and its stage description payload are absent. Undo restores the original project. CI #61 verifies the prior E4b; new error/retry and removed-stage automated checks pending.

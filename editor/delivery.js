@@ -51,7 +51,10 @@ const WPDelivery=(()=>{
   }
   const cases=[...document.querySelectorAll('#work .case-choice')],name=document.querySelector('#work .case-preview strong');
   if(name&&cases.length){function select(i){cases.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));name.textContent=cases[i].textContent}cases.forEach((b,i)=>b.addEventListener('click',()=>select(i)));select(Math.max(0,cases.findIndex(b=>b.getAttribute('aria-pressed')==='true')))}
-  document.documentElement.dataset.deliveryReady='true'
+  document.documentElement.dataset.deliveryReady='true';
+  // Only the local preview supplies this fragment; standalone files need no parent.
+  const previewKey=location.hash.match(/^#wp-delivery-preview=([a-f0-9-]{36})$/)?.[1];
+  if(previewKey&&parent!==window)parent.postMessage({type:'wp-delivery-ready',key:previewKey},'*')
  }
  function fontCSS(s,lang){
   const aliases=new Map();for(const r of ['heading','body']){const g=WPFonts.normalFamily(s,s.typography[lang][r+'Family']);if(g)aliases.set(g.alias,g)}
@@ -76,7 +79,7 @@ const WPDelivery=(()=>{
   body.querySelectorAll('.review,.style-tools,.annotation,.composition-note,.wp-editor-toolbar,.wp-resize,.composition-language,[data-copy="studioAccess"],script,link,meta,iframe,object,embed,base,template').forEach(el=>el.remove());
   for(const el of body.querySelectorAll('[data-region]'))if(state.removed.includes(el.dataset.region))el.remove();
   for(const el of body.querySelectorAll('[data-wp-component]'))if(state.components[el.dataset.wpComponent]?.removed)el.remove();
-  const config={groups:{},widths:{},stages:WPContent.stages[lang]};
+  const config={groups:{},widths:{},stages:body.querySelectorAll('[data-step]').length===4&&body.querySelector('#stage-panel')?WPContent.stages[lang]:[]};
   for(const el of body.querySelectorAll('[data-wp-group]')){
    const id=el.dataset.wpGroup;if(!WPModel.isGroup(id))continue;
    config.groups[id]={desktop:WPModel.groupLayout(state,id,1440),mobile:WPModel.groupLayout(state,id,390)}
@@ -118,20 +121,24 @@ const WPDelivery=(()=>{
  }
  function init(api){
   const $=id=>document.getElementById(id),dialog=$('delivery-dialog'),preview=$('delivery-preview'),view=$('delivery-view'),stage=$('delivery-stage');
-  let serial=0,url=null,source=null,record=null,rendering=false;
+  let serial=0,url=null,source=null,record=null,rendering=false,previewKey=null,previewTimer=null;
   const message=(text,bad=false)=>{$('delivery-status').textContent=text;$('delivery-status').classList.toggle('project-error',bad)};
   function cleanup(){if(source){source.canvas.dispose();source.host.remove();source=null}}
-  function release(){preview.onload=null;preview.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;$('delivery-download').disabled=true}
+  function release(){clearTimeout(previewTimer);previewTimer=null;previewKey=null;preview.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;$('delivery-download').disabled=true}
+  window.addEventListener('message',e=>{
+   if(!dialog.open||!rendering||!previewKey||e.source!==preview.contentWindow||e.origin!=='null'||e.data?.type!=='wp-delivery-ready'||e.data.key!==previewKey)return;
+   clearTimeout(previewTimer);previewTimer=null;previewKey=null;rendering=false;$('delivery-download').disabled=false;message('Ready. One language, local assets embedded; built-in web fonts use offline fallbacks.');fit()
+  });
   function fit(){
    const available=Math.max(120,view.clientWidth-16),w=$('delivery-width').value==='fit'?available:Number($('delivery-width').value),scale=Math.min(1,available/w),h=Math.max(240,view.clientHeight-16);
    stage.style.width=Math.floor(w*scale)+'px';stage.style.height=h+'px';preview.style.width=w+'px';preview.style.height=Math.ceil(h/scale)+'px';preview.style.transform='scale('+scale+')'
   }
   const observer=new ResizeObserver(()=>{if(dialog.open)fit()});observer.observe(view);
   async function render(){
-   const token=++serial;cleanup();release();if(!record)return;rendering=true;message('Preparing clean website…');
+   const token=++serial;cleanup();release();if(!record)return;rendering=true;$('delivery-retry').hidden=true;message('Preparing clean website…');
    const lang=$('delivery-language').value,state=record.draft;
    const host=document.createElement('div'),frame=document.createElement('iframe'),inner=document.createElement('div');host.className='delivery-source';frame.title='Temporary local render';frame.tabIndex=-1;host.setAttribute('aria-hidden','true');host.append(inner);inner.append(frame);document.body.append(host);
-   const fail=e=>{if(token!==serial)return;cleanup();rendering=false;message(e.message||String(e),true)};
+   const fail=e=>{if(token!==serial)return;cleanup();release();rendering=false;$('delivery-retry').hidden=false;message(e.message||String(e),true)};
    const canvas=WPCanvas.create(frame,inner,host,{loading(){},key(){},error:fail,ready:async()=>{
     try{
      const doc=frame.contentDocument;const start=Date.now();
@@ -139,13 +146,14 @@ const WPDelivery=(()=>{
      if(doc.documentElement.dataset.wpFontsReady!=='true')throw Error('Local fonts could not be prepared. Check the font library before exporting.');
      const html=await build(doc,state,lang,record.name);
      if(token!==serial||!dialog.open)return;
-     cleanup();url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));preview.onload=()=>{if(token!==serial)return;rendering=false;$('delivery-download').disabled=false;message('Ready. One language, local assets embedded; built-in web fonts use offline fallbacks.');fit()};
-     preview.src=url;fit()
+     cleanup();url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));previewKey=crypto.randomUUID();
+     previewTimer=setTimeout(()=>fail(Error('The delivered preview did not initialize. Retry to prepare a fresh preview.')),15000);
+     preview.src=url+'#wp-delivery-preview='+previewKey;fit()
     }catch(e){fail(e)}
    }},{readOnly:true});source={host,canvas};canvas.setViewport('1440');canvas.render(state,lang,true)
   }
   $('delivery-button').onclick=()=>{record={name:api.name(),draft:WPModel.clone(api.state())};$('delivery-language').value=api.language();$('delivery-width').value='fit';dialog.showModal();fit();render()};
-  $('delivery-language').onchange=render;$('delivery-width').onchange=fit;
+  $('delivery-language').onchange=render;$('delivery-width').onchange=fit;$('delivery-retry').onclick=render;
   $('delivery-close').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if(dialog.open)return;serial++;cleanup();release();record=null;rendering=false;$('delivery-button').focus()});
   $('delivery-download').onclick=()=>{if(!url||rendering||!record)return;const a=document.createElement('a');a.href=url;a.download=(record.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,80)||'website')+'-'+$('delivery-language').value+'.html';a.click()};

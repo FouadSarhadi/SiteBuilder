@@ -1204,8 +1204,21 @@ def main():
             assert "insights" in delivery_state["removed"]
             assert delivery_state["groupLayouts"]["home:copy"]["mobile"]["gap"]=="8"
             original_projects=page.evaluate("window.webPaletteEditor.projects()")
+            # An invalid delivery stylesheet must leave download disabled and offer retry.
+            blocked_css="**/wireframes/compose/styled.css"
+            def corrupt_delivery_css(route):
+                if route.request.resource_type=="fetch":
+                    route.fulfill(status=200,content_type="text/css",body="@import url(https://invalid.example/style.css);")
+                else:
+                    route.continue_()
+            page.route(blocked_css,corrupt_delivery_css)
             page.locator("#delivery-button").click()
             expect(page.locator("#delivery-dialog")).to_be_visible()
+            expect(page.locator("#delivery-retry")).to_be_visible(timeout=45000)
+            expect(page.locator("#delivery-download")).to_be_disabled()
+            expect(page.locator("#delivery-status")).to_contain_text("unresolved external dependency")
+            page.unroute(blocked_css,corrupt_delivery_css)
+            page.locator("#delivery-retry").click()
             delivered=page.frame_locator("#delivery-preview")
             expect(delivered.locator("html")).to_have_attribute("data-delivery-ready","true",timeout=45000)
             expect(page.locator("#delivery-download")).to_be_enabled(timeout=45000)
@@ -1273,7 +1286,20 @@ def main():
             assert page.evaluate("window.webPaletteEditor.projects()")==original_projects
             for _ in range(3): undo()
             assert snapshot()==delivery_before
-            print("PASS: clean offline HTML delivery, English and Persian, responsive overrides, embedded assets, no network requests and project isolation",flush=True)
+            # A removed process section must not be silently retained in the runtime payload.
+            select_region("approach")
+            page.locator("#remove-section").click()
+            page.locator("#delivery-button").click()
+            expect(page.locator("#delivery-download")).to_be_enabled(timeout=45000)
+            expect(delivered.locator("#approach")).to_have_count(0)
+            with page.expect_download() as downloaded:
+                page.locator("#delivery-download").click()
+            removed_html=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            assert '"stages":[]' in removed_html
+            page.locator("#delivery-close").click()
+            undo()
+            assert snapshot()==delivery_before
+            print("PASS: clean offline HTML delivery, English and Persian, responsive overrides, embedded assets, retry, removed-stage privacy, no network requests and project isolation",flush=True)
             # Workspace layout changes are view preferences, not project edits.
             workspace_before=snapshot()
             page.locator("#workspace-reset").click()
