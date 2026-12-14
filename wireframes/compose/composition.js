@@ -96,6 +96,7 @@
   const only=catalog.sections.some(s=>s.id===q.get('only'))?q.get('only'):null;
   if(only){document.body.classList.add('isolated');for(const s of catalog.sections)if(s.id!==only)root(s.id).classList.add('is-hidden');if(only==='header'||only==='footer')document.querySelector('main').classList.add('is-hidden');document.querySelectorAll('a[href^="#"]').forEach(a=>{if(a.hash!=='#'+only){const u=new URL(location.href);u.searchParams.delete('only');u.searchParams.delete('embed');u.hash=a.hash;a.href=u.href}})}
   if(q.get('embed')==='1')document.body.classList.add('embedded');
+  if(q.get('editor')==='1')document.body.classList.add('editor-frame');
   // Start the master behavior after all variant nodes are present. It owns the shared translations.
   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='../master/master.js';script.onload=resolve;script.onerror=()=>reject(Error('Master behavior unavailable'));document.body.append(script)});
   const lang=document.getElementById('language');

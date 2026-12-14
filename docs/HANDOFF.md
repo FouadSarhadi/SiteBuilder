@@ -7,3 +7,5 @@ The product is a premium bilingual agency sample site plus reusable design/clien
 Local review: use start.bat on Windows or python scripts/start.py; read ROADMAP L1–L6 and STATUS. Stop at substantial runnable checkpoints for the operator's actual local verdict; do not advance major phases without it. CI cannot substitute for Windows/local review.
 
 L1 accepted by operator (launcher and main functions worked). Phase 2 development workspace at /workspace/; use start.bat --workspace, read workspace/README.md and run impact.py workspace before editing. Preview uses real standalone export and isolated fixtures, not copied product UI. Stop at L2 after green CI and local verification.
+
+Latest direction: visual editor E0 at /editor/ using existing composer and style bridge, local state and history; docs/EDITOR-UX.md is UX contract, ROADMAP.md E0–E4 is execution sequence. Operator explicitly requested direct manipulation and in-app ? help + stepped Guide. Verify new CI, actual editor screenshot and local verdict; MR-01–17 remain open. No production root migration or cloud SaaS until gates. Do not duplicate existing engines or rebuild old menus merely for polish.

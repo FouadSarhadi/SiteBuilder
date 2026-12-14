@@ -1,0 +1,185 @@
+"""First visual-editor slice: real composer, state, reversible operations and help."""
+from pathlib import Path
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+import base64
+import os
+from playwright.sync_api import sync_playwright, expect
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"test-results"/"editor"
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+def main():
+    OUT.mkdir(parents=True,exist_ok=True)
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(ROOT)))
+    Thread(target=server.serve_forever,daemon=True).start()
+    origin=f"http://127.0.0.1:{server.server_port}"
+    try:
+        with sync_playwright() as p:
+            opts={"headless":True,"args":["--no-sandbox"]}
+            if os.environ.get("CHROMIUM_PATH"):opts["executable_path"]=os.environ["CHROMIUM_PATH"]
+            browser=p.chromium.launch(**opts)
+            page=browser.new_page(viewport={"width":1440,"height":960},reduced_motion="reduce")
+            page.route("https://**/*",lambda route:route.abort())
+            errors=[]
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            page.goto(origin+"/routes/")
+            page.evaluate("localStorage.setItem('sudo-palette-studio-v2','{\\\"active\\\":\\\"product-iris\\\"}')")
+            original=page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")
+            page.goto(origin+"/editor/")
+            expect(page.locator("html")).to_have_attribute("data-editor-ready","true",timeout=30000)
+            frame=page.frame_locator("#preview")
+            expect(frame.locator("[data-region]")).to_have_count(10)
+            def snapshot():
+                return page.evaluate("webPaletteEditor.snapshot()")
+            def select_region(id):
+                page.locator('#section-tree [data-region="'+id+'"] .region-select').click()
+            def select_art():
+                select_region("home")
+                page.locator('[data-component="home:art"]').click()
+            def wait_variant(id,value):
+                expect(frame.locator('[data-region="'+id+'"]')).to_have_attribute("data-variant",value,timeout=30000)
+            def wait_ready():
+                expect(page.locator("html")).to_have_attribute("data-editor-ready","true",timeout=30000)
+            def undo():
+                page.locator("#undo").click()
+            # Contextual help and replayable tour: no changes to project.
+            before=snapshot()
+            page.locator('[data-help="structure"]').click()
+            expect(page.locator("#help-dialog")).to_be_visible()
+            expect(page.locator("#help-content")).to_contain_text("Drag")
+            page.locator("#help-done").click()
+            page.locator("#guide").click()
+            expect(page.locator("#tour-progress")).to_have_text("Step 1 of 7")
+            page.locator("#tour-next").click()
+            expect(page.locator("#tour-progress")).to_have_text("Step 2 of 7")
+            page.locator("#tour-back").click()
+            expect(page.locator("#tour-progress")).to_have_text("Step 1 of 7")
+            for _ in range(7):
+                page.locator("#tour-next").click()
+            expect(page.locator("#tour-dialog")).not_to_be_visible()
+            assert snapshot()==before
+            expect(page.locator("#guide")).to_be_focused()
+            page.locator("#guide").click()
+            page.keyboard.press("Escape")
+            expect(page.locator("#tour-dialog")).not_to_be_visible()
+            expect(page.locator("#guide")).to_be_focused()
+            # Independent variants and library draft/cancel.
+            select_region("home")
+            page.locator("#variant-next").click()
+            wait_variant("home","centered");wait_ready()
+            assert snapshot()["variants"]["home"]=="centered"
+            undo();wait_variant("home","split");wait_ready()
+            page.locator("#redo").click();wait_variant("home","centered");wait_ready()
+            select_region("header")
+            page.locator("#browse-alternatives").click()
+            expect(page.locator("#library-dialog")).to_be_visible()
+            expect(page.locator("#library-list .library-option")).to_have_count(4)
+            page.locator('[data-choose="minimal"]').click()
+            page.locator("#library-cancel").click()
+            assert snapshot()["variants"]["header"]=="inline"
+            page.locator("#browse-alternatives").click()
+            page.locator('[data-choose="minimal"]').click()
+            page.locator("#library-apply").click()
+            wait_variant("header","minimal");wait_ready()
+            # Keyboard-accessible movement and reversible deletion.
+            select_region("work")
+            page.locator("#move-up").click()
+            assert snapshot()["order"][:3]==["home","work","services"]
+            assert frame.locator("main > section").evaluate_all("els=>els.map(e=>e.id)")[:3]==["home","work","services"]
+            undo()
+            assert snapshot()["order"][:3]==["home","services","work"]
+            select_region("work")
+            page.locator("#remove-section").click()
+            expect(frame.locator("#work")).not_to_be_visible()
+            undo();expect(frame.locator("#work")).to_be_visible()
+            # Drag a row using the genuine native grip/drop path.
+            page.locator('#section-tree [data-region="work"] .grip').drag_to(
+                page.locator('#section-tree [data-region="home"]'),target_position={"x":45,"y":3})
+            assert snapshot()["order"][0]=="work",snapshot()["order"]
+            undo();assert snapshot()["order"][0]=="home"
+            # Canvas selection and direct inline content editing.
+            heading=frame.locator('#home h1[data-copy="heroTitle"]')
+            heading.click()
+            expect(page.locator("#component-text")).to_be_visible()
+            page.locator("#component-text").fill("A clearer offer.")
+            page.locator("#apply-text").click()
+            expect(heading).to_have_text("A clearer offer.")
+            heading.dblclick()
+            expect(heading).to_have_attribute("contenteditable","plaintext-only")
+            heading.fill("A new heading.")
+            heading.press("Enter")
+            expect(heading).to_have_text("A new heading.")
+            assert snapshot()["text"]["en"]["home:heroTitle"]=="A new heading."
+            # Artwork variants, live size control, local photo, removal + undo.
+            select_art()
+            page.locator("#art-next").click()
+            art=frame.locator('[data-wp-component="home:art"]')
+            expect(art).to_have_attribute("data-wp-asset","geometry")
+            width=page.locator("#art-width")
+            width.focus()
+            width.press("Home")
+            assert snapshot()["components"]["home:art"]["width"]==35
+            expect(art).to_have_css("max-width","100%")
+            # Keyboard handle path is the non-pointer equivalent to live resizing.
+            frame.locator(".wp-resize").press("ArrowRight")
+            assert snapshot()["components"]["home:art"]["width"]==40
+            handle=frame.locator(".wp-resize")
+            expect(handle).to_be_visible()
+            rect=handle.bounding_box()
+            assert rect
+            page.mouse.move(rect["x"]+rect["width"]/2,rect["y"]+rect["height"]/2)
+            page.mouse.down()
+            page.mouse.move(rect["x"]+rect["width"]/2+40,rect["y"]+rect["height"]/2,steps=6)
+            page.mouse.up()
+            assert snapshot()["components"]["home:art"]["width"]>40
+            undo();assert snapshot()["components"]["home:art"]["width"]==40
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=")
+            page.locator("#art-upload").set_input_files({"name":"pixel.png","mimeType":"image/png","buffer":png})
+            expect(art).to_have_attribute("data-wp-asset","photo",timeout=10000)
+            expect(art.locator("img")).to_have_count(1)
+            page.locator("#remove-component").click()
+            expect(art).not_to_be_visible()
+            undo();expect(art).to_be_visible()
+            # Shared real style bridge and independent palette/shape inputs.
+            page.locator("#design-theme").select_option("dark")
+            wait_ready();expect(frame.locator("body")).to_have_attribute("data-sp-theme","dark")
+            page.locator("#design-style").select_option("glass")
+            wait_ready();expect(frame.locator("body")).to_have_attribute("data-sp-style","glass")
+            page.locator("#design-shape").select_option("square")
+            wait_ready();assert snapshot()["design"]["style"]=="glass"
+            assert snapshot()["design"]["theme"]=="dark"
+            # Preview mode, actual responsive width, locale and persistence.
+            page.locator("#viewport").select_option("390")
+            assert frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
+            page.locator("#language").select_option("fa")
+            wait_ready();expect(frame.locator("html")).to_have_attribute("dir","rtl")
+            page.locator("#edit-mode").click()
+            expect(page.locator("#structure-panel")).not_to_be_visible()
+            expect(frame.locator(".wp-editor-toolbar")).not_to_be_visible()
+            page.locator("#edit-mode").click()
+            expect(page.locator("#structure-panel")).to_be_visible()
+            page.locator("#language").select_option("en")
+            wait_ready();expect(heading).to_have_text("A new heading.")
+            saved=snapshot()
+            page.reload();wait_ready()
+            assert snapshot()==saved
+            assert page.evaluate("localStorage.getItem('sudo-palette-studio-v2')")==original
+            page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
+            page.set_viewport_size({"width":390,"height":844})
+            page.locator("#viewport").select_option("320")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            page.screenshot(path=str(OUT/"mobile.png"),full_page=True)
+            assert not errors,errors
+            browser.close()
+        print("PASS: real editor canvas, guide, contextual help, history, variants, library cancel/apply, region move/remove, text, artwork, style, viewport, local persistence and isolation")
+    finally:
+        server.shutdown();server.server_close()
+
+if __name__=="__main__":
+    main()

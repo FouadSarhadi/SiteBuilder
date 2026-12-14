@@ -54,3 +54,6 @@ S5 styled composition review: [local centered/luxury pilot](http://127.0.0.1:800
 
 ## Anti Slop agent skills
 [Anti Slop v4.1.1](docs/ANTI-SLOP.md) is installed at project scope in `.agents/skills/`, pinned to the operator-selected upstream revision. It is an optional, project-scoped review resource, primarily for focused post-design audits; no mandatory invocation, aesthetic restrictions or delivery gate. AGENTS.md defines the project policy. No additional runtime dependencies.
+
+## Visual editor prototype (E0)
+After starting the local server, open [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/). Use Guide for a replayable seven-step introduction and the circled ? buttons for contextual help. Edit the existing composer in a separate local draft (not the original root site): section layouts/reorder/remove, selected text and hero artwork, global design settings, responsive preview, undo/redo. See [EDITOR-UX.md](docs/EDITOR-UX.md), [ROADMAP.md](docs/ROADMAP.md) and [ROUTES.md](docs/ROUTES.md). Verify with `python scripts/verify.py editor` after dev dependency installation. Prototype, not full SaaS release; local review pending.

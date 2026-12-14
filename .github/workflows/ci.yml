@@ -68,5 +68,6 @@ jobs:
             test-results/foundations/
             test-results/styles/
             test-results/styled-compositions/
+            test-results/editor/
           if-no-files-found: warn
           retention-days: 14

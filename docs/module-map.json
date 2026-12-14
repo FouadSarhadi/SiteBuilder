@@ -407,7 +407,8 @@
       "paths": [
         "wireframes/compose/composition.js",
         "wireframes/compose/style-bridge.js",
-        "wireframes/compose/styled.css"
+        "wireframes/compose/styled.css",
+        "wireframes/compose/composition.css"
       ],
       "depends": [
         "style-lab",
@@ -417,6 +418,30 @@
       ],
       "contracts": "Opt-in review adapter; neutral composer retains original markup, region variants and behavior. Load existing style engine only for explicit style query; pass prefixed variables, no production state. Selective hero-only blur with solid fallback; independent region/recipe/type/radius controls.",
       "tests": [
+        "tests/compositions.py",
+        "tests/styled_compositions.py"
+      ]
+    },
+    {
+      "id": "visual-editor",
+      "paths": [
+        "editor/index.html",
+        "editor/editor.css",
+        "editor/icon.svg",
+        "editor/model.js",
+        "editor/canvas.js",
+        "editor/guide.js",
+        "editor/app.js"
+      ],
+      "depends": [
+        "styled-composition",
+        "style-lab",
+        "library",
+        "tokens"
+      ],
+      "contracts": "First local-first editor uses the trusted same-origin real composer as a canvas, no copied section templates or production storage writes. State schema 1 with validated independent design inputs, region order/variants, registered text and hero artwork; reversible commands, contextual help and opt-in guide. Editor frame hides only review controls, no forced embedding geometry. No arbitrary HTML injection, production integration or SaaS cloud scope.",
+      "tests": [
+        "tests/editor.py",
         "tests/compositions.py",
         "tests/styled_compositions.py"
       ]

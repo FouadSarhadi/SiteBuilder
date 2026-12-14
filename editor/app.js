@@ -1,0 +1,149 @@
+'use strict';
+(async()=>{
+ const $=id=>document.getElementById(id);
+ const node=(tag,cls='',text='')=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el};
+ const button=(label,fn,cls='',id='')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;if(id)b.id=id;return b};
+ const field=(label,control)=>{const wrap=node('label','field',label);wrap.append(control);return wrap};
+ const select=(id,items,value)=>{const el=node('select');el.id=id;el.replaceChildren(...items.map(([v,n])=>new Option(n,v)));el.value=value;return el};
+ const json=async path=>{const res=await fetch(path);if(!res.ok)throw Error(path+' unavailable');return res.json()};
+ WPGuide.init();
+ const [catalog,foundation,styleConfig,research]=await Promise.all([json('../wireframes/catalog.json'),json('../foundations/catalog.json'),json('../foundations/styles/recipes.json'),json('../foundations/style-research.json')]);
+ const recipeFields=['shape','surface','border','elevation','rhythm'];
+ const recipe=id=>styleConfig.recipes.find(r=>r.id===id);
+ const options={
+  style:styleConfig.recipes.map(r=>[r.id,research.styles.find(s=>s.id===r.id)?.name||r.id]),
+  palette:PRESETS.map(p=>[p.id,p.name]),theme:[['light','Light'],['dark','Dark']],
+  mode:[['full','Full color'],['mono','Accent only']],tone:[['quiet','Quiet'],['balanced','Balanced'],['bold','Bold']],
+  enType:foundation.typography.en.map(t=>[t.id,t.name]),faType:foundation.typography.fa.map(t=>[t.id,t.name]),
+  shape:research.shapeProfiles.map(s=>[s.id,s.name]),surface:styleConfig.surfaces,border:styleConfig.borders,elevation:styleConfig.elevations,
+  rhythm:foundation.rhythms.map(r=>[r.id,r.name]),transparency:[['auto','Auto / preference'],['opaque','Always opaque']]
+ };
+ const labels={style:'Style recipe',palette:'Palette',theme:'Theme',mode:'Color distribution',tone:'Color presence',enType:'English typography',faType:'Persian typography',shape:'Shape',surface:'Surface',border:'Border',elevation:'Elevation',rhythm:'Spacing rhythm',transparency:'Transparency'};
+ const defaults={style:'minimal',palette:'product-ember',theme:'light',mode:'full',tone:'balanced',enType:'editorial',faType:'modern',transparency:'auto'};
+ for(const k of recipeFields)defaults[k]=recipe('minimal')[k];
+ const initial=WPModel.create(catalog,defaults);
+ let lang='en',viewport='fit',editing=true,selectedRegion='home',selectedKey=null,libraryState=null,dragged=null,noticeTimer;
+ const state=()=>history.state;
+ const region=id=>catalog.sections.find(s=>s.id===id);
+ const variant=id=>region(id).variants.find(v=>v.id===state().variants[id]);
+ const helpBtn=(key,label)=>{const b=button('? ',()=>{},'help');b.dataset.help=key;b.setAttribute('aria-label','Help: '+label);return b};
+ function notice(message){
+  const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3200);
+ }
+ function save(){const ok=WPModel.persist(state());$('save-status').textContent=ok?'Saved on this device':'Not saved — storage unavailable';return ok}
+ function sync(reload=false){renderTree();renderDesign();renderHistory();canvas.select(selectedRegion,selectedKey);canvas.render(state(),lang,reload);renderInspector()}
+ const history=WPModel.history(WPModel.load(initial,catalog,options),(label,reload)=>{save();sync(reload);notice(label)});
+ function change(label,mutator,reload=false){return history.change(label,mutator,reload)}
+ function renderHistory(){$('undo').disabled=!history.canUndo;$('redo').disabled=!history.canRedo}
+ function selectRegion(id,key=null,scroll=true){if(!region(id))return;selectedRegion=id;selectedKey=key;canvas.select(id,key,scroll);renderTree();renderInspector()}
+ function changeVariant(id,value){if(!region(id).variants.some(v=>v.id===value))return;change('Changed '+region(id).en+' layout',s=>{s.variants[id]=value},true)}
+ function cycle(delta){
+  if(selectedKey==='home:art'){const ids=WPModel.artIds.filter(id=>id!=='photo'||state().photo);const current=state().components[selectedKey]?.asset||'original';const next=ids[(ids.indexOf(current)+delta+ids.length)%ids.length];change('Replaced hero artwork',s=>{WPModel.component(s,selectedKey).asset=next;delete s.components[selectedKey].removed})}
+  else if(!selectedKey){const list=region(selectedRegion).variants;const n=list.findIndex(v=>v.id===state().variants[selectedRegion]);changeVariant(selectedRegion,list[(n+delta+list.length)%list.length].id)}
+ }
+ function remove(){if(selectedKey){const key=selectedKey;change('Removed component',s=>{WPModel.component(s,key).removed=true});selectedKey=null;selectRegion(selectedRegion,null,false)}
+  else if(state().order.includes(selectedRegion)){const id=selectedRegion;change('Removed '+region(id).en,s=>{if(!s.removed.includes(id))s.removed.push(id)});const next=state().order.find(x=>!state().removed.includes(x))||'header';selectRegion(next,null,false)}}
+ function move(from,to,after=false){change('Moved '+region(from).en,s=>WPModel.move(s,from,to,after))}
+ function resize(width){change('Resized hero artwork',s=>WPModel.component(s,'home:art').width=width)}
+ function editText(key,text){change('Edited text',s=>s.text[lang][key]=text.slice(0,1500))}
+ function handleKey(e){if(!editing||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history.redo():history.undo()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();history.redo()}
+ }
+ const canvas=WPCanvas.create($('preview'),$('stage'),$('canvas'),{
+  select:selectRegion,cycle,library:openLibrary,remove,move,resize,text:editText,key:handleKey,
+  loading:()=>{document.documentElement.dataset.editorReady='loading';$('loading').hidden=false;$('loading').textContent='Rendering composition…';$('preview').style.visibility='hidden'},
+  ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderInspector();document.documentElement.dataset.editorReady='true'},
+  error:message=>{$('loading').hidden=false;$('loading').textContent=message;document.documentElement.dataset.editorReady='error'}
+ });
+ function renderTree(){
+  const tree=$('section-tree');tree.replaceChildren();
+  for(const id of ['header',...state().order,'footer']){
+   const removable=state().order.includes(id),removed=state().removed.includes(id);
+   const row=node('div','tree-row'+(selectedRegion===id?' selected':'')+(removed?' removed':''));row.dataset.region=id;
+   if(removable){const grip=node('span','grip','⠿');grip.title='Drag to move '+region(id).en;grip.setAttribute('aria-hidden','true');grip.draggable=true;grip.addEventListener('dragstart',e=>{dragged=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'});grip.addEventListener('dragend',()=>{dragged=null;tree.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});row.append(grip);
+    row.addEventListener('dragover',e=>{if(dragged&&dragged!==id){e.preventDefault();row.classList.add('drop');e.dataTransfer.dropEffect='move'}});
+    row.addEventListener('dragleave',()=>row.classList.remove('drop'));row.addEventListener('drop',e=>{if(!dragged)return;e.preventDefault();const rect=row.getBoundingClientRect();const from=dragged;dragged=null;move(from,id,e.clientY>rect.top+rect.height/2)})}
+   const b=button(region(id).en,()=>selectRegion(id),'region-select');b.setAttribute('aria-pressed',String(selectedRegion===id));b.append(node('span','variant',removed?'Removed · select to restore':variant(id).en));row.append(b);tree.append(row)
+  }
+  $('restore-sections').disabled=!state().removed.length;
+  const preset=catalog.presets.find(p=>catalog.sections.every(s=>p.choices[s.id]===state().variants[s.id]))?.id||'custom';$('preset').value=preset
+ }
+ const designControls={};
+ function buildDesign(){
+  for(const [key,items] of Object.entries(options)){
+   const control=select('design-'+key,items,state().design[key]);designControls[key]=control;
+   control.onchange=()=>{change('Updated '+labels[key],s=>{s.design[key]=control.value;if(key==='style'){for(const k of recipeFields)s.design[k]=recipe(control.value)[k]}},true)};
+   $('design-controls').append(field(labels[key],control))
+  }
+ }
+ function renderDesign(){for(const [key,el] of Object.entries(designControls))el.value=state().design[key]}
+ function group(title,help=null){const el=node('section','group'),heading=node('div','panel-title');heading.append(node('h3','',title));if(help)heading.append(helpBtn(help,title));el.append(heading);return el}
+ function row(){return node('div','inline-actions')}
+ function renderInspector(){
+  const target=$('inspector');target.replaceChildren();const info=region(selectedRegion),current=variant(selectedRegion);if(!info)return;
+  const removed=state().removed.includes(selectedRegion);
+  const title=node('h3','',info.en+(selectedKey?' / '+(selectedKey==='home:art'?'Artwork':'Text'):''));title.style.margin='12px 0 4px';target.append(title);
+  target.append(node('p','hint',removed?'This region is removed. Restore it to edit.':selectedKey?'Editing this component only.':'Select a component below or on the canvas.'));
+  if(removed){target.append(button('Restore '+info.en,()=>change('Restored '+info.en,s=>s.removed=s.removed.filter(id=>id!==info.id)),'primary'));return}
+  if(!selectedKey){
+   const g=group('Layout variant','library'),actions=row();
+   const prev=button('‹',()=>cycle(-1),'','variant-prev');prev.setAttribute('aria-label','Previous section variant');
+   const next=button('›',()=>cycle(1),'','variant-next');next.setAttribute('aria-label','Next section variant');
+   actions.append(prev,node('span','variant-name',current.en),next);g.append(actions,node('p','hint',current.desc),button('Browse alternatives',openLibrary,'','browse-alternatives'));target.append(g);
+   if(state().order.includes(info.id)){
+    const pos=state().order.indexOf(info.id),g=group('Position','structure'),actions=row();
+    const up=button('↑ Move up',()=>move(info.id,state().order[pos-1]),'','move-up');up.disabled=pos===0;
+    const down=button('↓ Move down',()=>move(info.id,state().order[pos+1],true),'','move-down');down.disabled=pos===state().order.length-1;
+    actions.append(up,down);g.append(actions,button('Remove section',remove,'danger','remove-section'));target.append(g)
+   }
+  }else{
+   const item=canvas.components(selectedRegion).find(c=>c.key===selectedKey),c=state().components[selectedKey]||{};
+   target.append(button('← Select region',()=>selectRegion(selectedRegion,null,false)));
+   if(c.removed){target.append(button('Restore component',()=>change('Restored component',s=>delete WPModel.component(s,selectedKey).removed),'primary'))}
+   else if(selectedKey==='home:art'){
+    const g=group('Artwork alternatives','library'),actions=row();const p=button('‹',()=>cycle(-1),'','art-prev'),n=button('›',()=>cycle(1),'','art-next');p.setAttribute('aria-label','Previous artwork');n.setAttribute('aria-label','Next artwork');actions.append(p,node('span','variant-name',WPCanvas.artNames[c.asset||'original']),n);g.append(actions,button('Replace artwork',openLibrary,'','replace-art'));
+    const upload=node('input');upload.type='file';upload.id='art-upload';upload.accept='image/png,image/jpeg,image/webp';upload.onchange=async()=>{const f=upload.files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>250000){notice('Choose a PNG, JPEG or WebP under 250 KB.');return}try{const data=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(f)});const image=new Image();image.src=data;await image.decode();if(image.naturalWidth*image.naturalHeight>16000000)throw Error('Image dimensions too large');change('Imported local artwork',s=>{s.photo=data;const part=WPModel.component(s,'home:art');part.asset='photo';delete part.removed})}catch{notice('Could not decode this image.')}};g.append(field('Import photo · max 250 KB',upload));
+    const size=node('input');size.type='range';size.id='art-width';size.min='35';size.max='100';size.value=String(c.width||100);size.disabled=['immersive','manifesto'].includes(state().variants.home);const sizeLabel=field('Artwork width · '+size.value+'%',size);size.onchange=()=>resize(+size.value);g.append(sizeLabel,node('p','hint',size.disabled?'This layout controls artwork size. Choose split, centered or asymmetric to resize.':'Drag the artwork corner on the canvas or change the width here.'));target.append(g)
+   }else if(item?.type==='text'){
+    const g=group('Content · '+(lang==='fa'?'Persian':'English'));const text=node('textarea');text.id='component-text';text.maxLength=1500;text.dir=lang==='fa'?'rtl':'ltr';text.value=state().text[lang][selectedKey]??canvas.currentText(selectedKey);const key=selectedKey;g.append(field('Text',text),button('Apply text',()=>editText(key,text.value),'primary','apply-text'));target.append(g)
+   }else target.append(node('p','hint','This component is not present in the selected variant.'));
+   const g=group('Component actions');if(!c.removed)g.append(button('Remove component',remove,'danger','remove-component'));g.append(button('Reset component',()=>{const key=selectedKey;change('Reset component',s=>{delete s.components[key];delete s.text[lang][key]})}));target.append(g)
+  }
+  const components=canvas.components(info.id);
+  if(components.length){const g=group('Editable components'),list=node('div','component-list');for(const item of components){const label=item.type==='art'?'Artwork':item.name||item.key;const b=button((state().components[item.key]?.removed?'[Removed] ':item.visible?'':'[Not visible] ')+label,()=>selectRegion(info.id,item.key));b.dataset.component=item.key;b.setAttribute('aria-pressed',String(selectedKey===item.key));list.append(b)}g.append(list);target.append(g)}
+ }
+ function openLibrary(){
+  if(!editing)return;
+  const isArt=selectedKey==='home:art';
+  if(selectedKey&&!isArt)return;
+  libraryState={region:selectedRegion,key:selectedKey,choice:isArt?(state().components[selectedKey]?.asset||'original'):state().variants[selectedRegion]};
+  $('library-title').textContent=isArt?'Replace artwork':'Replace '+region(selectedRegion).en.toLowerCase();
+  $('library-description').textContent=isArt?'Choose compatible artwork. Your text and layout stay unchanged.':'Actual responsive region previews using your current design system. Choose, then apply.';
+  const list=$('library-list');list.replaceChildren();
+  const items=isArt?WPModel.artIds.filter(id=>id!=='photo'||state().photo).map(id=>({id,en:WPCanvas.artNames[id]})):region(selectedRegion).variants;
+  for(const item of items){
+   const card=node('article','library-option');card.dataset.choice=item.id;
+   const head=node('div','option-head');head.append(node('h3','',item.en));const b=button('Select',()=>{libraryState.choice=item.id;markLibrary()});b.dataset.choose=item.id;head.append(b);card.append(head);
+   if(item.desc)card.append(node('p','hint',item.desc));
+   const preview=node('div','library-preview'+(isArt?' art-preview':''));card.append(preview);list.append(card);
+   if(isArt)preview.append(WPCanvas.artNode(document,item.id,state().photo));
+   else {const draft=WPModel.clone(state());draft.variants[selectedRegion]=item.id;WPCanvas.libraryPreview(preview,draft,lang,selectedRegion,viewport==='390'||viewport==='320'?+viewport:viewport==='768'?768:1440)}
+  }
+  $('library-dialog').showModal();markLibrary()
+ }
+ function markLibrary(){for(const card of $('library-list').children){const on=card.dataset.choice===libraryState?.choice;card.classList.toggle('selected',on);const b=card.querySelector('button');b.textContent=on?'Selected':'Select';b.setAttribute('aria-pressed',String(on))}}
+ $('library-close').onclick=$('library-cancel').onclick=()=>$('library-dialog').close();
+ $('library-apply').onclick=()=>{if(!libraryState)return;const {region:id,key,choice}=libraryState;$('library-dialog').close();if(key==='home:art')change('Replaced hero artwork',s=>{const c=WPModel.component(s,key);c.asset=choice;delete c.removed});else changeVariant(id,choice)};
+ $('library-dialog').addEventListener('close',()=>{libraryState=null;$('library-list').replaceChildren();const el=$('browse-alternatives')||$('replace-art');if(el)el.focus()});
+ $('undo').onclick=()=>history.undo();$('redo').onclick=()=>history.redo();document.addEventListener('keydown',handleKey);
+ $('preset').replaceChildren(...catalog.presets.map(p=>new Option(p.en,p.id)),new Option('Custom composition','custom'));
+ $('preset').onchange=()=>{const p=catalog.presets.find(x=>x.id===$('preset').value);if(p)change('Applied composition preset',s=>s.variants={...p.choices},true)};
+ $('restore-sections').onclick=()=>change('Restored all regions',s=>s.removed=[]);
+ $('viewport').onchange=()=>{viewport=$('viewport').value;canvas.setViewport(viewport);$('canvas-label').textContent='Homepage · '+(viewport==='fit'?'Fit':viewport+' px')};
+ $('language').onchange=()=>{lang=$('language').value;canvas.render(state(),lang,true);renderInspector()};
+ $('edit-mode').onclick=()=>{editing=!editing;document.body.classList.toggle('presenting',!editing);$('edit-mode').textContent=editing?'Done editing':'Edit website';$('edit-mode').setAttribute('aria-pressed',String(editing));canvas.setEditing(editing);canvas.fit()};
+ $('reset-project').onclick=()=>{if(!confirm('Reset this local prototype? Undo can restore the previous design.'))return;change('Reset local prototype',s=>{Object.assign(s,WPModel.clone(initial))},true)};
+ buildDesign();renderTree();renderDesign();renderHistory();save();canvas.render(state(),lang,true);canvas.setViewport(viewport);
+ window.webPaletteEditor={snapshot:()=>WPModel.clone(state())};
+})().catch(err=>{document.getElementById('loading').textContent='Editor unavailable: '+err.message;document.documentElement.dataset.editorReady='error'});

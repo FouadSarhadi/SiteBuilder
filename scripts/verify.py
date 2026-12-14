@@ -23,6 +23,7 @@ BROWSER = [
     ["tests/foundations.py"],
     ["tests/styles.py"],
     ["tests/styled_compositions.py"],
+    ["tests/editor.py"],
 ]
 SUITES = {
     "quick": QUICK,
@@ -32,6 +33,7 @@ SUITES = {
     "audit": [["tests/baseline_audit.py"]],
     "fonts": [["tests/font_probe.py"]],
     "axe": [["tests/axe_audit.py"]],
+    "editor": [["tests/editor.py"]],
     "wireframes": [["tests/wireframes.py"]],
     "compositions": [["tests/compositions.py"]],
     "flows": [["tests/flows.py"]],

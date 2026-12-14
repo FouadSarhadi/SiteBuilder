@@ -64,3 +64,5 @@
 #studio[data-variant=visual] .studio-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
 #studio[data-variant=visual] .composition-art{width:100%;max-width:100%;min-width:0}
 @media(max-width:700px){#studio[data-variant=visual] .studio-layout{grid-template-columns:minmax(0,1fr)}#studio[data-variant=visual] .composition-art{min-height:0;aspect-ratio:2}}
+/* Editor frames keep natural section proportions and hide review-only chrome. */
+.editor-frame .review,.editor-frame .style-tools{display:none!important}
