@@ -46,3 +46,7 @@ Design observations are preliminary. Existing typography, contrast and editorial
 
 ## Remote correction (Dec 14, 2026)
 Remote main is now populated with verified v23 source and text files at b88a582. The earlier uninitialized-remote instruction is superseded; do not rewrite main to import the original graph. Readiness branch tracks archive transfers and CI. Historical injected measurements above remain valid for their stated scope only. No new visual approval or source changes.
+
+
+## Consolidated roadmap correction (Dec 14, 2026)
+This is a historical/in-progress design audit, not a second execution plan. Follow ROADMAP.md: Phase 1 modular source and Phase 2 development workspace precede the remaining P0 work (now Phase 3), then Gate A and Phase 4–6 architecture/wireframes. Hosted runs #5–#7 passed extended interaction and persistence checks; remaining font, accessibility and design observations still require review. Original binary references remain deferred as documented in STATUS.md. No new design approval.
