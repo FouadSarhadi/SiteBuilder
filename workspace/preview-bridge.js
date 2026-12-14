@@ -23,7 +23,7 @@
       const main=document.querySelector('main');
       let visible;
       if(sectionIds.includes(target)){visible=main;keepOnly([...main.children],[document.getElementById(target)])}
-      else if(target==='header'||target==='footer')visible=document.querySelector(target);
+      else if(target==='header'||target==='footer')visible=document.querySelector('body > '+target);
       else if(target==='panel')visible=document.getElementById('panel');
       else {
         const dialogId={library:'library',report:'report',compare:'v13Compare',identity:'v14Identity',board:'v14Board'}[target];
