@@ -145,3 +145,6 @@
 
 ## 2026-12-14 — Upstream Anti Slop adoption
 - Operator selected miqdadbadjuber/anti-slop. Installed seven unmodified project-scoped skill folders from v4.1.1 at 823aa67, including support files/licenses; checked all 28 vendored file blobs match upstream. Added AGENTS pointer and provenance/usage documentation. No CLI, global installation, helper execution or production changes. The previously proposed custom skill was never on the remote branch. Manual-review corrections remain separate and operator verdict pending.
+
+## 2026-12-14 — Anti Slop invocation policy revised
+- Following the operator's concern about creative restrictions and the illustrative A/B landing-page comparison, revised project guidance from pre-edit/during enforcement to optional, focused post-design audit. During mode is opt-in only; aesthetic findings are advisory and operator-approved design intent takes precedence. Existing quality checks and approval gates remain unchanged. Kept all pinned upstream skill files and license notices unmodified. Documentation-only; no production code, runtime dependencies, automation, checkpoint approval or main merge.

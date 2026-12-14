@@ -53,4 +53,4 @@ S5 styled composition review: [local centered/luxury pilot](http://127.0.0.1:800
 [Consolidated local checkpoint](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source, verified runnable commit 10ee8b4, CI #36 green. Pull, run start.bat, use the checklist to report PASS/FIX/DEFER. No production integration or local/design approval inferred.
 
 ## Anti Slop agent skills
-[Anti Slop v4.1.1](docs/ANTI-SLOP.md) is installed at project scope in `.agents/skills/`, pinned to the operator-selected upstream revision. AGENTS.md points agents to the core and relevant supplemental skills. No additional runtime dependencies.
+[Anti Slop v4.1.1](docs/ANTI-SLOP.md) is installed at project scope in `.agents/skills/`, pinned to the operator-selected upstream revision. It is an optional, project-scoped review resource, primarily for focused post-design audits; no mandatory invocation, aesthetic restrictions or delivery gate. AGENTS.md defines the project policy. No additional runtime dependencies.

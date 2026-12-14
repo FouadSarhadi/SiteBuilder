@@ -113,4 +113,4 @@ S5 pilot implementation: CI #35 verified refined material specimens and zero vio
 
 Current checkpoint: CI #36 verified S5 pilot at 10ee8b4. Operator returned to PC; consolidated [LOCAL-CHECKPOINT.md](LOCAL-CHECKPOINT.md) collects L2/L3 and B/C1/C2/D1/S5 feedback. All verdicts remain pending except accepted L1. Stop new production integration until verdict or explicit deferral, then triage fixes before Phase 8/L4. This does not replace L4 or L5.
 
-Operator-selected Anti Slop quality filter: use the upstream project skills before visible UI/copy work; see docs/ANTI-SLOP.md. Retain the single roadmap, visual style freedom, browser evidence and local review gates.
+Operator-selected Anti Slop quality resource: optional and advisory, primarily for focused post-design/implementation audits; during mode only by explicit opt-in. No mandatory pre-edit loading, upstream delivery gate or routine reports. Intentional design choices and operator direction override aesthetic recommendations. Retain the single roadmap, visual style freedom, mandatory project quality checks, browser evidence and local review gates. See docs/ANTI-SLOP.md.
