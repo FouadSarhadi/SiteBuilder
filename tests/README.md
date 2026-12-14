@@ -31,3 +31,5 @@ Run `python tests/studio.py` for extended user interaction smoke on local HTTP (
 CI #23 found 20 rendered violation occurrences; targeted corrections follow. Axe test now rejects any violations in the nine audited states, while incomplete rules remain diagnostic. The migration suite is historical/optional after the intentional color corrections; a current mismatch is expected. All other verification suites remain active.
 
 - `python scripts/verify.py wireframes`: browser smoke of separate low-fidelity master draft (12 responsive and bilingual states; interactive controls and focus). Included in browser/full; screenshots in test-results/wireframes. No new runtime dependency.
+
+- `python scripts/verify.py compositions`: validates route directory, catalog variants/presets, all isolated options, responsive/RTL compositions and URL state. Evidence under test-results/wireframes/compositions; also included in browser/full. No new runtime packages.

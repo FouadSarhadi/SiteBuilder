@@ -7,6 +7,19 @@ Bilingual responsive design exploration and client-presentation tool built aroun
 - **Windows:** double-click `start.bat` in the repo root (Python 3.10+ required). It checks module wiring, rebuilds the standalone export, starts a loopback-only HTTP server at http://127.0.0.1:8000/ and opens your browser. Keep the window open; Ctrl+C stops it. If the port is occupied, use `start.bat --port 8001`. On other platforms run `python scripts/start.py`. No backend; the checked-in standalone export is ready to serve. Edit src/ and run `python scripts/build.py` to regenerate it; `python scripts/build.py --check` verifies freshness. Use the same URL/port on repeated tests to retain localStorage (localhost and 127.0.0.1 are different origins). Local HTTP is necessary for storage testing; external Persian fonts require network access.
 - Set up a virtual environment, run `python -m pip install -r requirements-dev.txt`, then `python -m playwright install chromium`. See [test commands](tests/README.md).
 
+## Local addresses — bookmarked reference
+
+After running `start.bat`, use the links below (default port 8000). The complete address and query-parameter reference lives in [docs/ROUTES.md](docs/ROUTES.md); the [browser route directory](http://127.0.0.1:8000/routes/) provides direct navigation.
+
+| Page | Local link |
+|---|---|
+| Actual website / Palette Studio | [Root](http://127.0.0.1:8000/) |
+| Development workspace | [Workspace](http://127.0.0.1:8000/workspace/) |
+| Wireframe alternatives | [Composition library](http://127.0.0.1:8000/wireframes/) |
+| First master draft | [Original master](http://127.0.0.1:8000/wireframes/master/) |
+| Combined wireframe | [Compose](http://127.0.0.1:8000/wireframes/compose/) |
+| Historical reference | [v23](http://127.0.0.1:8000/archive/versions/v23.html) |
+
 ## Start developing
 1. [AGENTS.md](AGENTS.md) — working rules and approvals.
 2. [STATUS.md](STATUS.md) — current checkpoint and blockers.

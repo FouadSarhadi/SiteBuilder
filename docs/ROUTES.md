@@ -1,0 +1,41 @@
+# Local route directory — canonical reference
+
+Start `start.bat` from the repository root (or `python scripts/start.py`). The default local origin is **http://127.0.0.1:8000**. Use the same origin to preserve actual site settings. If you specify `--port 8001`, substitute that port in every link. These are local addresses, not deployed public websites. Keep this file, README and the browsable route index synchronized when adding or moving a page.
+
+## Main surfaces
+
+| Address | Purpose |
+|---|---|
+| [http://127.0.0.1:8000/](http://127.0.0.1:8000/) | Actual generated agency sample website and real Palette Studio (header entry) |
+| [http://127.0.0.1:8000/routes/](http://127.0.0.1:8000/routes/) | Browser route directory |
+| [http://127.0.0.1:8000/workspace/](http://127.0.0.1:8000/workspace/) | Real generated-site development workspace and isolated fixtures |
+| [http://127.0.0.1:8000/wireframes/](http://127.0.0.1:8000/wireframes/) | Wireframe composition library; compare alternatives by region |
+| [http://127.0.0.1:8000/wireframes/master/](http://127.0.0.1:8000/wireframes/master/) | Original structured master draft (one option, not required layout) |
+| [http://127.0.0.1:8000/wireframes/compose/](http://127.0.0.1:8000/wireframes/compose/) | Independent combined wireframe preview; query-selected layout per region |
+| [http://127.0.0.1:8000/archive/versions/v23.html](http://127.0.0.1:8000/archive/versions/v23.html) | Immutable original v23 reference; avoid editing archive |
+
+## Actual website sections and developer fixtures
+
+Root anchors: `/#home`, `/#services`, `/#work`, `/#studio`, `/#approach`, `/#pricing`, `/#insights`, `/#contact`. Header opens Palette Studio; no separate production Studio page currently exists.
+
+Development workspace: `/workspace/?view=TARGET`; supported targets: `page, header, home, services, work, studio, approach, pricing, insights, contact, footer, panel, library, report, compare, identity, board`. Width `fit|320|390|768|1024|1440|1920`, height, language `en|fa`, palette ID, theme, mode, tone, hero, enType and faType are URL fixtures (see workspace/fixtures.json). Example: [mobile Persian Iris hero](http://127.0.0.1:8000/workspace/?view=home&width=390&language=fa&palette=product-iris&hero=diffraction). These are test fixtures, not saved client designs.
+
+## Wireframe routes
+
+The [catalog](../wireframes/catalog.json) is authoritative for variant IDs, region IDs and preset mappings. Each region is independently selectable. Use the gallery to generate and copy exact URLs.
+
+- [Hero alternatives](http://127.0.0.1:8000/wireframes/?section=home&width=1024)
+- [Portfolio alternatives](http://127.0.0.1:8000/wireframes/?section=work)
+- [Centered hero, isolated](http://127.0.0.1:8000/wireframes/compose/?only=home&home=centered&lang=en)
+- [Baseline composition](http://127.0.0.1:8000/wireframes/compose/?preset=baseline)
+- [Centered / minimal](http://127.0.0.1:8000/wireframes/compose/?preset=centered)
+- [Editorial / typographic](http://127.0.0.1:8000/wireframes/compose/?preset=editorial)
+- [Cinematic / exhibition](http://127.0.0.1:8000/wireframes/compose/?preset=cinematic)
+- [Graphic / modular](http://127.0.0.1:8000/wireframes/compose/?preset=graphic)
+- [Mixed Persian RTL composition](http://127.0.0.1:8000/wireframes/compose/?preset=editorial&lang=fa&home=centered&work=grid&contact=steps)
+
+Composition parameters: `preset`, `lang=en|fa`, `only=REGION` (optional isolation), `REGION=VARIANT_ID` for overrides, `notes=0` to hide rationale, `embed=1` for a gallery frame. Region IDs: header, home, services, work, studio, approach, pricing, insights, contact, footer. Gallery uses `section=REGION` and `width=fit|320|390|768|1024|1440|1920`. All wireframes are provisional and separate from production runtime, with no product storage or actual form submission.
+
+## Starting and verifying
+
+`start.bat` opens root; `start.bat --workspace` opens workspace. The server serves all listed pages. Run `python scripts/verify.py compositions` to test route links, catalog, independent selections and responsive/RTL preview. Add any future real route here and to routes/index.html; do not invent URLs for planned pages.

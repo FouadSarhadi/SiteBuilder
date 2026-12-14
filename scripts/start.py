@@ -33,7 +33,7 @@ def main():
         print(f"Cannot start local server on port {args.port}: {exc}\nClose the existing server or use start.bat --port 8001.", file=sys.stderr)
         return 1
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"Palette Studio: {url}\nDevelopment workspace: {url}workspace/\nPress Ctrl+C to stop. Re-run the build after editing source.", flush=True)
+    print(f"Palette Studio: {url}\nDevelopment workspace: {url}workspace/\nWireframe library: {url}wireframes/\nRoute directory: {url}routes/\nPress Ctrl+C to stop. Re-run the build after editing source.", flush=True)
     if args.workspace:
         url += "workspace/"
     if not args.no_browser:

@@ -20,3 +20,6 @@ After a substantial runnable batch, follow the L1–L6 checkpoints in ROADMAP. A
 
 ## Development workspace
 L1 accepted by operator on 2026-12-14 (starter and main functions worked; deeper local review deferred). Phase 2 workspace is development-only: run actual generated export, not copied/mock components; keep preview fixtures isolated from normal site storage. Use `python scripts/impact.py workspace` before changing preview dependencies. Run `python scripts/verify.py quick` and the relevant browser tests, then stop at L2 for local approval. Rebuild source before reloading preview.
+
+## Routes and composition library
+Canonical local addresses: docs/ROUTES.md and /routes/; keep README and both references updated when adding/moving a real route. User direction 2026-12-14: the master is one baseline, never the universal section geometry. Explore materially different compositions for every region, including centered, immersive, text-only, asymmetric, grid/list and other suitable patterns. Keep shared content/behavior contracts; independent variant choices in wireframes/catalog.json and five whole-page starting points are provisional. No production integration or automatic approval. Test preview routes and combinations with `python scripts/verify.py compositions`.

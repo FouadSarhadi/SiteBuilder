@@ -1,0 +1,489 @@
+{
+  "schema": 1,
+  "sections": [
+    {
+      "id": "header",
+      "en": "Header",
+      "fa": "سربرگ",
+      "contract": [
+        "Brand, navigation, contact and Studio access",
+        "برند، ناوبری، تماس و دسترسی استودیو"
+      ],
+      "variants": [
+        {
+          "id": "inline",
+          "en": "Inline navigation",
+          "fa": "ناوبری خطی",
+          "desc": "Brand on one end, navigation in the middle, actions at the other.",
+          "descFa": "برند در یک سمت، ناوبری در میانه و اقدامات در سمت دیگر."
+        },
+        {
+          "id": "centered",
+          "en": "Centered masthead",
+          "fa": "سربرگ مرکزی",
+          "desc": "Centered brand; navigation forms a separate row.",
+          "descFa": "برند مرکزی و ناوبری در ردیفی جدا."
+        },
+        {
+          "id": "minimal",
+          "en": "Minimal / menu-led",
+          "fa": "مینیمال",
+          "desc": "Brand, primary action and a disclosed navigation menu.",
+          "descFa": "برند، اقدام اصلی و منوی بازشونده."
+        },
+        {
+          "id": "editorial",
+          "en": "Editorial utility bar",
+          "fa": "سربرگ تحریریه",
+          "desc": "Separate utility row and large navigation masthead.",
+          "descFa": "ردیف ابزار جدا و سربرگ ناوبری بزرگ."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "en": "Hero",
+      "fa": "آغاز",
+      "contract": [
+        "Offer, support and project CTA; visual optional",
+        "پیشنهاد، توضیح و اقدام پروژه؛ تصویر اختیاری"
+      ],
+      "variants": [
+        {
+          "id": "split",
+          "en": "Split signature",
+          "fa": "دو بخشی",
+          "desc": "Copy and signature art share the first screen.",
+          "descFa": "متن و اثر شاخص در کنار هم."
+        },
+        {
+          "id": "centered",
+          "en": "Centered statement",
+          "fa": "بیان مرکزی",
+          "desc": "Centered message and action above optional artwork.",
+          "descFa": "پیام و اقدام مرکزی، تصویر اختیاری در پایین."
+        },
+        {
+          "id": "immersive",
+          "en": "Immersive / overlay",
+          "fa": "فراگیر",
+          "desc": "Message on a full-width visual field; protected readable text region.",
+          "descFa": "پیام بر میدان تصویری تمام‌عرض با ناحیه خوانا."
+        },
+        {
+          "id": "manifesto",
+          "en": "Typographic manifesto",
+          "fa": "بیانیه تایپوگرافیک",
+          "desc": "Large editorial headline, supporting text and action without mandatory art.",
+          "descFa": "عنوان بزرگ، توضیح و اقدام بدون تصویر اجباری."
+        },
+        {
+          "id": "asymmetric",
+          "en": "Asymmetric index",
+          "fa": "نمایه نامتقارن",
+          "desc": "Offset headline and small visual evidence, not equal columns.",
+          "descFa": "عنوان نامتقارن و شواهد تصویری کوچک."
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "en": "Services",
+      "fa": "خدمات",
+      "contract": [
+        "Three service propositions; clear scope discovery",
+        "سه پیشنهاد خدمت؛ دسترسی روشن به دامنه"
+      ],
+      "variants": [
+        {
+          "id": "cards",
+          "en": "Equal cards",
+          "fa": "کارت‌های هم‌وزن",
+          "desc": "All propositions visible together.",
+          "descFa": "همه پیشنهادها هم‌زمان دیده شوند."
+        },
+        {
+          "id": "list",
+          "en": "Editorial list",
+          "fa": "فهرست تحریریه",
+          "desc": "Numbered rows emphasize scope and scanability.",
+          "descFa": "ردیف‌های شماره‌دار برای مرور دامنه."
+        },
+        {
+          "id": "bento",
+          "en": "Bento hierarchy",
+          "fa": "شبکه بنتو",
+          "desc": "Featured service with two smaller companion regions.",
+          "descFa": "یک خدمت شاخص و دو ناحیه مکمل."
+        },
+        {
+          "id": "showcase",
+          "en": "Interactive showcase",
+          "fa": "نمایش تعاملی",
+          "desc": "Service selector controls one evidence panel.",
+          "descFa": "انتخاب خدمت، یک پنل شواهد را کنترل می‌کند."
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "en": "Portfolio",
+      "fa": "نمونه‌کار",
+      "contract": [
+        "Three clearly illustrative studies; optional detail",
+        "سه مطالعه نمایشی؛ جزئیات اختیاری"
+      ],
+      "variants": [
+        {
+          "id": "featured",
+          "en": "Featured + supporting",
+          "fa": "شاخص و مکمل",
+          "desc": "One primary case followed by two supporting cases.",
+          "descFa": "یک مطالعه شاخص و دو مورد مکمل."
+        },
+        {
+          "id": "grid",
+          "en": "Equal case grid",
+          "fa": "شبکه هم‌وزن",
+          "desc": "Equal visual priority; easy comparison.",
+          "descFa": "اولویت بصری برابر برای مقایسه."
+        },
+        {
+          "id": "exhibition",
+          "en": "Sequential exhibition",
+          "fa": "نمایشگاه پیوسته",
+          "desc": "Large individual exhibits and reading pauses.",
+          "descFa": "نمایش‌های بزرگ جدا و مکث‌های خواندن."
+        },
+        {
+          "id": "index",
+          "en": "Case index",
+          "fa": "نمایه پروژه",
+          "desc": "Compact case list with a shared optional preview.",
+          "descFa": "فهرست فشرده با پیش‌نمایش مشترک."
+        }
+      ]
+    },
+    {
+      "id": "studio",
+      "en": "Studio positioning",
+      "fa": "معرفی استودیو",
+      "contract": [
+        "Distinct point of view and principles",
+        "دیدگاه متمایز و اصول"
+      ],
+      "variants": [
+        {
+          "id": "split",
+          "en": "Statement + principles",
+          "fa": "بیان و اصول",
+          "desc": "Agency statement and three supporting principles.",
+          "descFa": "دیدگاه آژانس و سه اصل مکمل."
+        },
+        {
+          "id": "centered",
+          "en": "Centered manifesto",
+          "fa": "بیانیه مرکزی",
+          "desc": "A quiet centered statement above compact principles.",
+          "descFa": "بیان مرکزی آرام و اصول فشرده."
+        },
+        {
+          "id": "visual",
+          "en": "Material / portrait led",
+          "fa": "تصویرمحور",
+          "desc": "A wide optional visual field precedes the statement.",
+          "descFa": "میدان تصویری اختیاری پیش از بیان."
+        },
+        {
+          "id": "editorial",
+          "en": "Editorial essay",
+          "fa": "مقاله تحریریه",
+          "desc": "Large headline followed by a readable text column and index.",
+          "descFa": "عنوان بزرگ، ستون متن خوانا و نمایه."
+        }
+      ]
+    },
+    {
+      "id": "approach",
+      "en": "Process",
+      "fa": "روش کار",
+      "contract": [
+        "Four stages and concrete deliverables",
+        "چهار مرحله و خروجی مشخص"
+      ],
+      "variants": [
+        {
+          "id": "tabs",
+          "en": "Stage tabs",
+          "fa": "تب‌های مراحل",
+          "desc": "Select a stage to reveal its evidence.",
+          "descFa": "انتخاب مرحله برای نمایش شواهد."
+        },
+        {
+          "id": "timeline",
+          "en": "Horizontal timeline",
+          "fa": "خط زمانی",
+          "desc": "Four visible milestones in a single sequence.",
+          "descFa": "چهار نقطه عطف در یک توالی."
+        },
+        {
+          "id": "vertical",
+          "en": "Vertical steps",
+          "fa": "مراحل عمودی",
+          "desc": "Numbered rows put outcomes and detail first.",
+          "descFa": "ردیف‌های شماره‌دار با تمرکز بر خروجی."
+        },
+        {
+          "id": "diagram",
+          "en": "Process diagram",
+          "fa": "نمودار فرایند",
+          "desc": "Central relationship diagram with four stage regions.",
+          "descFa": "نمودار رابطه مرکزی با چهار ناحیه."
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "en": "Pricing / scope",
+      "fa": "تعرفه و دامنه",
+      "contract": [
+        "Three engagement types and comparable scope",
+        "سه نوع همکاری و دامنه قابل مقایسه"
+      ],
+      "variants": [
+        {
+          "id": "cards",
+          "en": "Comparable cards",
+          "fa": "کارت‌های مقایسه",
+          "desc": "Three equally structured packages.",
+          "descFa": "سه بسته با ساختار مشابه."
+        },
+        {
+          "id": "matrix",
+          "en": "Comparison first",
+          "fa": "مقایسه‌محور",
+          "desc": "Scope matrix is primary, actions remain close to options.",
+          "descFa": "ماتریس دامنه اولویت اصلی دارد."
+        },
+        {
+          "id": "editorial",
+          "en": "Editorial packages",
+          "fa": "بسته‌های تحریریه",
+          "desc": "Full-width package rows with scope and actions.",
+          "descFa": "ردیف‌های تمام‌عرض بسته و اقدام."
+        },
+        {
+          "id": "focused",
+          "en": "Featured engagement",
+          "fa": "همکاری شاخص",
+          "desc": "One recommended option with two alternatives.",
+          "descFa": "یک گزینه شاخص و دو جایگزین."
+        }
+      ]
+    },
+    {
+      "id": "insights",
+      "en": "Insights",
+      "fa": "مجله",
+      "contract": [
+        "Three readable article entries",
+        "سه ورودی مقاله خوانا"
+      ],
+      "variants": [
+        {
+          "id": "grid",
+          "en": "Journal grid",
+          "fa": "شبکه مجله",
+          "desc": "Equal article previews with optional covers.",
+          "descFa": "پیش‌نمایش برابر با جلد اختیاری."
+        },
+        {
+          "id": "magazine",
+          "en": "Magazine lead",
+          "fa": "مجله با مطلب شاخص",
+          "desc": "One lead story and two smaller entries.",
+          "descFa": "یک مطلب شاخص و دو مطلب کوچک‌تر."
+        },
+        {
+          "id": "list",
+          "en": "Compact reading list",
+          "fa": "فهرست مطالعه",
+          "desc": "Titles, categories and read links take precedence.",
+          "descFa": "عنوان، دسته و مسیر مطالعه در اولویت."
+        },
+        {
+          "id": "editorial",
+          "en": "Editorial columns",
+          "fa": "ستون‌های تحریریه",
+          "desc": "Text-led column layout with independent visual rhythm.",
+          "descFa": "ستون‌های متن‌محور با ریتم مستقل."
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "en": "Contact",
+      "fa": "تماس",
+      "contract": [
+        "Project brief, next step and demo-only status",
+        "شرح پروژه، گام بعدی و وضعیت نمایشی"
+      ],
+      "variants": [
+        {
+          "id": "split",
+          "en": "Copy + brief",
+          "fa": "متن و فرم",
+          "desc": "Expectations beside the form.",
+          "descFa": "انتظارات در کنار فرم."
+        },
+        {
+          "id": "centered",
+          "en": "Centered brief",
+          "fa": "فرم مرکزی",
+          "desc": "A clear introduction and one focused form.",
+          "descFa": "مقدمه روشن و یک فرم متمرکز."
+        },
+        {
+          "id": "minimal",
+          "en": "Minimal invitation",
+          "fa": "دعوت مینیمال",
+          "desc": "Short invitation with expandable brief.",
+          "descFa": "دعوت کوتاه و شرح بازشونده."
+        },
+        {
+          "id": "steps",
+          "en": "Guided brief",
+          "fa": "شرح مرحله‌ای",
+          "desc": "Three visible steps group the form fields.",
+          "descFa": "سه مرحله برای گروه‌بندی فیلدها."
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "en": "Footer",
+      "fa": "پابرگ",
+      "contract": [
+        "Brand, useful links and contact path",
+        "برند، پیوندهای مفید و مسیر تماس"
+      ],
+      "variants": [
+        {
+          "id": "directory",
+          "en": "Directory",
+          "fa": "فهرست",
+          "desc": "Brand and organized navigation groups.",
+          "descFa": "برند و گروه‌های ناوبری مرتب."
+        },
+        {
+          "id": "minimal",
+          "en": "Minimal strip",
+          "fa": "نوار مینیمال",
+          "desc": "Compact signature and essential links.",
+          "descFa": "امضای فشرده و پیوندهای ضروری."
+        },
+        {
+          "id": "signature",
+          "en": "Signature-led",
+          "fa": "امضامحور",
+          "desc": "Large wordmark ends the page; links stay visible.",
+          "descFa": "نشان‌نوشت بزرگ در پایان و پیوندهای قابل مشاهده."
+        },
+        {
+          "id": "centered",
+          "en": "Centered close",
+          "fa": "پایان مرکزی",
+          "desc": "Centered brand, links and final contact action.",
+          "descFa": "برند مرکزی، پیوندها و اقدام نهایی."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "baseline",
+      "en": "Structured baseline",
+      "fa": "پایه ساختاری",
+      "choices": {
+        "header": "inline",
+        "home": "split",
+        "services": "cards",
+        "work": "featured",
+        "studio": "split",
+        "approach": "tabs",
+        "pricing": "cards",
+        "insights": "grid",
+        "contact": "split",
+        "footer": "directory"
+      }
+    },
+    {
+      "id": "centered",
+      "en": "Centered / minimal",
+      "fa": "مرکزی و مینیمال",
+      "choices": {
+        "header": "centered",
+        "home": "centered",
+        "services": "list",
+        "work": "grid",
+        "studio": "centered",
+        "approach": "vertical",
+        "pricing": "editorial",
+        "insights": "list",
+        "contact": "centered",
+        "footer": "centered"
+      }
+    },
+    {
+      "id": "editorial",
+      "en": "Editorial / typographic",
+      "fa": "تحریریه و تایپوگرافیک",
+      "choices": {
+        "header": "editorial",
+        "home": "manifesto",
+        "services": "list",
+        "work": "index",
+        "studio": "editorial",
+        "approach": "vertical",
+        "pricing": "matrix",
+        "insights": "editorial",
+        "contact": "minimal",
+        "footer": "signature"
+      }
+    },
+    {
+      "id": "cinematic",
+      "en": "Cinematic / exhibition",
+      "fa": "سینمایی و نمایشگاهی",
+      "choices": {
+        "header": "minimal",
+        "home": "immersive",
+        "services": "showcase",
+        "work": "exhibition",
+        "studio": "visual",
+        "approach": "diagram",
+        "pricing": "focused",
+        "insights": "magazine",
+        "contact": "split",
+        "footer": "signature"
+      }
+    },
+    {
+      "id": "graphic",
+      "en": "Graphic / modular",
+      "fa": "گرافیکی و ماژولار",
+      "choices": {
+        "header": "inline",
+        "home": "asymmetric",
+        "services": "bento",
+        "work": "featured",
+        "studio": "split",
+        "approach": "timeline",
+        "pricing": "cards",
+        "insights": "magazine",
+        "contact": "steps",
+        "footer": "directory"
+      }
+    }
+  ]
+}

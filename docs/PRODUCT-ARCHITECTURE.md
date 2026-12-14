@@ -35,7 +35,7 @@ Primary navigation: Services, Work, Approach, Pricing, Contact. Home via brand; 
 | Header | Where am I and how do I navigate? | Brand, primary nav, one clear CTA or contact entry, locale and access to studio | Alternate editorial header; mobile drawer |
 | Home | What do you do and why should I care? | Clear offer, short support, primary project CTA, optional secondary work link | Five preserved hero compositions; art is optional |
 | Services | Can you help my problem? | Three service propositions with concrete scope and a discoverable selection | Existing tab/visual system or detail panels |
-| Work | Can you demonstrate capability? | Featured illustrative concept + two supporting concepts, visible honest labels | Existing live case viewer; full exhibition as alternative |
+| Work | Can you demonstrate capability? | Three illustrative concepts, visible honest labels; featured + supporting is one option | Existing live case viewer; full exhibition as alternative |
 | Studio | What makes the agency different? | Short point of view and principles, optional material demonstration | Longer manifesto / art-led variant |
 | Approach | What happens if we work together? | Four clear steps, expected outputs, stage selection | Current stage art and localized evidence; deeper explanations optional |
 | Pricing | What kind of engagement fits? | Three engagement types, comparable scope, next step | Expand scope matrix; package-specific brief prefill proposed, not yet implemented |
@@ -92,3 +92,6 @@ Proposed shell organization: a visible preview, mode choice, contextual settings
 Recommended starting direction: retain the eight-section narrative; compact main-page proof/scope/journal using optional detail; give visitor site priority while making Studio a distinct accessible experience; preserve current artwork and five hero alternatives. Alternatives: full exhibition as selected composition, or shorter landing page with more separate details. Do not lock absolute heights, mandatory layout ratios, exact type families or a particular palette at this gate.
 
 Review Gate A: baseline is technically testable, unresolved audit items and deferred local checks explicitly listed. Gate B: approve/change content hierarchy, navigation, visitor vs studio split, and main/detail boundaries. Then Phase 5 master whole-page wireframes (desktop/mobile/RTL), Phase 6 every section and interaction flow, and Phase 7 foundations. Existing product remains runnable; no source redesign in this draft.
+
+## Composition choice clarification
+Operator direction: the structured master is only one proposal. Every region may have centered, asymmetric, immersive, typographic, editorial, grid/list or other layouts suited to its purpose. The wireframe catalog now defines independent options and five mixed whole-page starting points; content purpose and interactions are shared, not fixed geometry. No production variant selection is approved by this draft.
