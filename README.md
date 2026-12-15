@@ -51,7 +51,7 @@ Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/
 S5 styled composition review: [local centered/luxury pilot](http://127.0.0.1:8000/wireframes/compose/?preset=centered&style=luxury). The existing composer has an opt-in style mode and a neutral return; all route/query references in docs/ROUTES.md. Provisional review, not a replacement for the real site.
 
 ## Current local review
-[RC1 consolidated review](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source; functional candidate 99c2bda verified by [CI #66](https://github.com/FouadSarhadi/web-palette/actions/runs/49421645896). Ready for the single operator review. Start with /editor/, then root and secondary labs. Documentation-only consolidation follows the verified code. No production integration or local/design approval inferred.
+[RC1 consolidated review](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source; functional candidate 99c2bda verified by [CI #66](https://github.com/FouadSarhadi/web-palette/actions/runs/49421645896). RC1 operator review returned FIX/alpha; [Phase 10 UX redesign and quality plan](docs/UX-QUALITY.md) is active. The RC1 checklist is retained as regression coverage, not a new review request. Documentation-only consolidation follows the verified code. No production integration or local/design approval inferred.
 
 ## Anti Slop agent skills
 [Anti Slop v4.1.1](docs/ANTI-SLOP.md) is installed at project scope in `.agents/skills/`, pinned to the operator-selected upstream revision. It is an optional, project-scoped review resource, primarily for focused post-design audits; no mandatory invocation, aesthetic restrictions or delivery gate. AGENTS.md defines the project policy. No additional runtime dependencies.

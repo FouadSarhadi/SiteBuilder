@@ -234,3 +234,6 @@ E2b pre-commit verification: simulated IndexedDB transaction adapter passed migr
 
 ## 2026-12-15 — RC1 consolidated review
 - CI #66 passed all three jobs at `99c2bda0f25854b2bf9650023e9e51085a8a5ecb`, verifying combined E4c–g plus existing archive/root/style/editor regressions. Reference artifacts generated: editor-reference-1 and palette-reference-1. No manual visual verdict inferred. Consolidated operator review by workflow, preserved historical checklist by immutable Git link, reconciled entry-point/status/roadmap/issue/handoff instructions. Documentation-only change. Functional freeze pending operator report; MR-01 unidentified and other visual/local verdicts remain open.
+
+## 2026-12-15 — Phase 10 P10a baseline instrumentation
+Operator review FIX/alpha, stopped early; new independent UX phase authorized. Reference research Framer/Penpot/Webflow official documentation, Google web.dev/DevTools guidance. Added tests/editor_ux_probe.py and tests/editor_ux_review.py, separate CI job and verify suite. Captures isolated first-run and editing journeys, geometry, CDP metrics, traces, PNGs; separate evidence checker decodes pixels and flags diagnostic issues. No runtime redesign in this batch, baseline not yet executed/verified. Prior manual checklist retained.

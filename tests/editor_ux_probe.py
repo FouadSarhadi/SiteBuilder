@@ -1,0 +1,130 @@
+"""Independent UX/performance observation, not an aesthetic or user-test pass."""
+from pathlib import Path
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from time import perf_counter
+import json
+import os
+import traceback
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "test-results" / "editor-ux"
+INIT = """() => {
+  const d={longTasks:[],events:[],shifts:[]};
+  window.__uxProbe=d;
+  for(const [type,key] of [['longtask','longTasks'],['event','events'],['layout-shift','shifts']]){
+    try{new PerformanceObserver(list=>{for(const e of list.getEntries()){
+      if(d[key].length>=2000)continue;
+      d[key].push({name:e.name,start:e.startTime,duration:e.duration,value:e.value??null,recentInput:e.hadRecentInput??null,interactionId:e.interactionId??null})
+    }}).observe({type,buffered:true,...(type==='event'?{durationThreshold:16}:{})})}catch{}
+  }
+}"""
+GEOMETRY = """() => {
+  const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
+  const r=e=>{const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)}};
+  const controls=[...document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(visible);
+  const name=e=>(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||e.id||e.tagName).trim().slice(0,100);
+  const above=controls.filter(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth&&!e.closest('[inert]')});
+  return {viewport:{w:innerWidth,h:innerHeight},scrollWidth:document.documentElement.scrollWidth,
+    controls:controls.length,aboveFold:above.length,
+    smallTargets:above.filter(e=>{const b=e.getBoundingClientRect();return b.width<24||b.height<24}).map(e=>({name:name(e),...r(e)})),
+    clippedCandidates:above.filter(e=>e.scrollWidth>e.clientWidth+2&&['hidden','clip'].includes(getComputedStyle(e).overflowX)).map(e=>({name:name(e),...r(e)})),
+    landmarkBounds:Object.fromEntries(['.appbar','.workbar','#canvas','#structure-panel','#inspector-panel'].map(s=>[s,document.querySelector(s)&&visible(document.querySelector(s))?r(document.querySelector(s)):null]))}
+}"""
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    report={"schema":1,"purpose":"RC1 baseline and subsequent same-harness comparisons","runs":[]}
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(ROOT)))
+    Thread(target=server.serve_forever,daemon=True).start()
+    origin=f"http://127.0.0.1:{server.server_port}"
+    failures=[]
+    try:
+        with sync_playwright() as p:
+            opts={"headless":True,"args":["--no-sandbox"]}
+            if os.environ.get("CHROMIUM_PATH"): opts["executable_path"]=os.environ["CHROMIUM_PATH"]
+            browser=p.chromium.launch(**opts)
+            report["browser"]=browser.version
+            for label,width,height,cpu in [("desktop",1440,960,1),("desktop-repeat",1440,960,1),("laptop-slow",1280,800,4),("phone",390,844,1)]:
+                run={"profile":label,"viewport":[width,height],"cpuRate":cpu,"states":[],"steps":[],"errors":[]}
+                report["runs"].append(run)
+                ctx=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1,reduced_motion="reduce")
+                ctx.route("https://**/*",lambda route:route.abort())
+                page=ctx.new_page()
+                page.on("pageerror",lambda e:run["errors"].append(str(e)))
+                cdp=ctx.new_cdp_session(page)
+                cdp.send("Performance.enable")
+                cdp.send("Emulation.setCPUThrottlingRate",{"rate":cpu})
+                page.add_init_script("("+INIT+")()")
+                ctx.tracing.start(screenshots=True,snapshots=True,sources=False)
+                def capture(state):
+                    page.evaluate("() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                    file=f"{label}-{state}.png"
+                    page.screenshot(path=str(OUT/file),animations="disabled")
+                    frame=page.locator("#preview").content_frame
+                    data={"name":state,"screenshot":file,"editor":page.evaluate(GEOMETRY),
+                          "metrics":{m["name"]:m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}}
+                    if page.locator("#preview").is_visible():
+                        data["canvas"]=frame.locator("html").evaluate("(el)=>({width:innerWidth,scrollWidth:el.scrollWidth,dir:el.dir})")
+                    run["states"].append(data)
+                def step(name,action):
+                    t=perf_counter()
+                    action()
+                    page.evaluate("() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                    run["steps"].append({"name":name,"wallMs":round((perf_counter()-t)*1000,1)})
+                def ready(): expect(page.locator("html")).to_have_attribute("data-editor-ready","true",timeout=45000)
+                def click(selector): page.locator(selector).click(timeout=15000)
+                try:
+                    step("open-editor",lambda:(page.goto(origin+"/editor/"),ready()))
+                    capture("first-run")
+                    step("open-guide",lambda:click("#guide"))
+                    capture("guide")
+                    step("dismiss-guide",lambda:click("#tour-skip"))
+                    if width<=850: step("open-navigation",lambda:click("#toggle-left"))
+                    step("select-design",lambda:click("#design-tab"))
+                    capture("design")
+                    step("select-page",lambda:click("#page-tab"))
+                    step("select-home",lambda:click('#section-tree [data-region="home"] .region-select'))
+                    if width<=850: step("show-canvas",lambda:click("#navigation-return"))
+                    step("select-heading",lambda:page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]').click())
+                    if width<=850: step("inspect-heading",lambda:click("#mobile-inspect"))
+                    capture("selected-heading")
+                    step("edit-heading",lambda:(page.locator("#component-text").fill("Independent UX benchmark"),click("#apply-text")))
+                    expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).to_have_text("Independent UX benchmark")
+                    step("undo",lambda:click("#undo"))
+                    expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).not_to_have_text("Independent UX benchmark")
+                    step("open-projects",lambda:click("#projects-button"))
+                    capture("projects")
+                    step("close-projects",lambda:click("#projects-close"))
+                    step("open-compare",lambda:click("#compare-button"))
+                    capture("compare")
+                    step("close-compare",lambda:click("#compare-close"))
+                    step("open-delivery",lambda:click("#delivery-button"))
+                    expect(page.locator("#delivery-download")).to_be_enabled(timeout=45000)
+                    capture("delivery")
+                    step("close-delivery",lambda:click("#delivery-close"))
+                    run["observations"]=page.evaluate("window.__uxProbe")
+                    run["canvasObservations"]=page.frame_locator("#preview").locator("html").evaluate("el=>window.__uxProbe||null")
+                except Exception:
+                    run["failure"]=traceback.format_exc()
+                    failures.append(label)
+                    try: page.screenshot(path=str(OUT/f"{label}-failure.png"))
+                    except Exception: pass
+                finally:
+                    ctx.tracing.stop(path=str(OUT/f"{label}-trace.zip"))
+                    ctx.close()
+                if run["errors"]: failures.append(label+":pageerror")
+            browser.close()
+    finally:
+        server.shutdown();server.server_close()
+        report["failures"]=failures
+        (OUT/"observations.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps({"profiles":[{"profile":r["profile"],"steps":len(r["steps"]),"states":len(r["states"]),"errors":r["errors"]} for r in report["runs"]],"failures":failures},indent=2))
+    if failures: raise SystemExit(1)
+
+if __name__=="__main__": main()

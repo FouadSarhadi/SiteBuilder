@@ -70,3 +70,6 @@ E3d: CI #58 green. MR-13 root contact motif removed, abstract transition plates 
 | MR-17 | Explicit SVG favicon implemented; benign DevTools and possible favicon.ico probes documented. Local regression pending. |
 
 Additional E4 safeguards (delivery readiness/retry, state isolation, keyboard continuity, mobile panel shortcuts, selection restore) verified in combined hosted suite. No release blocker reported by CI, but operator review and actual device/accessibility/aesthetic approval remain necessary.
+
+## Phase 10 operator findings
+UX-01 H: unclear first action / onboarding. UX-02 H: alpha-level interface and unfriendly interaction architecture, not primarily clutter. UX-03 H: actual free two-dimensional movement missing; current reorder and normal flow not sufficient. UX-04 H: previous automated green runs do not establish product quality; independent benchmark/visual/performance evidence required. All open; plan in UX-QUALITY.md and active ROADMAP. Previous MR issues retained.
