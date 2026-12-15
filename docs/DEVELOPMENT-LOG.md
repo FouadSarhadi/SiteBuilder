@@ -269,3 +269,6 @@ CI #76 and MCP #7 green. Added allowlisted hero absolute layer frame switch, pre
 CI #77 and MCP #8 passed. Add Shift-drag destination highlight and single commit for eligible hero-frame transfer; clean export and native slot restoration; Inspector alternative retained. Register UX-26; hosted verification and screenshot assessment pending.
 
 P10c6 follow-up: 9 trusted pointer gestures across desktop/repeat/4x CPU laptop profiles, callback gap distribution and CDP metric deltas, setup and per-gesture undo assertions; independent reviewer requires full samples. New CI pending.
+
+## P10d1 — project workflow and CI installation resilience
+CI #79 editor/preservation passed; UX evidence failed before test due unrelated Microsoft apt HTTP 403. Active-site running at inspection. MCP #9 passed, #78 canceled by newer push. Add install helper with actual browser launch smoke and required dependency fallback; redesign project manager hierarchy/current state/search/contextual cancel form/backups secondary; keep data contracts and selectors. Tests and UX-28/29 added. New hosted results pending.

@@ -211,3 +211,5 @@ P10c5: compatible explicit containing-frame transfer for hero absolute layers, n
 P10c6: Shift-drag compatible hero-frame transfer with explicit target highlight. CI #77/MCP #8 verified P10c5. Verify new CI; add trusted repeated pointer benchmark, diagnose pointer results and outstanding UX-12/13/19, expand safe spatial coverage and begin P10d professional workspace polish. No operator review.
 
 P10c6 evidence follow-up: repeated trusted pointer benchmark implemented in UX probe/reviewer. Verify hosted run before claiming performance; examine results, then proceed with safe coverage and P10d UI polish. UX-27 tracked.
+
+P10d1: project manager task hierarchy, search, contextual cancellable form, local-storage context, backup secondary, full-name accessibility. Fix CI browser setup blocker (UX-28) without skipping launch test; UX-29 recorded. CI #79 functional Shift-drag passed but pointer benchmark blocked before run. Verify latest results and then inspect pointer metrics, polish composition library and inspector/workspace. No operator review.

@@ -142,3 +142,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10c6)
 - [ ] Shift-drag a positioned hero heading from copy to whole frame and back; art to copy and back; destination highlight, release/cancel, no transfer without modifier, native origin, undo and responsive/export. On touch use frame selector. Judge guide visibility and intended overlap. Sustained dragging on real hardware still needed.
+
+### Phase 10 deferred additions (P10d1)
+- [ ] Project manager: immediately locate current project, search projects/concepts, new/rename/duplicate/save forms appear only on demand and cancel cleanly, empty search states, open/restore/delete/backup workflows, full long name discoverability, mobile layout and focus. Verify local storage/error/retry and import validation still work.
