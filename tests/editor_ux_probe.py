@@ -27,10 +27,11 @@ GEOMETRY = """() => {
   const controls=[...document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(visible);
   const identifier=e=>e.id?'#'+e.id:e.dataset.help?'[data-help='+e.dataset.help+']':e.classList.length?e.tagName.toLowerCase()+'.'+e.classList[0]:e.tagName.toLowerCase();
   const name=e=>(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||e.id||e.tagName).trim().slice(0,100);
-  const above=controls.filter(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth&&!e.closest('[inert]')});
+  const modal=document.querySelector('dialog[open]');
+  const above=controls.filter(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth&&!e.closest('[inert]')&&(!modal||modal.contains(e))});
   return {viewport:{w:innerWidth,h:innerHeight},scrollWidth:document.documentElement.scrollWidth,
     controls:controls.length,aboveFold:above.length,
-    smallTargets:above.filter(e=>{const b=e.getBoundingClientRect();return b.width<24||b.height<24}).map(e=>({name:name(e),selector:identifier(e),...r(e)})),
+    smallTargets:above.filter(e=>{const b=e.getBoundingClientRect();if(e.matches('input[type=radio],input[type=checkbox]')&&getComputedStyle(e).opacity==='0'&&e.closest('label')){const l=e.closest('label').getBoundingClientRect();if(l.width>=24&&l.height>=24)return false}return b.width<24||b.height<24}).map(e=>({name:name(e),selector:identifier(e),...r(e)})),
     clippedCandidates:above.filter(e=>e.scrollWidth>e.clientWidth+2&&['hidden','clip'].includes(getComputedStyle(e).overflowX)).map(e=>({name:name(e),selector:identifier(e),...r(e)})),
     landmarkBounds:Object.fromEntries(['.appbar','.workbar','#canvas','#structure-panel','#inspector-panel'].map(s=>[s,document.querySelector(s)&&visible(document.querySelector(s))?r(document.querySelector(s)):null]))}
 }"""
@@ -129,6 +130,17 @@ def main():
                     step("enable-absolute",lambda:page.locator("#position-mode").select_option("absolute"))
                     expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).to_have_css("position","absolute")
                     capture("absolute-position")
+                    # Numeric edits exercise sustained dimension update without relying on canvas visibility on mobile.
+                    before_dimensions=page.evaluate("webPaletteEditor.snapshot()")
+                    original_width=int(page.locator("#position-width").input_value())
+                    def dimension(value):
+                        page.locator("#position-width").fill(str(value))
+                        page.locator("#position-width").press("Tab")
+                    for i in range(1,4):
+                        step("resize-width-"+str(i),lambda v=max(24,original_width-i*8):dimension(v))
+                    capture("absolute-resized")
+                    for _ in range(3): step("undo-dimension",lambda:click("#undo"))
+                    assert page.evaluate("webPaletteEditor.snapshot()")==before_dimensions
                     step("undo-absolute",lambda:click("#undo"))
                     expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).not_to_have_attribute("data-wp-offset","absolute")
                     step("open-projects",lambda:click("#projects-button"))

@@ -23,7 +23,7 @@ const WPCanvas=(()=>{
  .wp-editor-toolbar button:focus-visible,.wp-resize:focus-visible{outline:3px solid #f1d3a6!important;outline-offset:2px}
  .wp-editor-toolbar .wp-grip{cursor:grab}.wp-editor-toolbar button:disabled{opacity:.5}
  .wp-editor-toolbar span{padding:0 4px;max-width:94px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .wp-resize{position:fixed!important;z-index:2147483647!important;width:18px!important;height:18px!important;padding:0!important;border:2px solid #197b65!important;border-radius:2px!important;background:white!important;touch-action:none;cursor:ew-resize}
+ .wp-resize{position:fixed!important;z-index:2147483647!important;width:24px!important;height:24px!important;padding:0!important;border:2px solid #197b65!important;border-radius:2px!important;background:white!important;touch-action:none;cursor:ew-resize}.wp-resize[data-absolute=true]{cursor:nwse-resize;background:linear-gradient(135deg,#fff 45%,#197b65 46%,#197b65 54%,#fff 55%)!important}
  .wp-editing [contenteditable]{outline:2px solid #197b65!important;cursor:text}
  .wp-drop{box-shadow:inset 0 4px #197b65!important}
  /* Only opt-in registered groups receive overrides. No DOM clone or change to
@@ -155,10 +155,10 @@ const WPCanvas=(()=>{
    }
   }
   function applySpatial(){const entries=[...nodes].map(([key,item])=>[item.el,WPModel.offset(model,key,actualWidth())]).filter(([el,value])=>value||el.hasAttribute('data-wp-offset'));if(!entries.length&&!doc.querySelector('[data-wp-position-frame]'))return;WPSpatial.prepare(doc,entries);for(const [el,value] of entries)if(value)WPSpatial.apply(el,value)}
-  function cancelSpatial(){if(!spatialDrag)return;const drag=spatialDrag;spatialDrag=null;WPSpatial.apply(drag.el,drag.original)}
+  function cancelSpatial(){if(!spatialDrag)return;spatialDrag=null;if(doc&&model)applySpatial()}
   function viewportChanged(){
    if(!doc||!model)return;
-   const b=WPModel.bucket(actualWidth()),changed=b!==lastBucket;if(changed){cancelSpatial();lastBucket=b;for(const [key,item] of nodes)if(item.type==='art')applyMediaWidth(key,item);applyGroupLayouts()}
+   const b=WPModel.bucket(actualWidth()),changed=b!==lastBucket;if(changed){cancelSpatial();if(resize){resize.el.style.width=resize.original;resize=null}lastBucket=b;for(const [key,item] of nodes)if(item.type==='art')applyMediaWidth(key,item);applyGroupLayouts()}
    if(!spatialDrag)applySpatial();if(changed){updateSelection();callbacks.viewportChanged?.()}else reposition()
   }
   function apply(){
@@ -200,7 +200,8 @@ const WPCanvas=(()=>{
    renderToolbar();reposition()
   }
   function toolbarButton(label,text,fn,disabled=false){const b=doc.createElement('button');b.type='button';b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.disabled=disabled;b.onclick=fn;return b}
-  function canResize(){return WPModel.offset(model,selection.key,actualWidth())?.mode!=='absolute'&&!!selection.key&&nodes.get(selection.key)?.type==='art'&&rectVisible(nodes.get(selection.key).el)&&WPModel.canSize(model,selection.key)}
+  function absoluteSelected(){return !!selection.key&&WPModel.offset(model,selection.key,actualWidth())?.mode==='absolute'&&rectVisible(nodes.get(selection.key)?.el)}
+  function canResize(){return absoluteSelected()||!!selection.key&&nodes.get(selection.key)?.type==='art'&&rectVisible(nodes.get(selection.key).el)&&WPModel.canSize(model,selection.key)}
   function spatialGrip(key,item){
    const grip=toolbarButton('Move freely; arrow keys nudge, Shift increases step','✥ Move',()=>{});grip.className='wp-spatial-grip';
    const scope=()=>WPModel.bucket(actualWidth());
@@ -235,8 +236,9 @@ const WPCanvas=(()=>{
    if(r.bottom<12||r.top>h-12||r.right<5||r.left>w-5){toolbar.hidden=handle.hidden=true;return}
    toolbar.hidden=false;const tw=toolbar.offsetWidth,th=toolbar.offsetHeight;
    toolbar.style.left=Math.max(5,Math.min(w-tw-5,r.left))+'px';toolbar.style.top=Math.max(5,Math.min(h-th-5,r.top>th+8?r.top-th-5:r.top+5))+'px';
-   handle.hidden=!canResize()||r.right>w||r.bottom>h||r.bottom<0;
-   if(!handle.hidden){handle.style.left=Math.max(2,r.right-10)+'px';handle.style.top=Math.max(2,r.bottom-10)+'px'}
+   handle.hidden=!canResize()||r.right>w+1||r.bottom>h+1||r.bottom<0;
+   const absolute=absoluteSelected();handle.dataset.absolute=String(absolute);handle.setAttribute('aria-label',absolute?'Resize width and height; arrow keys adjust dimensions':'Resize artwork horizontally; arrow keys adjust width');
+   if(!handle.hidden){handle.style.left=Math.max(2,Math.min(w-24,r.right-12))+'px';handle.style.top=Math.max(2,Math.min(h-24,r.bottom-12))+'px'}
   }
   function clearDrop(){doc?.querySelectorAll('.wp-drop').forEach(el=>el.classList.remove('wp-drop'))}
   function beginInline(item){
@@ -298,16 +300,33 @@ const WPCanvas=(()=>{
      callbacks.moveItem(t.group,from,t.key,after);return}
     if(!dragging)return;const target=e.target.closest('[data-region]');if(!target||!model.order.includes(target.dataset.region))return;e.preventDefault();const r=target.getBoundingClientRect();callbacks.move(dragging,target.dataset.region,e.clientY>r.top+r.height/2);dragging=null;clearDrop()});
    doc.addEventListener('dragleave',e=>{if(!e.relatedTarget)doc.querySelectorAll('.wp-library-over').forEach(el=>el.classList.remove('wp-library-over'))});
-   handle.addEventListener('pointerdown',e=>{if(!canResize()||e.button!==0)return;e.preventDefault();const key=selection.key,el=nodes.get(key).el,r=el.getBoundingClientRect();const width=WPModel.mediaWidth(model,key,actualWidth()),scope=WPModel.widthScope(model,key,actualWidth());resize={key,scope,x:e.clientX,width,base:r.width/(width/100),value:width,el,original:el.style.width};handle.setPointerCapture(e.pointerId)});
-   handle.addEventListener('pointermove',e=>{if(!resize)return;const delta=(e.clientX-resize.x)/Math.max(1,resize.base)*100;resize.value=Math.round(Math.max(35,Math.min(100,resize.width+delta)));resize.el.style.width=resize.value+'%';reposition()});
-   function finish(commit){if(!resize)return;const r=resize;resize=null;r.el.style.width=r.original;if(commit)callbacks.resize(r.value,r.key,r.scope);else reposition()}
-   handle.addEventListener('pointerup',()=>finish(true));handle.addEventListener('pointercancel',()=>finish(false));
-   handle.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();if(!canResize())return;const key=selection.key,w=WPModel.mediaWidth(model,key,actualWidth());callbacks.resize(Math.max(35,Math.min(100,w+(e.key==='ArrowRight'?5:-5))),key,WPModel.widthScope(model,key,actualWidth()))});
+   handle.addEventListener('pointerdown',e=>{
+    if(!canResize()||e.button!==0||!e.isPrimary)return;e.preventDefault();const key=selection.key,el=nodes.get(key).el,r=el.getBoundingClientRect();
+    if(absoluteSelected()){const original=WPModel.offset(model,key,actualWidth()),applied=WPSpatial.apply(el,original),start={...applied,width:Math.round(r.width),height:Math.round(r.height)};
+     spatialDrag={kind:'size',key,scope:WPModel.bucket(actualWidth()),id:e.pointerId,x:e.clientX,y:e.clientY,start,value:original,original,el,model};
+    }else{const width=WPModel.mediaWidth(model,key,actualWidth()),scope=WPModel.widthScope(model,key,actualWidth());resize={key,scope,id:e.pointerId,x:e.clientX,width,base:r.width/(width/100),value:width,el,original:el.style.width,model}}
+    handle.setPointerCapture(e.pointerId)
+   });
+   handle.addEventListener('pointermove',e=>{
+    if(spatialDrag?.kind==='size'&&spatialDrag.id===e.pointerId){const drag=spatialDrag;drag.value=WPSpatial.apply(drag.el,WPSpatial.resized(drag.el,drag.original,drag.start,e.clientX-drag.x,e.clientY-drag.y,e.altKey?1:8));reposition();return}
+    if(!resize||resize.id!==e.pointerId)return;const delta=(e.clientX-resize.x)/Math.max(1,resize.base)*100;resize.value=Math.round(Math.max(35,Math.min(100,resize.width+delta)));resize.el.style.width=resize.value+'%';reposition()
+   });
+   function finishResize(e,commit){
+    if(spatialDrag?.kind==='size'&&spatialDrag.id===e.pointerId){const drag=spatialDrag;spatialDrag=null;applySpatial();if(commit&&drag.model===model&&drag.scope===WPModel.bucket(actualWidth())&&JSON.stringify(drag.value)!==JSON.stringify(drag.original))callbacks.position?.(drag.key,drag.scope,drag.value);else reposition();return}
+    if(!resize||resize.id!==e.pointerId)return;const r=resize;resize=null;r.el.style.width=r.original;if(commit&&r.model===model)callbacks.resize(r.value,r.key,r.scope);else reposition()
+   }
+   handle.addEventListener('pointerup',e=>finishResize(e,true));handle.addEventListener('pointercancel',e=>finishResize(e,false));handle.addEventListener('lostpointercapture',e=>finishResize(e,false));
+   handle.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)||!canResize())return;
+    const key=selection.key,el=nodes.get(key).el;if(absoluteSelected()){e.preventDefault();e.stopPropagation();const original=WPModel.offset(model,key,actualWidth()),applied=WPSpatial.apply(el,original),r=el.getBoundingClientRect(),start={...applied,width:Math.round(r.width),height:Math.round(r.height)},step=e.shiftKey?24:8;
+     const dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;const next=WPSpatial.resized(el,original,start,dx,dy,1);callbacks.position?.(key,WPModel.bucket(actualWidth()),next);if(!handle.hidden)handle.focus({preventScroll:true});return}
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const w=WPModel.mediaWidth(model,key,actualWidth());callbacks.resize(Math.max(35,Math.min(100,w+(e.key==='ArrowRight'?5:-5))),key,WPModel.widthScope(model,key,actualWidth()))
+   });
    frame.contentWindow.addEventListener('scroll',reposition,{passive:true});frame.contentWindow.addEventListener('resize',viewportChanged,{passive:true});doc.body.classList.toggle('wp-editing',editing)
   }
   function render(state,lang,force=false){
    if(disposed)return;clearTimeout(timer);endLibraryDrag();
-   cancelSpatial();
+   cancelSpatial();if(resize){resize.el.style.width=resize.original;resize=null}
    model=state;language=lang;const url=urlFor(model,language);
    if(!force&&doc&&url===loadedURL){apply();callbacks.ready(false);return}
    if(doc)lastScroll=frame.contentWindow.scrollY||0;
@@ -318,7 +337,7 @@ const WPCanvas=(()=>{
    frame.src=url;timer=setTimeout(()=>{if(token===revision&&!installed)callbacks.error('Composition preview is taking too long. Check the local server or retry an edit.')},30000)
   }
   function dispose(){disposed=true;revision++;clearTimeout(timer);observer.disconnect();endLibraryDrag();frame.onload=null;frame.remove();doc=null;nodes.clear();regions.clear();groups.clear()}
-  return {render,fit,dispose,absoluteGeometry(key){return WPSpatial.capture(nodes.get(key)?.el)},beginLibraryDrag,endLibraryDrag,setViewport(v){viewport=v;fit()},setEditing(v){cancelSpatial();editing=v;if(doc)doc.body.classList.toggle('wp-editing',v);updateSelection()},select(region,key,scroll=false){if(spatialDrag&&(selection.region!==region||selection.key!==key))cancelSpatial();selection={region,key};updateSelection(scroll)},components(region){const describe=([key,n])=>({key,type:n.type,name:n.type==='art'?n.name:n.el.textContent.trim().slice(0,90)||n.name,text:n.el.textContent,visible:rectVisible(n.el),group:n.group||null,tag:n.el.tagName.toLowerCase(),href:n.el.getAttribute('href'),added:!!n.added});const result=[];for(const [id,g] of groups)if(g.region===region)for(const key of groupKeys(id))if(nodes.has(key))result.push(describe([key,nodes.get(key)]));for(const entry of nodes)if(entry[1].region===region&&!entry[1].group)result.push(describe(entry));return result},groups(region){return [...groups].filter(([,g])=>g.region===region).map(([id,g])=>({id,label:g.label,kind:g.kind,keys:groupKeys(id)}))},originalArt(key){const item=nodes.get(key);if(!item?.baseArt)return null;const el=document.createElement('div');el.className='wp-library-original';for(const child of item.baseArt)el.append(document.importNode(child,true));return el},currentText(key){return nodes.get(key)?.el.textContent??''},get width(){return actualWidth()},get ready(){return !!doc},get scale(){return viewScale}};
+  return {render,fit,dispose,absoluteGeometry(key){return WPSpatial.capture(nodes.get(key)?.el)},beginLibraryDrag,endLibraryDrag,setViewport(v){viewport=v;fit()},setEditing(v){cancelSpatial();editing=v;if(doc)doc.body.classList.toggle('wp-editing',v);updateSelection()},select(region,key,scroll=false){if(selection.region!==region||selection.key!==key){cancelSpatial();if(resize){resize.el.style.width=resize.original;resize=null}}selection={region,key};updateSelection(scroll)},components(region){const describe=([key,n])=>({key,type:n.type,name:n.type==='art'?n.name:n.el.textContent.trim().slice(0,90)||n.name,text:n.el.textContent,visible:rectVisible(n.el),group:n.group||null,tag:n.el.tagName.toLowerCase(),href:n.el.getAttribute('href'),added:!!n.added});const result=[];for(const [id,g] of groups)if(g.region===region)for(const key of groupKeys(id))if(nodes.has(key))result.push(describe([key,nodes.get(key)]));for(const entry of nodes)if(entry[1].region===region&&!entry[1].group)result.push(describe(entry));return result},groups(region){return [...groups].filter(([,g])=>g.region===region).map(([id,g])=>({id,label:g.label,kind:g.kind,keys:groupKeys(id)}))},originalArt(key){const item=nodes.get(key);if(!item?.baseArt)return null;const el=document.createElement('div');el.className='wp-library-original';for(const child of item.baseArt)el.append(document.importNode(child,true));return el},currentText(key){return nodes.get(key)?.el.textContent??''},get width(){return actualWidth()},get ready(){return !!doc},get scale(){return viewScale}};
  }
  function libraryPreview(container,state,lang,region,width){
   const frame=document.createElement('iframe');frame.title='Preview of '+region;frame.loading='lazy';frame.setAttribute('tabindex','-1');frame.style.width=width+'px';frame.style.height='500px';frame.style.transformOrigin='top left';container.append(frame);

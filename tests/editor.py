@@ -131,6 +131,23 @@ def main():
                 page.locator('#position-'+axis).press('Tab')
             expect(heading).to_have_css('width','200px')
             expect(heading).to_have_css('z-index','3')
+            # Live two-axis resize changes the stored dimensions only on release.
+            before_resize=snapshot()
+            handle=frame.locator('.wp-resize')
+            expect(handle).to_be_visible()
+            expect(handle).to_have_attribute('data-absolute','true')
+            old_size=heading.evaluate('(el)=>({w:el.offsetWidth,h:el.offsetHeight})')
+            rect=handle.bounding_box();assert rect
+            page.mouse.move(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+            page.mouse.down();page.mouse.move(rect['x']+rect['width']/2+12,rect['y']+rect['height']/2+10,steps=5)
+            assert snapshot()==before_resize
+            page.mouse.up()
+            new_size=snapshot()['components']['home:heroTitle']['offsets']['desktop']
+            assert new_size['width']>old_size['w'] and new_size['height']>0,new_size
+            undo();assert snapshot()==before_resize
+            handle.press('ArrowRight')
+            assert snapshot()['components']['home:heroTitle']['offsets']['desktop']['width']>200
+            undo();assert snapshot()==before_resize
             placed=heading.evaluate('(el)=>({x:el.offsetLeft,y:el.offsetTop,limitX:el.parentElement.clientWidth-el.offsetWidth,limitY:el.parentElement.clientHeight-el.offsetHeight})')
             assert placed['x']==min(24,max(0,placed['limitX'])) and placed['y']==min(16,max(0,placed['limitY'])),placed
             page.locator('#viewport').select_option('390')
@@ -151,9 +168,19 @@ def main():
                 if snapshot()==before_offset: break
                 undo()
             assert snapshot()==before_offset
+            # Registered non-hero section intro uses its own parent frame.
+            page.locator('#quick-find').click()
+            page.locator('#quick-find-input').fill('work:workTitle')
+            page.locator('#quick-find-input').press('Enter')
+            work_heading=frame.locator('#work h2[data-copy="workTitle"]')
+            page.locator('#position-mode').select_option('absolute')
+            expect(work_heading).to_have_css('position','absolute')
+            expect(work_heading.locator('xpath=..')).to_have_attribute('data-wp-position-frame','true')
+            undo();assert snapshot()==before_offset
+            expect(work_heading).not_to_have_attribute('data-wp-offset','absolute')
             page.locator('#viewport').select_option('fit')
             select_region('home')
-            print('PASS: two-axis spatial offset, responsive isolation and delivery',flush=True)
+            print('PASS: two-axis spatial movement and resizing, expanded sections, responsive isolation and delivery',flush=True)
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
             assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"

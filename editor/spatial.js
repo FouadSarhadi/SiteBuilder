@@ -38,10 +38,17 @@ const WPSpatial=(()=>{
   const x=clamp(requested.x,minX,maxX),y=clamp(requested.y,minY,maxY);
   el.dataset.wpOffset='free';el.style.setProperty('--wp-offset-x',x+'px');el.style.setProperty('--wp-offset-y',y+'px');return {x,y}
  }
+ function resized(el,original,start,dx,dy,snap=8){
+  const frame=el.parentElement,round=v=>Math.round(v/snap)*snap;
+  // The south-east corner moves; preserve the top-left where possible.
+  const width=Math.max(24,Math.min(1600,Math.max(24,frame.clientWidth-start.x),round(start.width+dx)));
+  const height=Math.max(24,Math.min(1200,round(start.height+dy)));
+  return {...original,x:start.x,y:start.y,width,height,frameHeight:Math.min(2000,Math.max(original.frameHeight,start.y+height))}
+ }
  function capture(el){
   if(!el?.getClientRects().length||!el.parentElement)return null;
   const r=el.getBoundingClientRect(),frame=el.parentElement,b=frame.getBoundingClientRect();
   return {mode:'absolute',x:Math.max(0,Math.round(r.left-b.left-frame.clientLeft)),y:Math.max(0,Math.round(r.top-b.top-frame.clientTop)),width:Math.round(r.width),height:Math.round(r.height),frameHeight:Math.round(frame.clientHeight),z:1}
  }
- return {css,prepare,apply,capture}
+ return {css,prepare,apply,capture,resized}
 })();

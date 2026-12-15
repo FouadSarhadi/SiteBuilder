@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 OUT=Path(__file__).resolve().parents[1]/"test-results"/"editor-ux"
 EXPECTED={"desktop","desktop-repeat","laptop-slow","phone"}
-STATES={"first-run","guide","design","selected-heading","projects","compare","delivery","quick-find","absolute-position"}
+STATES={"first-run","guide","design","selected-heading","projects","compare","delivery","quick-find","absolute-position","absolute-resized"}
 # Initial diagnostic thresholds, not release gates until baseline calibration.
 BUDGETS={"normalActionMs":300,"slowActionMs":1000,"openEditorMs":5000,"smallTargetPx":24}
 PIXELS="""async source=>{

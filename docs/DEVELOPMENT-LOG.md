@@ -255,3 +255,6 @@ CI #72 red: Escape did not close Quick Find with search input, phone journey fai
 
 ## P10c2 — absolute placement pilot and discovery register
 CI #73 green all four, MCP #4 green. UX evidence 36 captures, 72 heuristic flags (36 small targets, 34 clipped controls, 2 long-task candidates). Created live issue register in ISSUES.md (UX-05–14), preserve earlier defects. Added actual absolute positioning in original parent frame with explicit dimensions/stack order and frame min-height; free offset remains separate. Shared geometry between editor and delivery, breakpoint toolbar refresh, font settling and drag bounds corrections. Browser test and UX capture for absolute placement, selector aggregation. Hosted verification pending.
+
+## P10c3 — direct two-axis resize and measured UX fixes
+CI #74 editor/UX/preservation and MCP #5 passed. Selector-level report: recurring 22px help controls, clipped layer text, compare controls and project name. Added UX-15–19; increase help hit area, wrap labels, refine heuristic for modal/hidden radio; no claim that changed counts prove UX improvement. Expand three hero variants and ten section intro keys; pointer corner/keyboard resize in absolute mode, one undo and cancel guards. Browser and repeated dimension probe checks; hosted pending. No manual review.

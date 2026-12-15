@@ -130,3 +130,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10c2)
 - [ ] Absolute mode on split hero title/body/art: check genuine out-of-flow placement, sibling reflow, original parent frame dimensions, width/height or text min-height, layer order, intentional overlap, bounds, independent breakpoint modes, undo/flow restoration, EN/FA and offline delivery. Check toolbar after breakpoint and font changes; compare requested vs applied geometry. UX-05–14 tracked in ISSUES.md; investigate actual target size/clipping and performance, not just flag counts.
+
+### Phase 10 deferred additions (P10c3)
+- [ ] Absolute corner resize both axes, keyboard arrows/Shift, Alt snap bypass, cancel and one undo; artwork fixed height vs text min height. Test split/centered/asymmetric hero and section introductions, variant changes, breakpoint isolation and frame sizing. Review help hit targets and wrapped layer labels, compare controls and full project-name discoverability.

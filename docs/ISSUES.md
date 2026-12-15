@@ -91,3 +91,16 @@ Maintain continuously: every reproducible problem, source-inspection concern, or
 | UX-14 | H / capability | Absolute positioning still limited to split-hero three targets, inside original parent frame; no two-axis live resize or cross-container reparent | Open; next P10c slices. |
 
 CI #73 at 8472a8f passed all four jobs, including actual pointer movement and responsive/export checks; official MCP #4 passed. 36 captures and 72 heuristic flags (not 72 confirmed defects). Earlier MR and UX-01–04 remain open for product/manual assessment.
+
+### P10c3 triage
+CI #74 editor, UX evidence and preservation passed; active-site still running at inspection, MCP #5 passed. UX #74: 40 screenshots, 80 heuristic state/profile flags (40 small-target, 38 clipped-control, 2 long-task). Same diagnostic category counts are not directly comparable across added states. Selector report shows recurring 22px help controls and truncated layer labels; smaller compare actions and project-name truncation also need review.
+| ID | Kind | Finding | Disposition |
+|---|---|---|---|
+| UX-07 | Capability | Actual absolute placement previously missing | P10c2 editor/UX regression passed CI #74. Broader coverage and visual acceptance still open. |
+| UX-08–10 | Source concerns | Toolbar/bounds/font updates implemented in P10c2 | CI #74 editor/UX passed; targeted font/differing-mode visual and edge cases still pending. |
+| UX-15 | Confirmed geometry | Help controls 22px, repeated in selector report | Increase to 28px desktop/36px mobile, verify no header/panel regressions. Pending. |
+| UX-16 | Confirmed truncation | Layer labels ellipsized despite available vertical space | Wrap labels; confirm long copy remains readable. Pending. |
+| UX-17 | QA false positives | Modal-inert background controls and visually hidden radio inside sufficiently large clickable label counted | Exclude those from active target measurements; retain actual diagnostics. New counts require new comparable baseline. Pending. |
+| UX-18 | Source concern | Legacy resize pointer could commit after selection/model change; canceled resize could leave stale expanded frame | Guard model/pointer and cancel across viewport/selection/render; restore all frame geometry. Pending. |
+| UX-19 | Diagnostic candidate | Compare earlier/later controls, project name truncation | Inspect actual interactions and responsive layout during P10d; do not assume intentional ellipsis is a defect. Open. |
+UX-14 remains open: two-axis resize and section intro eligibility expanded in P10c3, but arbitrary reparenting, other media/containers, direct selected-element drag and visual refinement pending. 
