@@ -34,8 +34,9 @@ const WPModel=(()=>{
   function setWidth(s,key,value,scope){if(!isMedia(key)||!Number.isFinite(value))return;const c=component(s,key);if(scope==='all')c.width=boundedWidth(value);else if(['mobile','desktop'].includes(scope))(c.widths||(c.widths={}))[scope]=boundedWidth(value)}
   function clearWidth(s,key,scope){const c=s.components[key];if(!c)return;if(scope==='all')delete c.width;else if(c.widths){delete c.widths[scope];if(!Object.keys(c.widths).length)delete c.widths}}
   const spatialKeys=['home:heroTitle','home:heroBody','home:art'];
-  const validOffset=v=>v&&typeof v==='object'&&Number.isFinite(v.x)&&Number.isFinite(v.y);
-  const cleanOffset=v=>({x:Math.max(-480,Math.min(480,Math.round(v.x))),y:Math.max(-480,Math.min(480,Math.round(v.y)))});
+  const validOffset=v=>v&&typeof v==='object'&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&(v.mode===undefined||v.mode==='absolute'&&['width','height','frameHeight','z'].every(k=>Number.isFinite(v[k])));
+  const bounded=(v,min,max)=>Math.max(min,Math.min(max,Math.round(v)));
+  const cleanOffset=v=>v.mode==='absolute'?{mode:'absolute',x:bounded(v.x,0,2000),y:bounded(v.y,0,2000),width:bounded(v.width,24,1600),height:bounded(v.height,24,1200),frameHeight:bounded(v.frameHeight,80,2000),z:bounded(v.z,0,9)}:{x:bounded(v.x,-480,480),y:bounded(v.y,-480,480)};
   const canPosition=(s,key)=>spatialKeys.includes(key)&&s.variants.home==='split';
   function offset(s,key,width){return canPosition(s,key)?s.components[key]?.offsets?.[bucket(width)]||null:null}
   function setOffset(s,key,scope,value){if(!canPosition(s,key)||!['desktop','mobile'].includes(scope)||!validOffset(value))return false;const c=component(s,key);(c.offsets||(c.offsets={}))[scope]=cleanOffset(value);return true}

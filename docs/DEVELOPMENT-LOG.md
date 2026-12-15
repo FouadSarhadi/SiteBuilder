@@ -252,3 +252,6 @@ MCP #2 trace step successful: 1249 events, 2 identified renderer main threads, 4
 
 ## P10c1 — first spatial movement and workspace regressions
 CI #72 red: Escape did not close Quick Find with search input, phone journey failed after Guide/navigation. Explicit Escape handling and conditional navigation reveal; log full tracebacks. MCP #3 green, active-site/preservation green. Added shared spatial geometry, additive validated per-breakpoint offsets for split hero three targets; live pointer/keyboard moves with snap, numeric controls, undo, delivery parity. Retains native slot (not absolute), bounded section geometry, dormant in incompatible variants. New browser assertions; hosted status pending.
+
+## P10c2 — absolute placement pilot and discovery register
+CI #73 green all four, MCP #4 green. UX evidence 36 captures, 72 heuristic flags (36 small targets, 34 clipped controls, 2 long-task candidates). Created live issue register in ISSUES.md (UX-05–14), preserve earlier defects. Added actual absolute positioning in original parent frame with explicit dimensions/stack order and frame min-height; free offset remains separate. Shared geometry between editor and delivery, breakpoint toolbar refresh, font settling and drag bounds corrections. Browser test and UX capture for absolute placement, selector aggregation. Hosted verification pending.

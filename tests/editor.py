@@ -121,6 +121,36 @@ def main():
             page.locator('#delivery-close').click()
             undo();undo();undo()
             assert snapshot()==before_offset
+            # Absolute placement leaves flow and preserves independent breakpoint modes.
+            page.locator('#position-mode').select_option('absolute')
+            expect(heading).to_have_css('position','absolute')
+            expect(heading).to_have_attribute('data-wp-offset','absolute')
+            expect(heading.locator('xpath=..')).to_have_attribute('data-wp-position-frame','true')
+            for axis,value in [('width','200'),('x','24'),('y','16'),('z','3')]:
+                page.locator('#position-'+axis).fill(value)
+                page.locator('#position-'+axis).press('Tab')
+            expect(heading).to_have_css('width','200px')
+            expect(heading).to_have_css('z-index','3')
+            placed=heading.evaluate('(el)=>({x:el.offsetLeft,y:el.offsetTop,limitX:el.parentElement.clientWidth-el.offsetWidth,limitY:el.parentElement.clientHeight-el.offsetHeight})')
+            assert placed['x']==min(24,max(0,placed['limitX'])) and placed['y']==min(16,max(0,placed['limitY'])),placed
+            page.locator('#viewport').select_option('390')
+            expect(heading).not_to_have_attribute('data-wp-offset','absolute')
+            expect(heading.locator('xpath=..')).not_to_have_attribute('data-wp-position-frame','true')
+            page.locator('#viewport').select_option('1440')
+            expect(heading).to_have_css('position','absolute')
+            page.locator('#delivery-button').click()
+            expect(page.locator('#delivery-download')).to_be_enabled(timeout=45000)
+            page.locator('#delivery-width').select_option('1440')
+            expect(delivered).to_have_css('position','absolute')
+            expect(delivered).to_have_css('width','200px')
+            expect(delivered).to_have_css('z-index','3')
+            page.locator('#delivery-width').select_option('390')
+            expect(delivered).not_to_have_attribute('data-wp-offset','absolute')
+            page.locator('#delivery-close').click()
+            for _ in range(8):
+                if snapshot()==before_offset: break
+                undo()
+            assert snapshot()==before_offset
             page.locator('#viewport').select_option('fit')
             select_region('home')
             print('PASS: two-axis spatial offset, responsive isolation and delivery',flush=True)

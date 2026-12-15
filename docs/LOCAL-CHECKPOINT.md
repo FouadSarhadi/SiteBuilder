@@ -127,3 +127,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10c1)
 - [ ] Split hero heading/body/art: enable Free offset via Inspector or canvas toolbar, drag Move in X/Y, test snap/Alt, arrows/Shift and signed inputs, clamp at section bounds, undo, mobile separate offsets, native Flow and reset, variant dormancy/restoration. Inspect comparison/delivered EN/FA. Original flow space is reserved; absolute positioning and reparenting remain future P10c work. Test Quick Find Escape and Guide mobile return.
+
+### Phase 10 deferred additions (P10c2)
+- [ ] Absolute mode on split hero title/body/art: check genuine out-of-flow placement, sibling reflow, original parent frame dimensions, width/height or text min-height, layer order, intentional overlap, bounds, independent breakpoint modes, undo/flow restoration, EN/FA and offline delivery. Check toolbar after breakpoint and font changes; compare requested vs applied geometry. UX-05–14 tracked in ISSUES.md; investigate actual target size/clipping and performance, not just flag counts.

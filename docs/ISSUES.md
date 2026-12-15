@@ -73,3 +73,21 @@ Additional E4 safeguards (delivery readiness/retry, state isolation, keyboard co
 
 ## Phase 10 operator findings
 UX-01 H: unclear first action / onboarding. UX-02 H: alpha-level interface and unfriendly interaction architecture, not primarily clutter. UX-03 H: actual free two-dimensional movement missing; current reorder and normal flow not sufficient. UX-04 H: previous automated green runs do not establish product quality; independent benchmark/visual/performance evidence required. All open; plan in UX-QUALITY.md and active ROADMAP. Previous MR issues retained.
+
+## Phase 10 live discovery register (2026-12-15)
+Maintain continuously: every reproducible problem, source-inspection concern, or actionable diagnostic class gets an ID, evidence, status and next action. Retain fixed entries; distinguish verified fixes from suspected defects and capabilities. Add review checks to LOCAL-CHECKPOINT.md. Raw heuristic flags are not confirmed bugs.
+
+| ID | Priority / kind | Finding and evidence | Disposition / next action |
+|---|---|---|---|
+| UX-05 | H / confirmed | Quick Find Escape failed to close on search input, CI #72 visual-editor job | Fixed at 8472a8f; CI #73 passed. Preserve regression. |
+| UX-06 | H / confirmed QA/workflow | Phone journey toggled an already revealed navigation panel after Guide, CI #72 UX evidence incomplete | Fixed conditional reveal and traceback output at 8472a8f; CI #73 UX passed. Preserve regression. |
+| UX-07 | H / capability | Free offset retains native slot; no actual out-of-flow placement in P10c1 | Absolute parent-frame pilot added in P10c2; verification pending; more targets, resizing, reparenting and visual assessment remain open. |
+| UX-08 | M / source inspection | Breakpoint change did not rebuild floating toolbar when movement modes differ | Update selection after geometry; verification pending. |
+| UX-09 | M / source inspection | Free drag preview could exceed model's +/-480 px limit, then jump on commit | Align preview/model bound; verification pending. |
+| UX-10 | M / source inspection | Font settling can alter native geometry after offset is applied | Reapply after document fonts ready with document/model guard; verification pending; actual local glyph/async font test needed. |
+| UX-11 | M / diagnostic candidates | CI #73: 36 small-target state/profile flags, 34 clipped-control state/profile flags; each can contain multiple controls and false positives | Open triage. New selector/label aggregation in reviewer logs; fix real target/clipping issues. |
+| UX-12 | M / diagnostic candidates | CI #73: two long-task flags, not yet attributed to specific interaction | Open; extend sustained editing/drag performance evidence. |
+| UX-13 | H / evidence gap | CI captures images but assistant has not inspected actual binary images; no independent aesthetic verdict | Open; obtain accessible screenshot evidence. |
+| UX-14 | H / capability | Absolute positioning still limited to split-hero three targets, inside original parent frame; no two-axis live resize or cross-container reparent | Open; next P10c slices. |
+
+CI #73 at 8472a8f passed all four jobs, including actual pointer movement and responsive/export checks; official MCP #4 passed. 36 captures and 72 heuristic flags (not 72 confirmed defects). Earlier MR and UX-01–04 remain open for product/manual assessment.

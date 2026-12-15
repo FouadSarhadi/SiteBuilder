@@ -25,12 +25,13 @@ GEOMETRY = """() => {
   const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
   const r=e=>{const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)}};
   const controls=[...document.querySelectorAll('button,a[href],input,select,textarea,[role=button]')].filter(visible);
+  const identifier=e=>e.id?'#'+e.id:e.dataset.help?'[data-help='+e.dataset.help+']':e.classList.length?e.tagName.toLowerCase()+'.'+e.classList[0]:e.tagName.toLowerCase();
   const name=e=>(e.getAttribute('aria-label')||e.innerText||e.getAttribute('title')||e.id||e.tagName).trim().slice(0,100);
   const above=controls.filter(e=>{const b=e.getBoundingClientRect();return b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth&&!e.closest('[inert]')});
   return {viewport:{w:innerWidth,h:innerHeight},scrollWidth:document.documentElement.scrollWidth,
     controls:controls.length,aboveFold:above.length,
-    smallTargets:above.filter(e=>{const b=e.getBoundingClientRect();return b.width<24||b.height<24}).map(e=>({name:name(e),...r(e)})),
-    clippedCandidates:above.filter(e=>e.scrollWidth>e.clientWidth+2&&['hidden','clip'].includes(getComputedStyle(e).overflowX)).map(e=>({name:name(e),...r(e)})),
+    smallTargets:above.filter(e=>{const b=e.getBoundingClientRect();return b.width<24||b.height<24}).map(e=>({name:name(e),selector:identifier(e),...r(e)})),
+    clippedCandidates:above.filter(e=>e.scrollWidth>e.clientWidth+2&&['hidden','clip'].includes(getComputedStyle(e).overflowX)).map(e=>({name:name(e),selector:identifier(e),...r(e)})),
     landmarkBounds:Object.fromEntries(['.appbar','.workbar','#canvas','#structure-panel','#inspector-panel'].map(s=>[s,document.querySelector(s)&&visible(document.querySelector(s))?r(document.querySelector(s)):null]))}
 }"""
 
@@ -125,6 +126,11 @@ def main():
                     expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).to_have_text("Independent UX benchmark")
                     step("undo",lambda:click("#undo"))
                     expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).not_to_have_text("Independent UX benchmark")
+                    step("enable-absolute",lambda:page.locator("#position-mode").select_option("absolute"))
+                    expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).to_have_css("position","absolute")
+                    capture("absolute-position")
+                    step("undo-absolute",lambda:click("#undo"))
+                    expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).not_to_have_attribute("data-wp-offset","absolute")
                     step("open-projects",lambda:click("#projects-button"))
                     capture("projects")
                     step("close-projects",lambda:click("#projects-close"))

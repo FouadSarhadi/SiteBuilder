@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 OUT=Path(__file__).resolve().parents[1]/"test-results"/"editor-ux"
 EXPECTED={"desktop","desktop-repeat","laptop-slow","phone"}
-STATES={"first-run","guide","design","selected-heading","projects","compare","delivery","quick-find"}
+STATES={"first-run","guide","design","selected-heading","projects","compare","delivery","quick-find","absolute-position"}
 # Initial diagnostic thresholds, not release gates until baseline calibration.
 BUDGETS={"normalActionMs":300,"slowActionMs":1000,"openEditorMs":5000,"smallTargetPx":24}
 PIXELS="""async source=>{
@@ -65,6 +65,8 @@ def main():
     from collections import Counter
     counts=Counter(x["kind"] for x in issues)
     summary={"evidenceComplete":not missing,"missing":missing,"flags":len(issues),"flagsByKind":dict(counts),"screenshots":len(images),"actionTimes":result["actions"],"geometry":[{"profile":r["profile"],"states":[{"name":s["name"],"aboveFold":s["editor"]["aboveFold"],"controls":s["editor"]["controls"],"smallTargets":len(s["editor"]["smallTargets"]),"overflowPx":max(0,s["editor"]["scrollWidth"]-s["editor"]["viewport"]["w"])} for s in r["states"]]} for r in raw["runs"]]}
+    candidates=Counter((x["kind"],item.get("selector",""),item["name"]) for x in issues if x["kind"] in ("small-target-candidates","clipped-control-candidates") for item in x["detail"])
+    summary["frequentCandidates"]=[{"kind":k[0],"selector":k[1],"label":k[2],"observations":n} for k,n in candidates.most_common(24)]
     (OUT/"summary.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
     print(json.dumps(summary,indent=2))
     if missing: raise SystemExit(1)
