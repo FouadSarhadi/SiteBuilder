@@ -1,0 +1,36 @@
+name: Chrome DevTools MCP diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/**']
+    paths:
+      - '.mcp.json'
+      - '.github/workflows/devtools-mcp.yml'
+      - 'scripts/devtools_mcp_smoke.py'
+permissions:
+  contents: read
+jobs:
+  official-mcp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Confirm supported Node and Chrome
+        run: |
+          node --version
+          npm --version
+          google-chrome --version
+      - name: Install official MCP and exercise the editor
+        run: python scripts/devtools_mcp_smoke.py --install
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: chrome-devtools-mcp-evidence-${{ github.run_attempt }}
+          path: test-results/devtools-mcp/
+          if-no-files-found: warn
+          retention-days: 30

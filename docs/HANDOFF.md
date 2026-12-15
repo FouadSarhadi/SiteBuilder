@@ -12,3 +12,5 @@ Development loop: inspect affected contracts, run impact mapping for source chan
 
 ## Active Phase 10 (supersedes RC1 freeze)
 Operator RC1 verdict FIX/alpha. Read docs/UX-QUALITY.md and active ROADMAP. Independently implement P10a–f, start by verifying the new UX evidence job and examining baseline findings; then first-run/workspace, real free positioning, creative/interaction polish and measured regression. User requested no further manual review until revised build and checklist. Prior functional and manual checklists retained as regression coverage. No approval or deployment.
+
+P10a CI #68 green at c12dfe9. Optional pinned official MCP repository trial added per operator request; verify diagnostic workflow result and use it where supported, otherwise continue existing CDP plan. Local npm DNS blocked; no claim of hosted assistant MCP registration. Read docs/DEVTOOLS-MCP.md.

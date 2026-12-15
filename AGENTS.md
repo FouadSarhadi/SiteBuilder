@@ -52,3 +52,6 @@ Functional candidate `99c2bda0f25854b2bf9650023e9e51085a8a5ecb` passed [CI #66](
 
 ## Phase 10 override (operator direction, 2026-12-15)
 RC1 feedback FIX/alpha supersedes the RC1 functional freeze: continue independent development on the current branch under docs/ROADMAP.md Phase 10 and docs/UX-QUALITY.md. User cannot guide detailed UI design now; benchmark mature editors, use direct browser/screenshot/trace evidence, independent scripts, calibrated metrics and critical visual review. Add actual free movement with explicit flow/position modes, safe responsive constraints, reversible commands, persistence/backup/export parity. Do not equate feature tests or heuristic screenshot stats with usability. Keep prior manual checklist and revise it after build; no intermediate operator review unless material blocker, no merge/deployment, no destructive migration.
+
+## Optional DevTools MCP diagnostic
+Operator authorized repo-local pinned Chrome DevTools MCP trial (docs/DEVTOOLS-MCP.md). Use only isolated test profile/loopback fixtures, opt out of usage stats/CrUX, no real logged-in browser. Optional diagnostic must not block Phase 10. Do not claim hosted-chat tool registration or successful install until actual evidence exists.
