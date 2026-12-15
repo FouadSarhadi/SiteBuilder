@@ -7,6 +7,10 @@ on:
       - '.mcp.json'
       - '.github/workflows/devtools-mcp.yml'
       - 'scripts/devtools_mcp_smoke.py'
+      - 'scripts/devtools_mcp_review.py'
+      - 'editor/**'
+      - 'wireframes/compose/**'
+      - 'foundations/styles/**'
 permissions:
   contents: read
 jobs:
@@ -27,6 +31,8 @@ jobs:
           google-chrome --version
       - name: Install official MCP and exercise the editor
         run: python scripts/devtools_mcp_smoke.py --install
+      - name: Independently summarize trace evidence
+        run: python scripts/devtools_mcp_review.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:

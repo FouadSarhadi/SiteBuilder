@@ -151,6 +151,14 @@ def main():
             client.call("take_screenshot",{"pageId":target,"filePath":str(OUT/"editor.png")})
             client.call("list_console_messages",{"pageId":target,"pageSize":50})
             note("Captured accessibility tree, screenshot and console evidence")
+            if "start-button" in (ROOT/"editor"/"index.html").read_text(encoding="utf-8"):
+                client.call("evaluate_script",{"pageId":target,"function":"() => {document.querySelector(\'#start-button\').click();return document.querySelector(\'#start-dialog\').open}"})
+                client.call("take_snapshot",{"pageId":target,"filePath":str(OUT/"start-accessibility.txt")})
+                client.call("take_screenshot",{"pageId":target,"filePath":str(OUT/"start-dialog.png")})
+                client.call("evaluate_script",{"pageId":target,"function":"() => document.querySelector(\'#start-close\').click()"})
+                for name in ("start-accessibility.txt","start-dialog.png"):
+                    if not (OUT/name).is_file() or not (OUT/name).stat().st_size: raise RuntimeError("Missing onboarding evidence: "+name)
+                note("Captured first-run project chooser through official MCP")
             client.call("performance_start_trace",{"pageId":target,"reload":False,"autoStop":False})
             client.call("evaluate_script",{"pageId":target,"function":"""async () => {
                 document.querySelector('#guide').click();

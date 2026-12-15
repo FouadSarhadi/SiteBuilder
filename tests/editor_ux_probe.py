@@ -82,6 +82,29 @@ def main():
                 try:
                     step("open-editor",lambda:(page.goto(origin+"/editor/"),ready()))
                     capture("first-run")
+                    if page.locator("#start-welcome").is_visible():
+                        step("open-start",lambda:click("#start-new"))
+                        capture("start-project")
+                        original=page.evaluate("webPaletteEditor.snapshot()")
+                        original_id=page.evaluate("webPaletteEditor.projects().find(p=>p.active).id")
+                        step("cancel-start",lambda:click("#start-close"))
+                        assert page.evaluate("webPaletteEditor.snapshot()")==original
+                        step("reopen-start",lambda:click("#start-new"))
+                        expect(page.locator('#start-layout-options input[value="baseline"]')).to_be_checked()
+                        page.locator("#start-name").fill("UX benchmark project")
+                        page.locator('.start-layout').filter(has=page.locator('input[value="editorial"]')).click()
+                        expect(page.locator('input[name="start-layout"][value="editorial"]')).to_be_checked()
+                        step("create-template-project",lambda:click("#start-create"))
+                        expect(page.locator("#start-dialog")).not_to_be_visible()
+                        expect(page.frame_locator("#preview").locator('#home')).to_have_attribute("data-variant","manifesto",timeout=30000)
+                        assert page.evaluate("webPaletteEditor.projects().length")==2
+                        assert page.evaluate("webPaletteEditor.snapshot().variants.home")=="manifesto"
+                        step("return-original-project",lambda:click("#projects-button"))
+                        page.locator(f'[data-project="{original_id}"]').get_by_role("button",name="Open",exact=True).click()
+                        expect(page.locator("#projects-dialog")).not_to_be_visible()
+                        expect(page.frame_locator("#preview").locator('#home')).to_have_attribute("data-variant",original["variants"]["home"],timeout=30000)
+                        assert page.evaluate("webPaletteEditor.snapshot()")==original
+                        expect(page.locator("#start-welcome")).not_to_be_visible()
                     step("open-guide",lambda:click("#guide"))
                     capture("guide")
                     step("dismiss-guide",lambda:click("#tour-skip"))

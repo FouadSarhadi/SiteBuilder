@@ -62,7 +62,11 @@ def main():
             "actions":[{"profile":k[0],"action":k[1],"medianWallMs":median(v)} for k,v in actions.items()],
             "limitations":["Script timings include Playwright and frame settling, not field INP.","DOM and pixel heuristics flag candidates, not proven defects or aesthetic scores.","Fresh scripted journey does not establish novice discoverability.","Visual review and real-device tests remain necessary."]}
     (OUT/"review.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
-    print(json.dumps({"evidenceComplete":not missing,"missing":missing,"flags":len(issues),"screenshots":len(images)},indent=2))
+    from collections import Counter
+    counts=Counter(x["kind"] for x in issues)
+    summary={"evidenceComplete":not missing,"missing":missing,"flags":len(issues),"flagsByKind":dict(counts),"screenshots":len(images),"actionTimes":result["actions"],"geometry":[{"profile":r["profile"],"states":[{"name":s["name"],"aboveFold":s["editor"]["aboveFold"],"controls":s["editor"]["controls"],"smallTargets":len(s["editor"]["smallTargets"]),"overflowPx":max(0,s["editor"]["scrollWidth"]-s["editor"]["viewport"]["w"])} for s in r["states"]]} for r in raw["runs"]]}
+    (OUT/"summary.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
+    print(json.dumps(summary,indent=2))
     if missing: raise SystemExit(1)
 
 if __name__=="__main__":main()

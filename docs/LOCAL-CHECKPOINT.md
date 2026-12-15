@@ -118,3 +118,6 @@ Exact tested commit: ___ | OS/browser: ___ | viewport/device: ___
 | 6 Internal labs / discoverability | Pending | |
 
 For each defect: URL/query, selected project/variant/language/width, reproduction steps, expected vs actual and screenshot if useful. For design feedback: identify the section, what to preserve/change, and preferred alternative. Mark untested items DEFER, not PASS. A single consolidated report is sufficient; no need to test every permutation. Next development is driven by actual feedback; fix confirmed defects, verify affected suites, record explicit acceptance before production integration or merge.
+
+### Phase 10 deferred additions (P10b1)
+- [ ] Fresh browser: immediately understand Edit the sample / New project. Start creates a separately named project from each layout; cancel leaves current project untouched. Open existing and Guide routes work. Dismissed welcome stays dismissed; Start remains accessible. Existing migrated data unchanged. Judge clarity/visual polish and mobile/keyboard chooser. Schematic thumbnails are not actual composition screenshots. Further checks will be consolidated at P10f.

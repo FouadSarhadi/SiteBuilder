@@ -50,6 +50,14 @@ def main():
                 expect(page.locator("html")).to_have_attribute("data-editor-ready","true",timeout=30000)
             def undo():
                 page.locator("#undo").click()
+            # Start remains accessible without disrupting migrated drafts.
+            expect(page.locator('#start-welcome')).to_be_hidden()
+            page.locator('#start-button').click()
+            expect(page.locator('#start-dialog')).to_be_visible()
+            expect(page.locator('#start-layout-options input[type=radio]')).to_have_count(5)
+            before_start=snapshot()
+            page.locator('#start-close').click()
+            assert snapshot()==before_start
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
             assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"
