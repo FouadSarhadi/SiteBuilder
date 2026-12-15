@@ -101,3 +101,31 @@ body{min-height:100dvh}.workspace-controls{display:flex;align-items:center;gap:4
 .component-kind{font-size:10px;color:#547467;font-weight:650}.component-name{font-size:11px;font-weight:500}
 @media(max-width:850px){.inspector-summary,.component-list button{min-height:44px}.inspector-disclosure-body{padding:10px}.component-name{font-size:12px}}
 
+/* P10d4: reduce mobile chrome above the canvas; retain all actions. */
+.mobile-overflow,.mobile-secondary{display:flex;align-items:center;gap:4px}.mobile-label,#mobile-more{display:none}
+@media(max-width:850px){
+ .appbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 7px;padding:7px 10px}
+ .appbar .brand{white-space:nowrap}.appbar .brand img{width:22px;height:22px}.appbar .project-button{max-width:none;width:100%}
+ .appbar .history,.appbar .app-actions{grid-column:1/-1;margin:0;gap:4px;min-width:0}
+ .appbar .app-actions{justify-content:space-between}.appbar .app-actions button,.appbar .history button:not(.help){min-height:36px;padding:5px 7px;font-size:11px}
+ .appbar .app-actions #edit-mode{white-space:normal;max-width:100px;line-height:1.15}.appbar .desktop-label{display:none}.appbar .mobile-label{display:inline}
+ .mobile-overflow{position:relative}.mobile-overflow #mobile-more{display:inline-flex;align-items:center;gap:3px}
+ .mobile-secondary{display:none;position:absolute;top:calc(100% + 5px);inset-inline-end:0;z-index:20;background:#fff;min-width:155px;border:1px solid #c9d0ca;border-radius:7px;box-shadow:0 5px 18px #25332b20;padding:5px;align-items:stretch;flex-direction:column}
+ .mobile-overflow[data-open=true] .mobile-secondary{display:flex}.mobile-secondary button,.mobile-secondary .button{text-align:start;width:100%;min-height:40px}
+ .workbar{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:6px 10px}
+ .workspace-controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1fr) 34px 36px;gap:4px}.workspace-controls button:not(.help){min-width:0;min-height:34px;padding:4px;font-size:11px;white-space:normal}
+ .viewport-controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 36px;gap:5px;align-items:end;width:100%}
+ .viewport-controls label{display:grid;gap:2px;min-width:0;font-size:10px;line-height:1.25}.viewport-controls select{width:100%;min-height:34px;font-size:12px}
+ .save-status{font-size:11px;min-width:0;line-height:1.3}
+ .canvas-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;padding:5px 10px}.canvas-bar>#canvas-label{grid-column:1}.canvas-bar>.help{grid-column:2;grid-row:1}.canvas-bar>#selection-path{grid-column:1/-1;grid-row:2;padding:0}
+ .path-crumb{min-height:36px}.mobile-selection{padding:4px 10px}
+ .presenting .workbar .workspace-controls{display:none}.presenting .canvas-bar #selection-path{display:none}
+}
+@media(max-width:360px){.appbar .app-actions{justify-content:flex-start}.workspace-controls{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) 30px 36px}.appbar .brand{font-size:12px}}
+/* Property controls use one consistent unit/label treatment. */
+.position-properties{display:grid;gap:10px;margin:10px 0}.property-block{border:0;margin:0;padding:0;min-width:0}.property-block legend{font-size:10px;text-transform:uppercase;letter-spacing:.045em;color:#496555;font-weight:650;margin:0 0 2px}
+.property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.property-grid .field{margin:0;min-width:0;font-size:11px}.property-grid input,.property-grid select{width:100%;min-width:0;min-height:32px}
+.position-rendered{font-size:11px;line-height:1.45;padding:8px;background:#f2f6f2;border:1px solid #d8e4db;border-radius:5px;overflow-wrap:anywhere;margin:8px 0}.position-rendered[data-constrained=true]{border-color:#c0a16e;background:#faf6ec}
+.position-scope{margin:4px 0 8px;font-size:11px;color:var(--muted);line-height:1.4}.position-alignment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.position-alignment .field{min-width:0;margin:0;font-size:11px}
+@media(max-width:850px){.property-grid input,.property-grid select,.position-alignment select{min-height:44px}}
+

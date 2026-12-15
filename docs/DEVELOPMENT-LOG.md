@@ -278,3 +278,6 @@ CI #80 and MCP #10 green, browser setup and project manager verified. 9 trusted 
 
 ## P10d3 — progressive Inspector organization
 CI #81 editor/preservation and MCP #11 passed; UX/active-site pending at inspection. Add accessible details disclosure to primary/secondary groups without draft edits, preserve focus and labels, fix component-list clipping with semantic concise summaries and full accessible names. Update guide, explicit expansion in regression tests, independent expanded Inspector capture. UX-32/33 registered. Latest hosted verification pending.
+
+## P10d4 — screenshot-led refinements
+CI #81 fully green; #82 editor/UX/preservation and MCP #12 green (active-site still running). 52 captures, 2 long-task candidates; no geometry target/clipping flags. Downloaded #82 actual editor-reference artifact and reviewed six states; mobile top chrome ~525px, comparison overview dense. Compact mobile chrome and More menu, geometry gate, grouped position inputs and rendered bounds feedback/frame align, tests and UX-34–36. New hosted verification pending. No manual review.

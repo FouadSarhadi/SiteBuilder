@@ -136,6 +136,12 @@ def main():
                 page.locator('#position-'+axis).press('Tab')
             expect(heading).to_have_css('width','200px')
             expect(heading).to_have_css('z-index','3')
+            expect(page.locator('#position-rendered')).to_contain_text('Rendered') if page.locator('#position-rendered').get_attribute('data-constrained')=='false' else expect(page.locator('#position-rendered')).to_contain_text('Constrained')
+            before_align=snapshot()
+            page.locator('#position-align-x').select_option('2')
+            aligned=heading.evaluate('(el)=>({x:el.offsetLeft,max:Math.max(0,el.parentElement.clientWidth-el.offsetWidth)})')
+            assert abs(aligned['x']-min(2000,aligned['max']))<=1,aligned
+            undo();assert snapshot()==before_align
             # Live two-axis resize changes the stored dimensions only on release.
             before_resize=snapshot()
             handle=frame.locator('.wp-resize')
@@ -1656,6 +1662,17 @@ def main():
             page.screenshot(path=str(OUT/"desktop.png"),full_page=True)
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("320")
+            expect(page.locator("#mobile-more")).to_be_visible()
+            expect(page.locator("#compare-button")).to_be_hidden()
+            page.locator("#mobile-more").click()
+            expect(page.locator("#compare-button")).to_be_visible()
+            expect(page.locator("#mobile-more")).to_have_attribute("aria-expanded","true")
+            page.keyboard.press("Escape")
+            expect(page.locator("#compare-button")).to_be_hidden()
+            expect(page.locator("#mobile-more")).to_be_focused()
+            # No first-run welcome in this migrated project. Reserve more of the viewport for actual editing.
+            chrome_top=page.locator("#canvas").evaluate("(el)=>el.getBoundingClientRect().top+window.scrollY")
+            assert chrome_top<=440,chrome_top
             expect(left).not_to_be_visible()
             expect(right).not_to_be_visible()
             expect(page.locator("#preview")).to_be_visible()

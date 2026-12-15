@@ -209,6 +209,7 @@ def main():
                     capture("layout-library")
                     step("cancel-library",lambda:click("#library-cancel"))
                     assert page.evaluate("webPaletteEditor.snapshot()")==before_library
+                    if width<=850 and not page.locator("#compare-button").is_visible():step("mobile-more",lambda:click("#mobile-more"))
                     step("open-compare",lambda:click("#compare-button"))
                     capture("compare")
                     step("close-compare",lambda:click("#compare-close"))

@@ -54,7 +54,12 @@ const WPWorkspace=(()=>{
   }
   $('workspace-canvas').onclick=()=>{if(mq.matches){navigateMobile('canvas')}else{const p=temporary||prefs;if(p.showLeft||p.showRight){p.showLeft=false;p.showRight=false}else{p.showLeft=true;p.showRight=true}render();if(!temporary)save()}};
   $('workspace-reset').onclick=()=>{if(temporary)temporary=defaults();else prefs=defaults();mobile='canvas';render();if(!temporary)save()};
-  const sync=()=>render();mq.addEventListener('change',sync);window.addEventListener('resize',sync);
+  const overflow=$('mobile-overflow'),more=$('mobile-more');
+  function setMore(open,restore=false){overflow.dataset.open=String(open);more.setAttribute('aria-expanded',String(open));if(!open&&restore&&mq.matches)more.focus({preventScroll:true})}
+  more.onclick=()=>setMore(overflow.dataset.open!=='true');
+  document.addEventListener('click',e=>{if(mq.matches&&overflow.dataset.open==='true'&&!overflow.contains(e.target)&&!document.querySelector('dialog[open]'))setMore(false,overflow.contains(document.activeElement))});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mq.matches&&overflow.dataset.open==='true'&&!document.querySelector('dialog[open]')){e.preventDefault();setMore(false,true)}});
+  const sync=()=>{if(!mq.matches)setMore(false);render()};mq.addEventListener('change',sync);window.addEventListener('resize',sync);
   // Guide temporarily reveals targets and restores the operator's chrome.
   function beginGuide(){if(temporary)return;temporary={...prefs};temporary.showLeft=true;temporary.showRight=true;return mobile}
   function endGuide(previous){temporary=null;mobile=previous||'canvas';render()}
