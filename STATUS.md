@@ -174,3 +174,6 @@ CI #81 all green, #82 editor/UX/preservation green and active-site running at in
 
 ### New direction — unified canvas architecture proposal
 Operator requested one Sims/Figma-like blank-or-template workspace: draw sections and boxes, convert to typed components, contextual tabs for type/material/style/HTML, fully editable templates, functioning Play and clean code export. Researched existing builders and documented design/migration/gates in docs/UNIFIED-CANVAS.md, execution P11 in ROADMAP. No source changes yet. Prior work remains reusable and legacy compatibility mandatory. CI #82 green; #83 at 75147ad editor failed tests/editor.py:1675 (443.296875px canvas top vs <=440), other three jobs and MCP #13 passed. UX-37 logged, fix before baseline green. P11a/P11b next once proceeding with proposal.
+
+### P11a baseline stabilization — UX-37 only
+Operator requested fixing the last current-branch error before new environment. CI #84 reproduced #83 mobile geometry failure (443.296875px vs <=440); remaining three jobs green. Compact only mobile chrome outer whitespace/row gaps; preserve controls, desktop and project model. Keep original gate and report actual height in CI. New run pending. No unified-canvas implementation or new branch created.

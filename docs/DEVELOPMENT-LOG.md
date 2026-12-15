@@ -284,3 +284,6 @@ CI #81 fully green; #82 editor/UX/preservation and MCP #12 green (active-site st
 
 ## Unified canvas architecture research
 Operator described blank/template canvas, draw sections and generic shapes, assign purpose/theme/appearance/semantic tag in contextual tabs, fully editable templates, Build/Play and clean export. Researched Figma, Framer, Penpot, Webflow, GrapesJS, Pinegrow, browser layout and WAI patterns; recorded sources and implementation design in UNIFIED-CANVAS.md. P11 phased roadmap added. No implementation or storage changes. #83 visual editor failed mobile gate 443.296875 vs 440, UX-37; rest and MCP #13 green. UX-38 architectural constraint tracked.
+
+## P11a legacy baseline fix — UX-37
+CI #84 reproduced mobile canvas top 443.296875px vs <=440. Reduce only vertical padding and row gaps in mobile appbar/workbar/canvas header; no changes to control size or desktop. Retain assertion and print measured height. Hosted verification pending; no Phase 11 builder code.

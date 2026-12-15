@@ -36,3 +36,5 @@ P10d4: #81 green; #82 editor/UX/preservation and MCP #12 green; active-site runn
 
 ### Unified canvas direction
 Read docs/UNIFIED-CANVAS.md and new P11 roadmap. User wants single draw/type/style/play/export workflow, blank or editable templates. Research and proposal committed only, no new engine. Existing fixed-slot editor remains legacy while scene model is proven; preserve all assets and schema-1 backups. CI #83 failed only visual-editor mobile gate 443.296875 > 440 (UX-37), MCP #13 green. First fix baseline, then P11a scene model/renderer spike and P11b vertical slice. No manual review or main merge.
+
+UX-37 baseline stabilization patch: CI #84 reproduced 443.296875px vs <=440. Mobile spacing-only change, unchanged geometry gate, actual height printed in test. Verify new CI and report status before branching to the unified canvas environment; no new builder code.

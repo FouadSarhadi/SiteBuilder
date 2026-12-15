@@ -1672,6 +1672,7 @@ def main():
             expect(page.locator("#mobile-more")).to_be_focused()
             # No first-run welcome in this migrated project. Reserve more of the viewport for actual editing.
             chrome_top=page.locator("#canvas").evaluate("(el)=>el.getBoundingClientRect().top+window.scrollY")
+            print(f'Mobile canvas top at 390px viewport: {chrome_top:.2f}px (limit 440px)',flush=True)
             assert chrome_top<=440,chrome_top
             expect(left).not_to_be_visible()
             expect(right).not_to_be_visible()
