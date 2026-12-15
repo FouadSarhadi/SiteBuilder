@@ -125,3 +125,5 @@ UX-12/13 sustained pointer tracing and actual independent image critique still o
 
 ### P10c6 triage
 CI #77 all four jobs passed at 854f177; MCP #8 passed. UX-23/24 frame switch, native origin restoration and responsive export browser checks verified; UX-25 implemented, visual review pending. UX-26 (capability): drag-to-reparent missing; add explicit Shift-drag destination highlight and allowlisted transfer on release, preserve native group and undo. Latest hosted verification pending. UX-12 sustained performance diagnosis and UX-13 actual image review remain open; compare and project-name candidates require further triage. No arbitrary cross-section transfers.
+
+UX-27 (evidence gap): earlier bounded Guide trace did not measure repeated pointer editing. Independent probe now runs three trusted gestures on each desktop/laptop profile (including 4x CPU), logs iframe callback gap distributions, CDP deltas and undo checks. Pending hosted verification; no field INP or real display FPS claim. Keep UX-12 and UX-13 open until actual findings are evaluated.

@@ -157,3 +157,5 @@ CI #76 all green, MCP #7 green at f60b4e2. Added explicit containing-frame selec
 
 ### P10c6 — drag-to-transfer
 CI #77 all green and MCP #8 green on 854f177. Added Shift-drag to transfer compatible absolute hero layers between native and alternate frames; destination preview, same allowlist, unchanged draft during gesture, undo and clean delivery. Existing Inspector choice retained. UX-26 recorded, newest CI pending. Touch drag transfer via Inspector remains alternative; arbitrary cross-section editing and aesthetic assessment not complete. No review.
+
+P10c6 evidence follow-up: repeated pointer benchmark added (3 gestures on each of 3 desktop profiles, 24 move inputs per gesture), explicit bounded test geometry, no stored mutation until release, undo after each and setup restoration. Independent reviewer requires samples and prints median/p95/max callback gaps, >50ms counts and CDP deltas. Hosted verification pending. Touch benchmark and screenshot critique remain open.

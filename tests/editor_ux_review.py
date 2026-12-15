@@ -66,6 +66,18 @@ def main():
     counts=Counter(x["kind"] for x in issues)
     summary={"evidenceComplete":not missing,"missing":missing,"flags":len(issues),"flagsByKind":dict(counts),"screenshots":len(images),"actionTimes":result["actions"],"geometry":[{"profile":r["profile"],"states":[{"name":s["name"],"aboveFold":s["editor"]["aboveFold"],"controls":s["editor"]["controls"],"smallTargets":len(s["editor"]["smallTargets"]),"overflowPx":max(0,s["editor"]["scrollWidth"]-s["editor"]["viewport"]["w"])} for s in r["states"]]} for r in raw["runs"]]}
     candidates=Counter((x["kind"],item.get("selector",""),item["name"]) for x in issues if x["kind"] in ("small-target-candidates","clipped-control-candidates") for item in x["detail"])
+    pointer=[]
+    for r in raw["runs"]:
+        samples=r.get("pointerSamples",[])
+        if r["viewport"][0]>850 and len(samples)!=3: missing.append(r["profile"]+": missing sustained pointer samples")
+        if samples:
+            gaps=sorted(g for sample in samples for g in sample["gaps"] if g>=0)
+            if not gaps: missing.append(r["profile"]+": no frame callback gaps");continue
+            pointer.append({"profile":r["profile"],"cpuRate":r["cpuRate"],"gestures":len(samples),"pointerMoves":sum(s["moves"] for s in samples),"medianFrameGapMs":round(median(gaps),2),"p95FrameGapMs":round(gaps[min(len(gaps)-1,int(.95*(len(gaps)-1)))],2),"maxFrameGapMs":round(max(gaps),2),"over50Ms":sum(g>50 for g in gaps),"cdpDeltaPerGesture":[s.get("cdpDelta",{}) for s in samples]})
+    summary["pointerBenchmark"]=pointer
+    summary["pointerLimitations"]="Trusted pointer input and iframe requestAnimationFrame callback gaps; includes runner overhead, not measured presentation frames, field INP, or a real touch device. CDP deltas are page-target observations."
+    summary["evidenceComplete"]=not missing
+    summary["missing"]=missing
     summary["frequentCandidates"]=[{"kind":k[0],"selector":k[1],"label":k[2],"observations":n} for k,n in candidates.most_common(24)]
     (OUT/"summary.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
     print(json.dumps(summary,indent=2))

@@ -23,3 +23,5 @@ P10b1 pushed: nonblocking start welcome, five-layout project chooser and direct 
 P10b2 adds quick find, explicit task navigation and breadcrumb selection. Verify newest CI/MCP, inspect detailed UX flags, fix any regressions. Continue P10b refinement/P10c genuine free placement. MCP #2 bounded guide trace step passed, not a general performance or visual verdict.
 
 P10c1: real two-axis free-offset pilot on split hero title/body/art, retaining flow slot. Shared WPSpatial geometry and optional component offsets, independent viewport scopes, pointer/keyboard and delivery parity. CI #72 editor/UX failed Escape and mobile navigation; corrected with explicit Escape and conditional reveal; print traceback. MCP #3 green. Recheck CI; expand true absolute frame editing and resize/stacking/registered targets after verified pilot. No manual review.
+
+P10c6: compatible Shift-drag transfer and sustained pointer benchmark pushed; CI #77/MCP #8 green for previous frame selector. Verify latest CI/MCP, inspect pointer summary and issues UX-26/27, correct failures; proceed with spatial coverage and P10d polish. No manual review yet.

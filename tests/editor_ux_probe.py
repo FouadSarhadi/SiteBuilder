@@ -130,6 +130,54 @@ def main():
                     step("enable-absolute",lambda:page.locator("#position-mode").select_option("absolute"))
                     expect(page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')).to_have_css("position","absolute")
                     capture("absolute-position")
+                    # Trusted pointer input, repeated at the three desktop/laptop profiles.
+                    # Establish enough room in the parent frame, then restore every setup edit.
+                    if width>850:
+                        initial_geometry=page.evaluate("webPaletteEditor.snapshot()")
+                        canvas_html=page.frame_locator("#preview").locator("html")
+                        heading=page.frame_locator("#preview").locator('#home h1[data-copy="heroTitle"]')
+                        available=heading.evaluate("(el)=>el.parentElement.clientWidth")
+                        setup_changes=0
+                        for field,value in [("x",0),("y",0),("width",max(64,min(240,int(available*.5)))),("frameHeight",1000)]:
+                            before=page.evaluate("webPaletteEditor.snapshot()")
+                            control=page.locator("#position-"+field)
+                            control.fill(str(value));control.press("Tab")
+                            if page.evaluate("webPaletteEditor.snapshot()")!=before:setup_changes+=1
+                        grip=page.frame_locator("#preview").locator(".wp-spatial-grip")
+                        pointer_samples=[]
+                        for cycle in range(3):
+                            before_drag=page.evaluate("webPaletteEditor.snapshot()")
+                            heading.scroll_into_view_if_needed()
+                            expect(grip).to_be_visible()
+                            box=grip.bounding_box()
+                            assert box, "Missing move handle"
+                            x=box["x"]+box["width"]/2;y=box["y"]+box["height"]/2
+                            page.mouse.move(x,y)
+                            canvas_html.evaluate("""() => {const m=window.__pointerBenchmark={gaps:[],moves:0,last:performance.now(),active:true};m.listener=()=>m.moves++;document.addEventListener('pointermove',m.listener,true);function tick(t){if(!m.active)return;m.gaps.push(t-m.last);m.last=t;requestAnimationFrame(tick)}requestAnimationFrame(tick)}""")
+                            metrics_before={m["name"]:m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}
+                            started=perf_counter()
+                            page.keyboard.down("Alt")
+                            try:
+                                page.mouse.down()
+                                for i in range(1,25):
+                                    page.mouse.move(x+i*.8,y+i*.35)
+                                    page.wait_for_timeout(12)
+                                assert page.evaluate("webPaletteEditor.snapshot()")==before_drag
+                                page.mouse.up()
+                            finally:
+                                page.keyboard.up("Alt")
+                            sample=canvas_html.evaluate("""() => {const m=window.__pointerBenchmark;m.active=false;document.removeEventListener('pointermove',m.listener,true);return {moves:m.moves,gaps:m.gaps.slice(1)}}""")
+                            sample["wallMs"]=round((perf_counter()-started)*1000,1)
+                            after={m["name"]:m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}
+                            sample["cdpDelta"]={k:round(after[k]-metrics_before[k],6) for k in ("TaskDuration","LayoutDuration","ScriptDuration","LayoutCount","RecalcStyleCount") if k in after and k in metrics_before}
+                            assert sample["moves"]>=12 and sample["gaps"],sample
+                            assert page.evaluate("webPaletteEditor.snapshot()")!=before_drag
+                            click("#undo")
+                            assert page.evaluate("webPaletteEditor.snapshot()")==before_drag
+                            pointer_samples.append(sample)
+                        run["pointerSamples"]=pointer_samples
+                        for _ in range(setup_changes):click("#undo")
+                        assert page.evaluate("webPaletteEditor.snapshot()")==initial_geometry
                     # Numeric edits exercise sustained dimension update without relying on canvas visibility on mobile.
                     before_dimensions=page.evaluate("webPaletteEditor.snapshot()")
                     original_width=int(page.locator("#position-width").input_value())

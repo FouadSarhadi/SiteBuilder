@@ -267,3 +267,5 @@ CI #76 and MCP #7 green. Added allowlisted hero absolute layer frame switch, pre
 
 ## P10c6 — compatible drop
 CI #77 and MCP #8 passed. Add Shift-drag destination highlight and single commit for eligible hero-frame transfer; clean export and native slot restoration; Inspector alternative retained. Register UX-26; hosted verification and screenshot assessment pending.
+
+P10c6 follow-up: 9 trusted pointer gestures across desktop/repeat/4x CPU laptop profiles, callback gap distribution and CDP metric deltas, setup and per-gesture undo assertions; independent reviewer requires full samples. New CI pending.

@@ -47,3 +47,5 @@ Explicit containing-frame choice for compatible absolute hero layers, not unboun
 
 ### P10c6
 Shift-drag enables compatible frame transfer only for absolute hero layers, target highlighted before release. Ancestor target eligible outside current frame; other registered frame eligible on entry. No implicit arbitrary reparent. Keep keyboard/Inspector alternative and clean export. CI #77/MCP #8 green for P10c5; latest verification pending.
+
+P10c6 sustained pointer evidence: same-harness trusted mouse inputs, 3 gestures per desktop profile, 24 moves each, separate geometry setup restored after benchmark. Report callback gap median/p95/max and CDP deltas, not compositor FPS or field INP. Verify latest hosted execution and use findings for UX-12/27. Actual touch and image review still needed.
