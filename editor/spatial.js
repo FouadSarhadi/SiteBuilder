@@ -45,10 +45,23 @@ const WPSpatial=(()=>{
   const height=Math.max(24,Math.min(1200,round(start.height+dy)));
   return {...original,x:start.x,y:start.y,width,height,frameHeight:Math.min(2000,Math.max(original.frameHeight,start.y+height))}
  }
+ // Candidate guide coordinates are measured once at gesture start.
+ // Compare physical left/center/right and top/center/bottom in iframe CSS pixels.
+ function guides(el){
+  const frame=el.parentElement,b=frame.getBoundingClientRect(),xs=[b.left,b.left+b.width/2,b.right],ys=[b.top,b.top+b.height/2,b.bottom];
+  for(const sibling of frame.children){if(sibling===el||sibling.hidden||!sibling.getClientRects().length)continue;const r=sibling.getBoundingClientRect();if(r.width<=0||r.height<=0)continue;xs.push(r.left,r.left+r.width/2,r.right);ys.push(r.top,r.top+r.height/2,r.bottom)}
+  const r=el.getBoundingClientRect();return {xs,ys,rect:{left:r.left,top:r.top,width:r.width,height:r.height}}
+ }
+ function snapMove(g,dx,dy,alt=false){
+  if(alt)return {dx:Math.round(dx),dy:Math.round(dy),xGuide:null,yGuide:null};
+  const axis=(delta,base,size,targets)=>{let best=null;for(const anchor of [base,base+size/2,base+size])for(const target of targets){const diff=target-anchor-delta;if(Math.abs(diff)<=6&&(best===null||Math.abs(diff)<Math.abs(best.diff)))best={diff,target}}return best?{delta:Math.round(delta+best.diff),guide:best.target}:{delta:Math.round(delta/8)*8,guide:null}};
+  const x=axis(dx,g.rect.left,g.rect.width,g.xs),y=axis(dy,g.rect.top,g.rect.height,g.ys);
+  return {dx:x.delta,dy:y.delta,xGuide:x.guide,yGuide:y.guide}
+ }
  function capture(el){
   if(!el?.getClientRects().length||!el.parentElement)return null;
   const r=el.getBoundingClientRect(),frame=el.parentElement,b=frame.getBoundingClientRect();
   return {mode:'absolute',x:Math.max(0,Math.round(r.left-b.left-frame.clientLeft)),y:Math.max(0,Math.round(r.top-b.top-frame.clientTop)),width:Math.round(r.width),height:Math.round(r.height),frameHeight:Math.round(frame.clientHeight),z:1}
  }
- return {css,prepare,apply,capture,resized}
+ return {css,prepare,apply,capture,resized,guides,snapMove}
 })();

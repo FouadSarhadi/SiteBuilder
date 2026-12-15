@@ -133,3 +133,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10c3)
 - [ ] Absolute corner resize both axes, keyboard arrows/Shift, Alt snap bypass, cancel and one undo; artwork fixed height vs text min height. Test split/centered/asymmetric hero and section introductions, variant changes, breakpoint isolation and frame sizing. Review help hit targets and wrapped layer labels, compare controls and full project-name discoverability.
+
+### Phase 10 deferred additions (P10c4)
+- [ ] Select positioned layer, drag directly in both axes, click/double-click without accidental move, check guides at frame/sibling edges and centers, Alt bypass, Escape/cancel and undo, scroll/resize during gesture, touch interaction, clean export without guides. Flow must retain its native behavior. Compare reorder and live toggle target size, full project name and longer button labels remain review items.

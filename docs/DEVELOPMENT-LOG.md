@@ -258,3 +258,6 @@ CI #73 green all four, MCP #4 green. UX evidence 36 captures, 72 heuristic flags
 
 ## P10c3 — direct two-axis resize and measured UX fixes
 CI #74 editor/UX/preservation and MCP #5 passed. Selector-level report: recurring 22px help controls, clipped layer text, compare controls and project name. Added UX-15–19; increase help hit area, wrap labels, refine heuristic for modal/hidden radio; no claim that changed counts prove UX improvement. Expand three hero variants and ten section intro keys; pointer corner/keyboard resize in absolute mode, one undo and cancel guards. Browser and repeated dimension probe checks; hosted pending. No manual review.
+
+## P10c4 — direct movement and alignment
+CI #75 and MCP #6 passed (CI #74 now fully green as well). 44 screenshots/12 diagnostic flags, not directly comparable to old 80 due improved measurement. Added direct drag on selected positioned layer, threshold, frame/sibling snap lines, Alt bypass, Escape/cancel and viewport/scroll guard; retain toolbar and keyboard. Export strips ephemeral guide nodes. Browser regression added; latest verification pending. UX-20–22 registered, compare labels/controls and long-task triage remain open.

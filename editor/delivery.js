@@ -77,7 +77,7 @@ const WPDelivery=(()=>{
   out.documentElement.lang=lang;out.documentElement.dir=lang==='fa'?'rtl':'ltr';
   out.body.replaceWith(out.importNode(doc.body,true));const body=out.body;body.id='top';
   body.classList.remove('editor-frame','wp-editing','embedded','isolated');body.classList.add('hide-notes');
-  body.querySelectorAll('.review,.style-tools,.annotation,.composition-note,.wp-editor-toolbar,.wp-resize,.composition-language,[data-copy="studioAccess"],script,link,meta,iframe,object,embed,base,template').forEach(el=>el.remove());
+  body.querySelectorAll('.review,.style-tools,.annotation,.composition-note,.wp-editor-toolbar,.wp-resize,.wp-align-guide,.composition-language,[data-copy="studioAccess"],script,link,meta,iframe,object,embed,base,template').forEach(el=>el.remove());
   for(const el of body.querySelectorAll('[data-region]'))if(state.removed.includes(el.dataset.region))el.remove();
   for(const el of body.querySelectorAll('[data-wp-component]'))if(state.components[el.dataset.wpComponent]?.removed)el.remove();
   const config={groups:{},widths:{},offsets:{},stages:body.querySelectorAll('[data-step]').length===4&&body.querySelector('#stage-panel')?WPContent.stages[lang]:[]};

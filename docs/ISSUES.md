@@ -103,4 +103,13 @@ CI #74 editor, UX evidence and preservation passed; active-site still running at
 | UX-17 | QA false positives | Modal-inert background controls and visually hidden radio inside sufficiently large clickable label counted | Exclude those from active target measurements; retain actual diagnostics. New counts require new comparable baseline. Pending. |
 | UX-18 | Source concern | Legacy resize pointer could commit after selection/model change; canceled resize could leave stale expanded frame | Guard model/pointer and cancel across viewport/selection/render; restore all frame geometry. Pending. |
 | UX-19 | Diagnostic candidate | Compare earlier/later controls, project name truncation | Inspect actual interactions and responsive layout during P10d; do not assume intentional ellipsis is a defect. Open. |
-UX-14 remains open: two-axis resize and section intro eligibility expanded in P10c3, but arbitrary reparenting, other media/containers, direct selected-element drag and visual refinement pending. 
+UX-14 remains open: two-axis resize and section intro eligibility expanded in P10c3, but arbitrary reparenting, other media/containers, direct selected-element drag and visual refinement pending.
+
+### P10c4 triage
+CI #74 and #75 passed all jobs; MCP #5 and #6 passed. #75 evidence 44 screenshots and 12 heuristic state/profile flags (6 clipped, 4 small-target, 2 long-task). Previous #74 counted 80 across 40 captures, but the revised modal/radio heuristic prevents direct comparison. UX-15/16/17 improvements are verified by new suite and disappearance of recurring help/layer targets from top candidates, not visual approval. UX-18 guard implemented and suite green; edge-case cancellation coverage expanded. UX-19 remains open: compare reorder controls (8 observations each), compare live checkbox (4), long text buttons (4), project button (2). UX-12 still two long-task observations. UX-13 actual image assessment pending.
+| ID | Kind | Finding | Disposition |
+|---|---|---|---|
+| UX-20 | Capability | Move required toolbar handle; no direct selected-element drag | Implemented selected positioned element drag with threshold and gesture cancellation; hosted verification pending. |
+| UX-21 | Capability | Grid snap lacked visible alignment feedback | Added frame/sibling edge and center snapping/temporary guides, Alt bypass, cleanup; verification pending. |
+| UX-22 | Source concern | Cached geometry becomes stale during viewport changes/scroll during gesture | Cancel active gesture on viewport resize or scroll detected during move, restore draft geometry; verification pending. |
+UX-14 still open for compatible cross-container placement, additional media/containers and polish. 

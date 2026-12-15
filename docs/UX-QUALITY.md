@@ -38,3 +38,6 @@ Use bounded two-axis translation with retained flow footprint as an incremental 
 
 ### P10c3
 CI #74 verified prior editor/UX and MCP #5. Added live south-east resize to absolute mode (width and min-height for text, actual height for art), keyboard and bounded dimensions, original top-left where possible. More hero variants and registered section intros; not arbitrary element editing. Measured 22px help controls and clipped layer labels addressed; refine evaluator modal/hidden radio attribution, preserve issue register. Compare and project label candidates still require triage. New tests and repeated numeric dimension measurements; actual sustained pointer trace and visual critique remain outstanding.
+
+### P10c4
+Direct drag requires existing selection and explicit non-flow position; retain native flow semantics and inline edit. Use threshold, pointer capture, snap candidates measured once at gesture start, temporary viewport-space guide lines only for actually aligned geometry, Alt bypass and Escape cancel. Restore state on gesture invalidation. No cross-container placement yet. #75 evidence complete with 12 heuristic flags; changed measurement makes prior counts noncomparable. New direct drag regression and issue IDs UX-20–22; hosted verification pending.

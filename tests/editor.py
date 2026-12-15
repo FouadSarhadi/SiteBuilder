@@ -148,6 +148,26 @@ def main():
             handle.press('ArrowRight')
             assert snapshot()['components']['home:heroTitle']['offsets']['desktop']['width']>200
             undo();assert snapshot()==before_resize
+            # Direct element dragging is distinct from the toolbar handle.
+            before_direct=snapshot()
+            heading.scroll_into_view_if_needed()
+            hit=heading.bounding_box();assert hit
+            # Near the middle of the text box, away from toolbar and corner handle.
+            x=hit['x']+hit['width']*.5;y=hit['y']+hit['height']*.5
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+15,y+10,steps=6)
+            assert snapshot()==before_direct
+            page.mouse.up()
+            after_direct=snapshot()
+            assert after_direct!=before_direct,after_direct['components']['home:heroTitle']
+            undo();assert snapshot()==before_direct
+            expect(frame.locator('.wp-align-guide:visible')).to_have_count(0)
+            # Escape during direct gesture must leave the stored draft unchanged.
+            hit=heading.bounding_box();assert hit
+            x=hit['x']+hit['width']*.5;y=hit['y']+hit['height']*.5
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+15,y+10,steps=5)
+            page.keyboard.press('Escape');page.mouse.up()
+            assert snapshot()==before_direct
+            expect(frame.locator('.wp-align-guide:visible')).to_have_count(0)
             placed=heading.evaluate('(el)=>({x:el.offsetLeft,y:el.offsetTop,limitX:el.parentElement.clientWidth-el.offsetWidth,limitY:el.parentElement.clientHeight-el.offsetHeight})')
             assert placed['x']==min(24,max(0,placed['limitX'])) and placed['y']==min(16,max(0,placed['limitY'])),placed
             page.locator('#viewport').select_option('390')
@@ -159,6 +179,7 @@ def main():
             expect(page.locator('#delivery-download')).to_be_enabled(timeout=45000)
             page.locator('#delivery-width').select_option('1440')
             expect(delivered).to_have_css('position','absolute')
+            expect(page.frame_locator('#delivery-preview').locator('.wp-align-guide')).to_have_count(0)
             expect(delivered).to_have_css('width','200px')
             expect(delivered).to_have_css('z-index','3')
             page.locator('#delivery-width').select_option('390')
