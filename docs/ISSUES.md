@@ -112,4 +112,13 @@ CI #74 and #75 passed all jobs; MCP #5 and #6 passed. #75 evidence 44 screenshot
 | UX-20 | Capability | Move required toolbar handle; no direct selected-element drag | Implemented selected positioned element drag with threshold and gesture cancellation; hosted verification pending. |
 | UX-21 | Capability | Grid snap lacked visible alignment feedback | Added frame/sibling edge and center snapping/temporary guides, Alt bypass, cleanup; verification pending. |
 | UX-22 | Source concern | Cached geometry becomes stale during viewport changes/scroll during gesture | Cancel active gesture on viewport resize or scroll detected during move, restore draft geometry; verification pending. |
-UX-14 still open for compatible cross-container placement, additional media/containers and polish. 
+UX-14 still open for compatible cross-container placement, additional media/containers and polish.
+
+### P10c5 triage
+CI #76 all four jobs passed at f60b4e2; MCP #7 passed. UX-20–22 direct drag and gesture cancellation now have passing browser regressions; visual/touch guide assessment remains pending. UX-19 compare reorder and live checkbox target sizes addressed in this batch; project-name and long button labels remain open. UX-14 compatible reparent pilot extends only hero layers within their own section, preserving logical native group; arbitrary cross-section movement remains open.
+| ID | Kind | Finding | Disposition |
+|---|---|---|---|
+| UX-23 | Capability | Absolute layers could not leave their original parent frame | Add allowlisted hero frame switch and responsive origin restoration, verify actual parent and export; pending. |
+| UX-24 | Source concern | Reparented layer could break group order or exported mobile flow if native position lost | Restore origin markers before applying instance/group order and before export cloning; shared runtime reparent/restore; pending verification. |
+| UX-25 | Source concern | Native group-order actions misleading for absolute-positioned layers | Suppress Inspector component order controls while absolute; pending verification. |
+UX-12/13 sustained pointer tracing and actual independent image critique still open.

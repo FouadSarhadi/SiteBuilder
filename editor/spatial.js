@@ -7,10 +7,29 @@ const WPSpatial=(()=>{
 [data-wp-offset=absolute]{position:absolute!important;inset:auto!important;left:var(--wp-offset-x,0px)!important;top:var(--wp-offset-y,0px)!important;right:auto!important;bottom:auto!important;width:var(--wp-position-width)!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:var(--wp-position-height)!important;max-height:none!important;box-sizing:border-box!important;margin:0!important;grid-area:auto!important;translate:none!important;z-index:var(--wp-position-z)!important;overflow-wrap:anywhere}
 [data-wp-offset=absolute].hero-art{height:var(--wp-position-height)!important;aspect-ratio:auto!important}
 `;
- // Both functions are self-contained for the offline delivery runtime.
- function prepare(doc,entries){
+ // Origin markers are transient and are restored before group ordering or cloning.
+ // These functions are self-contained for serialization into the offline runtime.
+ function restore(doc){
+  const markers=[...doc.querySelectorAll('[data-wp-origin]')];if(!markers.length)return;
+  const layers=new Map([...doc.querySelectorAll('[data-wp-component]')].map(el=>[el.dataset.wpComponent,el]));
+  for(const marker of markers){const el=layers.get(marker.dataset.wpOrigin);if(el&&marker.parentElement)marker.after(el);marker.remove()}
+ }
+ function targetFrame(el,id){
+  if(!el)return null;
+  const region=el.closest('[data-region="home"]'),key=el.dataset.wpComponent;
+  if(id==='native'||!id){
+   const origin=[...el.ownerDocument.querySelectorAll('[data-wp-origin]')].find(n=>n.dataset.wpOrigin===key);return origin?.parentElement||el.parentElement
+  }
+  if(!region)return null;
+  if(id==='hero-layout'&&['home:heroTitle','home:heroBody'].includes(key))return region.querySelector('.hero-layout');
+  if(id==='hero-copy'&&key==='home:art')return region.querySelector('.hero-copy');
+  return null
+ }
+ function prepare(doc,entries,restoreOrigins,target){
+  restoreOrigins(doc);
   for(const el of doc.querySelectorAll('[data-wp-offset]')){el.removeAttribute('data-wp-offset');for(const k of ['--wp-offset-x','--wp-offset-y','--wp-position-width','--wp-position-height','--wp-position-z'])el.style.removeProperty(k)}
   for(const frame of doc.querySelectorAll('[data-wp-position-frame]')){frame.removeAttribute('data-wp-position-frame');frame.style.removeProperty('--wp-frame-min-height')}
+  for(const [el,value] of entries){if(value?.mode!=='absolute'||!value.frame||el.hidden||!el.getClientRects().length)continue;const frame=target(el,value.frame);if(!frame||frame===el.parentElement||el.contains(frame)||!frame.getClientRects().length)continue;const marker=doc.createElement('span');marker.hidden=true;marker.dataset.wpOrigin=el.dataset.wpComponent;el.before(marker);frame.append(el)}
   const frames=new Map();
   for(const [el,value] of entries){if(value?.mode!=='absolute'||el.hidden||!el.getClientRects().length)continue;const frame=el.parentElement;if(!frame||!el.closest('[data-region]'))continue;frames.set(frame,Math.max(frames.get(frame)||0,value.frameHeight))}
   for(const [frame,height] of frames){frame.dataset.wpPositionFrame='true';frame.style.setProperty('--wp-frame-min-height',height+'px')}
@@ -58,10 +77,10 @@ const WPSpatial=(()=>{
   const x=axis(dx,g.rect.left,g.rect.width,g.xs),y=axis(dy,g.rect.top,g.rect.height,g.ys);
   return {dx:x.delta,dy:y.delta,xGuide:x.guide,yGuide:y.guide}
  }
- function capture(el){
-  if(!el?.getClientRects().length||!el.parentElement)return null;
-  const r=el.getBoundingClientRect(),frame=el.parentElement,b=frame.getBoundingClientRect();
+ function capture(el,frame=el?.parentElement){
+  if(!el?.getClientRects().length||!frame?.getClientRects().length)return null;
+  const r=el.getBoundingClientRect(),b=frame.getBoundingClientRect();
   return {mode:'absolute',x:Math.max(0,Math.round(r.left-b.left-frame.clientLeft)),y:Math.max(0,Math.round(r.top-b.top-frame.clientTop)),width:Math.round(r.width),height:Math.round(r.height),frameHeight:Math.round(frame.clientHeight),z:1}
  }
- return {css,prepare,apply,capture,resized,guides,snapMove}
+ return {css,prepare,restore,targetFrame,apply,capture,resized,guides,snapMove}
 })();

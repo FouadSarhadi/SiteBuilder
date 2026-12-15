@@ -64,3 +64,8 @@ body{min-height:100dvh}.workspace-controls{display:flex;align-items:center;gap:4
 .layer-select{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35;min-height:32px}
 #inspector input[id^=position-]{width:100%;min-width:0}
 @media(max-width:850px){.help{width:36px;height:36px;min-width:36px;min-height:36px}.layer-select{min-height:44px}}
+
+/* Measured compare targets: keep compact but reliably clickable. */
+.compare-card-actions button[aria-label="Move candidate earlier"],.compare-card-actions button[aria-label="Move candidate later"]{min-width:32px;min-height:32px}
+.compare-live-toggle{min-height:32px;cursor:pointer}.compare-live-toggle input{width:24px;height:24px;flex:none}
+@media(max-width:850px){.compare-card-actions button[aria-label="Move candidate earlier"],.compare-card-actions button[aria-label="Move candidate later"]{min-width:44px;min-height:44px}.compare-live-toggle{min-height:44px}}

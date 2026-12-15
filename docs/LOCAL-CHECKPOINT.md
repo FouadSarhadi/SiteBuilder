@@ -136,3 +136,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10c4)
 - [ ] Select positioned layer, drag directly in both axes, click/double-click without accidental move, check guides at frame/sibling edges and centers, Alt bypass, Escape/cancel and undo, scroll/resize during gesture, touch interaction, clean export without guides. Flow must retain its native behavior. Compare reorder and live toggle target size, full project name and longer button labels remain review items.
+
+### Phase 10 deferred additions (P10c5)
+- [ ] Absolute hero layer: select containing frame, transfer title/body to whole hero or artwork into copy frame, drag/resize, undo, switch responsive preview, return Flow, inspect logical native layer identity, export EN/FA desktop/mobile. Verify native slot restored and no duplicate layers or visible origin markers. Compare reorder and live toggle target sizing.

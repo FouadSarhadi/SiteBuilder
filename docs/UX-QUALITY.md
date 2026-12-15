@@ -41,3 +41,6 @@ CI #74 verified prior editor/UX and MCP #5. Added live south-east resize to abso
 
 ### P10c4
 Direct drag requires existing selection and explicit non-flow position; retain native flow semantics and inline edit. Use threshold, pointer capture, snap candidates measured once at gesture start, temporary viewport-space guide lines only for actually aligned geometry, Alt bypass and Escape cancel. Restore state on gesture invalidation. No cross-container placement yet. #75 evidence complete with 12 heuristic flags; changed measurement makes prior counts noncomparable. New direct drag regression and issue IDs UX-20–22; hosted verification pending.
+
+### P10c5
+Explicit containing-frame choice for compatible absolute hero layers, not unbounded drop or arbitrary DOM reparenting. Keep stable component IDs and logical native group; transient hidden origin marker restores exact native slot before native group ordering and export clone. Runtime repeats allowlisted placement per breakpoint, preserves original mobile flow when desktop override active. Verify actual DOM parent, undo and delivery; compare hit targets addressed. CI #76/MCP #7 green for previous direct drag. Latest verification pending. No independent aesthetic acceptance or complete spatial coverage.

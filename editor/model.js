@@ -34,12 +34,13 @@ const WPModel=(()=>{
   function setWidth(s,key,value,scope){if(!isMedia(key)||!Number.isFinite(value))return;const c=component(s,key);if(scope==='all')c.width=boundedWidth(value);else if(['mobile','desktop'].includes(scope))(c.widths||(c.widths={}))[scope]=boundedWidth(value)}
   function clearWidth(s,key,scope){const c=s.components[key];if(!c)return;if(scope==='all')delete c.width;else if(c.widths){delete c.widths[scope];if(!Object.keys(c.widths).length)delete c.widths}}
   const spatialKeys=['home:heroTitle','home:heroBody','home:art','services:servicesTitle','services:servicesBody','work:workTitle','work:workBody','approach:processTitle','approach:processBody','pricing:pricingTitle','pricing:pricingBody','insights:insightsTitle','insights:insightsBody'];
-  const validOffset=v=>v&&typeof v==='object'&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&(v.mode===undefined||v.mode==='absolute'&&['width','height','frameHeight','z'].every(k=>Number.isFinite(v[k])));
+  const frameOptions=key=>['home:heroTitle','home:heroBody'].includes(key)?[['native','Original copy container'],['hero-layout','Whole hero frame']]:key==='home:art'?[['native','Original hero frame'],['hero-copy','Hero copy container']]:[];
+  const validOffset=(v,key)=>v&&typeof v==='object'&&Number.isFinite(v.x)&&Number.isFinite(v.y)&&(v.mode===undefined?v.frame===undefined:v.mode==='absolute'&&['width','height','frameHeight','z'].every(k=>Number.isFinite(v[k]))&&(v.frame===undefined||frameOptions(key).some(([id])=>id===v.frame&&id!=='native')));
   const bounded=(v,min,max)=>Math.max(min,Math.min(max,Math.round(v)));
-  const cleanOffset=v=>v.mode==='absolute'?{mode:'absolute',x:bounded(v.x,0,2000),y:bounded(v.y,0,2000),width:bounded(v.width,24,1600),height:bounded(v.height,24,1200),frameHeight:bounded(v.frameHeight,80,2000),z:bounded(v.z,0,9)}:{x:bounded(v.x,-480,480),y:bounded(v.y,-480,480)};
+  const cleanOffset=v=>v.mode==='absolute'?{mode:'absolute',x:bounded(v.x,0,2000),y:bounded(v.y,0,2000),width:bounded(v.width,24,1600),height:bounded(v.height,24,1200),frameHeight:bounded(v.frameHeight,80,2000),z:bounded(v.z,0,9),...(v.frame?{frame:v.frame}:{})}:{x:bounded(v.x,-480,480),y:bounded(v.y,-480,480)};
   const canPosition=(s,key)=>spatialKeys.includes(key)&&(!key.startsWith('home:')||['split','centered','asymmetric'].includes(s.variants.home));
   function offset(s,key,width){return canPosition(s,key)?s.components[key]?.offsets?.[bucket(width)]||null:null}
-  function setOffset(s,key,scope,value){if(!canPosition(s,key)||!['desktop','mobile'].includes(scope)||!validOffset(value))return false;const c=component(s,key);(c.offsets||(c.offsets={}))[scope]=cleanOffset(value);return true}
+  function setOffset(s,key,scope,value){if(!canPosition(s,key)||!['desktop','mobile'].includes(scope)||!validOffset(value,key))return false;const c=component(s,key);(c.offsets||(c.offsets={}))[scope]=cleanOffset(value);return true}
   function clearOffset(s,key,scope){const c=s.components[key];if(!c?.offsets)return;delete c.offsets[scope];if(!Object.keys(c.offsets).length)delete c.offsets}
   const canSize=(s,key)=>isMedia(key)&&!(key==='home:art'&&['immersive','manifesto'].includes(s.variants.home));
   // Explicit compatible containers: only these direct-child flows are movable/insertable.
@@ -150,7 +151,7 @@ const WPModel=(()=>{
         const widths={};for(const b of ['mobile','desktop'])if(Number.isFinite(value.widths?.[b]))widths[b]=boundedWidth(value.widths[b]);if(Object.keys(widths).length)out.widths=widths;
         if(value.alt&&typeof value.alt==='object'){const alt={};for(const l of ['en','fa'])if(typeof value.alt[l]==='string')alt[l]=value.alt[l].slice(0,180);if(Object.keys(alt).length)out.alt=alt}
       }
-      if(spatialKeys.includes(key)){const offsets={};for(const b of ['desktop','mobile'])if(validOffset(value.offsets?.[b]))offsets[b]=cleanOffset(value.offsets[b]);if(Object.keys(offsets).length)out.offsets=offsets}
+      if(spatialKeys.includes(key)){const offsets={};for(const b of ['desktop','mobile'])if(validOffset(value.offsets?.[b],key))offsets[b]=cleanOffset(value.offsets[b]);if(Object.keys(offsets).length)out.offsets=offsets}
       s.components[key]=out;
     }
     if(validPhoto(raw.photo))setPhoto(s,'home:art',raw.photo);
@@ -210,5 +211,5 @@ const WPModel=(()=>{
       redo(){if(!redo.length)return;const next=redo.pop();undo.push({state:current,label:next.label,reload:next.reload});current=next.state;onChange('Redid '+next.label,next.reload)}
     }
   }
-  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,canPosition,offset,setOffset,clearOffset,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout,radiusKeys,validRadius,setRadius,MAX_PALETTES,normalizeHex,paletteData,paletteList,selectedPalette,paletteOptions,savePalette,removePalette,parsePalettes,importPalettes};
+  return {create,sanitize,load,persist,move,component,history,clone,artIds,groups,insertKinds,templateText,ordered,moveItem,insert,localLink,media,isMedia,photoFor,photoTotal,setPhoto,PHOTO_LIMIT,bucket,mediaWidth,widthScope,setWidth,clearWidth,canSize,canPosition,frameOptions,offset,setOffset,clearOffset,layoutFields,layoutScopes,isGroup,groupLayout,groupLayoutOwn,setGroupLayout,clearGroupLayout,radiusKeys,validRadius,setRadius,MAX_PALETTES,normalizeHex,paletteData,paletteList,selectedPalette,paletteOptions,savePalette,removePalette,parsePalettes,importPalettes};
 })();

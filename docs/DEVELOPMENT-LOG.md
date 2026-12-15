@@ -261,3 +261,6 @@ CI #74 editor/UX/preservation and MCP #5 passed. Selector-level report: recurrin
 
 ## P10c4 — direct movement and alignment
 CI #75 and MCP #6 passed (CI #74 now fully green as well). 44 screenshots/12 diagnostic flags, not directly comparable to old 80 due improved measurement. Added direct drag on selected positioned layer, threshold, frame/sibling snap lines, Alt bypass, Escape/cancel and viewport/scroll guard; retain toolbar and keyboard. Export strips ephemeral guide nodes. Browser regression added; latest verification pending. UX-20–22 registered, compare labels/controls and long-task triage remain open.
+
+## P10c5 — compatible containing-frame transfer
+CI #76 and MCP #7 green. Added allowlisted hero absolute layer frame switch, preserve original slot via transient origin markers, restore before group ordering and export clone, responsive runtime and actual DOM parent regression. Hide native order controls for absolute mode. Improve compare reorder/live toggle hit area, register UX-23–25. New hosted verification pending. Arbitrary cross-section and drag-to-reparent not implemented; visual assessment pending.

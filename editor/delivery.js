@@ -11,7 +11,7 @@ const WPDelivery=(()=>{
  // A narrowly scoped export runtime: no storage, network, editor state, or
  // dynamic evaluation. The data consists solely of active responsive settings
  // and the selected-language public process descriptions.
- function run(config,applyOffset,preparePositions){
+ function run(config,applyOffset,preparePositions,restoreOrigins,targetFrame){
   const $=id=>document.getElementById(id),mq=matchMedia('(max-width:700px)');
   function responsive(){
    const b=mq.matches?'mobile':'desktop';
@@ -28,7 +28,7 @@ const WPDelivery=(()=>{
     const widths=config.widths[el.dataset.wpComponent];if(!widths)continue;
     const value=widths[b];el.style.width=value===null?'':value+'%';el.style.maxWidth=value===null?'':'100%'
    }
-   const positions=[...document.querySelectorAll('[data-wp-component]')].map(el=>[el,config.offsets[el.dataset.wpComponent]?.[b]]).filter(([el,value])=>value||el.hasAttribute('data-wp-offset'));preparePositions(document,positions);for(const [el,value] of positions)if(value)applyOffset(el,value)
+   const positions=[...document.querySelectorAll('[data-wp-component]')].map(el=>[el,config.offsets[el.dataset.wpComponent]?.[b]]).filter(([el,value])=>value||el.hasAttribute('data-wp-offset'));preparePositions(document,positions,restoreOrigins,targetFrame);for(const [el,value] of positions)if(value)applyOffset(el,value)
   }
   responsive();let resizeFrame=0;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(responsive)},{passive:true});document.fonts.ready.then(responsive);
   const menu=$('menu'),nav=$('navigation');
@@ -75,7 +75,7 @@ const WPDelivery=(()=>{
  async function build(doc,state,lang,title){
   const styles=await css(),out=document.implementation.createHTMLDocument(title);
   out.documentElement.lang=lang;out.documentElement.dir=lang==='fa'?'rtl':'ltr';
-  out.body.replaceWith(out.importNode(doc.body,true));const body=out.body;body.id='top';
+  out.body.replaceWith(out.importNode(doc.body,true));WPSpatial.restore(out);const body=out.body;body.id='top';
   body.classList.remove('editor-frame','wp-editing','embedded','isolated');body.classList.add('hide-notes');
   body.querySelectorAll('.review,.style-tools,.annotation,.composition-note,.wp-editor-toolbar,.wp-resize,.wp-align-guide,.composition-language,[data-copy="studioAccess"],script,link,meta,iframe,object,embed,base,template').forEach(el=>el.remove());
   for(const el of body.querySelectorAll('[data-region]'))if(state.removed.includes(el.dataset.region))el.remove();
@@ -110,7 +110,7 @@ const WPDelivery=(()=>{
   for(const b of body.querySelectorAll('#work .case-choice')){const h=b.parentElement.querySelector(':scope > h3');if(h)b.textContent=h.textContent}
   body.querySelector('.stages')?.setAttribute('aria-label',lang==='fa'?'مراحل پروژه':'Project stages');
   // CSP is deliberately offline-only, including the single trusted runtime.
-  const runtime='('+run.toString()+')('+JSON.stringify(config).replace(/</g,'\\u003c')+','+WPSpatial.apply.toString()+','+WPSpatial.prepare.toString()+');';
+  const runtime='('+run.toString()+')('+JSON.stringify(config).replace(/</g,'\\u003c')+','+WPSpatial.apply.toString()+','+WPSpatial.prepare.toString()+','+WPSpatial.restore.toString()+','+WPSpatial.targetFrame.toString()+');';
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(runtime));
   const hash=btoa(String.fromCharCode(...new Uint8Array(digest)));
   const meta=(attrs)=>{const el=out.createElement('meta');for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};

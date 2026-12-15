@@ -1,4 +1,5 @@
 """First visual-editor slice: real composer, state, reversible operations and help."""
+import re
 from pathlib import Path
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -189,6 +190,30 @@ def main():
                 if snapshot()==before_offset: break
                 undo()
             assert snapshot()==before_offset
+            # Compatible containing-frame change: same node and identity, responsive restoration.
+            page.locator('#position-mode').select_option('absolute')
+            before_frame=snapshot()
+            expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-copy(\s|$)'))
+            page.locator('#position-frame').select_option('hero-layout')
+            expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-layout(\s|$)'))
+            assert snapshot()['components']['home:heroTitle']['offsets']['desktop']['frame']=='hero-layout'
+            expect(frame.locator('[data-wp-origin="home:heroTitle"]')).to_have_count(1)
+            page.locator('#viewport').select_option('390')
+            expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-copy(\s|$)'))
+            expect(frame.locator('[data-wp-origin="home:heroTitle"]')).to_have_count(0)
+            page.locator('#viewport').select_option('1440')
+            expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-layout(\s|$)'))
+            page.locator('#delivery-button').click()
+            expect(page.locator('#delivery-download')).to_be_enabled(timeout=45000)
+            page.locator('#delivery-width').select_option('1440')
+            expect(delivered.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-layout(\s|$)'))
+            page.locator('#delivery-width').select_option('390')
+            expect(delivered.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-copy(\s|$)'))
+            expect(page.frame_locator('#delivery-preview').locator('[data-wp-origin]')).to_have_count(0)
+            page.locator('#delivery-close').click()
+            undo();assert snapshot()==before_frame
+            expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-copy(\s|$)'))
+            undo();assert snapshot()==before_offset
             # Registered non-hero section intro uses its own parent frame.
             page.locator('#quick-find').click()
             page.locator('#quick-find-input').fill('work:workTitle')
