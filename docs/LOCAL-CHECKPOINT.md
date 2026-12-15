@@ -148,3 +148,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10d2)
 - [ ] Browse layout/artwork catalogue: current versus proposed choice, single focused real preview and actual preview width, search/empty state, hidden selection cannot apply, unchanged draft until Apply, cancel, selection focus and mobile layout, current tags and compatible library target context. Judge preview readability and browsing speed.
+
+### Phase 10 deferred additions (P10d3)
+- [ ] Inspector: text/artwork/position and container controls immediately accessible; secondary groups expand/collapse with mouse/keyboard, retain preference on redraw, no project history mutation; selection change, undo, responsive switch and focus. Judge readable component names, full name accessibility, and discoverability of insert/order/reset/remove. Mobile panel and help behavior.

@@ -29,3 +29,5 @@ P10c6: compatible Shift-drag transfer and sustained pointer benchmark pushed; CI
 P10d1: #79 editor/preservation green, UX blocked by apt 403 before benchmark, active-site running at inspection. MCP #9 green. New install helper plus project manager hierarchy/search/conditional cancel form and full name accessible label. Verify latest CI, retrieve sustained pointer summary, continue library/inspector polish. No manual review.
 
 P10d2: #80/MCP #10 green, pointer metrics verified as above (lab callback gaps). Compact library with single focused iframe, current/proposed and hidden/no-op selection guards, sidebar context. UX-30/31 added; verify latest CI, then Inspector organization and remaining spatial coverage/visual assessment. No manual review.
+
+P10d3: Inspector disclosure groups and semantic component labels, guide and regression updates. CI #81 editor/preservation and MCP #11 green, UX/active-site running at inspection. Verify latest CI and fix any tests needing explicit secondary group expansion. Continue property grouping, workspace consistency and remaining spatial scope; UX-32/33 tracked. No manual review.

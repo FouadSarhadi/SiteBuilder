@@ -133,7 +133,7 @@
  }
  function updateDesign(key,value){if(!(key==='palette'?WPModel.paletteOptions(state()):options[key])?.some(([v])=>v===value))return;change('Updated '+labels[key],s=>{s.design[key]=value;if(key==='style')for(const k of recipeFields)s.design[k]=recipe(value)[k]},true)}
  function renderDesign(){designSystem?.render()}
- function group(title,help=null){const el=node('section','group'),heading=node('div','panel-title');heading.append(node('h3','',title));if(help)heading.append(helpBtn(help,title));el.append(heading);return el}
+ function group(title,help=null){const el=node('section','group'),heading=node('div','panel-title');el.dataset.inspectorGroup=title.replace(/ · .*/, '');heading.append(node('h3','',title));if(help)heading.append(helpBtn(help,title));el.append(heading);return el}
  function row(){return node('div','inline-actions')}
  const layoutLabels={mode:'Arrangement',gap:'Item gap',padding:'Inner padding',align:'Cross-axis alignment',justify:'Distribution',columns:'Grid columns',textAlign:'Text alignment',maxWidth:'Maximum width'};
  const layoutNames={stack:'Vertical stack',row:'Horizontal row (wrap)',grid:'Grid',start:'Start',center:'Center',end:'End',stretch:'Stretch','space-between':'Space between'};
@@ -159,13 +159,33 @@
   const actions=row(),reset=button('Reset this scope',()=>change('Reset '+g.label+' · '+layoutScope,s=>WPModel.clearGroupLayout(s,id,layoutScope)),'','layout-reset-scope'),resetAll=button('Reset all',()=>change('Reset '+g.label+' layout',s=>WPModel.clearGroupLayout(s,id)),'','layout-reset-all');
   reset.disabled=!Object.keys(own).length;resetAll.disabled=!state().groupLayouts?.[id];actions.append(reset,resetAll);section.append(actions);target.append(section)
  }
+ // Disclosure is editor chrome, never part of project state/history.
+ const inspectorDisclosure=new Map();
+ function organizeInspector(target){
+  const primary=new Set(['Layout variant','Artwork alternatives','Content','Position','Container layout']);
+  for(const section of [...target.children].filter(el=>el.matches('.group'))){
+   const key=section.dataset.inspectorGroup||'Other controls',heading=section.firstElementChild,title=heading?.querySelector('h3');
+   if(!title)continue;
+   const scope=(WPModel.isGroup(selectedKey)?'container':selectedKey?(WPModel.isMedia(selectedKey)?'artwork':'component'):'section')+':'+key;
+   const details=node('details','inspector-disclosure'),summary=node('summary','inspector-summary'),label=node('span','inspector-summary-label',title.textContent);
+   details.dataset.disclosure=key;details.open=inspectorDisclosure.has(scope)?inspectorDisclosure.get(scope):primary.has(key);
+   summary.append(label);const body=node('div','inspector-disclosure-body');
+   const help=heading.querySelector('button[data-help]');
+   if(help){const helpRow=node('div','inspector-help-row');helpRow.append(node('span','hint','About these controls'),help);body.append(helpRow)}
+   for(const child of [...section.children].slice(1))body.append(child);
+   details.append(summary,body);section.replaceWith(details);
+   summary.addEventListener('click',()=>{inspectorDisclosure.set(scope,!details.open)});
+   // Toggle may fire asynchronously on insertion; persist only explicit user changes.
+  }
+ }
  function renderInspector(){
   const target=$('inspector'),active=document.activeElement;
-  const focused=target.contains(active)&&active.matches('button,select,input[type=range],#inspector-selection')?{id:active.id,component:active.dataset.component,help:active.dataset.help,label:active.getAttribute('aria-label')||active.textContent}:null;
-  drawInspector();
+  const focused=target.contains(active)&&active.matches('button,select,input[type=range],summary,#inspector-selection')?{id:active.id,component:active.dataset.component,help:active.dataset.help,disclosure:active.closest('details')?.dataset.disclosure,summary:active.tagName==='SUMMARY',label:active.getAttribute('aria-label')||active.textContent}:null;
+  drawInspector();organizeInspector(target);
   if(!focused)return;
   const candidates=[...target.querySelectorAll('button,select,input[type=range]')],usable=el=>el&&!el.disabled&&!el.hidden&&el.getClientRects().length;
-  let next=focused.id?$(focused.id):candidates.find(el=>focused.component?el.dataset.component===focused.component:focused.help?el.dataset.help===focused.help&&el.getAttribute('aria-label')===focused.label:el.textContent===focused.label);
+  let next=focused.summary?[...target.querySelectorAll('details > summary')].find(el=>el.parentElement.dataset.disclosure===focused.disclosure):focused.id?$(focused.id):candidates.find(el=>focused.component?el.dataset.component===focused.component:focused.help?el.dataset.help===focused.help&&el.getAttribute('aria-label')===focused.label:el.textContent===focused.label);
+  if(next&&!focused.summary&&focused.disclosure&&next.closest('details')?.dataset.disclosure===focused.disclosure){next.closest('details').open=true}
   if(!usable(next)){const alternate={'move-up':'move-down','move-down':'move-up','item-earlier':'item-later','item-later':'item-earlier'}[focused.id];next=alternate?$(alternate):null}
   if(!usable(next))next=$('inspector-selection');
   if(usable(next))next.focus({preventScroll:true})
@@ -237,7 +257,11 @@
    g.append(field('Container',targetGroup),field('Type',kind),button('+ Add component',()=>insertComponent(targetGroup.value,kind.value,item?.group===targetGroup.value?item.key:null),'primary','add-component'));target.append(g)
   }
   const components=canvas.components(info.id);
-  if(components.length){const g=group('Editable components'),list=node('div','component-list');for(const item of components){const label=item.name||item.key;const b=button((state().components[item.key]?.removed?'[Removed] ':item.visible?'':'[Not visible] ')+label,()=>selectRegion(info.id,item.key));b.dataset.component=item.key;b.setAttribute('aria-pressed',String(selectedKey===item.key));list.append(b)}g.append(list);target.append(g)}
+  if(components.length){const g=group('Editable components'),list=node('div','component-list');for(const item of components){
+   const kind=item.type==='art'?'Artwork':item.tag==='a'?'Link':/^h[1-6]$/.test(item.tag||'')?'Heading':'Text',label=(item.name||item.key).trim(),short=label.length>65?label.slice(0,62)+'…':label;
+   const b=button('',()=>selectRegion(info.id,item.key));b.dataset.component=item.key;b.setAttribute('aria-pressed',String(selectedKey===item.key));b.setAttribute('aria-label',kind+': '+label);b.title=label;
+   const meta=node('span','component-kind',kind+(state().components[item.key]?.removed?' · Removed':item.visible?'':' · Not visible'));b.append(meta,node('span','component-name',short));list.append(b)
+  }g.append(list);target.append(g)}
  }
  function openLibrary(candidate=null){
   if(!editing)return;libraryTrigger=document.activeElement;

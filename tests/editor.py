@@ -40,10 +40,14 @@ def main():
             expect(frame.locator("[data-region]")).to_have_count(10)
             def snapshot():
                 return page.evaluate("webPaletteEditor.snapshot()")
+            def expand_inspector(name):
+                panel=page.locator(f'#inspector details[data-disclosure="{name}"]')
+                if panel.count() and panel.get_attribute("open") is None: panel.locator("summary").click()
             def select_region(id):
                 page.locator('#section-tree [data-region="'+id+'"] .region-select').click()
             def select_art():
                 select_region("home")
+                expand_inspector("Editable components")
                 page.locator('[data-component="home:art"]').click()
             def wait_variant(id,value):
                 expect(frame.locator('[data-region="'+id+'"]')).to_have_attribute("data-variant",value,timeout=30000)
@@ -246,6 +250,17 @@ def main():
             page.locator('#viewport').select_option('fit')
             select_region('home')
             print('PASS: two-axis spatial movement and resizing, expanded sections, responsive isolation and delivery',flush=True)
+            # Inspector disclosure is non-destructive, keyboard accessible, and persists across redraws.
+            before_disclosure=snapshot()
+            secondary=page.locator('#inspector details[data-disclosure="Editable components"]')
+            expect(secondary).to_have_count(1)
+            if secondary.get_attribute('open') is not None: secondary.locator('summary').click()
+            expect(secondary.locator('.component-list')).to_be_hidden()
+            secondary.locator('summary').press('Enter')
+            expect(secondary.locator('.component-list')).to_be_visible()
+            page.locator('#viewport').select_option('390')
+            page.locator('#viewport').select_option('fit')
+            assert snapshot()==before_disclosure
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
             assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"
@@ -374,8 +389,11 @@ def main():
             # Registered nested groups: genuine canvas drag, keyboard-friendly
             # movement, insertion, duplication, locale and persistence.
             select_region("home")
+            expand_inspector("Editable components")
             page.locator('[data-component="home:heroBody"]').click()
+            expand_inspector("Component order")
             expect(page.locator("#item-earlier")).to_be_enabled()
+            expand_inspector("Component order")
             page.locator("#item-earlier").click()
             assert snapshot()["groupOrder"]["home:copy"][:2]==["home:heroBody","home:heroTitle"]
             def hero_copy_order():
@@ -384,6 +402,7 @@ def main():
             undo()
             assert hero_copy_order()[:2]==["home:heroTitle","home:heroBody"]
             # The selected paragraph's grip supports native drag within the copy group.
+            expand_inspector("Editable components")
             page.locator('[data-component="home:heroBody"]').click()
             grip=frame.get_by_role("button",name="Drag component within its group",exact=True)
             grip.drag_to(heading,target_position={"x":6,"y":5})
@@ -391,7 +410,9 @@ def main():
             undo()
             assert hero_copy_order()[:2]==["home:heroTitle","home:heroBody"]
             # Duplicate a real paragraph and verify independently editable instance.
+            expand_inspector("Editable components")
             page.locator('[data-component="home:heroBody"]').click()
+            expand_inspector("Component order")
             page.locator("#duplicate-component").click()
             added=snapshot()["instances"]
             assert len(added)==1
@@ -405,8 +426,10 @@ def main():
             assert frame.locator('[data-wp-component="home:heroBody"]').inner_text()!="Independent supporting copy."
             # Insert an action in its own compatible container, undo/redo,
             # and leave it saved for the later reload/RTL checks.
+            expand_inspector("Insert component")
             page.locator("#insert-group").select_option("home:actions")
             expect(page.locator("#insert-kind")).to_have_value("a")
+            expand_inspector("Insert component")
             page.locator("#add-component").click()
             items=snapshot()["instances"]
             action_key=next(k for k in items if k!=copy_key)
@@ -451,6 +474,7 @@ def main():
             page.locator("#art-upload").set_input_files({"name":"pixel.png","mimeType":"image/png","buffer":png})
             expect(art).to_have_attribute("data-wp-asset","photo",timeout=10000)
             expect(art.locator("img")).to_have_count(1)
+            expand_inspector("Component actions")
             page.locator("#remove-component").click()
             expect(art).not_to_be_visible()
             expect(page.locator("#restore-component")).to_be_visible()
@@ -469,6 +493,7 @@ def main():
             # Registered media slots retain independent variants, photos, localized
             # descriptions and responsive overrides across composition reloads.
             select_region("work")
+            expand_inspector("Editable components")
             page.locator('[data-component="work:formaArt"]').click()
             expect(page.locator("#art-next")).to_be_visible()
             forma=frame.locator('[data-wp-component="work:formaArt"]')
@@ -756,6 +781,7 @@ def main():
             assert snapshot()==saved
             # Parent selection from a component is an alternative to the layer tree.
             heading.click()
+            expand_inspector("Component order")
             page.locator("#edit-parent-container").click()
             expect(page.locator("#layout-mode")).to_be_visible()
             expect(frame.locator(".wp-selection")).to_have_attribute("data-wp-group","home:copy")
