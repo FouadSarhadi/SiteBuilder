@@ -281,3 +281,6 @@ CI #81 editor/preservation and MCP #11 passed; UX/active-site pending at inspect
 
 ## P10d4 — screenshot-led refinements
 CI #81 fully green; #82 editor/UX/preservation and MCP #12 green (active-site still running). 52 captures, 2 long-task candidates; no geometry target/clipping flags. Downloaded #82 actual editor-reference artifact and reviewed six states; mobile top chrome ~525px, comparison overview dense. Compact mobile chrome and More menu, geometry gate, grouped position inputs and rendered bounds feedback/frame align, tests and UX-34–36. New hosted verification pending. No manual review.
+
+## Unified canvas architecture research
+Operator described blank/template canvas, draw sections and generic shapes, assign purpose/theme/appearance/semantic tag in contextual tabs, fully editable templates, Build/Play and clean export. Researched Figma, Framer, Penpot, Webflow, GrapesJS, Pinegrow, browser layout and WAI patterns; recorded sources and implementation design in UNIFIED-CANVAS.md. P11 phased roadmap added. No implementation or storage changes. #83 visual editor failed mobile gate 443.296875 vs 440, UX-37; rest and MCP #13 green. UX-38 architectural constraint tracked.
