@@ -31,6 +31,7 @@ const WPQuickFind=(()=>{
   $('quick-find').onclick=()=>open();$('find-layer').onclick=()=>open(true);$('quick-find-close').onclick=()=>dialog.close();
   input.addEventListener('input',render);
   dialog.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dialog.close();return}
    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();highlight(cursor+(e.key==='ArrowDown'?1:-1),true);input.focus()}
    else if(e.key==='Enter'&&e.target===input){e.preventDefault();activate(visible[cursor])}
   });

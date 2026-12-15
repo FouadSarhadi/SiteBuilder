@@ -82,6 +82,48 @@ def main():
             page.keyboard.press('Escape')
             expect(page.locator('#quick-find-dialog')).not_to_be_visible()
             assert snapshot()==before_find
+            # Spatial pilot: actual two-axis movement, undo, breakpoint and export parity.
+            page.locator('#viewport').select_option('1440')
+            page.locator('#quick-find').click()
+            page.locator('#quick-find-input').fill('home:heroTitle')
+            page.locator('#quick-find-input').press('Enter')
+            heading=frame.locator('#home h1[data-copy="heroTitle"]')
+            before_offset=snapshot()
+            native=heading.evaluate('(el)=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})')
+            page.locator('#position-mode').select_option('free')
+            page.locator('#position-x').fill('16');page.locator('#position-x').press('Tab')
+            page.locator('#position-y').fill('24');page.locator('#position-y').press('Tab')
+            assert snapshot()['components']['home:heroTitle']['offsets']['desktop']=={'x':16,'y':24}
+            expect(heading).to_have_attribute('data-wp-offset','free')
+            moved=heading.evaluate('(el)=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y})')
+            assert moved['x']>native['x'] and moved['y']>native['y'],(native,moved)
+            grip=frame.locator('.wp-spatial-grip')
+            expect(grip).to_be_visible()
+            rect=grip.bounding_box();assert rect
+            page.mouse.move(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+            page.mouse.down();page.mouse.move(rect['x']+rect['width']/2+12,rect['y']+rect['height']/2+10,steps=5);page.mouse.up()
+            after_drag=snapshot()['components']['home:heroTitle']['offsets']['desktop']
+            assert after_drag['x']!=16 and after_drag['y']!=24,after_drag
+            undo();assert snapshot()['components']['home:heroTitle']['offsets']['desktop']=={'x':16,'y':24}
+            page.locator('#viewport').select_option('390')
+            expect(heading).not_to_have_attribute('data-wp-offset','free')
+            expect(page.locator('#position-mode')).to_have_value('flow')
+            page.locator('#viewport').select_option('1440')
+            expect(heading).to_have_attribute('data-wp-offset','free')
+            page.locator('#delivery-button').click()
+            expect(page.locator('#delivery-download')).to_be_enabled(timeout=45000)
+            page.locator('#delivery-width').select_option('1440')
+            delivered=page.frame_locator('#delivery-preview').locator('#home h1[data-wp-component="home:heroTitle"]')
+            expect(delivered).to_have_attribute('data-wp-offset','free')
+            expect(delivered).to_have_css('translate',heading.evaluate('(el)=>getComputedStyle(el).translate'))
+            page.locator('#delivery-width').select_option('390')
+            expect(delivered).not_to_have_attribute('data-wp-offset','free')
+            page.locator('#delivery-close').click()
+            undo();undo();undo()
+            assert snapshot()==before_offset
+            page.locator('#viewport').select_option('fit')
+            select_region('home')
+            print('PASS: two-axis spatial offset, responsive isolation and delivery',flush=True)
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
             assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"

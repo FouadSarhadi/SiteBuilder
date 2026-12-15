@@ -112,7 +112,7 @@ def main():
                     step("open-guide",lambda:click("#guide"))
                     capture("guide")
                     step("dismiss-guide",lambda:click("#tour-skip"))
-                    if width<=850: step("open-navigation",lambda:click("#toggle-left"))
+                    if width<=850 and not page.locator("#structure-panel").is_visible(): step("open-navigation",lambda:click("#toggle-left"))
                     step("select-design",lambda:click("#design-tab"))
                     capture("design")
                     step("select-page",lambda:click("#page-tab"))
@@ -139,6 +139,7 @@ def main():
                     run["canvasObservations"]=page.frame_locator("#preview").locator("html").evaluate("el=>window.__uxProbe||null")
                 except Exception:
                     run["failure"]=traceback.format_exc()
+                    print("Journey failed: "+label+"\n"+run["failure"],flush=True)
                     failures.append(label)
                     try: page.screenshot(path=str(OUT/f"{label}-failure.png"))
                     except Exception: pass

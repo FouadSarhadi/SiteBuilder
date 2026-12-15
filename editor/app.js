@@ -92,13 +92,14 @@
  }
  function duplicate(){const item=canvas.components(selectedRegion).find(c=>c.key===selectedKey);if(!item?.group)return;const kind=item.tag==='a'?'a':item.tag==='p'?'p':'h2';insertComponent(item.group,kind,item.key,item)}
  function resize(width,key=selectedKey,scope=WPModel.widthScope(state(),key,canvas.width)){if(!WPModel.canSize(state(),key))return;change('Resized '+WPModel.media[key].label+' · '+scope,s=>WPModel.setWidth(s,key,width,scope))}
+ function position(key,scope,value){if(!WPModel.canPosition(state(),key))return;change(value?'Moved component · '+scope:'Restored flow position · '+scope,s=>value?WPModel.setOffset(s,key,scope,value):WPModel.clearOffset(s,key,scope))}
  function editText(key,text){change('Edited text',s=>s.text[lang][key]=text.slice(0,1500))}
  function handleKey(e){if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){quickFind?.shortcut(e);return}if(!editing||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?history.redo():history.undo()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();history.redo()}
  }
  const canvas=WPCanvas.create($('preview'),$('stage'),$('canvas'),{
-  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,text:editText,key:handleKey,viewportChanged:()=>{if(WPModel.isMedia(selectedKey)||WPModel.isGroup(selectedKey))renderInspector()},libraryDrop:applyLibraryItem,
+  select:selectRegion,cycle,library:openLibrary,remove,move,moveItem,duplicate,resize,position,text:editText,key:handleKey,viewportChanged:()=>{if(WPModel.isMedia(selectedKey)||WPModel.isGroup(selectedKey)||WPModel.canPosition(state(),selectedKey))renderInspector()},libraryDrop:applyLibraryItem,
   loading:()=>{document.documentElement.dataset.editorReady='loading';$('loading').hidden=false;$('loading').textContent='Rendering composition…';$('preview').style.visibility='hidden'},
   ready:()=>{$('loading').hidden=true;$('preview').style.visibility='visible';canvas.select(selectedRegion,selectedKey);renderTree();renderInspector();assetLibrary?.render();document.documentElement.dataset.editorReady='true'},
   error:message=>{$('loading').hidden=false;$('loading').textContent=message;document.documentElement.dataset.editorReady='error'}
@@ -212,6 +213,12 @@
    }else if(item?.type==='text'){
     const g=group('Content · '+(lang==='fa'?'Persian':'English'));const text=node('textarea');text.id='component-text';text.maxLength=1500;text.dir=lang==='fa'?'rtl':'ltr';text.value=state().text[lang][selectedKey]??canvas.currentText(selectedKey);const key=selectedKey;g.append(field('Text',text),button('Apply text',()=>editText(key,text.value),'primary','apply-text'));target.append(g)
    }else target.append(node('p','hint','This component is not present in the selected variant.'));
+   if(item?.visible&&!c.removed&&WPModel.canPosition(state(),selectedKey)){
+    const key=selectedKey,scope=WPModel.bucket(canvas.width),value=WPModel.offset(state(),key,canvas.width),g=group('Position · '+scope,'spatial');
+    const mode=select('position-mode',[['flow','Flow · native layout'],['free','Free offset · retain layout space']],value?'free':'flow');mode.onchange=()=>position(key,scope,mode.value==='free'?{x:0,y:0}:null);g.append(field('Mode',mode));
+    if(value){const fields=row();for(const axis of ['x','y']){const input=node('input');input.type='number';input.id='position-'+axis;input.min='-480';input.max='480';input.step='1';input.value=String(value[axis]);input.onchange=()=>{if(!input.value.trim()||!Number.isFinite(input.valueAsNumber)){input.value=String(value[axis]);return}position(key,scope,{...value,[axis]:input.valueAsNumber})};fields.append(field(axis.toUpperCase()+' offset (px)',input))}g.append(fields,button('Reset offset',()=>position(key,scope,{x:0,y:0}),'','position-reset'),node('p','hint','Drag the Move handle in two dimensions. Arrow keys nudge 8 px; Shift 24 px; Alt-drag disables snapping. Requested offsets are bounded to the section at render time. Other viewports retain their own position.'))}
+    else g.append(node('p','hint','Enable Free offset to move this layer horizontally and vertically. Its original layout space remains reserved.'));target.append(g)
+   }
    if(item?.group&&!c.removed){
     const layout=canvas.groups(info.id).find(g=>g.id===item.group),keys=layout?.keys||[],idx=keys.indexOf(item.key),g=group('Component order','components'),actions=row();
     const up=button('← Earlier',()=>moveItem(item.group,item.key,keys[idx-1]),'','item-earlier');up.disabled=idx<=0;

@@ -249,3 +249,6 @@ Decoded CI #68 logs: four successful profiles, 28 screenshot states, 56 heuristi
 
 ## P10b2 — contextual workspace navigation
 MCP #2 trace step successful: 1249 events, 2 identified renderer main threads, 41 tasks, longest 21.66 ms in bounded Guide trace. Added quick-find allowlist, query ranking, keyboard and direct registered selection, task-labelled sidebar and parent breadcrumbs, refined inspector heading and mobile target sizing. Added Playwright checks, UX snapshot and MCP accessibility/screenshot capture. New hosted verification pending; no visual approval or free placement claim.
+
+## P10c1 — first spatial movement and workspace regressions
+CI #72 red: Escape did not close Quick Find with search input, phone journey failed after Guide/navigation. Explicit Escape handling and conditional navigation reveal; log full tracebacks. MCP #3 green, active-site/preservation green. Added shared spatial geometry, additive validated per-breakpoint offsets for split hero three targets; live pointer/keyboard moves with snap, numeric controls, undo, delivery parity. Retains native slot (not absolute), bounded section geometry, dormant in incompatible variants. New browser assertions; hosted status pending.

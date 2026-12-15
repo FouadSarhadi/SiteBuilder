@@ -124,3 +124,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10b2)
 - [ ] Find by name/key/action, search no results, use arrows/Enter/Escape/Ctrl or Command+K, select from search and navigate to parent via breadcrumb. Inspect label clarity, touch targets, focus and modal behavior. Confirm all navigation leaves draft unchanged; judge whether it reduces search friction.
+
+### Phase 10 deferred additions (P10c1)
+- [ ] Split hero heading/body/art: enable Free offset via Inspector or canvas toolbar, drag Move in X/Y, test snap/Alt, arrows/Shift and signed inputs, clamp at section bounds, undo, mobile separate offsets, native Flow and reset, variant dormancy/restoration. Inspect comparison/delivered EN/FA. Original flow space is reserved; absolute positioning and reparenting remain future P10c work. Test Quick Find Escape and Guide mobile return.

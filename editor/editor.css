@@ -57,3 +57,4 @@ body{min-height:100dvh}.workspace-controls{display:flex;align-items:center;gap:4
 @media(max-width:1100px){#quick-find kbd{display:none}}
 @media(max-width:850px){.editor-tabs button{min-height:58px;font-size:13px;padding:8px}.editor-tabs button small{font-size:10px}.find-layer,.path-crumb{min-height:44px}.tree-row .region-select,.layer-select,.group-select{min-height:44px}#selection-path{flex-basis:100%;padding-top:0}.canvas-bar{padding:6px 10px}.find-result{min-height:48px}#quick-find-results{max-height:50dvh}}
 
+#position-x,#position-y{width:100%;min-width:0}.right .inline-actions>.field{flex:1 1 90px;min-width:0}#position-reset{width:100%;margin-top:3px}

@@ -11,7 +11,7 @@ const WPDelivery=(()=>{
  // A narrowly scoped export runtime: no storage, network, editor state, or
  // dynamic evaluation. The data consists solely of active responsive settings
  // and the selected-language public process descriptions.
- function run(config){
+ function run(config,applyOffset){
   const $=id=>document.getElementById(id),mq=matchMedia('(max-width:700px)');
   function responsive(){
    const b=mq.matches?'mobile':'desktop';
@@ -28,8 +28,9 @@ const WPDelivery=(()=>{
     const widths=config.widths[el.dataset.wpComponent];if(!widths)continue;
     const value=widths[b];el.style.width=value===null?'':value+'%';el.style.maxWidth=value===null?'':'100%'
    }
+   for(const el of document.querySelectorAll('[data-wp-component]')){const value=config.offsets[el.dataset.wpComponent]?.[b];if(value||el.hasAttribute('data-wp-offset'))applyOffset(el,value)}
   }
-  responsive();mq.addEventListener('change',responsive);
+  responsive();let resizeFrame=0;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(responsive)},{passive:true});document.fonts.ready.then(responsive);
   const menu=$('menu'),nav=$('navigation');
   if(menu&&nav){
    const close=(focus=false)=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(focus)menu.focus()};
@@ -79,13 +80,13 @@ const WPDelivery=(()=>{
   body.querySelectorAll('.review,.style-tools,.annotation,.composition-note,.wp-editor-toolbar,.wp-resize,.composition-language,[data-copy="studioAccess"],script,link,meta,iframe,object,embed,base,template').forEach(el=>el.remove());
   for(const el of body.querySelectorAll('[data-region]'))if(state.removed.includes(el.dataset.region))el.remove();
   for(const el of body.querySelectorAll('[data-wp-component]'))if(state.components[el.dataset.wpComponent]?.removed)el.remove();
-  const config={groups:{},widths:{},stages:body.querySelectorAll('[data-step]').length===4&&body.querySelector('#stage-panel')?WPContent.stages[lang]:[]};
+  const config={groups:{},widths:{},offsets:{},stages:body.querySelectorAll('[data-step]').length===4&&body.querySelector('#stage-panel')?WPContent.stages[lang]:[]};
   for(const el of body.querySelectorAll('[data-wp-group]')){
    const id=el.dataset.wpGroup;if(!WPModel.isGroup(id))continue;
    config.groups[id]={desktop:WPModel.groupLayout(state,id,1440),mobile:WPModel.groupLayout(state,id,390)}
   }
   for(const el of body.querySelectorAll('[data-wp-component]')){
-   const key=el.dataset.wpComponent;if(!WPModel.isMedia(key))continue;
+   const key=el.dataset.wpComponent;if(WPModel.canPosition(state,key)){const desktop=WPModel.offset(state,key,1440),mobile=WPModel.offset(state,key,390);if(desktop||mobile)config.offsets[key]={desktop,mobile}}if(!WPModel.isMedia(key))continue;
    const c=state.components[key]||{},width=w=>WPModel.canSize(state,key)&&(WPModel.widthScope(state,key,w)!=='all'||Number.isFinite(c.width))?WPModel.mediaWidth(state,key,w):null;
    config.widths[key]={desktop:width(1440),mobile:width(390)}
   }
@@ -109,13 +110,13 @@ const WPDelivery=(()=>{
   for(const b of body.querySelectorAll('#work .case-choice')){const h=b.parentElement.querySelector(':scope > h3');if(h)b.textContent=h.textContent}
   body.querySelector('.stages')?.setAttribute('aria-label',lang==='fa'?'مراحل پروژه':'Project stages');
   // CSP is deliberately offline-only, including the single trusted runtime.
-  const runtime='('+run.toString()+')('+JSON.stringify(config).replace(/</g,'\\u003c')+');';
+  const runtime='('+run.toString()+')('+JSON.stringify(config).replace(/</g,'\\u003c')+','+WPSpatial.apply.toString()+');';
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(runtime));
   const hash=btoa(String.fromCharCode(...new Uint8Array(digest)));
   const meta=(attrs)=>{const el=out.createElement('meta');for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
   const policy=meta({'http-equiv':'Content-Security-Policy',content:"default-src 'none'; script-src 'sha256-"+hash+"'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"});
   out.head.prepend(meta({charset:'utf-8'}),policy,meta({name:'viewport',content:'width=device-width, initial-scale=1'}));
-  const style=out.createElement('style');style.textContent=styles.join('\n')+'\n'+extraCSS+'\n'+fontCSS(state,lang);out.head.append(style);
+  const style=out.createElement('style');style.textContent=styles.join('\n')+'\n'+extraCSS+'\n'+WPSpatial.css+'\n'+fontCSS(state,lang);out.head.append(style);
   const script=out.createElement('script');script.textContent=runtime;body.append(script);
   return '<!doctype html>\n'+out.documentElement.outerHTML
  }
