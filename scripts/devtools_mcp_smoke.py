@@ -159,6 +159,14 @@ def main():
                 for name in ("start-accessibility.txt","start-dialog.png"):
                     if not (OUT/name).is_file() or not (OUT/name).stat().st_size: raise RuntimeError("Missing onboarding evidence: "+name)
                 note("Captured first-run project chooser through official MCP")
+            if "quick-find" in (ROOT/"editor"/"index.html").read_text(encoding="utf-8"):
+                client.call("evaluate_script",{"pageId":target,"function":"() => {document.querySelector(\'#quick-find\').click();const i=document.querySelector(\'#quick-find-input\');i.value=\'hero\';i.dispatchEvent(new Event(\'input\'));return document.querySelector(\'#quick-find-dialog\').open}"})
+                client.call("take_snapshot",{"pageId":target,"filePath":str(OUT/"find-accessibility.txt")})
+                client.call("take_screenshot",{"pageId":target,"filePath":str(OUT/"find-dialog.png")})
+                client.call("evaluate_script",{"pageId":target,"function":"() => document.querySelector(\'#quick-find-close\').click()"})
+                for name in ("find-accessibility.txt","find-dialog.png"):
+                    if not (OUT/name).is_file() or not (OUT/name).stat().st_size: raise RuntimeError("Missing search evidence: "+name)
+                note("Captured fast navigation evidence through official MCP")
             client.call("performance_start_trace",{"pageId":target,"reload":False,"autoStop":False})
             client.call("evaluate_script",{"pageId":target,"function":"""async () => {
                 document.querySelector('#guide').click();

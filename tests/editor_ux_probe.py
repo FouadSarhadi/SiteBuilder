@@ -105,6 +105,10 @@ def main():
                         expect(page.frame_locator("#preview").locator('#home')).to_have_attribute("data-variant",original["variants"]["home"],timeout=30000)
                         assert page.evaluate("webPaletteEditor.snapshot()")==original
                         expect(page.locator("#start-welcome")).not_to_be_visible()
+                    step("open-find",lambda:click("#quick-find"))
+                    page.locator("#quick-find-input").fill("home:heroTitle")
+                    capture("quick-find")
+                    step("close-find",lambda:click("#quick-find-close"))
                     step("open-guide",lambda:click("#guide"))
                     capture("guide")
                     step("dismiss-guide",lambda:click("#tour-skip"))

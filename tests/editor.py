@@ -58,6 +58,30 @@ def main():
             before_start=snapshot()
             page.locator('#start-close').click()
             assert snapshot()==before_start
+            # Quick Find: actual action/layer navigation, keyboard and cancellation.
+            before_find=snapshot()
+            page.locator('#quick-find').click()
+            page.locator('#quick-find-input').fill('no matching layer xyz')
+            expect(page.locator('#quick-find-count')).to_have_text('0 results')
+            page.locator('#quick-find-input').fill('home:heroTitle')
+            expect(page.locator('#quick-find-results button')).to_have_count(1)
+            page.locator('#quick-find-input').press('Enter')
+            expect(page.locator('#component-text')).to_be_visible()
+            expect(page.locator('#selection-path')).to_contain_text('Heading')
+            page.locator('#selection-path .path-crumb').first.click()
+            expect(page.locator('#browse-alternatives')).to_be_visible()
+            page.keyboard.press('Control+k')
+            expect(page.locator('#quick-find-dialog')).to_be_visible()
+            page.locator('#quick-find-input').fill('Global design')
+            page.locator('#quick-find-input').press('Enter')
+            expect(page.locator('#design-panel')).to_be_visible()
+            page.locator('#page-tab').click()
+            page.locator('#find-layer').click()
+            page.locator('#quick-find-input').fill('pricing')
+            expect(page.locator('#quick-find-results button').first).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(page.locator('#quick-find-dialog')).not_to_be_visible()
+            assert snapshot()==before_find
             # Contextual help and replayable tour: no changes to project.
             before=snapshot()
             assert before["text"]["en"]["home:heroTitle"]=="Migrated legacy heading"

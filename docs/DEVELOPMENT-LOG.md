@@ -246,3 +246,6 @@ CI #68 green. User authorized repository-scoped MCP trial. Added .mcp.json, scri
 
 ## P10b1 — onboarding entry and DevTools integration
 Decoded CI #68 logs: four successful profiles, 28 screenshot states, 56 heuristic flags, no page errors. Added start card/chooser (five layouts), named separate projects, direct sample editing, guide/open saved links, nonblocking dismissible chrome preference; existing drafts not overwritten. Extended UX probe and log summaries, MCP screenshot/accessibility evidence for chooser, relevant source triggers, independent gzip trace parser. New hosted results pending. Actual image review not claimed.
+
+## P10b2 — contextual workspace navigation
+MCP #2 trace step successful: 1249 events, 2 identified renderer main threads, 41 tasks, longest 21.66 ms in bounded Guide trace. Added quick-find allowlist, query ranking, keyboard and direct registered selection, task-labelled sidebar and parent breadcrumbs, refined inspector heading and mobile target sizing. Added Playwright checks, UX snapshot and MCP accessibility/screenshot capture. New hosted verification pending; no visual approval or free placement claim.

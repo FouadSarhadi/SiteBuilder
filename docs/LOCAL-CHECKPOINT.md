@@ -121,3 +121,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10b1)
 - [ ] Fresh browser: immediately understand Edit the sample / New project. Start creates a separately named project from each layout; cancel leaves current project untouched. Open existing and Guide routes work. Dismissed welcome stays dismissed; Start remains accessible. Existing migrated data unchanged. Judge clarity/visual polish and mobile/keyboard chooser. Schematic thumbnails are not actual composition screenshots. Further checks will be consolidated at P10f.
+
+### Phase 10 deferred additions (P10b2)
+- [ ] Find by name/key/action, search no results, use arrows/Enter/Escape/Ctrl or Command+K, select from search and navigate to parent via breadcrumb. Inspect label clarity, touch targets, focus and modal behavior. Confirm all navigation leaves draft unchanged; judge whether it reduces search friction.
