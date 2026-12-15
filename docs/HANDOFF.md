@@ -27,3 +27,5 @@ P10c1: real two-axis free-offset pilot on split hero title/body/art, retaining f
 P10c6: compatible Shift-drag transfer and sustained pointer benchmark pushed; CI #77/MCP #8 green for previous frame selector. Verify latest CI/MCP, inspect pointer summary and issues UX-26/27, correct failures; proceed with spatial coverage and P10d polish. No manual review yet.
 
 P10d1: #79 editor/preservation green, UX blocked by apt 403 before benchmark, active-site running at inspection. MCP #9 green. New install helper plus project manager hierarchy/search/conditional cancel form and full name accessible label. Verify latest CI, retrieve sustained pointer summary, continue library/inspector polish. No manual review.
+
+P10d2: #80/MCP #10 green, pointer metrics verified as above (lab callback gaps). Compact library with single focused iframe, current/proposed and hidden/no-op selection guards, sidebar context. UX-30/31 added; verify latest CI, then Inspector organization and remaining spatial coverage/visual assessment. No manual review.

@@ -245,31 +245,56 @@
   if(selectedKey&&!isArt)return;
   const current=isArt?(state().components[selectedKey]?.asset||'original'):state().variants[selectedRegion];
   const items=isArt?WPModel.artIds.filter(id=>id!=='photo'||WPModel.photoFor(state(),selectedKey)).map(id=>({id,en:WPCanvas.artNames[id]})):region(selectedRegion).variants;
-  libraryState={region:selectedRegion,key:selectedKey,choice:items.some(v=>v.id===candidate)?candidate:current,isArt,items};
+  libraryState={region:selectedRegion,key:selectedKey,current,choice:items.some(v=>v.id===candidate)?candidate:current,isArt,items,previewKey:null};
   $('library-title').textContent=isArt?'Replace artwork':'Replace '+region(selectedRegion).en.toLowerCase();
-  $('library-description').textContent=isArt?'Choose compatible artwork. Your text and layout stay unchanged.':'Actual layout previews at their native proportions, with your current global style. Component edits are retained on the main canvas after applying.';
+  $('library-description').textContent=isArt?'Choose compatible artwork. Your text and layout stay unchanged.':'Choose a layout to inspect its real preview at the selected width. Your draft changes only when you apply it.';
   $('alternative-search').value='';$('alternative-width').value=['320','390','768'].includes(viewport)?viewport:'1440';$('alternative-width-label').hidden=isArt;
   $('library-dialog').showModal();renderAlternatives()
  }
+ function clearAlternativePreview(){
+  for(const dispose of alternativeDisposers)dispose();alternativeDisposers=[];
+  if(libraryState)libraryState.previewKey=null;
+  for(const preview of $('library-list').querySelectorAll('.library-preview'))preview.remove()
+ }
  function renderAlternatives(){
   if(!libraryState)return;
-  const {region:id,key,isArt,items}=libraryState,list=$('library-list');for(const dispose of alternativeDisposers)dispose();alternativeDisposers=[];list.replaceChildren();
-  list.classList.toggle('art-grid',isArt);
+  const {items,isArt,current}=libraryState,list=$('library-list');clearAlternativePreview();list.replaceChildren();list.classList.toggle('art-grid',isArt);
   for(const item of items){
    const card=node('article','library-option');card.dataset.choice=item.id;
-   const head=node('div','option-head');head.append(node('h3','',item.en));const b=button('Select',()=>{libraryState.choice=item.id;markLibrary()});b.dataset.choose=item.id;head.append(b);card.append(head);
+   const head=node('div','option-head'),label=node('div','alternative-label');label.append(node('h3','',item.en));
+   if(item.id===current)label.append(node('span','alternative-current-tag','Current'));
+   const b=button('Select',()=>{libraryState.choice=item.id;markLibrary()});b.dataset.choose=item.id;head.append(label,b);card.append(head);
    if(item.desc)card.append(node('p','hint',item.desc));
-   const preview=node('div','library-preview'+(isArt?' art-preview':''));card.append(preview);list.append(card);
-   if(isArt)preview.append((item.id==='original'&&canvas.originalArt(key))||WPCanvas.artNode(document,item.id,WPModel.photoFor(state(),key)));
-   else {const draft=WPModel.clone(state());draft.variants[id]=item.id;alternativeDisposers.push(WPCanvas.libraryPreview(preview,draft,lang,id,Number($('alternative-width').value)))}
+   if(isArt){const thumb=node('div','alternative-thumb');thumb.append((item.id==='original'&&canvas.originalArt(libraryState.key))||WPCanvas.artNode(document,item.id,WPModel.photoFor(state(),libraryState.key)));card.append(thumb)}
+   list.append(card)
   }
-  const empty=node('p','empty-library','No matching alternatives.');empty.id='alternatives-empty';empty.hidden=true;list.append(empty);filterAlternatives();markLibrary()
+  const empty=node('p','empty-library','No matching alternatives. Try a shorter search.');empty.id='alternatives-empty';empty.hidden=true;list.append(empty);filterAlternatives()
  }
- function filterAlternatives(){if(!libraryState)return;const q=$('alternative-search').value,matched=new Set(libraryState.items.filter(item=>WPLibrary.matches(q,item.en,item.id,item.desc)).map(item=>item.id));for(const card of $('library-list').querySelectorAll('.library-option'))card.hidden=!matched.has(card.dataset.choice);$('alternatives-empty').hidden=matched.size>0;$('alternative-count').textContent=matched.size+' of '+libraryState.items.length+' alternatives'}
- function markLibrary(){for(const card of $('library-list').querySelectorAll('.library-option')){const on=card.dataset.choice===libraryState?.choice;card.classList.toggle('selected',on);const b=card.querySelector('button');b.textContent=on?'Selected':'Select';b.setAttribute('aria-pressed',String(on))}}
- $('alternative-search').addEventListener('input',filterAlternatives);$('alternative-width').onchange=renderAlternatives;
+ function filterAlternatives(){
+  if(!libraryState)return;const q=$('alternative-search').value,matched=new Set(libraryState.items.filter(item=>WPLibrary.matches(q,item.en,item.id,item.desc)).map(item=>item.id));
+  for(const card of $('library-list').querySelectorAll('.library-option'))card.hidden=!matched.has(card.dataset.choice);
+  $('alternatives-empty').hidden=matched.size>0;$('alternative-count').textContent=matched.size+' of '+libraryState.items.length+' alternatives';markLibrary()
+ }
+ function markLibrary(){
+  if(!libraryState)return;
+  const {region:id,key,isArt,items,choice,current}=libraryState,list=$('library-list'),item=items.find(v=>v.id===choice);
+  let selected=null;
+  for(const card of list.querySelectorAll('.library-option')){const on=card.dataset.choice===choice;card.classList.toggle('selected',on);const b=card.querySelector('[data-choose]');b.textContent=on?'Selected':'Select';b.setAttribute('aria-pressed',String(on));if(on&&!card.hidden)selected=card}
+  $('alternative-current').textContent=items.find(v=>v.id===current)?.en||current;
+  $('alternative-selected').textContent=item?.en||'None';
+  $('alternative-selection-note').textContent=!selected?'The proposed design is hidden by the search. Clear the search or select a visible item.':choice===current?'This is your current choice. Select another option to make a change.':'Preview only — your project is unchanged.';
+  $('library-apply').disabled=!selected||choice===current;
+  const width=Number($('alternative-width').value),previewKey=selected?choice+':'+width:null;
+  if(libraryState.previewKey===previewKey)return;
+  clearAlternativePreview();if(!selected||!item)return;
+  libraryState.previewKey=previewKey;
+  const preview=node('div','library-preview'+(isArt?' art-preview':''));selected.append(preview);
+  if(isArt)preview.append((item.id==='original'&&canvas.originalArt(key))||WPCanvas.artNode(document,item.id,WPModel.photoFor(state(),key)));
+  else {const draft=WPModel.clone(state());draft.variants[id]=item.id;alternativeDisposers.push(WPCanvas.libraryPreview(preview,draft,lang,id,width))}
+ }
+ $('alternative-search').addEventListener('input',filterAlternatives);$('alternative-width').onchange=markLibrary;
  $('library-close').onclick=$('library-cancel').onclick=()=>$('library-dialog').close();
- $('library-apply').onclick=()=>{if(!libraryState)return;const {region:id,key,choice}=libraryState;$('library-dialog').close();if(WPModel.isMedia(key))change('Replaced '+WPModel.media[key].label,s=>{const c=WPModel.component(s,key);c.asset=choice;delete c.removed});else changeVariant(id,choice)};
+ $('library-apply').onclick=()=>{if(!libraryState||$('library-apply').disabled)return;const {region:id,key,choice}=libraryState;$('library-dialog').close();if(WPModel.isMedia(key))change('Replaced '+WPModel.media[key].label,s=>{const c=WPModel.component(s,key);c.asset=choice;delete c.removed});else changeVariant(id,choice)};
  $('library-dialog').addEventListener('close',()=>{libraryState=null;for(const dispose of alternativeDisposers)dispose();alternativeDisposers=[];$('library-list').replaceChildren();const el=libraryTrigger?.isConnected&&libraryTrigger.getClientRects().length?libraryTrigger:assetLibrary?.view==='library'?$('library-tab'):$('browse-alternatives')||$('replace-art');libraryTrigger=null;if(el)el.focus()});
  $('undo').onclick=()=>history.undo();$('redo').onclick=()=>history.redo();document.addEventListener('keydown',handleKey);
  $('preset').replaceChildren(...catalog.presets.map(p=>new Option(p.en,p.id)),new Option('Custom composition','custom'));
@@ -283,7 +308,7 @@
  $('identity-button').onclick=identityUI.openEdit;$('board-button').onclick=identityUI.openBoard;
  const paletteUI=WPPaletteUI.init({selected:()=>WPModel.selectedPalette(state()),save:(id,data,baseline)=>{let saved=null;change('Saved custom palette',s=>{saved=WPModel.savePalette(s,id,data,baseline)},true);return !!saved},remove:id=>change('Deleted custom palette',s=>WPModel.removePalette(s,id),true)});
  designSystem=WPDesign.init({state,options,labels,foundation,research,update:updateDesign,editPalette:p=>paletteUI.open(p),draftSession:()=>draftSession,importFonts:items=>{let count=0;change('Imported local font faces',s=>{count=WPFonts.merge(s,items)});return count},fontSetting:(l,r,k,v)=>change('Updated '+l.toUpperCase()+' '+r+' '+k,s=>WPFonts.set(s,l,r,k,v)),removeFont:key=>change('Removed local font family',s=>WPFonts.removeFamily(s,key)),resetType:l=>change('Reset '+l.toUpperCase()+' typography overrides',s=>{s.typography[l]={}}),importPalettes:items=>{let count=0;change('Imported palettes',s=>{count=WPModel.importPalettes(s,items)},true);return count},validRadius:WPModel.validRadius,radius:(key,value)=>change('Updated '+key+' corner',s=>WPModel.setRadius(s,key,value),true),resetRadii:()=>change('Reset corner overrides',s=>{s.radii={}},true)});
- assetLibrary=WPLibrary.init({catalog,onView:view=>{workspace.show('left');if(view==='design')designSystem.render()},targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
+ assetLibrary=WPLibrary.init({catalog,onView:view=>{workspace.show('left');if(view==='design')designSystem.render()},context:()=>({region:region(selectedRegion).en,key:selectedKey,label:canvas.components(selectedRegion).find(x=>x.key===selectedKey)?.name||WPModel.groups[selectedKey]?.label||'',variants:state().variants}),targets:libraryTargets,apply:applyLibraryItem,beginDrag:descriptor=>editing&&canvas.beginLibraryDrag(descriptor),endDrag:()=>canvas.endLibraryDrag(),browse:(id,candidate)=>{selectRegion(id,null,true);openLibrary(candidate)}});
  quickFind=WPQuickFind.init({items:()=>{
   const open=(id)=>()=>$(id).click(),reveal=(view)=>()=>{if(!editing)$('edit-mode').click();assetLibrary.setView(view);workspace.show('left');$(view+'-tab').focus({preventScroll:true})};
   const pick=(id,key=null)=>()=>{if(!editing)$('edit-mode').click();assetLibrary.setView('page');selectRegion(id,key,true);workspace.show('right');if(matchMedia('(max-width: 850px)').matches)$('mobile-inspect').click();else $('inspector-selection')?.focus({preventScroll:true})};

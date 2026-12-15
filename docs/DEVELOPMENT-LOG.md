@@ -272,3 +272,6 @@ P10c6 follow-up: 9 trusted pointer gestures across desktop/repeat/4x CPU laptop 
 
 ## P10d1 — project workflow and CI installation resilience
 CI #79 editor/preservation passed; UX evidence failed before test due unrelated Microsoft apt HTTP 403. Active-site running at inspection. MCP #9 passed, #78 canceled by newer push. Add install helper with actual browser launch smoke and required dependency fallback; redesign project manager hierarchy/current state/search/contextual cancel form/backups secondary; keep data contracts and selectors. Tests and UX-28/29 added. New hosted results pending.
+
+## P10d2 — focused composition library
+CI #80 and MCP #10 green, browser setup and project manager verified. 9 trusted gestures / 216 moves, p95 16.8ms all profiles, max 16.8/16.8/50ms, no >50ms gaps; 6 heuristic flags (4 clipped, 2 long-task), 44 captures. Rework alternatives into compact catalogue with one actual preview, current/proposed, hidden-selection/no-op apply guards, sidebar selection context/current markers. New regression and UX library capture; hosted pending, no aesthetic approval. UX-30/31 added.

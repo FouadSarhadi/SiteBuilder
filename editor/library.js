@@ -37,7 +37,7 @@ const WPLibrary=(()=>{
   }
   function render(){
    if(view!=='library')return;
-   const q=query.value,frag=document.createDocumentFragment();let count=0;
+   const q=query.value,frag=document.createDocumentFragment();let count=0;const context=api.context?.();$('asset-context').textContent=context?'Selected: '+context.region+(context.label?' / '+context.label:''):'Select a canvas target to begin.';
    if(category==='components'){
     for(const c of components){if(!matches(q,c.name,c.desc,c.category))continue;const preview=el('div','asset-specimen specimen-'+c.id,c.sample);frag.append(card(c.name,c.desc,preview,{type:'component',id:c.id},api.targets('component',c.id)));count++}
    }else if(category==='artwork'){
@@ -46,7 +46,7 @@ const WPLibrary=(()=>{
    }else{
     for(const section of api.catalog.sections){const items=section.variants.filter(v=>matches(q,section.en,v.en,v.desc,v.id));if(!items.length)continue;
      const group=el('article','asset-section');group.append(el('h3','',section.en),el('p','hint',items.length+' matching layout'+(items.length===1?'':'s')));
-     const list=el('div','asset-layout-list');for(const v of items){const b=btn(v.en,()=>api.browse(section.id,v.id),'asset-layout');b.dataset.layout=section.id+':'+v.id;list.append(b);count++}group.append(list);frag.append(group)
+     const list=el('div','asset-layout-list');for(const v of items){const b=btn(v.en,()=>api.browse(section.id,v.id),'asset-layout');b.dataset.layout=section.id+':'+v.id;if(context?.variants?.[section.id]===v.id){b.dataset.current='true';b.append(el('small','layout-current','Current'))}else b.append(el('small','layout-current','Preview'));list.append(b);count++}group.append(list);frag.append(group)
     }
    }
    if(!count)frag.append(el('p','empty-library','No matching items. Try another search.'));

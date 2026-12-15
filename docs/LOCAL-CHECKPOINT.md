@@ -145,3 +145,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10d1)
 - [ ] Project manager: immediately locate current project, search projects/concepts, new/rename/duplicate/save forms appear only on demand and cancel cleanly, empty search states, open/restore/delete/backup workflows, full long name discoverability, mobile layout and focus. Verify local storage/error/retry and import validation still work.
+
+### Phase 10 deferred additions (P10d2)
+- [ ] Browse layout/artwork catalogue: current versus proposed choice, single focused real preview and actual preview width, search/empty state, hidden selection cannot apply, unchanged draft until Apply, cancel, selection focus and mobile layout, current tags and compatible library target context. Judge preview readability and browsing speed.

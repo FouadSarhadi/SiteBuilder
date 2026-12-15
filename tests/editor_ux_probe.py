@@ -194,6 +194,18 @@ def main():
                     step("open-projects",lambda:click("#projects-button"))
                     capture("projects")
                     step("close-projects",lambda:click("#projects-close"))
+                    # Browse a real layout without changing the draft.
+                    before_library=page.evaluate("webPaletteEditor.snapshot()")
+                    if width<=850 and not page.locator("#structure-panel").is_visible():step("show-library-navigation",lambda:click("#toggle-left"))
+                    step("library-tab",lambda:click("#library-tab"))
+                    step("library-layouts",lambda:click('#asset-categories [data-category="sections"]'))
+                    page.locator("#asset-search").fill("header")
+                    step("browse-layout",lambda:click('[data-layout="header:minimal"]'))
+                    expect(page.locator("#library-list iframe")).to_have_count(1)
+                    expect(page.frame_locator('[data-choice="minimal"] iframe').locator("html")).to_have_attribute("data-composition-ready","true",timeout=30000)
+                    capture("layout-library")
+                    step("cancel-library",lambda:click("#library-cancel"))
+                    assert page.evaluate("webPaletteEditor.snapshot()")==before_library
                     step("open-compare",lambda:click("#compare-button"))
                     capture("compare")
                     step("close-compare",lambda:click("#compare-close"))
