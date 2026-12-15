@@ -122,3 +122,6 @@ CI #76 all four jobs passed at f60b4e2; MCP #7 passed. UX-20–22 direct drag an
 | UX-24 | Source concern | Reparented layer could break group order or exported mobile flow if native position lost | Restore origin markers before applying instance/group order and before export cloning; shared runtime reparent/restore; pending verification. |
 | UX-25 | Source concern | Native group-order actions misleading for absolute-positioned layers | Suppress Inspector component order controls while absolute; pending verification. |
 UX-12/13 sustained pointer tracing and actual independent image critique still open.
+
+### P10c6 triage
+CI #77 all four jobs passed at 854f177; MCP #8 passed. UX-23/24 frame switch, native origin restoration and responsive export browser checks verified; UX-25 implemented, visual review pending. UX-26 (capability): drag-to-reparent missing; add explicit Shift-drag destination highlight and allowlisted transfer on release, preserve native group and undo. Latest hosted verification pending. UX-12 sustained performance diagnosis and UX-13 actual image review remain open; compare and project-name candidates require further triage. No arbitrary cross-section transfers.

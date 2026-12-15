@@ -207,3 +207,5 @@ P10c3: broaden eligible hero variants and registered section intros, live absolu
 P10c4: direct dragging already-selected positioned layers, frame/sibling alignment guides and snapping, cancellation and clean export. CI #75/MCP #6 verified P10c3. Keep UX-19/12/13/14 open; UX-20–22 tracked. Next verify, expand compatible placement/reparenting and sustained pointer trace, then professional product polish. No operator review yet.
 
 P10c5: compatible explicit containing-frame transfer for hero absolute layers, native origin restoration and shared responsive delivery, compare targets and issue tracking UX-23–25. CI #76/MCP #7 verified previous direct drag. New verification pending. Next actual pointer sustained evidence, broader safe editing targets, compatible drop/reparent interaction and product polish; no manual review.
+
+P10c6: Shift-drag compatible hero-frame transfer with explicit target highlight. CI #77/MCP #8 verified P10c5. Verify new CI; add trusted repeated pointer benchmark, diagnose pointer results and outstanding UX-12/13/19, expand safe spatial coverage and begin P10d professional workspace polish. No operator review.

@@ -20,6 +20,7 @@ const WPCanvas=(()=>{
  .wp-spatial-grip{touch-action:none!important;cursor:move!important;user-select:none!important}
  .wp-editing .wp-selection[data-wp-offset]:not([contenteditable]){cursor:move!important;touch-action:none;user-select:none}
  .wp-align-guide{position:fixed!important;pointer-events:none!important;z-index:2147483645!important;background:#197b65!important;opacity:.8;display:block!important}.wp-align-guide[hidden]{display:none!important}.wp-align-guide[data-axis=x]{width:1px!important;top:0;bottom:0}.wp-align-guide[data-axis=y]{height:1px!important;left:0;right:0}
+ .wp-frame-drop{position:fixed!important;pointer-events:none!important;z-index:2147483644!important;border:2px dashed #197b65!important;background:#197b6510!important;box-sizing:border-box!important;color:#fff!important;font:12px/1.3 system-ui!important}.wp-frame-drop[hidden]{display:none!important}.wp-frame-drop span{display:inline-block;background:#197b65;padding:4px 8px;border-radius:3px;direction:ltr}
  .wp-editor-toolbar[hidden],.wp-resize[hidden]{display:none!important}
  .wp-editor-toolbar button{min-width:28px;min-height:28px;max-width:120px;padding:4px 7px;border:1px solid #5b7769;border-radius:4px;background:#345044;color:#fff;font:12px/1.3 system-ui;cursor:pointer}
  .wp-editor-toolbar button:focus-visible,.wp-resize:focus-visible{outline:3px solid #f1d3a6!important;outline-offset:2px}
@@ -80,7 +81,7 @@ const WPCanvas=(()=>{
  }
  function create(frame,stage,viewportBox,callbacks,settings={}){
   let doc=null,revision=0,model,language='en',viewport='fit',editing=!settings.readOnly,selection={region:'home',key:null},nodes=new Map(),regions=new Map(),toolbar,handle,dragging=null,resize=null,inline=null,loadedURL='',lastBucket=null,lastScroll=0,viewScale=1,selectedNode=null,groups=new Map(),draggingItem=null,libraryDrag=null;
-  let spatialDrag=null,guideX=null,guideY=null,suppressSpatialClick=false;
+  let spatialDrag=null,guideX=null,guideY=null,dropPreview=null,suppressSpatialClick=false;
   const getRegion=id=>regions.get(id);
   const componentKey=el=>el.dataset.wpComponent;
   function fit(){
@@ -157,7 +158,7 @@ const WPCanvas=(()=>{
    }
   }
   function applySpatial(){const entries=[...nodes].map(([key,item])=>[item.el,WPModel.offset(model,key,actualWidth())]).filter(([el,value])=>value||el.hasAttribute('data-wp-offset'));if(!entries.length&&!doc.querySelector('[data-wp-position-frame]'))return;WPSpatial.prepare(doc,entries,WPSpatial.restore,WPSpatial.targetFrame);for(const [el,value] of entries)if(value)WPSpatial.apply(el,value)}
-  function clearGuides(){if(guideX)guideX.hidden=true;if(guideY)guideY.hidden=true}
+  function clearGuides(){if(guideX)guideX.hidden=true;if(guideY)guideY.hidden=true;if(dropPreview)dropPreview.hidden=true}
   function cancelSpatial(){clearGuides();if(!spatialDrag)return;const drag=spatialDrag;spatialDrag=null;if(drag.kind==='direct'&&drag.moved)suppressSpatialClick=true;if(doc&&model)applySpatial()}
   function viewportChanged(){
    if(!doc||!model)return;
@@ -211,24 +212,50 @@ const WPCanvas=(()=>{
    spatialDrag={kind:direct?'direct':'move',key,scope:WPModel.bucket(actualWidth()),id:e.pointerId,x:e.clientX,y:e.clientY,start,value:start,el:item.el,original:value,model,guides:WPSpatial.guides(item.el),scrollX:frame.contentWindow.scrollX,scrollY:frame.contentWindow.scrollY,moved:false};
    if(!direct)e.preventDefault();source.setPointerCapture(e.pointerId);return true
   }
+  function transferCandidate(drag,e,dx,dy){
+   if(!e.shiftKey||drag.original.mode!=='absolute')return null;
+   const options=WPModel.frameOptions(drag.key),current=drag.el.parentElement,currentRect=current.getBoundingClientRect();
+   const inside=(r)=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+   for(const [id,label] of options){
+    const target=WPSpatial.targetFrame(drag.el,id);if(!target||target===current||drag.el.contains(target)||!target.getClientRects().length)continue;
+    const rect=target.getBoundingClientRect();if(!inside(rect)||rect.width<24||rect.height<24)continue;
+    if(target.contains(current)&&inside(currentRect))continue;
+    const base=drag.guides.rect;
+    const next={...drag.original,x:Math.max(0,Math.round(base.left+dx-rect.left-target.clientLeft)),y:Math.max(0,Math.round(base.top+dy-rect.top-target.clientTop)),width:Math.round(base.width),height:drag.original.height,frameHeight:Math.max(80,Math.round(target.clientHeight))};
+    if(id==='native')delete next.frame;else next.frame=id;
+    return {id,label,rect,next}
+   }return null
+  }
+  function showTransfer(candidate){
+   if(!dropPreview)return;
+   if(!candidate){dropPreview.hidden=true;return}
+   const r=candidate.rect;dropPreview.hidden=false;Object.assign(dropPreview.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});dropPreview.firstElementChild.textContent='Drop into '+candidate.label
+  }
   function moveSpatial(e){
    const drag=spatialDrag;if(!drag||drag.kind==='size'||drag.id!==e.pointerId)return;
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;
    drag.moved=true;e.preventDefault();const g=drag.guides;
    // Native scrolling changes viewport-relative guide positions; cancel rather than commit stale geometry.
    if(frame.contentWindow.scrollX!==drag.scrollX||frame.contentWindow.scrollY!==drag.scrollY){cancelSpatial();reposition();return}
+   showTransfer(transferCandidate(drag,e,dx,dy));
    const snap=WPSpatial.snapMove(g,dx,dy,e.altKey);drag.value=WPSpatial.apply(drag.el,{...drag.original,x:drag.start.x+snap.dx,y:drag.start.y+snap.dy});
    const rect=drag.el.getBoundingClientRect(),aligned=(v,a,size)=>v!==null&&[a,a+size/2,a+size].some(n=>Math.abs(n-v)<=1.5);
    guideX.hidden=!aligned(snap.xGuide,rect.left,rect.width);guideY.hidden=!aligned(snap.yGuide,rect.top,rect.height);if(!guideX.hidden)guideX.style.left=snap.xGuide+'px';if(!guideY.hidden)guideY.style.top=snap.yGuide+'px';reposition()
   }
   function finishMove(e,commit){
-   const drag=spatialDrag;if(!drag||drag.kind==='size'||drag.id!==e.pointerId)return;spatialDrag=null;clearGuides();
+   const drag=spatialDrag;if(!drag||drag.kind==='size'||drag.id!==e.pointerId)return;
+   const transfer=commit&&drag.moved?transferCandidate(drag,e,e.clientX-drag.x,e.clientY-drag.y):null;
+   spatialDrag=null;clearGuides();
    if(drag.kind==='direct'&&drag.moved)suppressSpatialClick=true;
    applySpatial();
-   if(commit&&drag.moved&&drag.model===model&&drag.scope===WPModel.bucket(actualWidth())&&(drag.value.x!==drag.start.x||drag.value.y!==drag.start.y))callbacks.position?.(drag.key,drag.scope,drag.value);else reposition()
+   if(commit&&drag.moved&&drag.model===model&&drag.scope===WPModel.bucket(actualWidth())){
+    if(transfer)callbacks.position?.(drag.key,drag.scope,transfer.next);
+    else if(drag.value.x!==drag.start.x||drag.value.y!==drag.start.y)callbacks.position?.(drag.key,drag.scope,drag.value);
+    else reposition()
+   }else reposition()
   }
   function spatialGrip(key,item){
-   const grip=toolbarButton('Move freely; arrow keys nudge, Shift increases step','✥ Move',()=>{});grip.className='wp-spatial-grip';
+   const grip=toolbarButton('Move freely; Shift-drag transfers eligible frames; arrow keys nudge','✥ Move',()=>{});grip.className='wp-spatial-grip';
    const scope=()=>WPModel.bucket(actualWidth());
    grip.addEventListener('pointerdown',e=>beginMove(e,key,item,grip));
    grip.addEventListener('pointermove',moveSpatial);
@@ -300,6 +327,7 @@ const WPCanvas=(()=>{
    toolbar=doc.createElement('div');toolbar.className='wp-editor-toolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Selected component actions');toolbar.hidden=true;doc.body.append(toolbar);
    handle=doc.createElement('button');handle.type='button';handle.className='wp-resize';handle.setAttribute('aria-label','Resize artwork horizontally; arrow keys adjust width');handle.hidden=true;doc.body.append(handle);
    for(const axis of ['x','y']){const line=doc.createElement('div');line.className='wp-align-guide';line.dataset.axis=axis;line.setAttribute('aria-hidden','true');line.hidden=true;doc.body.append(line);if(axis==='x')guideX=line;else guideY=line}
+   dropPreview=doc.createElement('div');dropPreview.className='wp-frame-drop';dropPreview.hidden=true;dropPreview.setAttribute('aria-hidden','true');dropPreview.append(doc.createElement('span'));doc.body.append(dropPreview);
    doc.addEventListener('pointerdown',e=>{
     suppressSpatialClick=false;if(!editing||settings.readOnly||e.target.closest('.wp-editor-toolbar,.wp-resize,[contenteditable],input,textarea,select,button'))return;
     const el=e.target.closest('[data-wp-component]'),key=el&&componentKey(el),item=nodes.get(key);
@@ -367,7 +395,7 @@ const WPCanvas=(()=>{
    model=state;language=lang;const url=urlFor(model,language);
    if(!force&&doc&&url===loadedURL){apply();callbacks.ready(false);return}
    if(doc)lastScroll=frame.contentWindow.scrollY||0;
-   const token=++revision;doc=null;nodes=new Map();regions=new Map();groups=new Map();draggingItem=null;toolbar=handle=selectedNode=guideX=guideY=null;suppressSpatialClick=false;inline=null;resize=null;loadedURL=url;callbacks.loading();
+   const token=++revision;doc=null;nodes=new Map();regions=new Map();groups=new Map();draggingItem=null;toolbar=handle=selectedNode=guideX=guideY=dropPreview=null;suppressSpatialClick=false;inline=null;resize=null;loadedURL=url;callbacks.loading();
    let installed=false;frame.onload=()=>{if(token!==revision||installed)return;waitReady(frame,token,t=>t===revision&&!installed,newDoc=>{
     if(installed||token!==revision)return;installed=true;doc=newDoc;register();install();lastBucket=WPModel.bucket(actualWidth());apply();frame.contentWindow.scrollTo(0,lastScroll);updateSelection();callbacks.ready(true)
    },msg=>{if(token===revision&&!installed)callbacks.error(msg)})};

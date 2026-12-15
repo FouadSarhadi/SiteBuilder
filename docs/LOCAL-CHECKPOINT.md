@@ -139,3 +139,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10c5)
 - [ ] Absolute hero layer: select containing frame, transfer title/body to whole hero or artwork into copy frame, drag/resize, undo, switch responsive preview, return Flow, inspect logical native layer identity, export EN/FA desktop/mobile. Verify native slot restored and no duplicate layers or visible origin markers. Compare reorder and live toggle target sizing.
+
+### Phase 10 deferred additions (P10c6)
+- [ ] Shift-drag a positioned hero heading from copy to whole frame and back; art to copy and back; destination highlight, release/cancel, no transfer without modifier, native origin, undo and responsive/export. On touch use frame selector. Judge guide visibility and intended overlap. Sustained dragging on real hardware still needed.

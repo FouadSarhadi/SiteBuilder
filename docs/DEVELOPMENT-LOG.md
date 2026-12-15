@@ -264,3 +264,6 @@ CI #75 and MCP #6 passed (CI #74 now fully green as well). 44 screenshots/12 dia
 
 ## P10c5 — compatible containing-frame transfer
 CI #76 and MCP #7 green. Added allowlisted hero absolute layer frame switch, preserve original slot via transient origin markers, restore before group ordering and export clone, responsive runtime and actual DOM parent regression. Hide native order controls for absolute mode. Improve compare reorder/live toggle hit area, register UX-23–25. New hosted verification pending. Arbitrary cross-section and drag-to-reparent not implemented; visual assessment pending.
+
+## P10c6 — compatible drop
+CI #77 and MCP #8 passed. Add Shift-drag destination highlight and single commit for eligible hero-frame transfer; clean export and native slot restoration; Inspector alternative retained. Register UX-26; hosted verification and screenshot assessment pending.

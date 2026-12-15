@@ -44,3 +44,6 @@ Direct drag requires existing selection and explicit non-flow position; retain n
 
 ### P10c5
 Explicit containing-frame choice for compatible absolute hero layers, not unbounded drop or arbitrary DOM reparenting. Keep stable component IDs and logical native group; transient hidden origin marker restores exact native slot before native group ordering and export clone. Runtime repeats allowlisted placement per breakpoint, preserves original mobile flow when desktop override active. Verify actual DOM parent, undo and delivery; compare hit targets addressed. CI #76/MCP #7 green for previous direct drag. Latest verification pending. No independent aesthetic acceptance or complete spatial coverage.
+
+### P10c6
+Shift-drag enables compatible frame transfer only for absolute hero layers, target highlighted before release. Ancestor target eligible outside current frame; other registered frame eligible on entry. No implicit arbitrary reparent. Keep keyboard/Inspector alternative and clean export. CI #77/MCP #8 green for P10c5; latest verification pending.

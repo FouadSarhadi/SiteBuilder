@@ -154,3 +154,6 @@ CI #74/#75 all green, MCP #5/#6 green. #75 UX 44 screenshots, 12 diagnostic obse
 
 ### P10c5 — compatible hero frame transfer
 CI #76 all green, MCP #7 green at f60b4e2. Added explicit containing-frame selection for absolute hero title/body (original copy or whole hero) and hero artwork (native or copy); bounded same-section allowlist, physical coordinates captured at switch, responsive scope, native origin restored before group reorder and delivery cloning. Shared runtime restores and relocates at viewport changes; logical source grouping remains native. Hide flow-order actions in absolute mode. Improve compare reorder/toggle targets, log UX-23–25. Functional tests cover actual parent, origin marker cleanup, undo, responsive/export parity; hosted pending. No drag-to-reparent or arbitrary cross-section transfer yet; no screenshot critique or sustained trace claim. No review.
+
+### P10c6 — drag-to-transfer
+CI #77 all green and MCP #8 green on 854f177. Added Shift-drag to transfer compatible absolute hero layers between native and alternate frames; destination preview, same allowlist, unchanged draft during gesture, undo and clean delivery. Existing Inspector choice retained. UX-26 recorded, newest CI pending. Touch drag transfer via Inspector remains alternative; arbitrary cross-section editing and aesthetic assessment not complete. No review.

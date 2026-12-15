@@ -180,7 +180,7 @@ def main():
             expect(page.locator('#delivery-download')).to_be_enabled(timeout=45000)
             page.locator('#delivery-width').select_option('1440')
             expect(delivered).to_have_css('position','absolute')
-            expect(page.frame_locator('#delivery-preview').locator('.wp-align-guide')).to_have_count(0)
+            expect(page.frame_locator('#delivery-preview').locator('.wp-align-guide,.wp-frame-drop')).to_have_count(0)
             expect(delivered).to_have_css('width','200px')
             expect(delivered).to_have_css('z-index','3')
             page.locator('#delivery-width').select_option('390')
@@ -194,6 +194,25 @@ def main():
             page.locator('#position-mode').select_option('absolute')
             before_frame=snapshot()
             expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-copy(\s|$)'))
+            # Shift-drag a heading beyond its native copy container into the whole hero.
+            heading.scroll_into_view_if_needed()
+            grip=frame.locator('.wp-spatial-grip')
+            hit=grip.bounding_box();art=frame.locator('#home .hero-art').bounding_box()
+            assert hit and art
+            x=hit['x']+hit['width']*.5;y=hit['y']+hit['height']*.5
+            tx=art['x']+art['width']*.5;ty=art['y']+art['height']*.5
+            page.keyboard.down('Shift')
+            try:
+                page.mouse.move(x,y);page.mouse.down();page.mouse.move(tx,ty,steps=12)
+                expect(frame.locator('.wp-frame-drop')).to_be_visible()
+                assert snapshot()==before_frame
+                page.mouse.up()
+            finally:
+                page.keyboard.up('Shift')
+            expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-layout(\s|$)'))
+            expect(frame.locator('.wp-frame-drop')).not_to_be_visible()
+            assert snapshot()['components']['home:heroTitle']['offsets']['desktop']['frame']=='hero-layout'
+            undo();assert snapshot()==before_frame
             page.locator('#position-frame').select_option('hero-layout')
             expect(heading.locator('xpath=..')).to_have_class(re.compile(r'(^|\s)hero-layout(\s|$)'))
             assert snapshot()['components']['home:heroTitle']['offsets']['desktop']['frame']=='hero-layout'
