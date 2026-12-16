@@ -102,3 +102,6 @@ header a{display:inline-flex;align-items:center;min-height:24px}.component-libra
 
 /* P11f6j: context preview and pointer-driven insertion from the canvas toolbar. */
 .component-drag-grip{cursor:grab;touch-action:none;font-size:12px;background:#fff;border:1px dashed #86ac96}.component-drag-grip:active{cursor:grabbing}.component-drag-grip[hidden]{display:none!important}.component-drop-marker{position:fixed;z-index:100;pointer-events:none;border:2px solid #347a62;background:#347a621c;color:#173b2f;font-size:12px;font-weight:650;padding:4px;overflow:hidden}.component-drop-marker[hidden]{display:none}.component-specimen-stage iframe{max-width:none}.component-specimen .field select{width:100%;min-width:0}#component-prepare-drag{font-size:12px}@media(max-width:850px){.component-drag-grip,#component-prepare-drag{min-height:44px}}
+
+/* P11f6k: explicit placement mode, separate from the website layout. */
+#component-placement-tools[hidden]{display:none!important}#component-placement-tools label{font-size:12px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}#component-placement{font-size:12px;max-width:100%}@media(max-width:850px){#component-placement{min-height:44px}}

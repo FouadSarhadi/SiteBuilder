@@ -278,3 +278,6 @@ CI #127 independent QA failed at the no-results search Escape/focus assertion be
 
 ### P11f6j verification follow-up — advanced picker navigation
 CI #129 core unified-canvas, preservation, legacy visual-editor and UX evidence passed; active-site running at inspection. Independent QA passed the earlier Escape/focus, searchable component browser, context toggle, drag insertion/undo and successful Persian gallery apply assertions, then timed out attempting to select English in a collapsed advanced template picker. Corrected the test sequence to select EN only after the existing explicit picker-open action, and added value/scene-locale assertions. This is a test navigation correction, not an application workaround or removal of assertions. Full independent render/axe matrix was not reached; hosted rerun required. Precise absolute drop placement remains deferred until the accumulated regression suite is green.
+
+
+UX-82 follow-up: explicit bounded free placement alongside flow; new zoomed-drop and undo regression authored. Browser confirmation and operator review pending.

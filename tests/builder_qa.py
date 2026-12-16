@@ -176,6 +176,33 @@ def main():
             editor.locator("#undo").click()
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
             report["workspace"]["componentContextAndDrag"]=True
+            # Explicit free placement keeps the normal flow path unchanged and
+            # uses document coordinates at non-default magnification.
+            editor.locator("#component-placement").select_option("free")
+            editor.locator("#viewport").select_option("390")
+            editor.locator("#canvas-zoom").select_option("125")
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            grip.scroll_into_view_if_needed()
+            source=grip.bounding_box()
+            page=editor.frame_locator("#preview").locator("#page").bounding_box()
+            assert page and page["height"]>10
+            editor.mouse.move(source["x"]+source["width"]/2,source["y"]+source["height"]/2)
+            editor.mouse.down()
+            editor.mouse.move(page["x"]+50,page["y"]+12,steps=12)
+            expect(editor.locator(".component-drop-marker")).to_be_visible()
+            expect(editor.locator(".component-drop-marker")).to_contain_text("Free")
+            editor.mouse.up()
+            placed=editor.evaluate("webPaletteScene.snapshot().root.children[0]")
+            assert placed["kind"]=="heading"
+            assert abs(placed["layout"]["position"]["x"]-40)<=2,placed["layout"]
+            assert abs(placed["layout"]["position"]["y"]-10)<=2,placed["layout"]
+            assert placed["layout"]["width"]==240
+            editor.locator("#undo").click()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            editor.locator("#component-placement").select_option("flow")
+            editor.locator("#canvas-zoom").select_option("100")
+            editor.locator("#viewport").select_option("fit")
+            report["workspace"]["freeComponentPlacement"]=True
             # Exercise the successful gallery route as well as cancellation.
             editor.locator("#browse-templates").click()
             editor.locator("[data-preset=centered]").click()

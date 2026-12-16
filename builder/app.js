@@ -115,11 +115,23 @@
    const n=el.id&&WPScene.find(d.root,el.id);
    if(n&&WPScene.registry[n.kind].container&&!WPScene.panelGroup(n.kind)&&!WPScene.instanceRoot(d.root,n.id)){
     const b=el.getBoundingClientRect(),left=Math.max(r.left+b.left*sx,s.left,0),top=Math.max(r.top+b.top*sy,s.top,0),right=Math.min(r.left+b.right*sx,r.right,s.right,innerWidth),bottom=Math.min(r.top+b.bottom*sy,r.bottom,s.bottom,innerHeight);
-    if(right>left&&bottom>top)return {id:n.id,name:n.name,left,top,width:right-left,height:bottom-top};
+    if(right>left&&bottom>top)return {id:n.id,name:n.name,left,top,width:right-left,height:bottom-top,sx,sy,originX:r.left+(b.left+el.clientLeft)*sx,originY:r.top+(b.top+el.clientTop)*sy,clientWidth:el.clientWidth};
    }
    el=el.parentElement
   }
   return null
+ }
+ // Free placement uses scene coordinates, not scaled screen pixels. Width
+ // is bounded to the available container; flow keeps native layout defaults.
+ function placementFor(g,target,x,y){
+  if(g.placement!=="free")return null;
+  const available=Math.min(1600,Math.floor(target.clientWidth));
+  if(available<24)return null;
+  const preferred=typeof g.preferredWidth==="number"?g.preferredWidth:320;
+  const width=Math.min(available,Math.max(24,Math.round(preferred)));
+  const left=Math.max(0,Math.min(1600,available-width,Math.round((x-target.originX)/target.sx)));
+  const top=Math.max(0,Math.min(2400,Math.round((y-target.originY)/target.sy)));
+  return {width,position:{x:left,y:top}}
  }
  function finishComponentDrag(commit=false,e=null){
   if(!componentDrag)return;
@@ -128,7 +140,8 @@
   if(!g.moved)return;
   suppressDragClick=true;
   const target=commit&&e?dragDestination(e.clientX,e.clientY):null;
-  if(target)act({op:"add",parent:target.id,kind:g.kind},"n"+state().nextId);
+  const layout=target?placementFor(g,target,e.clientX,e.clientY):null;
+  if(target&&(g.placement!=="free"||layout))act({op:"add",parent:target.id,kind:g.kind,...(layout?{layout}:{})},"n"+state().nextId);
   else message("Component drag canceled. No object inserted.")
  }
  function initComponentDrag(){
@@ -137,14 +150,27 @@
    if(play||workspaceBusy||e.button!==0||componentDrag)return;
    suppressDragClick=false;
    const mark=element("div");mark.className="component-drop-marker";mark.hidden=true;mark.setAttribute("aria-hidden","true");document.body.append(mark);
-   componentDrag={pointer:e.pointerId,x:e.clientX,y:e.clientY,kind:dragKind,mark,moved:false};grip.setPointerCapture(e.pointerId)
+   const specimen=WPScene.command(WPScene.blank(),{op:"add",parent:"page",kind:dragKind}).root.children[0];
+   componentDrag={pointer:e.pointerId,x:e.clientX,y:e.clientY,kind:dragKind,mark,moved:false,placement:$("component-placement").value,preferredWidth:specimen.layout.width};grip.setPointerCapture(e.pointerId)
   });
   grip.addEventListener("pointermove",e=>{
    const g=componentDrag;if(!g||g.pointer!==e.pointerId)return;
    if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return;
    g.moved=true;e.preventDefault();
    const target=dragDestination(e.clientX,e.clientY);g.mark.hidden=!target;
-   if(target){Object.assign(g.mark.style,{left:target.left+"px",top:target.top+"px",width:target.width+"px",height:target.height+"px"});g.mark.textContent="Insert into "+target.name}
+   if(target){
+    const layout=placementFor(g,target,e.clientX,e.clientY);
+    g.mark.hidden=g.placement==="free"&&!layout;
+    if(layout){
+     const x=target.originX+layout.position.x*target.sx,y=target.originY+layout.position.y*target.sy;
+     const l=Math.max(target.left,x),t=Math.max(target.top,y),r=Math.min(target.left+target.width,x+layout.width*target.sx),b=Math.min(target.top+target.height,y+32);
+     g.mark.hidden=r<=l||b<=t;
+     Object.assign(g.mark.style,{left:l+"px",top:t+"px",width:Math.max(0,r-l)+"px",height:Math.max(0,b-t)+"px"});
+     g.mark.textContent="Free · "+layout.position.x+", "+layout.position.y
+    }else{
+     Object.assign(g.mark.style,{left:target.left+"px",top:target.top+"px",width:target.width+"px",height:target.height+"px"});g.mark.textContent="Insert into "+target.name
+    }
+   }
   });
   grip.addEventListener("pointerup",e=>{if(componentDrag?.pointer===e.pointerId)finishComponentDrag(true,e)});
   grip.addEventListener("pointercancel",()=>finishComponentDrag());
@@ -401,7 +427,7 @@
  chooseTab(inspectorTab);WPBuilderHelp.annotate($("properties"));WPBuilderHelp.refreshSearch();renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('layer-search').disabled=play;$('layer-search-clear').disabled=play;$('layer-expand-all').disabled=play;$('layer-collapse-all').disabled=play;$('layer-reveal').disabled=play;$('selection-path').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
- $("canvas-start").hidden=play||d.root.children.length!==0;$("browse-components").disabled=play||workspaceBusy;$("start-component").disabled=play||workspaceBusy;$("component-drag-grip").hidden=play;$("component-drag-grip").disabled=play||workspaceBusy;
+ $("canvas-start").hidden=play||d.root.children.length!==0;$("browse-components").disabled=play||workspaceBusy;$("start-component").disabled=play||workspaceBusy;$("component-placement-tools").hidden=play;$("component-drag-grip").disabled=play||workspaceBusy;$("component-placement").disabled=play||workspaceBusy;
  if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
