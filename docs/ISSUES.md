@@ -183,3 +183,6 @@ Direct exhaustive adapter check: loaded canonical palette, color math, semantic 
 
 
 UX-52 verified by #98 unified-canvas. UX-53 (component library): cards, nav and single native disclosure implemented with editable children; exclusive multi-item accordion, carousel/tabs/gallery, reusable instances, and full visual quality remain open. Browser verification pending.
+
+
+UX-53 verified by CI #99 unified-canvas. UX-54 (tabs): editable panels and keyboard-accessible Play/export added; fixed script hash independently checked by hosted test. Visual quality, nested interactive behavior and broader accessibility checks pending. Carousel/gallery and reusable instances outstanding.
