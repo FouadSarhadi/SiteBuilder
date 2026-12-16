@@ -96,6 +96,8 @@ const WPBuilderHelp=(()=>{
   "brand-logo":"Import a PNG, JPEG or WebP logo up to 250 KB.",
   "brand-save":"Save the identity as an insertable asset. Existing editable copies are not automatically changed.",
   "insert-brand":"Insert the saved wordmark and mark as ordinary editable children.",
+  "table-caption":"Set the caption describing the table. The first row and column are semantic headers.",
+  "tab-presentation":"Choose standard tabs, timeline, vertical list or diagram. All show one panel at a time in Play.",
   "tabs-label":"Provide an accessible name for this interactive group.",
   "initial-tab":"Choose which tab or slide visitors see first. Build shows every panel for editing.",
   "disclosure-label":"Set the visible accordion summary visitors activate.",

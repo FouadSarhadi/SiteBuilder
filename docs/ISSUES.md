@@ -234,3 +234,6 @@ UX-68 CI #114 unified-canvas passed. UX-69 direct text editing, visual zoom and 
 
 
 UX-69 CI #115 unified-canvas passed. UX-70 template fidelity: weighted grid tracks, responsive image framing and nearest semantic surface text bindings implemented; direct full variant coverage passed, browser verification pending. Exact visual parity and some behavior mappings remain open.
+
+
+UX-70 CI #116 passed. UX-71 native semantic table and process tab presentations implemented; direct full catalogue passed, hosted browser verification pending. Contact form interaction, independent visual evidence and precise visual parity remain open.
