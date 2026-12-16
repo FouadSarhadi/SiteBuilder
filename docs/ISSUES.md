@@ -155,3 +155,6 @@ UX-40 verified #89 all five jobs green; trusted drawing/move/resize/reload/expor
 
 
 - UX-44 (P11b3, capability): local raster images and navigation buttons added; browser verification pending. No arbitrary SVG/remote image source or action-button behaviors yet. Full palette/recipe inheritance, asset library and image sizing still open; retain for P11d/e.
+
+
+UX-44 browser coverage verified in #91. UX-45 (layout capability): P11c1 adds fit/fill/fixed sizing, max width, container alignment/distribution, explicit grid columns and horizontal anchors; no intrinsic free-content height measurement, vertical anchoring or multi-selection yet. Physical anchors intentionally do not mirror in RTL. New geometry/export browser regression pending.

@@ -60,3 +60,7 @@ Responsive optional mobile partial layout, base inherited field-by-field, <=700p
 
 ### P11b3 implementation
 Add typed image and navigation-button components in the canonical scene registry; use semantic img and a (navigation, not a fake action button). Raster data embedded locally with optional alternative text, strict scheme/MIME allowlist and size budget. Image placeholder is a fixed compiler-owned SVG, not imported SVG. Five initial per-node material presets with local fill/radius/text color, glass fallback; full shared palette/recipe inheritance remains future. Tests cover real file input, conversion, undo and offline output; hosted verification pending.
+
+
+### P11c1 implementation
+Optional layout fields inherit independently across breakpoints; width accepts null (fill), fit (intrinsic) or fixed px, maxWidth is optional, stack/row cross-axis alignment and main-axis distribution plus grid column count and item alignment. Free layout uses physical left/right insets or center (no offset), not locale-relative anchors. Centered horizontal drag/resize becomes left anchored, right anchored movement updates its inset; same-parent drag preserves sizing, reparent resets frame-local constraints. CSS compiler shared by preview and export. Vertical anchor/height constraints, intrinsic height reserve, multi-selection and snapping remain future. Existing v1 scenes validate with defaults and no rewrite. Hosted verification pending.

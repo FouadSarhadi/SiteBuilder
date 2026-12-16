@@ -302,3 +302,7 @@ P11a CI #87: four legacy jobs green; builder setup blocked by incorrect artifact
 
 ## P11b3 — typed local raster images, navigation buttons and initial material presets
 CI #90 green. Added validated image source/alt, local raster upload with size/decode/dimension/stale-request guards, navigation button rendered as a real link, initial plain/glass/clay/neo-brutal/soft recipe selection, transparent fill and text color. Shared export CSP allows data images only, reduced-transparency/unsupported backdrop fallback. New browser checks pending; no browser or visual verdict claimed for this batch.
+
+
+## P11c1 — responsive sizing, container alignment and horizontal anchors
+CI #91 passed all jobs. Extend validated scene layout with optional fit/fill/fixed width and max width, alignment/distribution and explicit grid tracks, physical left/right/center anchors. Preserve existing free sizing during same-parent drag and right inset during keyboard nudge; resize is explicit fixed sizing. New browser geometry/export tests and direct model checks. No schema migration, legacy changes or operator review. Hosted verification pending.

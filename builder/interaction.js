@@ -17,7 +17,7 @@ const WPSceneInteraction=(()=>{
    const style=doc.createElement('style');style.textContent='[data-builder-chrome]{position:fixed;z-index:2147483640;box-sizing:border-box;pointer-events:none;border:2px solid #25816a;background:transparent}[data-builder-chrome][hidden]{display:none!important}.builder-resize[data-builder-chrome]{border:2px solid white;background:#25816a;pointer-events:auto;cursor:nwse-resize;touch-action:none}.builder-draw[data-builder-chrome]{background:#25816a20;border-style:dashed}.builder-drop[data-builder-chrome]{border-color:#b87829;border-style:dashed;background:#d2a44c12}html[data-building=true]{cursor:default}html[data-building=true] #page{min-height:75vh}html[data-drawing=true]{cursor:crosshair;touch-action:none;user-select:none}';doc.head.append(style);
    const decoration=cls=>{const el=doc.createElement('div');el.className=cls;el.dataset.builderChrome='';el.hidden=true;el.setAttribute('aria-hidden','true');doc.body.append(el);return el};
    overlay=decoration('builder-selection');handle=decoration('builder-resize');draw=decoration('builder-draw');drop=decoration('builder-drop');
-   doc.addEventListener('pointerdown',down,true);doc.addEventListener('pointermove',move,true);doc.addEventListener('pointerup',up,true);doc.addEventListener('pointercancel',cancel,true);doc.addEventListener('lostpointercapture',()=>{if(gesture)cancel()},true);doc.addEventListener('keydown',e=>{if(e.key==='Escape'){cancel();api.setTool('select');return}if(!play&&tool==='select'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){const id=api.selected(),n=WPScene.find(api.state().root,id);if(!n||id==='page')return;const l=WPScene.effectiveLayout(n,api.scope());if(!l.position)return;e.preventDefault();const step=e.shiftKey?24:8,dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;api.commit({op:'update',id,scope:api.scope(),patch:{layout:{position:{x:clamp(l.position.x+dx,0,1600),y:clamp(l.position.y+dy,0,2400)}}}},id)}});doc.addEventListener('click',e=>{if(!play){e.preventDefault();e.stopPropagation()}},true);
+   doc.addEventListener('pointerdown',down,true);doc.addEventListener('pointermove',move,true);doc.addEventListener('pointerup',up,true);doc.addEventListener('pointercancel',cancel,true);doc.addEventListener('lostpointercapture',()=>{if(gesture)cancel()},true);doc.addEventListener('keydown',e=>{if(e.key==='Escape'){cancel();api.setTool('select');return}if(!play&&tool==='select'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){const id=api.selected(),n=WPScene.find(api.state().root,id);if(!n||id==='page')return;const l=WPScene.effectiveLayout(n,api.scope());if(!l.position)return;e.preventDefault();const step=e.shiftKey?24:8,dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;const anchor=l.anchor==='center'&&dx?'left':l.anchor,pr=rect(WPScene.locate(api.state().root,id).parent.id),r=rect(id),x=l.anchor==='center'&&dx&&pr&&r?r.left-pr.left+dx:l.position.x+(l.anchor==='right'?-dx:dx);api.commit({op:'update',id,scope:api.scope(),patch:{layout:{anchor,position:{x:clamp(x,0,1600),y:clamp(l.position.y+dy,0,2400)}}}},id)}});doc.addEventListener('click',e=>{if(!play){e.preventDefault();e.stopPropagation()}},true);
    doc.addEventListener('scroll',()=>{if(gesture)cancel();else refresh()},true);doc.defaultView.addEventListener('resize',()=>{if(gesture)cancel();else refresh()});applyMode()
   }
   function applyMode(){if(!doc)return;doc.documentElement.dataset.building=String(!play);doc.documentElement.dataset.drawing=String(!play&&tool!=='select');if(play)hide();else refresh()}
@@ -29,7 +29,7 @@ const WPSceneInteraction=(()=>{
     const px=clamp(e.clientX-pr.left,0,Math.min(1600,Math.max(0,pr.width-24))),py=clamp(e.clientY-pr.top,0,2400);
     gesture={kind:tool,parent,pointer:e.pointerId,x:e.clientX,y:e.clientY,pr,px,py,moved:false};e.preventDefault()
    }else if(e.target===handle&&selected!=='page'){
-    const r=rect(selected);if(!r)return;gesture={kind:'resize',id:selected,pointer:e.pointerId,x:e.clientX,y:e.clientY,r,moved:false};e.preventDefault()
+    const r=rect(selected);if(!r)return;const from=WPScene.locate(d.root,selected);gesture={kind:'resize',id:selected,parent:from.parent.id,pr:rect(from.parent.id),pointer:e.pointerId,x:e.clientX,y:e.clientY,r,moved:false};e.preventDefault()
    }else{
     const n=WPScene.find(d.root,id||'page');if(!n)return;
     api.select(n.id);
@@ -37,7 +37,7 @@ const WPSceneInteraction=(()=>{
     const from=WPScene.locate(d.root,n.id),pr=rect(from.parent.id),r=rect(n.id);if(!pr||!r)return;
     gesture={kind:'move',id:n.id,parent:from.parent.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,r,pr,moved:false};e.preventDefault()
    }
-   gesture.scope=api.scope();try{e.target.setPointerCapture(e.pointerId)}catch{}
+   gesture.scope=api.scope();if(gesture.id)gesture.layout=WPScene.effectiveLayout(WPScene.find(d.root,gesture.id),gesture.scope);try{e.target.setPointerCapture(e.pointerId)}catch{}
   }
   function targetFor(g,x,y,shift){if(g.kind!=='move'||!shift)return null;const root=api.state().root,source=WPScene.find(root,g.id);if(!source)return null;let el=doc.elementFromPoint(x,y);while(el){const id=el.id,n=WPScene.find(root,id);if(n&&id!==g.parent&&WPScene.registry[n.kind].container&&!WPScene.find(source,id)){const pr=rect(id);if(pr&&pr.width>=24&&pr.height>=24){const insideOriginal=x>=g.pr.left&&x<=g.pr.right&&y>=g.pr.top&&y<=g.pr.bottom;const isAncestor=!!WPScene.find(n,g.parent);if(!isAncestor||!insideOriginal)return {id,pr}}}el=el.parentElement}return null}
   function compute(g,x,y,shift=false){
@@ -48,10 +48,10 @@ const WPSceneInteraction=(()=>{
     layout=g.kind==='section'?{width:null,minHeight:height}:{width,minHeight:height,position:{x:left,y:top}};
     preview={left:g.pr.left+left,top:g.pr.top+top,width,height}
    }else if(g.kind==='resize'){
-    const width=clamp(g.r.width+dx,24,1600),height=clamp(g.r.height+dy,24,1200);layout={width,minHeight:height};preview={left:g.r.left,top:g.r.top,width,height}
+    const width=clamp(g.r.width+dx,24,1600),height=clamp(g.r.height+dy,24,1200);layout={width,minHeight:height};if(g.layout.position&&g.pr&&g.layout.anchor!=='left'&&Math.abs(dx)>=4){layout.anchor='left';layout.position={x:clamp(g.r.left-g.pr.left,0,1600),y:g.layout.position.y}}preview={left:g.r.left,top:g.r.top,width,height}
    }else{
     const pr=transfer?.pr||g.pr,width=clamp(g.r.width,24,Math.min(1600,Math.max(24,pr.width))),left=clamp(g.r.left-pr.left+dx,0,Math.min(1600,Math.max(0,pr.width-width))),top=clamp(g.r.top-pr.top+dy,0,2400);
-    layout={width,minHeight:clamp(g.r.height,0,1200),position:{x:left,y:top}};preview={left:pr.left+left,top:pr.top+top,width,height:g.r.height}
+    const preserve=g.layout.position&&!transfer,anchor=preserve&&g.layout.anchor==='right'?'right':'left';layout={...(preserve?{}:{width,minHeight:clamp(g.r.height,0,1200)}),anchor,position:{x:anchor==='right'?clamp(pr.width-left-width,0,1600):left,y:top}};preview={left:pr.left+left,top:pr.top+top,width,height:g.r.height}
    }
    return {layout,preview,transfer}
   }

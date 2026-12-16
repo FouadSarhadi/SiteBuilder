@@ -49,3 +49,6 @@ P11b2: #88/#89 green; artifact 16972128217 desktop/mobile inspected. Responsive 
 
 
 P11b3: verified parent ba75ea7, CI #90 all green. Current batch adds local raster image import/alt, semantic navigation button, five local material presets, text/transparent fill controls and export checks. Recheck hosted CI before advancing; full shared palette/recipe integration and advanced responsive sizing remain open. No manual review yet.
+
+
+P11c1: CI #91 green at 77e9f41. Current batch adds optional responsive width modes/max width, alignment/distribution/grid and physical horizontal anchors with gesture integration. Recheck hosted CI; next multi-selection and atomic editing/alignment, intrinsic free-content reserve and touch. Legacy untouched; no manual review.

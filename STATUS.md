@@ -192,3 +192,7 @@ CI #88 and #89 fully green; P11b1 verified. Actual #89 desktop/mobile screenshot
 
 ### P11b3 — typed local raster images, navigation buttons and initial material presets
 CI #90 at ba75ea7 fully passed. Add image and button (semantic anchor for navigation, no fake action), image import PNG/JPEG/WebP max 250 KB with alt and decode checks, embedded offline data, bounded project image budget, default placeholder; five independent local appearance recipes and text/fill controls. Add undo/export/offline regression. Existing schema-1 scene documents remain valid without optional recipe; no legacy migration. Hosted verification pending. Initial local presets are not yet integrated with legacy palette/style engine. Next P11c deeper sizing/anchors and responsive editing; component behavior registry and contextual tabs later. No manual review.
+
+
+### P11c1 — responsive sizing, container alignment and horizontal anchors
+CI #91 at 77e9f41 all green. Optional backward-compatible layout properties: fixed/fill/fit width, maximum width, container cross-axis alignment/main-axis distribution, fixed 1–6 or auto grid columns, left/right/center free-position anchors with mobile overrides. Existing free drag preserves sizing; right-anchor drag/nudge retains right inset, centered horizontal drag/resize switches to left. Reparent clears frame-local anchors and coordinates. Shared compiler and browser tests added. Hosted result pending; intrinsic free-content reserve, vertical anchors, multi-select, snapping, touch and visual review remain open.

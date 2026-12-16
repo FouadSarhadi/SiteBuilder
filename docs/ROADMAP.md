@@ -234,3 +234,6 @@ P11b2: #89 fully green, responsive field-level overrides and exact viewport, ato
 
 
 P11b3: #90 green; typed image/navigation button and initial per-node material recipes implemented, browser verification pending. Next deepen responsive sizing/anchors and direct manipulation (P11c); then contextual inspector, full token/style integration and real behavior components (P11d). Keep legacy compatibility and consolidated manual gate.
+
+
+P11c1: #91 fully green; responsive width modes/max width, stack/row/grid alignment and explicit tracks, horizontal anchors and preservation of sizing in direct free drag implemented. Verify browser geometry and export; next P11c2 multi-select/duplicate/group and alignment/snapping with atomic history, then touch and layout quality. No operator review.
