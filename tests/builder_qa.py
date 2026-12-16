@@ -482,6 +482,26 @@ def main():
                 if spec["v"]=="centered":
                     assert spec["copy"]["maxWidth"]==800 and spec["art"]["imageRatio"]=="5:2"
             report["workspace"]["nativeHeroRefinement"]=True
+            # Native variants remain distinguishable and editable.
+            section_specs=editor.evaluate("""()=>{
+                const specs=[];
+                for(const locale of ['en','fa']){
+                    const cap={},d=WPTemplates.build({services:'list',work:'featured',pricing:'editorial'},locale,null,cap);
+                    const s=WPScene.find(d.root,cap.targets.services),w=WPScene.find(d.root,cap.targets.work),p=WPScene.find(d.root,cap.targets.pricing);
+                    const service=s.children.find(n=>n.name==='Service list'),featured=w.children.find(n=>n.name==='Featured case'),support=w.children.find(n=>n.name==='Supporting cases'),plans=p.children.find(n=>n.name==='Editorial engagements');
+                    specs.push({locale,service:service.children.map(n=>n.layout),featured:featured.layout,featuredArt:featured.children[0].layout,supportArt:support.children.map(n=>n.children.find(c=>c.kind==='image').layout),plans:plans.children.map(n=>n.layout)});
+                }
+                return specs
+            }""")
+            assert len(section_specs)==2
+            for spec in section_specs:
+                assert len(spec["service"])==len(spec["plans"])==3
+                assert all(x["mode"]=="grid" and x["tracks"]==[1,4,6,4] and x["mobile"]["columns"]==1 for x in spec["service"])
+                assert spec["featured"]["tracks"]==[8,5] and spec["featured"]["mobile"]["columns"]==1
+                assert spec["featuredArt"]["imageRatio"]=="16:9"
+                assert len(spec["supportArt"])==2 and all(x["imageRatio"]=="3:1" and x["mobile"]["imageRatio"]=="16:9" for x in spec["supportArt"])
+                assert all(x["mode"]=="grid" and x["tracks"]==[4,7,4] and x["mobile"]["mode"]=="stack" for x in spec["plans"])
+            report["workspace"]["nativeSectionRefinement"]=True
             def build(choices,lang,theme):
                 result=editor.evaluate("""([choices,lang,theme,palette])=>{
                     const t=performance.now(),d=WPTemplates.build(choices,lang,WPBuilderDesign.project(palette,theme));
