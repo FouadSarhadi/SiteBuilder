@@ -2,7 +2,7 @@
 
 **Branch:** `feat/unified-canvas`  
 **Primary route:** `/builder/` (not the legacy `/editor/`)  
-**Status:** Temporarily held for operator-requested spotlight tour and tooltip changes. Previous verified candidate: all six CI #139 jobs passed on `9137786bb980cad81b41826e5035998a02817252`. Actual screenshot evidence assessed; remaining aesthetic concerns below. Not a production release or design approval. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md.
+**Status:** Active — ready for combined operator review. All six CI #141 jobs passed on `f5cd2d58317386d964ed4f67f10681c1bad808f1`. Operator explicitly elected to review the spotlight guide and editor together. Guide screenshot aesthetics remain part of that review, not independently approved. No production release or design sign-off.
 
 ## Safe start
 
@@ -59,4 +59,8 @@ Local-first application, not a hosted collaborative design service. Forms are il
 [Successful workflow](https://github.com/FouadSarhadi/web-palette/actions/runs/49811897008) · [Independent QA evidence](https://github.com/FouadSarhadi/web-palette/actions/runs/49811897008/artifacts/17007107684). All six jobs passed, including corrected touch navigation and active-site verification. Review may begin. Physical input, cross-browser coverage, aesthetic judgment and operator approval remain open.
 
 ### New operator-requested review item
-UC-02/04: Run the actual spotlight guide from the header and blank canvas, inspect every highlight, Previous/Next/Go to/Finish/Escape, and check tooltip clarity on desktop hover/keyboard and help access on touch. Manual review is held until the new implementation passes CI.
+UC-02/04: Run the actual spotlight guide from the header and blank canvas, inspect every highlight, Previous/Next/Go to/Finish/Escape, and check tooltip clarity on desktop hover/keyboard and help access on touch. CI #141 passed; include this item in the same operator session.
+
+
+### P11f9 — combined operator review active
+CI #141 all six jobs passed on f5cd2d58317386d964ed4f67f10681c1bad808f1. [Workflow](https://github.com/FouadSarhadi/web-palette/actions/runs/49814406730) and [QA evidence](https://github.com/FouadSarhadi/web-palette/actions/runs/49814406730/artifacts/17008495867). Operator explicitly elected to inspect the guide and editor in the same manual review; new guide screenshot aesthetic assessment is deferred to that session, not claimed complete. All ten steps and editor tooltip coverage passed automated gates. Active checklist: docs/UNIFIED-CANVAS-REVIEW.md. No code changes, merge or deployment.

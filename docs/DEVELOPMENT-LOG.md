@@ -506,3 +506,7 @@ CI #139 passed all six jobs on 9137786bb980cad81b41826e5035998a02817252. Activat
 
 ### P11f9 — operator-requested spotlight tour and tooltips
 Previously verified CI #139 was green; operator requested an in-context spotlight tour and comprehensive tooltips before review. Implemented viewport-sized native modal guide with a live target cutout and black overlay, adaptive explanatory card, ten steps, navigation, focus recovery, compact panel reveal and missing-tab fallback. Added editor-wide static/dynamic tooltip annotation, specific operation descriptions, hover/focus tooltip and native iframe chrome titles. Existing contextual question-mark help retained. No changes to scene schema or exports. Expanded core and independent QA for tour geometry, full step sequence, non-mutation, tooltip audit, dismissal and narrow workflow. Review is temporarily held for new CI and screenshots. See docs/SPOTLIGHT-GUIDE.md.
+
+
+### P11f9 — combined operator review active
+CI #141 all six jobs passed on f5cd2d58317386d964ed4f67f10681c1bad808f1. [Workflow](https://github.com/FouadSarhadi/web-palette/actions/runs/49814406730) and [QA evidence](https://github.com/FouadSarhadi/web-palette/actions/runs/49814406730/artifacts/17008495867). Operator explicitly elected to inspect the guide and editor in the same manual review; new guide screenshot aesthetic assessment is deferred to that session, not claimed complete. All ten steps and editor tooltip coverage passed automated gates. Active checklist: docs/UNIFIED-CANVAS-REVIEW.md. No code changes, merge or deployment.
