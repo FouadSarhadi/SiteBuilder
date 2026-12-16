@@ -267,3 +267,6 @@ UX-79: CI #125 running at inspection. UX-80: blank-start guidance and discoverab
 
 
 UX-80: gallery regression pending; added successful application coverage. UX-81: native component discovery previously relied on a small dropdown; searchable categorized component browser with real default specimen and guarded insertion added. New hosted regression and screenshot review pending. Existing saved/linked libraries unchanged.
+
+
+UX-81: CI #127 running. UX-82: destination-aware specimen and toolbar drag-to-container added; normal history path, script-disabled preview, guarded target, invalid-drop cancellation. Browser regression pending; physical touch/cross-browser and absolute drop geometry remain open.

@@ -146,6 +146,35 @@ def main():
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
             expect(editor.locator("#canvas-start")).to_be_visible()
             report["workspace"]["componentBrowser"]=True
+            # Context specimen compiles an unsaved insertion. Dragging uses the
+            # selected library kind and hit-tests the actual canvas document.
+            editor.locator("#start-component").click()
+            editor.locator("#component-search").fill("heading")
+            editor.locator("#component-results [data-kind=heading]").click()
+            expect(editor.locator("#component-context-note")).to_contain_text("unsaved insertion")
+            editor.locator("#component-preview-context").select_option("default")
+            expect(editor.locator("#component-context-note")).to_contain_text("Default specimen")
+            editor.locator("#component-preview-context").select_option("destination")
+            editor.locator("#component-prepare-drag").click()
+            expect(editor.locator("#component-drag-grip")).to_be_focused()
+            expect(editor.locator("#component-drag-grip")).to_have_text("Drag: Heading")
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            grip=editor.locator("#component-drag-grip")
+            grip.scroll_into_view_if_needed()
+            source=grip.bounding_box()
+            page=editor.frame_locator("#preview").locator("#page").bounding_box()
+            assert page and page["height"]>10
+            editor.mouse.move(source["x"]+source["width"]/2,source["y"]+source["height"]/2)
+            editor.mouse.down()
+            editor.mouse.move(page["x"]+min(page["width"]/2,100),page["y"]+min(page["height"]/2,100),steps=12)
+            expect(editor.locator(".component-drop-marker")).to_be_visible()
+            editor.mouse.up()
+            expect(editor.locator(".component-drop-marker")).to_have_count(0)
+            assert editor.evaluate("webPaletteScene.snapshot().root.children[0].kind")=="heading"
+            editor.locator("#undo").click()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            report["workspace"]["componentContextAndDrag"]=True
             # Exercise the successful gallery route as well as cancellation.
             editor.locator("#browse-templates").click()
             editor.locator("[data-preset=centered]").click()

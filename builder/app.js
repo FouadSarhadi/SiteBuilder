@@ -64,11 +64,11 @@
   ["table","Table","data","Semantic comparison or data table with editable cells."],
   ["form","Form","data","Preview-only form with editable fields and local validation."]
  ];
- let browserOrigin=null,browserKind="card",browserTarget=null;
+ let browserOrigin=null,browserKind="card",browserTarget=null,specimenId=null,dragKind="card",componentDrag=null,suppressDragClick=false,dragFocus=false;
  function componentTarget(kind){
   const d=state(),n=WPScene.find(d.root,browserTarget);
   if(play||workspaceBusy||selection.length!==1||selected!==browserTarget||!n||!WPScene.registry[n.kind].container||WPScene.panelGroup(n.kind))return {error:"Select a content container before inserting."};
-  try{WPScene.command(d,{op:"add",parent:n.id,kind});return {name:n.name}}
+  try{return {name:n.name,doc:WPScene.command(d,{op:"add",parent:n.id,kind}),id:"n"+d.nextId}}
   catch(e){return {error:e.message}}
  }
  function renderComponentBrowser(){
@@ -83,12 +83,80 @@
   const item=items.find(x=>x[0]===browserKind),frame=$("component-preview-frame");
   $("component-preview-title").textContent=item?item[1]:"No matching components";
   $("component-preview-description").textContent=item?item[3]:"Try a different search or category.";
-  let error="";
-  if(item)try{const specimen=WPScene.command(WPScene.blank(),{op:"add",parent:"page",kind:browserKind});frame.srcdoc=WPScene.render(specimen)}catch(e){error=e.message;frame.removeAttribute("srcdoc")}
-  else frame.removeAttribute("srcdoc");
+  let error="";specimenId=null;
   const target=item?componentTarget(browserKind):{error:"Choose a component."};
+  const contextual=!!target.doc&&$("component-preview-context").value==="destination";
+  $("component-context-note").textContent=contextual?"Preview of an unsaved insertion in the actual page, at the current canvas width.":"Default specimen; destination layout and project styles may change its appearance.";
+  if(item)try{
+   const specimen=contextual?target.doc:WPScene.command(WPScene.blank(),{op:"add",parent:"page",kind:browserKind});
+   specimenId=contextual?target.id:"n1";
+   const width=contextual?$("preview").contentDocument?.documentElement.clientWidth:0;
+   frame.style.width=width?width+"px":"100%";frame.srcdoc=WPScene.render(specimen,{preview:true})
+  }catch(e){error=e.message;frame.removeAttribute("srcdoc")}
+  else frame.removeAttribute("srcdoc");
   $("component-insertion-target").textContent=error||target.error||"Insert into: "+target.name;
-  $("component-browser-insert").disabled=!!(error||target.error)
+  $("component-browser-insert").disabled=!!(error||target.error);
+  $("component-prepare-drag").disabled=!item||!!error
+ }
+ function setDragKind(kind){
+  if(!componentCatalog.some(x=>x[0]===kind))return;
+  dragKind=kind;$("component-drag-grip").textContent="Drag: "+componentCatalog.find(x=>x[0]===kind)[1]
+ }
+ // Pointer capture stays in editor chrome. The iframe is queried only to find
+ // the real scene container at the pointer; no dataTransfer payload is trusted.
+ function dragDestination(x,y){
+  if(play||workspaceBusy||!interaction.ready())return null;
+  const frame=$("preview"),stage=$("viewport-stage"),r=frame.getBoundingClientRect(),s=stage.getBoundingClientRect(),doc=frame.contentDocument;
+  if(!doc||x<Math.max(r.left,s.left)||x>Math.min(r.right,s.right)||y<Math.max(r.top,s.top)||y>Math.min(r.bottom,s.bottom)||document.elementFromPoint(x,y)!==frame)return null;
+  const sx=r.width/frame.offsetWidth,sy=r.height/frame.offsetHeight;
+  let el=doc.elementFromPoint((x-r.left)/sx,(y-r.top)/sy);
+  const d=state();
+  while(el){
+   const n=el.id&&WPScene.find(d.root,el.id);
+   if(n&&WPScene.registry[n.kind].container&&!WPScene.panelGroup(n.kind)&&!WPScene.instanceRoot(d.root,n.id)){
+    const b=el.getBoundingClientRect(),left=Math.max(r.left+b.left*sx,s.left,0),top=Math.max(r.top+b.top*sy,s.top,0),right=Math.min(r.left+b.right*sx,r.right,s.right,innerWidth),bottom=Math.min(r.top+b.bottom*sy,r.bottom,s.bottom,innerHeight);
+    if(right>left&&bottom>top)return {id:n.id,name:n.name,left,top,width:right-left,height:bottom-top};
+   }
+   el=el.parentElement
+  }
+  return null
+ }
+ function finishComponentDrag(commit=false,e=null){
+  if(!componentDrag)return;
+  const g=componentDrag;componentDrag=null;g.mark.remove();
+  const grip=$("component-drag-grip");if(grip.hasPointerCapture(g.pointer))grip.releasePointerCapture(g.pointer);
+  if(!g.moved)return;
+  suppressDragClick=true;
+  const target=commit&&e?dragDestination(e.clientX,e.clientY):null;
+  if(target)act({op:"add",parent:target.id,kind:g.kind},"n"+state().nextId);
+  else message("Component drag canceled. No object inserted.")
+ }
+ function initComponentDrag(){
+  const grip=$("component-drag-grip");
+  grip.addEventListener("pointerdown",e=>{
+   if(play||workspaceBusy||e.button!==0||componentDrag)return;
+   suppressDragClick=false;
+   const mark=element("div");mark.className="component-drop-marker";mark.hidden=true;mark.setAttribute("aria-hidden","true");document.body.append(mark);
+   componentDrag={pointer:e.pointerId,x:e.clientX,y:e.clientY,kind:dragKind,mark,moved:false};grip.setPointerCapture(e.pointerId)
+  });
+  grip.addEventListener("pointermove",e=>{
+   const g=componentDrag;if(!g||g.pointer!==e.pointerId)return;
+   if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return;
+   g.moved=true;e.preventDefault();
+   const target=dragDestination(e.clientX,e.clientY);g.mark.hidden=!target;
+   if(target){Object.assign(g.mark.style,{left:target.left+"px",top:target.top+"px",width:target.width+"px",height:target.height+"px"});g.mark.textContent="Insert into "+target.name}
+  });
+  grip.addEventListener("pointerup",e=>{if(componentDrag?.pointer===e.pointerId)finishComponentDrag(true,e)});
+  grip.addEventListener("pointercancel",()=>finishComponentDrag());
+  grip.addEventListener("lostpointercapture",()=>finishComponentDrag());
+  grip.addEventListener("keydown",e=>{if(e.key==="Escape"&&componentDrag){finishComponentDrag();e.preventDefault();e.stopPropagation()}});
+  grip.addEventListener("click",e=>{
+   if(suppressDragClick&&e.detail!==0){suppressDragClick=false;return}
+   if(play||workspaceBusy)return;
+   const d=state(),n=WPScene.find(d.root,selected);
+   if(selection.length!==1||!n||!WPScene.registry[n.kind].container||WPScene.panelGroup(n.kind)||WPScene.instanceRoot(d.root,n.id)){openComponentBrowser(grip);return}
+   act({op:"add",parent:selected,kind:dragKind},"n"+d.nextId)
+  });
  }
  function openComponentBrowser(origin){
   if(play||workspaceBusy)return;
@@ -333,7 +401,7 @@
  chooseTab(inspectorTab);WPBuilderHelp.annotate($("properties"));WPBuilderHelp.refreshSearch();renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('layer-search').disabled=play;$('layer-search-clear').disabled=play;$('layer-expand-all').disabled=play;$('layer-collapse-all').disabled=play;$('layer-reveal').disabled=play;$('selection-path').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
- $("canvas-start").hidden=play||d.root.children.length!==0;$("browse-components").disabled=play||workspaceBusy;$("start-component").disabled=play||workspaceBusy;
+ $("canvas-start").hidden=play||d.root.children.length!==0;$("browse-components").disabled=play||workspaceBusy;$("start-component").disabled=play||workspaceBusy;$("component-drag-grip").hidden=play;$("component-drag-grip").disabled=play||workspaceBusy;
  if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
@@ -387,15 +455,19 @@
  $("component-library-export").onclick=()=>download("components.webpalette.json",JSON.stringify(componentLibrary),"application/json");
  $("component-library-import").onchange=async()=>{const file=$("component-library-import").files[0];$("component-library-import").value="";if(!file||play)return;const before=componentLibrary;try{if(file.size>WPComponentLibrary.LIMIT*4)throw Error("Library file too large");const next=WPComponentLibrary.decode(await file.text());if(play||before!==componentLibrary)throw Error("Library changed during import; try again");if(!confirm("Replace the current component library? Export a backup first if needed."))return;componentLibrary=next;libraryBlocked=false;libraryId=null;renderComponentLibrary();libraryMessage(WPComponentLibrary.save(next)||"Component library imported. Existing scenes are unchanged.")}catch(e){libraryMessage(e.message)}};
  $("component-library-reset").onclick=()=>{if(play||!libraryBlocked||!confirm("Replace the unreadable local component library with an empty library?"))return;componentLibrary=WPComponentLibrary.blank();libraryBlocked=false;libraryId=null;renderComponentLibrary();libraryMessage(WPComponentLibrary.save(componentLibrary)||"Empty component library saved.")};
- $("component-kind").onchange=()=>{insertKind=$("component-kind").value};$("add-component").onclick=()=>act({op:"add",parent:selected,kind:insertKind},"n"+state().nextId);
+ $("component-kind").onchange=()=>{insertKind=$("component-kind").value;setDragKind(insertKind)};$("add-component").onclick=()=>act({op:"add",parent:selected,kind:insertKind},"n"+state().nextId);
  for(const id of ["browse-components","start-component"])$(id).onclick=()=>openComponentBrowser($(id));
  $("component-search").addEventListener("input",renderComponentBrowser);
  $("component-category").onchange=renderComponentBrowser;
+ $("component-preview-context").onchange=renderComponentBrowser;
+ $("component-preview-frame").addEventListener("load",()=>{const doc=$("component-preview-frame").contentDocument;doc?.getElementById(specimenId)?.scrollIntoView({block:"start"})});
+ $("component-prepare-drag").onclick=()=>{if(!browserKind)return;setDragKind(browserKind);dragFocus=true;$("component-browser").close()};
+ initComponentDrag();
  $("component-browser-close").onclick=()=>$("component-browser").close();
- $("component-browser").addEventListener("close",()=>{$("component-preview-frame").removeAttribute("srcdoc");if(browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]"))browserOrigin.focus({preventScroll:true});else $("browse-components").focus({preventScroll:true});browserOrigin=null;browserTarget=null});
+ $("component-browser").addEventListener("close",()=>{$("component-preview-frame").removeAttribute("srcdoc");if(dragFocus){$("component-drag-grip").focus({preventScroll:true});dragFocus=false}else if(browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]"))browserOrigin.focus({preventScroll:true});else $("browse-components").focus({preventScroll:true});browserOrigin=null;browserTarget=null;specimenId=null});
  $("component-browser-insert").onclick=()=>{
   if(!browserKind||componentTarget(browserKind).error)return;
-  const kind=browserKind;
+  const kind=browserKind;setDragKind(kind);
   act({op:"add",parent:browserTarget,kind},"n"+state().nextId);
   if([...$("component-kind").options].some(o=>o.value===kind)){$("component-kind").value=kind;insertKind=kind}
   $("component-browser").close()
@@ -406,7 +478,7 @@
  $('blank').onclick=()=>reset(WPScene.blank());$('template').onclick=()=>reset(WPScene.template());$('viewport').onchange=()=>{interaction.cancel();size()};
  for(const k of ["select","section","box"])$('tool-'+k).onclick=()=>setTool(k);
  function setView(view){
-  codeOpen=view==="code";play=view!=="build";$("editor-view-label").textContent=codeOpen?"Code mode":play?"Preview mode":"Build mode";setTool("select");interaction.setPlay(play);
+  finishComponentDrag();codeOpen=view==="code";play=view!=="build";$("editor-view-label").textContent=codeOpen?"Code mode":play?"Preview mode":"Build mode";setTool("select");interaction.setPlay(play);
   $("mode").textContent=play?"Build":"Play";$("mode").setAttribute("aria-pressed",String(view==="play"));$("code-view").setAttribute("aria-pressed",String(codeOpen));
   document.querySelector(".tools").hidden=play;$("viewport-stage").hidden=codeOpen;$("code-panel").hidden=!codeOpen;$("viewport").disabled=codeOpen;$("canvas-zoom").disabled=play;$("canvas-hint").hidden=codeOpen;
   render();if(codeOpen)$("code-source").focus({preventScroll:true})

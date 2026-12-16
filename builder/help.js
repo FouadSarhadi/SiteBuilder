@@ -3,6 +3,9 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "component-preview-context":"Preview an unsaved insertion in the actual destination at the current canvas width, or switch to an isolated default specimen.",
+  "component-prepare-drag":"Choose this component for the canvas toolbar drag grip without inserting it.",
+  "component-drag-grip":"Drag the chosen component onto a compatible canvas container. Click or press Enter to insert into the selected container instead.",
   "browse-components":"Search native components and preview their default appearance before inserting into the selected container.",
   "start-component":"Open the component browser from an empty page.",
   "component-search":"Filter component names, types and descriptions.",
