@@ -78,6 +78,17 @@ def main():
             editor.goto(origin+"/builder/")
             expect(editor.locator("html")).to_have_attribute("data-builder-ready","true")
             report["editorReadyMs"]=round((perf_counter()-started)*1000)
+            expect(editor.locator("#header-save-state")).to_have_attribute("data-state","saved")
+            expect(editor.locator("#editor-view-label")).to_have_text("Build mode")
+            chrome_scene=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            editor.locator("#mode").click()
+            expect(editor.locator("#editor-view-label")).to_have_text("Preview mode")
+            editor.locator("#code-view").click()
+            expect(editor.locator("#editor-view-label")).to_have_text("Code mode")
+            editor.locator("#code-view").click()
+            expect(editor.locator("#editor-view-label")).to_have_text("Build mode")
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==chrome_scene
+            report["workspace"]["commandHierarchy"]=True
             editor.screenshot(path=str(OUT/"editor-blank-desktop.png"))
             axe_scan(editor,"editor-blank-desktop",report["axe"])
             # Library help is explicit, keyboard reachable and non-mutating.
@@ -232,6 +243,8 @@ def main():
             second.locator("#page-title").fill("QA stale draft")
             second.locator("#page-title").press("Tab")
             expect(second.locator("#workspace-status")).to_contain_text("another tab")
+            expect(second.locator("#header-save-state")).to_have_attribute("data-state","error")
+            expect(second.locator("#header-save-state")).to_contain_text("another tab")
             report["workspace"]["conflictBlocked"]=True
             assert second.evaluate("webPaletteScene.snapshot().title")=="QA stale draft"
             second.reload()

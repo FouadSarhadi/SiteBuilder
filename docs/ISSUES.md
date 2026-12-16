@@ -258,3 +258,6 @@ UX-76: expanded library help committed; CI #122 independent QA still running at 
 
 
 UX-77: splitter regression CI #123 running at inspection. UX-78 (workspace ergonomics): added floating/docked inspector, movement controls, bounded position, versioned chrome preference storage and reset. New browser regression pending; left dock remains docked only, visibility is session-local, physical interaction review pending.
+
+
+UX-77/78: CI #124 green across all six jobs, including combined splitter, floating inspector and preference regression. UX-79: editor chrome hierarchy and visible save/mode feedback improved; new browser regression and screenshot review pending. No claim of final visual quality.
