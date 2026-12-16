@@ -240,3 +240,6 @@ UX-70 CI #116 passed. UX-71 native semantic table and process tab presentations 
 
 
 UX-71 CI #117 unified-canvas passed. UX-72 native preview-only forms implemented, direct validation passed, hosted browser verification pending. No submission backend, field-level canvas dragging or actual multi-step wizard; contact forms explicitly local preview only. Visual parity and QA remain open.
+
+
+UX-72 CI #118 unified-canvas passed. UX-73 independent release QA harness added; initial evidence not yet available. Triage concrete findings before claiming release readiness. Automated geometry/axe scans do not replace manual review.

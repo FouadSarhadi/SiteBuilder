@@ -1,0 +1,228 @@
+"""Independent unified-canvas release evidence; not an aesthetic or WCAG verdict.
+
+Hard gates: completed catalogue scans, valid offline scripts/assets, no outbound
+export requests, workspace revision safety. Overflow, accessibility and timing
+findings are reported separately for triage rather than silently treated as passes.
+"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlencode
+from time import perf_counter
+from hashlib import sha256
+import base64
+import json
+import os
+import traceback
+from playwright.sync_api import sync_playwright, expect
+from axe_audit import AXE, VERSION, TAGS
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "test-results" / "builder-qa"
+CAT = json.loads((ROOT / "wireframes" / "catalog.json").read_text(encoding="utf-8"))
+PALETTE = "product-iris"
+METRICS = """() => {
+ const root=document.documentElement;
+ const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0;
+ const els=[...document.querySelectorAll('body *')].filter(visible);
+ const offenders=els.filter(e=>{const r=e.getBoundingClientRect();return r.left< -2||r.right>innerWidth+2});
+ const describe=e=>({tag:e.tagName,id:e.id||null,text:(e.textContent||'').trim().slice(0,70),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right)});
+ const controls=els.filter(e=>e.matches('button,a[href],input,select,textarea,summary')&&!e.disabled);
+ return {width:innerWidth,scrollWidth:root.scrollWidth,height:root.scrollHeight,
+  elements:els.length,headings:els.filter(e=>/^H[1-6]$/.test(e.tagName)).length,
+  h1:els.filter(e=>e.tagName==='H1').length,images:[...document.images].length,
+  brokenImages:[...document.images].filter(e=>!e.complete||!e.naturalWidth).map(e=>e.id),
+  overflow:offenders.slice(0,12).map(describe),
+  smallTargets:controls.filter(e=>{const r=e.getBoundingClientRect();return r.width<24||r.height<24}).slice(0,20).map(describe),
+  missingFragments:[...document.querySelectorAll('a[href^="#"]')].filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.getAttribute('href')),
+  duplicateIds:[...new Set([...document.querySelectorAll('[id]')].map(e=>e.id).filter((id,i,all)=>all.indexOf(id)!==i))]};
+}"""
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+def axe_scan(page, name, report):
+    # DevTools evaluation injects the test-only scanner without relaxing the
+    # exported document's CSP or adding a production script dependency.
+    page.evaluate(AXE.read_text(encoding="utf-8"))
+    result = page.evaluate("""async tags=>{
+        const r=await axe.run(document,{runOnly:{type:'tag',values:tags},resultTypes:['violations','incomplete','passes']});
+        const pack=v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,html:n.html.slice(0,500),failureSummary:n.failureSummary}))});
+        return {version:axe.version,passes:r.passes.length,violations:r.violations.map(pack),incomplete:r.incomplete.map(pack)}
+    }""", TAGS)
+    assert result["version"] == VERSION and result["passes"] > 0, name
+    report.append({"case":name,**result})
+    print("AXE", name, json.dumps({v["id"]:len(v["nodes"]) for v in result["violations"]}),flush=True)
+
+def main():
+    if not AXE.is_file():
+        raise SystemExit("Install pinned axe-core as documented in tests/README.md")
+    OUT.mkdir(parents=True,exist_ok=True)
+    report={"schema":1,"purpose":"Independent native editor and export audit; diagnostic geometry and accessibility findings","cases":[],"pairs":[],"axe":[],"workspace":{},"errors":[]}
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(ROOT)))
+    Thread(target=server.serve_forever,daemon=True).start()
+    origin=f"http://127.0.0.1:{server.server_port}"
+    try:
+        with sync_playwright() as p:
+            opts={"headless":True,"args":["--no-sandbox"]}
+            if os.environ.get("CHROMIUM_PATH"):opts["executable_path"]=os.environ["CHROMIUM_PATH"]
+            browser=p.chromium.launch(**opts)
+            context=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="reduce")
+            context.route("https://**",lambda r:r.abort())
+            editor=context.new_page()
+            editor_errors=[]
+            editor.on("pageerror",lambda e:editor_errors.append(str(e)))
+            started=perf_counter()
+            editor.goto(origin+"/builder/")
+            expect(editor.locator("html")).to_have_attribute("data-builder-ready","true")
+            report["editorReadyMs"]=round((perf_counter()-started)*1000)
+            editor.screenshot(path=str(OUT/"editor-blank-desktop.png"))
+            axe_scan(editor,"editor-blank-desktop",report["axe"])
+            editor.locator("#template-picker summary").click()
+            editor.locator("#template-preset").select_option("editorial")
+            editor.once("dialog",lambda d:d.accept())
+            started=perf_counter()
+            editor.locator("#template-load").click()
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            expect(editor.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            report["editorTemplateAndSaveMs"]=round((perf_counter()-started)*1000)
+            editor.screenshot(path=str(OUT/"editor-template-desktop.png"))
+            axe_scan(editor,"editor-template-desktop",report["axe"])
+            editor.locator("#guide").click()
+            axe_scan(editor,"editor-guide",report["axe"])
+            editor.keyboard.press("Escape")
+            editor.set_viewport_size({"width":390,"height":844})
+            editor.screenshot(path=str(OUT/"editor-template-mobile.png"))
+            report["editorMobileGeometry"]=editor.evaluate(METRICS)
+            axe_scan(editor,"editor-template-mobile",report["axe"])
+            editor.set_viewport_size({"width":1440,"height":900})
+            assert not editor_errors,editor_errors
+
+            # Two real IndexedDB clients opened at the same revision. A stale
+            # writer must not overwrite the winning draft; reload recovers it.
+            second=context.new_page()
+            second.goto(origin+"/builder/")
+            expect(second.locator("html")).to_have_attribute("data-builder-ready","true")
+            editor.locator('[data-id="page"]').click()
+            editor.locator("#inspect-html").click()
+            editor.locator("#page-title").fill("QA winning draft")
+            editor.locator("#page-title").press("Tab")
+            expect(editor.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            second.locator('[data-id="page"]').click()
+            second.locator("#inspect-html").click()
+            second.locator("#page-title").fill("QA stale draft")
+            second.locator("#page-title").press("Tab")
+            expect(second.locator("#workspace-status")).to_contain_text("another tab")
+            report["workspace"]["conflictBlocked"]=True
+            assert second.evaluate("webPaletteScene.snapshot().title")=="QA stale draft"
+            second.reload()
+            expect(second.locator("html")).to_have_attribute("data-builder-ready","true")
+            assert second.evaluate("webPaletteScene.snapshot().title")=="QA winning draft"
+            report["workspace"]["winningDraftRecovered"]=True
+            second.close()
+
+            # Real standalone HTML is served under a synthetic local URL.
+            # Only the main document request is fulfilled; all subrequests
+            # are recorded and blocked. Browser CSP remains active.
+            offline=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+            address="http://offline.builder.test/export"
+            payload={"html":""}
+            requests=[];errors=[];console_errors=[]
+            offline.on("pageerror",lambda e:errors.append(str(e)))
+            offline.on("console",lambda m:console_errors.append(m.text[:500]) if m.type=="error" else None)
+            def route(r):
+                if r.request.url==address and r.request.is_navigation_request():
+                    r.fulfill(status=200,content_type="text/html; charset=utf-8",body=payload["html"])
+                elif r.request.url=="http://offline.builder.test/favicon.ico" and r.request.resource_type=="other":
+                    # Chromium may request its implicit browser favicon even when HTML declares none.
+                    r.fulfill(status=204,body="")
+                else:
+                    requests.append(r.request.url)
+                    r.abort()
+            offline.route("**/*",route)
+            cdp=offline.context.new_cdp_session(offline)
+            cdp.send("Performance.enable")
+            reference=context.new_page()
+            reference.on("pageerror",lambda e:report["errors"].append({"reference":str(e)}))
+            def build(choices,lang,theme):
+                result=editor.evaluate("""([choices,lang,theme,palette])=>{
+                    const t=performance.now(),d=WPTemplates.build(choices,lang,WPBuilderDesign.project(palette,theme));
+                    const built=performance.now(),html=WPScene.render(d);
+                    return {html,buildMs:built-t,compileMs:performance.now()-built}
+                }""",[choices,lang,theme,PALETTE])
+                return result
+            def load(case,compiled,width,lang,theme):
+                payload["html"]=compiled["html"]
+                requests.clear();errors.clear();console_errors.clear()
+                offline.set_viewport_size({"width":width,"height":900})
+                started=perf_counter()
+                offline.goto(address,wait_until="load")
+                offline.evaluate("Promise.all([...document.images].map(e=>e.decode().catch(()=>null)))")
+                elapsed=round((perf_counter()-started)*1000)
+                data=offline.evaluate(METRICS)
+                perf={x["name"]:x["value"] for x in cdp.send("Performance.getMetrics")["metrics"]}
+                script_hashes=offline.locator("script").evaluate_all("els=>els.map(e=>e.textContent)")
+                for script in script_hashes:
+                    digest=base64.b64encode(sha256(script.encode("utf-8")).digest()).decode("ascii")
+                    assert "sha256-"+digest in payload["html"],(case,"CSP hash mismatch")
+                expected="rtl" if lang=="fa" else "ltr"
+                assert offline.locator("html").get_attribute("dir")==expected,case
+                row={"case":case,"width":width,"lang":lang,"theme":theme,
+                    "buildMs":round(compiled["buildMs"],2),"compileMs":round(compiled["compileMs"],2),
+                    "loadMs":elapsed,"htmlBytes":len(payload["html"].encode("utf-8")),
+                    "cdp":{"nodes":perf.get("Nodes"),"heapBytes":perf.get("JSHeapUsedSize")},
+                    "geometry":data,"requests":list(requests),"errors":list(errors),"consoleErrors":list(console_errors)}
+                report["cases"].append(row)
+                assert not (requests or errors or console_errors or data["brokenImages"] or data["duplicateIds"] or data["missingFragments"]),(case,row)
+                return row
+            for lang in ("en","fa"):
+                for section in CAT["sections"]:
+                    for variant in section["variants"]:
+                        choices={section["id"]:variant["id"]}
+                        for width,theme in ((1440,"light"),(390,"dark")):
+                            name=f"variant-{section['id']}-{variant['id']}-{lang}-{width}-{theme}"
+                            load(name,build(choices,lang,theme),width,lang,theme)
+                    print("VARIANTS",lang,section["id"],flush=True)
+            for preset in CAT["presets"]:
+                for lang in ("en","fa"):
+                    for width,theme in ((320,"dark"),(390,"dark"),(768,"light"),(1440,"light")):
+                        name=f"preset-{preset['id']}-{lang}-{width}-{theme}"
+                        row=load(name,build(preset["choices"],lang,theme),width,lang,theme)
+                        # Paired evidence, same preset/palette/theme/language/width;
+                        # legacy minimal recipe is a reference, not pixel equality.
+                        if (lang,width) in (("en",1440),("fa",390)):
+                            native_name=name+"-native.png"
+                            legacy_name=name+"-legacy.png"
+                            offline.screenshot(path=str(OUT/native_name),full_page=True)
+                            axe_scan(offline,name,report["axe"])
+                            reference.set_viewport_size({"width":width,"height":900})
+                            reference.goto(origin+"/wireframes/compose/?"+urlencode({"preset":preset["id"],"lang":lang,"theme":theme,"palette":PALETTE,"style":"minimal","notes":"0"}))
+                            expect(reference.locator("html")).to_have_attribute("data-style-ready","true")
+                            reference.screenshot(path=str(OUT/legacy_name),full_page=True)
+                            report["pairs"].append({"case":name,"native":native_name,"legacy":legacy_name,
+                                "nativeHeight":row["geometry"]["height"],"legacyHeight":reference.evaluate("document.documentElement.scrollHeight"),
+                                "comparison":"same inputs, different rendering systems; manual visual assessment required"})
+                print("PRESET",preset["id"],flush=True)
+            assert len(report["cases"])==204 and len(report["pairs"])==10 and len(report["axe"])==14
+            assert not report["errors"],report["errors"]
+            browser.close()
+    except Exception:
+        report["errors"].append({"traceback":traceback.format_exc()})
+        raise
+    finally:
+        server.shutdown();server.server_close()
+        report["summary"]={"cases":len(report["cases"]),"pairs":len(report["pairs"]),"axeCases":len(report["axe"]),
+            "overflowCases":[c["case"] for c in report["cases"] if c["geometry"]["scrollWidth"]>c["width"]+1],
+            "axeRules":sorted({v["id"] for a in report["axe"] for v in a["violations"]}),
+            "axeViolationNodes":sum(len(v["nodes"]) for a in report["axe"] for v in a["violations"]),
+            "incompleteRules":sorted({v["id"] for a in report["axe"] for v in a["incomplete"]}),
+            "maxLoadMs":max((c["loadMs"] for c in report["cases"]),default=0),
+            "maxCompileMs":max((c["compileMs"] for c in report["cases"]),default=0),
+            "errors":len(report["errors"])}
+        (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+        print("BUILDER QA SUMMARY",json.dumps(report["summary"],ensure_ascii=False),flush=True)
+
+if __name__=="__main__":
+    main()
