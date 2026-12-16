@@ -174,6 +174,47 @@ def main():
             editor.set_viewport_size({"width":1440,"height":900})
             editor.locator("#viewport").select_option("fit")
             report["workspace"]["desktopPanelResize"]=True
+            # Persist chrome preferences separately from the project. Undocking
+            # uses the same inspector DOM and preserves the fixed document width.
+            editor.locator("#viewport").select_option("390")
+            before_dock=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            right.press("Shift+ArrowLeft")
+            editor.locator("#toggle-inspector-dock").click()
+            expect(editor.locator("main")).to_have_attribute("data-inspector","floating")
+            expect(right).to_be_hidden()
+            move=editor.locator("#move-inspector")
+            expect(move).to_be_visible()
+            pane=editor.locator("#workspace-right")
+            start=pane.bounding_box()
+            move.press("Shift+ArrowLeft")
+            assert round(pane.bounding_box()["x"])==round(start["x"])-32
+            box=move.bounding_box()
+            x_before=pane.bounding_box()["x"]
+            editor.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+            editor.mouse.down()
+            editor.mouse.move(box["x"]+box["width"]/2-48,box["y"]+box["height"]/2+12,steps=4)
+            editor.mouse.up()
+            assert round(pane.bounding_box()["x"])==round(x_before)-48
+            saved_position=pane.bounding_box()
+            assert editor.frame_locator("#preview").locator("html").evaluate("e=>e.ownerDocument.defaultView.innerWidth")==390
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_dock
+            editor.reload()
+            expect(editor.locator("html")).to_have_attribute("data-builder-ready","true")
+            expect(editor.locator("main")).to_have_attribute("data-inspector","floating")
+            assert round(pane.bounding_box()["width"])==292
+            assert round(pane.bounding_box()["x"])==round(saved_position["x"])
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_dock
+            editor.set_viewport_size({"width":390,"height":844})
+            expect(editor.locator("main")).to_have_attribute("data-inspector","docked")
+            expect(move).to_be_hidden()
+            editor.set_viewport_size({"width":1440,"height":900})
+            expect(editor.locator("main")).to_have_attribute("data-inspector","floating")
+            editor.locator("#reset-workspace-layout").click()
+            expect(editor.locator("main")).to_have_attribute("data-inspector","docked")
+            expect(right).to_have_attribute("aria-valuenow","260")
+            expect(left).to_have_attribute("aria-valuenow","230")
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_dock
+            report["workspace"]["floatingInspectorPreferences"]=True
             assert not editor_errors,editor_errors
 
             # Two real IndexedDB clients opened at the same revision. A stale

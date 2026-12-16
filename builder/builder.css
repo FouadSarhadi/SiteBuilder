@@ -74,3 +74,8 @@ header a{display:inline-flex;align-items:center;min-height:24px}.component-libra
  .panel-resizer::after{content:"";position:absolute;top:50%;left:50%;width:4px;height:30px;border-radius:4px;background:#81998a;transform:translate(-50%,-50%)}
  .panel-resizer:hover,.panel-resizer.resizing{background:#dce7de}.panel-resizer:focus-visible{outline:2px solid #347a62}
 }
+
+/* P11f6f: one real inspector, optionally undocked; no duplicated controls. */
+.inspector-dock-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}.inspector-dock-header h2{margin:0}.inspector-dock-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.inspector-dock-actions button{font-size:12px;min-height:32px;padding:4px 8px}#move-inspector{cursor:move;touch-action:none}#move-inspector[hidden],#toggle-inspector-dock[hidden]{display:none!important}
+@media(min-width:851px){main[data-left][data-right][data-inspector=floating]{--right-track:0px;--right-handle:0px}main[data-inspector=floating] #workspace-right{position:fixed;left:var(--float-x,12px);top:var(--float-y,90px);width:var(--panel-right,260px);height:min(70dvh,620px);max-height:calc(100dvh - 16px);z-index:20;overflow:auto;box-shadow:0 12px 40px #23332d38;border:1px solid #aebfb2;border-radius:10px;overscroll-behavior:contain}.inspector-dock-actions button[aria-pressed=true]{background:#e2eee6}}
+@media(max-width:850px){#toggle-inspector-dock,#move-inspector{display:none}}

@@ -255,3 +255,6 @@ UX-75: CI #121 independent QA and functional builder passed at inspection. UX-76
 
 
 UX-76: expanded library help committed; CI #122 independent QA still running at inspection. UX-77 (workspace ergonomics): desktop side panels previously had fixed widths. Added accessible bounded splitters, keyboard/pointer resizing and session-local width retention on collapse, with fixed-preview/scene-invariance regression. Hosted verification, free-floating inspector and physical interaction review pending.
+
+
+UX-77: splitter regression CI #123 running at inspection. UX-78 (workspace ergonomics): added floating/docked inspector, movement controls, bounded position, versioned chrome preference storage and reset. New browser regression pending; left dock remains docked only, visibility is session-local, physical interaction review pending.

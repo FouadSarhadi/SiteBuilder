@@ -5,7 +5,81 @@ const WPBuilderNavigation=(()=>{
  let api=null,collapsed=new Set(),lastSelection="",panels={left:true,right:true};
  const defaultWidths={left:230,right:260},minWidths={left:200,right:230},maxWidths={left:420,right:480},ratios={left:.30,right:.34};
  const widths={...defaultWidths},desktop=matchMedia("(min-width:851px)");
- let resizing=null;
+ let resizing=null, floating=false, position=null, moving=null;
+ const preferenceKey="web-palette-builder-chrome-v1";
+ function loadPreferences(){
+  try{
+   const saved=JSON.parse(localStorage.getItem(preferenceKey)||"null");
+   if(!saved||saved.version!==1)return;
+   for(const side of ["left","right"]){const v=saved.widths?.[side];if(Number.isFinite(v))widths[side]=Math.round(Math.min(maxWidths[side],Math.max(minWidths[side],v)))}
+   floating=saved.floating===true;
+   if(Number.isFinite(saved.position?.x)&&Number.isFinite(saved.position?.y))position={x:Math.max(0,Math.min(10000,saved.position.x)),y:Math.max(0,Math.min(10000,saved.position.y))}
+  }catch{/* Blocked or malformed preferences must not block editing. */}
+ }
+ function savePreferences(){
+  try{localStorage.setItem(preferenceKey,JSON.stringify({version:1,widths:{...widths},floating,position}))}catch{/* Session-local fallback. */}
+ }
+ function floatingActive(){return desktop.matches&&floating}
+ function placeInspector(){
+  if(!floatingActive()||!panels.right)return;
+  const pane=$("workspace-right"),r=pane.getBoundingClientRect(),margin=8;
+  const fallback={x:innerWidth-r.width-20,y:90},p=position||fallback;
+  pane.style.setProperty("--float-x",Math.round(Math.max(margin,Math.min(Math.max(margin,innerWidth-r.width-margin),p.x)))+"px");
+  pane.style.setProperty("--float-y",Math.round(Math.max(margin,Math.min(Math.max(margin,innerHeight-r.height-margin),p.y)))+"px");
+ }
+ function syncDock(){
+  const main=document.querySelector("main"),active=floatingActive(),toggle=$("toggle-inspector-dock"),move=$("move-inspector");
+  main.dataset.inspector=active?"floating":"docked";
+  toggle.hidden=!desktop.matches;toggle.textContent=active?"Dock":"Float";toggle.setAttribute("aria-pressed",String(active));
+  move.hidden=!active;placeInspector()
+ }
+ function setFloating(next){
+  if(moving)finishMove(true);
+  if(resizing?.side==="right")finishResize(true);
+  floating=!!next;syncWidths();api?.resize();savePreferences()
+ }
+ function moveInspector(x,y){
+  position={x,y};placeInspector();
+  const r=$("workspace-right").getBoundingClientRect();position={x:Math.round(r.left),y:Math.round(r.top)}
+ }
+ function finishMove(cancel=false){
+  if(!moving)return;
+  const {id,previous}=moving;moving=null;
+  const handle=$("move-inspector");
+  if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
+  if(cancel){position=previous;placeInspector()}else savePreferences()
+ }
+ function initDock(){
+  const handle=$("move-inspector");
+  let suppressClick=false;
+  $("toggle-inspector-dock").onclick=()=>setFloating(!floating);
+  $("reset-workspace-layout").onclick=()=>{
+   if(moving)finishMove(true);if(resizing)finishResize(true);
+   Object.assign(widths,defaultWidths);position=null;floating=false;
+   setPanel("left",true);setPanel("right",true);syncWidths();savePreferences()
+  };
+  handle.addEventListener("pointerdown",e=>{
+   if(!floatingActive()||e.button!==0||moving)return;
+   const r=$("workspace-right").getBoundingClientRect();
+   suppressClick=false;moving={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,previous:position};
+   handle.focus({preventScroll:true});handle.setPointerCapture(e.pointerId)
+  });
+  handle.addEventListener("pointermove",e=>{
+   if(moving?.id!==e.pointerId)return;
+   if(Math.abs(e.clientX-moving.x)+Math.abs(e.clientY-moving.y)>3)suppressClick=true;
+   if(suppressClick)moveInspector(moving.left+e.clientX-moving.x,moving.top+e.clientY-moving.y)
+  });
+  handle.addEventListener("pointerup",e=>{if(moving?.id===e.pointerId)finishMove()});
+  handle.addEventListener("pointercancel",e=>{if(moving?.id===e.pointerId)finishMove(true)});
+  handle.addEventListener("lostpointercapture",()=>{if(moving)finishMove(true)});
+  handle.addEventListener("click",e=>{if(suppressClick&&e.detail!==0){suppressClick=false;return}position=null;placeInspector();savePreferences()});
+  handle.addEventListener("keydown",e=>{
+   if(e.key==="Escape"&&moving){finishMove(true);e.preventDefault();e.stopPropagation();return}
+   const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return;
+   const r=$("workspace-right").getBoundingClientRect(),step=e.shiftKey?32:8;
+   e.preventDefault();e.stopPropagation();moveInspector(r.left+delta[0]*step,r.top+delta[1]*step);savePreferences()
+  });
+ }
  function maxWidth(side){return Math.max(minWidths[side],Math.min(maxWidths[side],Math.floor(innerWidth*ratios[side])))}
  function currentWidth(side){return Math.max(minWidths[side],Math.min(maxWidth(side),widths[side]))}
  function syncWidths(){
@@ -16,16 +90,17 @@ const WPBuilderNavigation=(()=>{
    handle.setAttribute("aria-valuemax",String(maxWidth(side)));
    handle.setAttribute("aria-valuenow",String(value));
    handle.setAttribute("aria-valuetext",value+" pixels");
-   handle.hidden=!desktop.matches||!panels[side];
+   handle.hidden=!desktop.matches||!panels[side]||(side==="right"&&floatingActive());
   }
+  syncDock()
  }
- function updateWidth(side,value){widths[side]=Math.round(Math.max(minWidths[side],Math.min(maxWidth(side),value)));syncWidths();api?.resize()}
+ function updateWidth(side,value){widths[side]=Math.round(Math.max(minWidths[side],Math.min(maxWidth(side),value)));syncWidths();api?.resize();if(!resizing)savePreferences()}
  function finishResize(cancel=false){
   if(!resizing)return;
   const {side,id,original}=resizing;resizing=null;
   const handle=$("resize-"+side);handle.classList.remove("resizing");
   if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
-  if(cancel){widths[side]=original;syncWidths();api?.resize()}
+  if(cancel){widths[side]=original;syncWidths();api?.resize()}else savePreferences()
  }
  function initResizers(){
   for(const side of ["left","right"]){
@@ -47,13 +122,14 @@ const WPBuilderNavigation=(()=>{
     if(value!==null){e.preventDefault();e.stopPropagation();updateWidth(side,value)}
    });
   }
-  window.addEventListener("resize",()=>{if(resizing&&!desktop.matches)finishResize(true);syncWidths();api?.resize()});
+  window.addEventListener("resize",()=>{if(resizing&&!desktop.matches)finishResize(true);if(moving&&!desktop.matches)finishMove(true);syncWidths();api?.resize()});
   syncWidths()
  }
  function setPanel(side,open,focus=false){
   if(!Object.hasOwn(panels,side))return;panels[side]=!!open;const pane=$(side==="left"?"workspace-left":"workspace-right"),toggle=$("toggle-"+side);
   if(!open&&(pane.contains(document.activeElement)||document.activeElement===$("resize-"+side)))toggle.focus({preventScroll:true});
   if(!open&&resizing?.side===side)finishResize(true);
+  if(!open&&side==="right"&&moving)finishMove(true);
   pane.hidden=!open;toggle.setAttribute("aria-expanded",String(!!open));document.querySelector("main").dataset[side]=open?"open":"closed";
   toggle.textContent=(open?"Hide ":"Show ")+(side==="left"?"layers":"properties");
   if(open&&focus)pane.querySelector(side==="left"?"#layer-search":"#property-search")?.focus({preventScroll:true});
@@ -107,6 +183,6 @@ const WPBuilderNavigation=(()=>{
  }
  function revealSelected(){const root=api.state().root,ids=api.selection();revealLayers();$("layer-search").value="";reveal(root,ids);render();const b=$("layers").querySelector('[data-id="'+ids[0]+'"]');b?.scrollIntoView({block:"nearest"});b?.focus({preventScroll:true})}
  function reset(){collapsed.clear();lastSelection="";$("layer-search").value=""}
- function init(callbacks){api=callbacks;initResizers();$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
+ function init(callbacks){api=callbacks;loadPreferences();initDock();initResizers();$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
  return {init,render,reset,revealInspector,revealLayers,setPanel}
 })();
