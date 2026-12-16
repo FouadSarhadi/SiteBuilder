@@ -11,7 +11,7 @@ const WPSceneInteraction=(()=>{
  }
  function bounds(items){const left=Math.min(...items.map(r=>r.left)),top=Math.min(...items.map(r=>r.top)),right=Math.max(...items.map(r=>r.right)),bottom=Math.max(...items.map(r=>r.bottom));return {left,top,right,bottom,width:right-left,height:bottom-top}}
  function init(frame,api){
-  let doc=null,gesture=null,tool='select',play=false,overlay=null,handle=null,draw=null,drop=null,raf=0,multiOverlays=[],guides=[],movingOverlays=[],disposeLayout=()=>{},disposeTabs=()=>{},moveGrip=null,revision=0,ready=false,pendingNudge=null;
+  let doc=null,gesture=null,tool='select',play=false,overlay=null,handle=null,draw=null,drop=null,raf=0,multiOverlays=[],guides=[],movingOverlays=[],disposeLayout=()=>{},disposeTabs=()=>{},disposeCarousels=()=>{},moveGrip=null,revision=0,ready=false,pendingNudge=null;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n)));
   const nodeAt=e=>e.target.closest?.('[data-wp-tab]')?.closest('[data-wp-tabs]')?.id||e.target.closest?.('[id]')?.id;
   function parentFor(id){const root=api.state().root,n=WPScene.find(root,id);if(!n)return 'page';return WPScene.registry[n.kind].container?id:WPScene.locate(root,id)?.parent.id||'page'}
@@ -23,13 +23,13 @@ const WPSceneInteraction=(()=>{
   function showGrip(r){if(moveGrip&&r&&Number.isFinite(r.left))box(moveGrip,{left:Math.max(0,Math.min(doc.defaultView.innerWidth-36,r.left)),top:Math.max(0,r.top-38),width:36,height:36})}
   function cancel(){if(raf&&doc?.defaultView)doc.defaultView.cancelAnimationFrame(raf);raf=0;gesture=null;clearMotion();if(draw)draw.hidden=true;if(drop)drop.hidden=true;refresh()}
   function prepare(nextRevision){
-   ready=false;revision=nextRevision;pendingNudge=null;frame.dataset.previewReady='false';disposeLayout();disposeLayout=()=>{};disposeTabs();disposeTabs=()=>{};cancel()
+   ready=false;revision=nextRevision;pendingNudge=null;frame.dataset.previewReady='false';disposeLayout();disposeLayout=()=>{};disposeTabs();disposeTabs=()=>{};disposeCarousels();disposeCarousels=()=>{};cancel()
   }
   function attach(){
    const next=frame.contentDocument;
    if(!next?.getElementById('page')||next.documentElement.dataset.wpRevision!==String(revision))return;
    if(ready&&next===doc)return;
-   disposeLayout();disposeTabs();cancel();doc=next;ready=true;
+   disposeLayout();disposeTabs();disposeCarousels();cancel();doc=next;ready=true;
    const style=doc.createElement('style');style.textContent='[data-builder-chrome]{position:fixed;z-index:2147483640;box-sizing:border-box;pointer-events:none;border:2px solid #25816a;background:transparent}[data-builder-chrome][hidden]{display:none!important}.builder-resize[data-builder-chrome]{border:2px solid white;background:#25816a;pointer-events:auto;cursor:nwse-resize;touch-action:none}.builder-draw[data-builder-chrome]{background:#25816a20;border-style:dashed}.builder-drop[data-builder-chrome]{border-color:#b87829;border-style:dashed;background:#d2a44c12}.builder-guide[data-builder-chrome]{border:0;background:#c47b30;z-index:2147483641}.builder-moving[data-builder-chrome]{background:#25816a18;border-style:dashed}html[data-building=true]{cursor:default}html[data-building=true] #page{min-height:max(75vh,var(--wp-min-height,0px),var(--wp-intrinsic,0px))}.builder-move-grip[data-builder-chrome]{display:none;border:2px solid white;border-radius:6px;color:white;background:#25816a;pointer-events:auto;touch-action:none;cursor:move;text-align:center;line-height:32px;font-size:23px}@media(pointer:coarse){.builder-move-grip[data-builder-chrome]:not([hidden]){display:block}}html[data-drawing=true]{cursor:crosshair;touch-action:none;user-select:none}';doc.head.append(style);
    const decoration=cls=>{const el=doc.createElement('div');el.className=cls;el.dataset.builderChrome='';el.hidden=true;el.setAttribute('aria-hidden','true');doc.body.append(el);return el};
    multiOverlays=[];movingOverlays=[];guides=[decoration('builder-guide'),decoration('builder-guide')];overlay=decoration('builder-selection');handle=decoration('builder-resize');draw=decoration('builder-draw');drop=decoration('builder-drop');moveGrip=decoration('builder-move-grip');moveGrip.textContent='✥';
@@ -40,13 +40,13 @@ const WPSceneInteraction=(()=>{
    const queued=pendingNudge;pendingNudge=null;
    if(queued&&!play&&queued.scope===api.scope()&&queued.ids===api.selection().join(','))nudge(queued.dx,queued.dy)
   }
-  function applyMode(){if(!ready||!doc?.defaultView)return;const was=doc.documentElement.dataset.building;doc.documentElement.dataset.building=String(!play);if(was!==String(!play)){for(const el of doc.querySelectorAll('details[data-wp-disclosure]'))el.open=!play||el.dataset.wpDisclosure==='open';disposeTabs();disposeTabs=WPScene.attachTabs(doc,!play,()=>{if(!gesture)refresh()})}doc.documentElement.dataset.drawing=String(!play&&tool!=='select');if(play)hide();else refresh()}
+  function applyMode(){if(!ready||!doc?.defaultView)return;const was=doc.documentElement.dataset.building;doc.documentElement.dataset.building=String(!play);if(was!==String(!play)){for(const el of doc.querySelectorAll('details[data-wp-disclosure]'))el.open=!play||el.dataset.wpDisclosure==='open';disposeTabs();disposeTabs=WPScene.attachTabs(doc,!play,()=>{if(!gesture)refresh()});disposeCarousels=WPScene.attachCarousels(doc,!play,()=>{if(!gesture)refresh()})}doc.documentElement.dataset.drawing=String(!play&&tool!=='select');if(play)hide();else refresh()}
   function down(e){
    if(!ready||play||e.button!==0||!e.isPrimary||gesture)return;
    const d=api.state(),selected=api.selected(),id=e.target===moveGrip?selected:nodeAt(e);
    if(e.pointerType==='touch'&&tool==='select'&&e.target!==handle&&e.target!==moveGrip){api.select(id||'page');return}
    if(tool!=='select'){
-    const parent=tool==='section'?'page':parentFor(id||selected),pr=rect(parent);if(!pr)return;if(['accordion','tabs'].includes(WPScene.find(d.root,parent)?.kind)){api.message('Choose a content panel or nested box before drawing.');e.preventDefault();return}
+    const parent=tool==='section'?'page':parentFor(id||selected),pr=rect(parent);if(!pr)return;if(['accordion','tabs','carousel'].includes(WPScene.find(d.root,parent)?.kind)){api.message('Choose a content panel or nested box before drawing.');e.preventDefault();return}
     const px=clamp(e.clientX-pr.left,0,Math.min(1600,Math.max(0,pr.width-24))),py=clamp(e.clientY-pr.top,0,2400);
     gesture={kind:tool,parent,pointer:e.pointerId,x:e.clientX,y:e.clientY,pr,px,py,moved:false};e.preventDefault()
    }else if(e.target===handle&&selected!=='page'){
@@ -64,7 +64,7 @@ const WPSceneInteraction=(()=>{
     }else{
     api.select(n.id);
     if(n.id==='page')return;
-    const from=WPScene.locate(d.root,n.id);if(['accordion','tabs'].includes(from.parent.kind)){e.preventDefault();return}const pr=frameRect(from.parent.id),r=rect(n.id);if(!pr||!r)return;
+    const from=WPScene.locate(d.root,n.id);if(['accordion','tabs','carousel'].includes(from.parent.kind)){e.preventDefault();return}const pr=frameRect(from.parent.id),r=rect(n.id);if(!pr||!r)return;
     gesture={kind:'move',id:n.id,parent:from.parent.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,r,pr,moved:false};e.preventDefault()
     }
    }
@@ -99,7 +99,7 @@ const WPSceneInteraction=(()=>{
     const {positions}=groupMove(g,dx,dy,false);api.commit({op:'arrange',ids,scope,positions},ids);return true
    }catch(e){api.message(e.message);return false}
   }
-  function targetFor(g,x,y,shift){if(g.kind!=='move'||!shift)return null;const root=api.state().root,source=WPScene.find(root,g.id);if(!source)return null;let el=doc.elementFromPoint(x,y);while(el){const id=el.id,n=WPScene.find(root,id);if(n&&id!==g.parent&&WPScene.registry[n.kind].container&&!['accordion','tabs'].includes(n.kind)&&!WPScene.find(source,id)){const pr=frameRect(id);if(pr&&pr.width>=24&&pr.height>=24){const insideOriginal=x>=g.pr.left&&x<=g.pr.right&&y>=g.pr.top&&y<=g.pr.bottom;const isAncestor=!!WPScene.find(n,g.parent);if(!isAncestor||!insideOriginal)return {id,pr}}}el=el.parentElement}return null}
+  function targetFor(g,x,y,shift){if(g.kind!=='move'||!shift)return null;const root=api.state().root,source=WPScene.find(root,g.id);if(!source)return null;let el=doc.elementFromPoint(x,y);while(el){const id=el.id,n=WPScene.find(root,id);if(n&&id!==g.parent&&WPScene.registry[n.kind].container&&!['accordion','tabs','carousel'].includes(n.kind)&&!WPScene.find(source,id)){const pr=frameRect(id);if(pr&&pr.width>=24&&pr.height>=24){const insideOriginal=x>=g.pr.left&&x<=g.pr.right&&y>=g.pr.top&&y<=g.pr.bottom;const isAncestor=!!WPScene.find(n,g.parent);if(!isAncestor||!insideOriginal)return {id,pr}}}el=el.parentElement}return null}
   function compute(g,x,y,shift=false,alt=false){
    const dx=x-g.x,dy=y-g.y,enabled=api.snapEnabled()&&!alt&&!shift;let layout,preview,guideX=null,guideY=null;if(g.kind==='multi')return groupMove(g,dx,dy,enabled);const transfer=targetFor(g,x,y,shift);
    if(g.kind==='section'||g.kind==='box'){

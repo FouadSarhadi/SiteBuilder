@@ -186,3 +186,6 @@ UX-52 verified by #98 unified-canvas. UX-53 (component library): cards, nav and 
 
 
 UX-53 verified by CI #99 unified-canvas. UX-54 (tabs): editable panels and keyboard-accessible Play/export added; fixed script hash independently checked by hosted test. Visual quality, nested interactive behavior and broader accessibility checks pending. Carousel/gallery and reusable instances outstanding.
+
+
+UX-54 verified by CI #100 unified-canvas. UX-55: manual carousel and editable gallery added; swipe/lightbox, richer variants, reuse and visual/a11y verification remain open.
