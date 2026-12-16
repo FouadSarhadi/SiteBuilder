@@ -180,3 +180,6 @@ UX-50 verified resolved in #96 unified-canvas job (original keyboard assertion p
 UX-51 verified #97 unified-canvas. UX-52 (capability): existing design library now usable per object through validated resolved snapshots; no global inheritance or imported fonts/custom palettes yet. Code view read-only and exact export. Full recipe visual quality, contrast on arbitrary art and browser verification remain open.
 
 Direct exhaustive adapter check: loaded canonical palette, color math, semantic tokens, recipes and StyleEngine; validated 11,520 combinations (96 palettes × light/dark × four color roles and 14 recipes × box/button × opaque/auto). Lowest resolved opaque foreground/fill contrast 4.5068:1; this is not a contrast guarantee for translucent materials over arbitrary artwork or full accessibility conformance. All model validation checks passed.
+
+
+UX-52 verified by #98 unified-canvas. UX-53 (component library): cards, nav and single native disclosure implemented with editable children; exclusive multi-item accordion, carousel/tabs/gallery, reusable instances, and full visual quality remain open. Browser verification pending.

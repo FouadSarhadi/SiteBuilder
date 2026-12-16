@@ -40,13 +40,13 @@ const WPSceneInteraction=(()=>{
    const queued=pendingNudge;pendingNudge=null;
    if(queued&&!play&&queued.scope===api.scope()&&queued.ids===api.selection().join(','))nudge(queued.dx,queued.dy)
   }
-  function applyMode(){if(!ready||!doc?.defaultView)return;doc.documentElement.dataset.building=String(!play);doc.documentElement.dataset.drawing=String(!play&&tool!=='select');if(play)hide();else refresh()}
+  function applyMode(){if(!ready||!doc?.defaultView)return;const was=doc.documentElement.dataset.building;doc.documentElement.dataset.building=String(!play);if(was!==String(!play))for(const el of doc.querySelectorAll('details[data-wp-disclosure]'))el.open=!play||el.dataset.wpDisclosure==='open';doc.documentElement.dataset.drawing=String(!play&&tool!=='select');if(play)hide();else refresh()}
   function down(e){
    if(!ready||play||e.button!==0||!e.isPrimary||gesture)return;
    const d=api.state(),selected=api.selected(),id=e.target===moveGrip?selected:nodeAt(e);
    if(e.pointerType==='touch'&&tool==='select'&&e.target!==handle&&e.target!==moveGrip){api.select(id||'page');return}
    if(tool!=='select'){
-    const parent=tool==='section'?'page':parentFor(id||selected),pr=rect(parent);if(!pr)return;
+    const parent=tool==='section'?'page':parentFor(id||selected),pr=rect(parent);if(!pr)return;if(WPScene.find(d.root,parent)?.kind==='accordion'){api.message('Add flow content to an accordion, or draw inside a nested box.');e.preventDefault();return}
     const px=clamp(e.clientX-pr.left,0,Math.min(1600,Math.max(0,pr.width-24))),py=clamp(e.clientY-pr.top,0,2400);
     gesture={kind:tool,parent,pointer:e.pointerId,x:e.clientX,y:e.clientY,pr,px,py,moved:false};e.preventDefault()
    }else if(e.target===handle&&selected!=='page'){
@@ -64,7 +64,7 @@ const WPSceneInteraction=(()=>{
     }else{
     api.select(n.id);
     if(n.id==='page')return;
-    const from=WPScene.locate(d.root,n.id),pr=frameRect(from.parent.id),r=rect(n.id);if(!pr||!r)return;
+    const from=WPScene.locate(d.root,n.id);if(from.parent.kind==='accordion'){e.preventDefault();return}const pr=frameRect(from.parent.id),r=rect(n.id);if(!pr||!r)return;
     gesture={kind:'move',id:n.id,parent:from.parent.id,pointer:e.pointerId,x:e.clientX,y:e.clientY,r,pr,moved:false};e.preventDefault()
     }
    }
@@ -99,7 +99,7 @@ const WPSceneInteraction=(()=>{
     const {positions}=groupMove(g,dx,dy,false);api.commit({op:'arrange',ids,scope,positions},ids);return true
    }catch(e){api.message(e.message);return false}
   }
-  function targetFor(g,x,y,shift){if(g.kind!=='move'||!shift)return null;const root=api.state().root,source=WPScene.find(root,g.id);if(!source)return null;let el=doc.elementFromPoint(x,y);while(el){const id=el.id,n=WPScene.find(root,id);if(n&&id!==g.parent&&WPScene.registry[n.kind].container&&!WPScene.find(source,id)){const pr=frameRect(id);if(pr&&pr.width>=24&&pr.height>=24){const insideOriginal=x>=g.pr.left&&x<=g.pr.right&&y>=g.pr.top&&y<=g.pr.bottom;const isAncestor=!!WPScene.find(n,g.parent);if(!isAncestor||!insideOriginal)return {id,pr}}}el=el.parentElement}return null}
+  function targetFor(g,x,y,shift){if(g.kind!=='move'||!shift)return null;const root=api.state().root,source=WPScene.find(root,g.id);if(!source)return null;let el=doc.elementFromPoint(x,y);while(el){const id=el.id,n=WPScene.find(root,id);if(n&&id!==g.parent&&WPScene.registry[n.kind].container&&n.kind!=='accordion'&&!WPScene.find(source,id)){const pr=frameRect(id);if(pr&&pr.width>=24&&pr.height>=24){const insideOriginal=x>=g.pr.left&&x<=g.pr.right&&y>=g.pr.top&&y<=g.pr.bottom;const isAncestor=!!WPScene.find(n,g.parent);if(!isAncestor||!insideOriginal)return {id,pr}}}el=el.parentElement}return null}
   function compute(g,x,y,shift=false,alt=false){
    const dx=x-g.x,dy=y-g.y,enabled=api.snapEnabled()&&!alt&&!shift;let layout,preview,guideX=null,guideY=null;if(g.kind==='multi')return groupMove(g,dx,dy,enabled);const transfer=targetFor(g,x,y,shift);
    if(g.kind==='section'||g.kind==='box'){
