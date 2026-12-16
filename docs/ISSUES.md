@@ -175,3 +175,8 @@ UX-50 (confirmed CI regression): CI #95 failed unified-canvas at tests/builder.p
 
 
 UX-50 verified resolved in #96 unified-canvas job (original keyboard assertion plus deterministic reload race and emulated touch grip). UX-48/49 intrinsic export and emulated touch verified; physical touch and broader responsive/performance diagnostics remain open. UX-51 (inspector usability): replace long property list with five contextual tabs and keyboard navigation. New browser and visual verification pending; full shared palette/behavior integration not yet implemented.
+
+
+UX-51 verified #97 unified-canvas. UX-52 (capability): existing design library now usable per object through validated resolved snapshots; no global inheritance or imported fonts/custom palettes yet. Code view read-only and exact export. Full recipe visual quality, contrast on arbitrary art and browser verification remain open.
+
+Direct exhaustive adapter check: loaded canonical palette, color math, semantic tokens, recipes and StyleEngine; validated 11,520 combinations (96 palettes × light/dark × four color roles and 14 recipes × box/button × opaque/auto). Lowest resolved opaque foreground/fill contrast 4.5068:1; this is not a contrast guarantee for translucent materials over arbitrary artwork or full accessibility conformance. All model validation checks passed.

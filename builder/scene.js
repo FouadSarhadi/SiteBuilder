@@ -25,6 +25,10 @@ const WPScene=(function createSceneEngine(){
  const num=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
  const str=(s,max)=>typeof s==="string"&&s.length<=max;
  const hex=s=>typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s);
+ const styleKeys=["fill","color","radius","recipe","material","fontSize","fontWeight","lineHeight","fontFamily","textAlign"];
+ const fontFamilies={system:"system-ui,sans-serif",serif:"Georgia,serif",mono:"ui-monospace,monospace"};
+ const materialIds=["minimal","flat","editorial","neobrutal","glass","material3","fluent2","apple-hig","liquid-glass","neumorph","clay","skeuomorphic","luxury","carbon"];
+ function validMaterial(m){return m===null||keys(m,["id","palette","theme","surface","border","elevation","edge","shade","light","blur","opacity","corner"])&&materialIds.includes(m.id)&&typeof m.palette==="string"&&/^[a-z0-9-]{1,80}$/.test(m.palette)&&["light","dark"].includes(m.theme)&&["flat","editorial","relief","soft","tonal","glass","acrylic","liquid","clay","tactile"].includes(m.surface)&&["quiet","strong","bold"].includes(m.border)&&["none","soft","hard","relief"].includes(m.elevation)&&hex(m.edge)&&hex(m.shade)&&hex(m.light)&&num(m.blur,0,24)&&num(m.opacity,65,100)&&["round","squircle","bevel"].includes(m.corner)}
  const layoutKeys=["mode","width","minHeight","gap","padding","position","maxWidth","align","justify","columns","anchor"];
  const optionalLayout=["position","maxWidth","align","justify","columns","anchor"];
  function checkLayout(l,partial=false){if(!keys(l,partial?layoutKeys:[...layoutKeys,"mobile"]))fail("Invalid layout properties");const checks={mode:v=>["stack","row","grid"].includes(v),width:v=>v===null||v==="fit"||num(v,24,1600),maxWidth:v=>v===null||num(v,24,1600),align:v=>["start","center","end","stretch"].includes(v),justify:v=>["start","center","end","space-between"].includes(v),columns:v=>v===null||num(v,1,6),anchor:v=>["left","right","center"].includes(v),minHeight:v=>num(v,0,1200),gap:v=>num(v,0,96),padding:v=>num(v,0,96),position:v=>v===null||keys(v,["x","y"])&&num(v.x,0,1600)&&num(v.y,0,2400)};for(const [k,check] of Object.entries(checks)){if((!partial&&!optionalLayout.includes(k)||own(l,k))&&!check(l[k]))fail("Invalid layout: "+k)}if(!partial&&own(l,"mobile"))checkLayout(l.mobile,true);return l}
@@ -53,7 +57,7 @@ const WPScene=(function createSceneEngine(){
    if(n.kind==="image"){if(n.text!==""||!imageSrc(n.src)||!str(n.alt,300))fail("Invalid image");assetSize+=n.src.length;if(assetSize>1400000)fail("Image budget exceeded")}else if(own(n,"src")||own(n,"alt"))fail("Image properties belong to images");
    const l=n.layout,s=n.style;
    checkLayout(l);if(n.kind==="page"&&(l.position||l.mobile?.position))fail("Page must remain in flow");
-   if(!keys(s,["fill","color","radius","recipe"])||!(s.fill===null||hex(s.fill))||!hex(s.color)||!num(s.radius,0,120)||(own(s,"recipe")&&!own(recipes,s.recipe)))fail("Invalid appearance");
+   if(!keys(s,styleKeys)||!(s.fill===null||hex(s.fill))||!hex(s.color)||!(num(s.radius,0,120)||s.radius===9999)||(own(s,"recipe")&&!own(recipes,s.recipe))||(own(s,"material")&&!validMaterial(s.material))||(own(s,"fontSize")&&s.fontSize!==null&&!num(s.fontSize,10,96))||(own(s,"fontWeight")&&s.fontWeight!==null&&![300,400,500,600,700,800].includes(s.fontWeight))||(own(s,"lineHeight")&&s.lineHeight!==null&&!num(s.lineHeight,100,250))||(own(s,"fontFamily")&&s.fontFamily!==null&&!own(fontFamilies,s.fontFamily))||(own(s,"textAlign")&&s.textAlign!==null&&!["start","center","end"].includes(s.textAlign)))fail("Invalid appearance");
    n.children.forEach(c=>walk(c,depth+1,n))
   }
   walk(d.root,0,null);if(d.nextId<=highest)fail("ID sequence is stale");return d;
@@ -111,7 +115,7 @@ const WPScene=(function createSceneEngine(){
    const next=node(target.id,cmd.kind),oldText=target.text,oldHref=target.href;delete target.src;delete target.alt;target.kind=next.kind;target.tag=next.tag;target.text=registry[cmd.kind].container||cmd.kind==="image"?"":oldText||next.text;target.href=navigates(cmd.kind)?oldHref||next.href:"";if(cmd.kind==="image"){target.src="";target.alt=oldText.slice(0,300)}
   }else if(cmd.op==="update"){
    if(!target||!keys(cmd.patch,["name","tag","text","href","layout","style","src","alt"]))fail("Invalid update");
-   for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout")patchLayout(target,v,cmd.scope||"base");else if(k==="style"){if(!keys(v,["fill","color","radius","recipe"]))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
+   for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout")patchLayout(target,v,cmd.scope||"base");else if(k==="style"){if(!keys(v,styleKeys))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
   }else if(cmd.op==="clearMobile"){if(!target)fail("Unknown node");if(cmd.field!==undefined&&!layoutKeys.includes(cmd.field))fail("Unknown layout field");if(target.layout.mobile){if(cmd.field===undefined)delete target.layout.mobile;else{delete target.layout.mobile[cmd.field];if(!Object.keys(target.layout.mobile).length)delete target.layout.mobile}}
   }else if(cmd.op==="page"){
    if(!keys(cmd.patch,["title","locale","description"]))fail("Invalid page update");Object.assign(d,cmd.patch);
@@ -163,14 +167,24 @@ const WPScene=(function createSceneEngine(){
    if(container){style.push("gap:"+l.gap+"px","display:"+(l.mode==="grid"?"grid":"flex"),"grid-template-columns:"+(l.mode==="grid"?(l.columns===null?"repeat(auto-fit,minmax(min(100%,180px),1fr))":"repeat("+l.columns+",minmax(0,1fr))"):"none"),"flex-direction:"+(l.mode==="row"?"row":"column"),"flex-wrap:"+(l.mode==="row"?"wrap":"nowrap"),"align-items:"+(l.mode==="grid"?"start":l.align==="start"?"flex-start":l.align==="end"?"flex-end":l.align),"justify-items:"+(l.mode==="grid"?l.align:"normal"),"justify-content:"+(l.mode==="grid"?"normal":l.justify==="start"?"flex-start":l.justify==="end"?"flex-end":l.justify),"align-content:"+(l.mode==="grid"?l.justify:"normal"))}else style.push("display:block");
    if(n.kind==="image")style.push("object-fit:cover","height:auto","aspect-ratio:16/9");
    if(n.kind==="button")style.push("text-align:center","text-decoration:none","font-weight:600");
+   if(s.fontSize!=null)style.push("font-size:"+s.fontSize+"px");if(s.fontWeight!=null)style.push("font-weight:"+s.fontWeight);if(s.lineHeight!=null)style.push("line-height:"+(s.lineHeight/100));if(s.fontFamily!=null)style.push("font-family:"+fontFamilies[s.fontFamily]);if(s.textAlign!=null)style.push("text-align:"+s.textAlign);
    const fill=s.fill||"#ffffff";
    if(s.recipe==="glass")style.push("background-color:"+fill,"background-color:color-mix(in srgb,"+fill+" 65%,transparent)","backdrop-filter:blur(12px)","border:1px solid rgba(120,140,130,.4)","box-shadow:0 6px 20px rgba(0,0,0,.1)");
    if(s.recipe==="clay")style.push("background-color:"+fill,"box-shadow:inset 4px 4px 10px rgba(255,255,255,.55),inset -4px -4px 10px rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.12)");
    if(s.recipe==="neobrutal")style.push("background-color:"+fill,"border:2px solid currentColor","box-shadow:4px 4px 0 currentColor");
    if(s.recipe==="soft")style.push("background-color:"+fill,"box-shadow:6px 6px 14px rgba(0,0,0,.14),-6px -6px 14px rgba(255,255,255,.7)");
+   if(s.material){const m=s.material;
+    style.push("border:"+(m.border==="bold"?3:1)+"px solid "+m.edge);
+    if(m.elevation==="hard")style.push("box-shadow:4px 4px 0 "+m.edge);
+    if(m.elevation==="soft")style.push("box-shadow:0 8px 22px "+(m.theme==="dark"?"#00000060":"#00000018"));
+    if(m.elevation==="relief")style.push("box-shadow:6px 6px 13px "+m.shade+",-6px -6px 13px "+m.light);
+    if(["clay","tactile"].includes(m.surface))style.push("box-shadow:inset 3px 3px 7px "+m.shade+",inset -3px -3px 7px "+m.light+(m.elevation==="soft"?",0 8px 22px #00000018":""));
+    if(m.opacity<100&&s.fill!==null&&["glass","acrylic","liquid"].includes(m.surface))style.push("background-color:color-mix(in srgb,"+fill+" "+m.opacity+"%,transparent)","backdrop-filter:blur("+m.blur+"px)");
+    if(m.corner!=="round")style.push("corner-shape:"+m.corner)
+   }
    return "#"+n.id+"{"+style.join(";")+"}"
   }
-  function html(n){base.push(rules(n,"base"));const b=rules(n,"mobile");if(b!==base[base.length-1])mobile.push(b);if(n.style.recipe==="glass")opaque.push("#"+n.id+"{background-color:"+(n.style.fill||"#ffffff")+";backdrop-filter:none}");const measured=needsReserve(n);if(measured)needsRuntime=true;const attrs=' id="'+n.id+'"'+(measured?' data-wp-reserve=""':'')+(navigates(n.kind)?' href="'+e(n.href)+'"':"");if(n.kind==="image")return "<img"+attrs+' src="'+e(n.src||placeholder)+'" alt="'+e(n.alt)+'">';return "<"+n.tag+attrs+">"+(registry[n.kind].container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"}
+  function html(n){base.push(rules(n,"base"));const b=rules(n,"mobile");if(b!==base[base.length-1])mobile.push(b);if(n.style.recipe==="glass"||n.style.material?.opacity<100)opaque.push("#"+n.id+"{background-color:"+(n.style.fill||"#ffffff")+";backdrop-filter:none}");const measured=needsReserve(n);if(measured)needsRuntime=true;const attrs=' id="'+n.id+'"'+(measured?' data-wp-reserve=""':'')+(navigates(n.kind)?' href="'+e(n.href)+'"':"");if(n.kind==="image")return "<img"+attrs+' src="'+e(n.src||placeholder)+'" alt="'+e(n.alt)+'">';return "<"+n.tag+attrs+">"+(registry[n.kind].container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"}
   const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"")+(opaque.length?"\n@media(prefers-reduced-transparency:reduce){\n"+opaque.join("\n")+"\n}\n@supports not (backdrop-filter:blur(1px)){\n"+opaque.join("\n")+"\n}":"");
   return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; '+(needsRuntime&&!preview?'script-src &#39;sha256-'+layoutRuntimeHash+'&#39;; ':'')+'base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title>'+(doc.description?'<meta name="description" content="'+e(doc.description)+'">':'')+'<style>'+styles+'</style></head><body>\n'+body+(needsRuntime&&!preview?'\n<script>('+attachLayout.toString()+')(document);</script>':'')+'\n</body></html>'
  }

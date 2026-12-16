@@ -1,5 +1,5 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,scope="base",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
+(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",scope="base",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
  const state=()=>history.snapshot;
  const tabs=[["type","Type"],["layout","Layout"],["appearance","Appearance"],["behavior","Behavior"],["html","HTML / SEO"]];let panel=null;
  function chooseTab(key,focus=false){const buttons=[...$("properties").querySelectorAll("[role=tab]")];if(!buttons.some(b=>b.dataset.tab===key))return;inspectorTab=key;for(const b of buttons){const active=b.dataset.tab===key;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;$(b.getAttribute("aria-controls")).hidden=!active;if(active&&focus)b.focus({preventScroll:true})}}
@@ -71,11 +71,28 @@
   field("Move into container",choice("move-parent",targets,from.parent.id,parent=>act({op:"move",id:n.id,parent},n.id)));
   const order=element("div");order.className="actions";order.append(action("order-earlier","Earlier",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index-1},n.id),from.index===0),action("order-later","Later",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index+1},n.id),from.index===from.parent.children.length-1));panel.append(order);
  }
- use("appearance");field("Material",choice("recipe",Object.entries(WPScene.recipes),n.style.recipe||"plain",recipe=>update({style:{recipe}})));
+ use("appearance");
+ const library=WPBuilderDesign.catalog;
+ if(library){
+  const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Design library"),element("p",library.palettes.length+" palettes · "+library.recipes.length+" shared recipes"));panel.append(shelf);const previous=panel;panel=shelf;
+  field("Palette",choice("library-palette",library.palettes.map(p=>[p.id,p.name]),designPalette,v=>{designPalette=v;render()}));
+  const swatches=element("div");swatches.className="palette-swatches";for(const c of library.palettes.find(p=>p.id===designPalette)?.colors||[]){const tile=element("span");tile.style.backgroundColor=c;tile.title=c;tile.setAttribute("aria-label",c);swatches.append(tile)}panel.append(swatches);
+  field("Theme",choice("library-theme",["light","dark"],designTheme,v=>{designTheme=v;render()}));
+  field("Color role",choice("library-role",["background","surface","accent","tint"],designRole,v=>{designRole=v;render()}));
+  panel.append(action("apply-palette","Apply color pair",()=>update({style:WPBuilderDesign.colors(designPalette,designTheme,designRole)})));
+  field("Shared style recipe",choice("library-recipe",library.recipes.map(r=>[r.id,r.name]),designRecipe,v=>{designRecipe=v;render()}));
+  field("Transparency",choice("library-transparency",[["opaque","Opaque (recommended)"],["auto","Translucent where supported"]],designTransparency,v=>{designTransparency=v;render()}));
+  panel.append(action("apply-library-recipe","Apply shared recipe",()=>update({style:WPBuilderDesign.material(designRecipe,designPalette,designTheme,n.kind,designTransparency)})));
+  if(n.style.material){panel.append(element("p","Applied: "+(library.recipes.find(r=>r.id===n.style.material.id)?.name||n.style.material.id)+" · "+n.style.material.theme));panel.append(action("clear-library-recipe","Remove shared material",()=>update({style:{material:null}})))}
+  panel.append(element("p","Applies to this object only; layout is preserved. Translucent effects need contrast review against their actual background."));
+  panel=previous
+ }else panel.append(element("p","Shared design library unavailable. Local controls remain usable."));
+ field("Local material",choice("recipe",Object.entries(WPScene.recipes),n.style.recipe||"plain",recipe=>update({style:{recipe,material:null}})));
  field("Fill",input("fill",n.style.fill||"#ffffff",fill=>update({style:{fill}}),"color"));
  if(n.style.fill!==null)panel.append(action("clear-fill","Use transparent fill",()=>update({style:{fill:null}})));
  field("Text color",input("text-color",n.style.color,color=>update({style:{color}}),"color"));
- field("Corner radius (px)",input("radius",n.style.radius,v=>update({style:{radius:Number(v)}}),"number"));
+ field("Corner radius (px; 9999 = pill)",input("radius",n.style.radius,v=>update({style:{radius:Number(v)}}),"number"));
+ if(n.kind!=="image"){field("Font family",choice("font-family",[["","Default / inherit"],["system","System sans"],["serif","Serif"],["mono","Monospace"]],n.style.fontFamily||"",v=>update({style:{fontFamily:v||null}})));field("Font size (px; blank = default)",input("font-size",n.style.fontSize??"",v=>update({style:{fontSize:v===""?null:Number(v)}}),"number"));field("Font weight",choice("font-weight",[["","Default / inherit"],...["300","400","500","600","700","800"]],n.style.fontWeight==null?"":String(n.style.fontWeight),v=>update({style:{fontWeight:v===""?null:Number(v)}})));field("Line height (%; blank = default)",input("line-height",n.style.lineHeight??"",v=>update({style:{lineHeight:v===""?null:Number(v)}}),"number"));field("Text alignment",choice("text-align",[["","Default / inherit"],"start","center","end"],n.style.textAlign||"",v=>update({style:{textAlign:v||null}})))}
  use("behavior");
  if(n.kind==="link"||n.kind==="button"){field("Navigation target (local fragment)",input("href",n.href,href=>update({href})));const target=WPScene.find(d.root,n.href.slice(1));panel.append(element("p",target?"Destination: "+target.name+". Test this link in Play.":"Destination not found in this scene."))}
  else panel.append(element("p","This object has no configurable interaction yet. Native interactive components will be added next."));
@@ -88,6 +105,7 @@
  chooseTab(inspectorTab);
  $('add-section').disabled=$('add-box').disabled=!container||play||selection.length>1;$('remove').disabled=n.kind==="page"||play;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
+ if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
  }
@@ -98,11 +116,21 @@
  $('remove').onclick=()=>act(selection.length>1?{op:"removeMany",ids:selection}:{op:"remove",id:selected},"page");$('undo').onclick=()=>{history.undo();render();message(persist()||"Undid edit. Saved locally.")};$('redo').onclick=()=>{history.redo();render();message(persist()||"Redid edit. Saved locally.")};
  $('blank').onclick=()=>reset(WPScene.blank());$('template').onclick=()=>reset(WPScene.template());$('viewport').onchange=()=>{interaction.cancel();size()};
  for(const k of ["select","section","box"])$('tool-'+k).onclick=()=>setTool(k);
- $('mode').onclick=()=>{play=!play;setTool("select");interaction.setPlay(play);$('mode').textContent=play?"Build":"Play";$('mode').setAttribute("aria-pressed",String(play));document.querySelector('.tools').hidden=play;render()};
+ function setView(view){
+  codeOpen=view==="code";play=view!=="build";setTool("select");interaction.setPlay(play);
+  $("mode").textContent=play?"Build":"Play";$("mode").setAttribute("aria-pressed",String(view==="play"));$("code-view").setAttribute("aria-pressed",String(codeOpen));
+  document.querySelector(".tools").hidden=play;$("viewport-stage").hidden=codeOpen;$("code-panel").hidden=!codeOpen;$("viewport").disabled=codeOpen;$("canvas-hint").hidden=codeOpen;
+  render();if(codeOpen)$("code-source").focus({preventScroll:true})
+ }
+ $('mode').onclick=()=>setView(play?"build":"play");
+ $('code-view').onclick=()=>setView(codeOpen?"build":"code");
+ $('select-code').onclick=()=>{$("code-source").focus();$("code-source").select()};
  function download(filename,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=element("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  $('download').onclick=()=>download("scene.html",WPScene.render(state()),"text/html;charset=utf-8");
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
  $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
  document.addEventListener("keydown",e=>{if(e.key==="Escape")setTool("select")});
- window.webPaletteScene={snapshot:state,selection:()=>[...selection]};render();if(loaded.error)message(loaded.error);else message(loaded.doc?"Local scene reopened.":"Blank scene — changes save locally.");document.documentElement.dataset.builderReady="true";
+ window.webPaletteScene={snapshot:state,selection:()=>[...selection]};
+ function start(error){render();if(loaded.error)message(loaded.error);else message(error?"Shared design library unavailable; local editing works.":loaded.doc?"Local scene reopened.":"Blank scene — changes save locally.");document.documentElement.dataset.builderReady="true"}
+ WPBuilderDesign.load().then(()=>start(),start);
 })();
