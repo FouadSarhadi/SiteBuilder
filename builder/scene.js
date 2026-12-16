@@ -36,7 +36,7 @@ const WPScene=(function createSceneEngine(){
  }
  function blank(){return {format:FORMAT,version:VERSION,title:"Untitled page",locale:"en",nextId:1,root:node("page","page")}}
  function validate(d){
-  if(!keys(d,["format","version","title","locale","nextId","root"])||d.format!==FORMAT||d.version!==VERSION||!str(d.title,100)||!["en","fa"].includes(d.locale)||!num(d.nextId,1,1000000000))fail("Invalid scene document");
+  if(!keys(d,["format","version","title","description","locale","nextId","root"])||d.format!==FORMAT||d.version!==VERSION||!str(d.title,100)||(own(d,"description")&&!str(d.description,320))||!["en","fa"].includes(d.locale)||!num(d.nextId,1,1000000000))fail("Invalid scene document");
   const ids=new Set(),seen=new Set();let highest=0,assetSize=0;
   function walk(n,depth,parent){
    if(depth>MAX_DEPTH||ids.size>=MAX_NODES)fail("Scene limit reached");
@@ -114,7 +114,7 @@ const WPScene=(function createSceneEngine(){
    for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout")patchLayout(target,v,cmd.scope||"base");else if(k==="style"){if(!keys(v,["fill","color","radius","recipe"]))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
   }else if(cmd.op==="clearMobile"){if(!target)fail("Unknown node");if(cmd.field!==undefined&&!layoutKeys.includes(cmd.field))fail("Unknown layout field");if(target.layout.mobile){if(cmd.field===undefined)delete target.layout.mobile;else{delete target.layout.mobile[cmd.field];if(!Object.keys(target.layout.mobile).length)delete target.layout.mobile}}
   }else if(cmd.op==="page"){
-   if(!keys(cmd.patch,["title","locale"]))fail("Invalid page update");Object.assign(d,cmd.patch);
+   if(!keys(cmd.patch,["title","locale","description"]))fail("Invalid page update");Object.assign(d,cmd.patch);
   }else fail("Unknown command");
   return validate(d)
  }
@@ -172,7 +172,7 @@ const WPScene=(function createSceneEngine(){
   }
   function html(n){base.push(rules(n,"base"));const b=rules(n,"mobile");if(b!==base[base.length-1])mobile.push(b);if(n.style.recipe==="glass")opaque.push("#"+n.id+"{background-color:"+(n.style.fill||"#ffffff")+";backdrop-filter:none}");const measured=needsReserve(n);if(measured)needsRuntime=true;const attrs=' id="'+n.id+'"'+(measured?' data-wp-reserve=""':'')+(navigates(n.kind)?' href="'+e(n.href)+'"':"");if(n.kind==="image")return "<img"+attrs+' src="'+e(n.src||placeholder)+'" alt="'+e(n.alt)+'">';return "<"+n.tag+attrs+">"+(registry[n.kind].container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"}
   const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"")+(opaque.length?"\n@media(prefers-reduced-transparency:reduce){\n"+opaque.join("\n")+"\n}\n@supports not (backdrop-filter:blur(1px)){\n"+opaque.join("\n")+"\n}":"");
-  return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; '+(needsRuntime&&!preview?'script-src &#39;sha256-'+layoutRuntimeHash+'&#39;; ':'')+'base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>'+styles+'</style></head><body>\n'+body+(needsRuntime&&!preview?'\n<script>('+attachLayout.toString()+')(document);</script>':'')+'\n</body></html>'
+  return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; '+(needsRuntime&&!preview?'script-src &#39;sha256-'+layoutRuntimeHash+'&#39;; ':'')+'base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title>'+(doc.description?'<meta name="description" content="'+e(doc.description)+'">':'')+'<style>'+styles+'</style></head><body>\n'+body+(needsRuntime&&!preview?'\n<script>('+attachLayout.toString()+')(document);</script>':'')+'\n</body></html>'
  }
  return {FORMAT,VERSION,registry,recipes,blank,validate,find,locate,siblings,groupable,effectiveLayout,command,template,history,render,attachLayout};
 })();

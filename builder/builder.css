@@ -14,3 +14,6 @@
 #properties .actions button{max-width:100%;white-space:normal}#multi-select[aria-pressed=true]{background:#285a4b;color:white}
 
 .nudge-controls button{min-width:80px}@media(pointer:coarse){.nudge-controls button{min-height:44px}}
+
+/* P11d contextual inspector: controls are grouped by intent rather than one long form. */
+.inspector-summary{display:grid;gap:2px;margin:0 0 12px;overflow-wrap:anywhere}.inspector-summary small{color:#63716a;font-size:11px;text-transform:capitalize}.inspector-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #d5ded6;border-radius:8px;background:#f2f4f1}.inspector-tabs button{font-size:12px;padding:6px;min-width:0;background:transparent;border-color:transparent;text-align:start}.inspector-tabs button[aria-selected=true]{background:white;border-color:#86ac96;color:#285a4b;font-weight:650}.inspector-panel{padding-top:8px;min-width:0}.inspector-panel[hidden]{display:none!important}.panel-hint{margin:4px 0 12px}.inspector-panel select{width:100%;min-width:0}.inspector-panel>button{margin:3px 4px 3px 0}.inspector-panel textarea{max-width:100%}.inspector-panel .field{margin:10px 0}
