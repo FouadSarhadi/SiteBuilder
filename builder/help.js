@@ -3,6 +3,46 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "guide":"Open the optional seven-step guide. Close or jump to a tool without editing the scene.",
+  "mobile-open-layers":"Reveal the layers panel and move focus to its search field.",
+  "mobile-open-properties":"Reveal properties and move focus to the property search.",
+  "mobile-back-layers":"Return to the canvas navigation from Layers.",
+  "mobile-back-properties":"Return to the canvas navigation from Properties.",
+  "layer-search-clear":"Clear the layer filter and focus its search field.",
+  "property-search":"Search available controls across all property tabs for the selected object.",
+  "property-search-clear":"Clear property search and return focus to the search field.",
+  "project-name":"Enter the name for a new project or the active project rename.",
+  "project-rename":"Rename the active project without changing its draft or concepts.",
+  "project-delete":"Delete the selected project after confirmation. Export a backup first; this is not scene undo.",
+  "concept-name":"Name a snapshot before saving it, or enter a new name before renaming a saved concept.",
+  "concept-select":"Choose a saved snapshot to compare, restore, rename or delete.",
+  "concept-rename":"Rename the selected snapshot; its saved design remains unchanged.",
+  "concept-delete":"Delete the selected snapshot after confirmation. This does not remove the active draft.",
+  "workspace-retry":"Retry saving pending workspace changes. A revision conflict may require a backup and reload.",
+  "template-language":"Choose the language of the new template, not an automatic translation of existing text.",
+  "legacy-file":"Select a schema-1 draft or project backup from the legacy editor.",
+  "legacy-source":"Choose a draft or saved concept from the selected legacy file.",
+  "legacy-language":"Choose the source content language for conversion.",
+  "legacy-scene-download":"Download the converted native scene without opening it.",
+  "legacy-report-download":"Download the conversion report describing mapped and unsupported fields.",
+  "component-library-name":"Name the independent saved component; blank uses the selected object's name when saving.",
+  "saved-component":"Choose an independent library item to insert, rename, update or delete.",
+  "rename-component":"Rename the chosen saved component without changing previously inserted copies.",
+  "update-component":"Replace the saved library item's contents with the current compatible selection. Existing copies stay independent.",
+  "delete-component":"Delete the selected saved library entry, not copies already placed in scenes.",
+  "component-library-export":"Download a portable backup of the independent component library.",
+  "component-library-import":"Import saved components from a compatible library backup.",
+  "component-library-reset":"Reset the unreadable local library only after confirmation; back up recoverable data first.",
+  "linked-master":"Choose a project-local master for inserting instances or deleting an unused master.",
+  "remove-linked-master":"Delete an unused project master. Masters referenced by instances are protected.",
+  "select-code":"Select the read-only generated HTML for copying.",
+  "code-source":"Read-only standalone HTML for the current design. Use Export HTML to save it.",
+  "compare-close":"Close the read-only comparison and return to the editor.",
+  "guide-close":"Close the guide without changing the design.",
+  "guide-open-target":"Close the guide and navigate to the tool or property tab described by this step.",
+  "guide-prev":"Return to the previous guide step.",
+  "guide-next":"Continue to the next guide step, or close the guide at the end.",
+  "control-help-close":"Close contextual help and return focus to its question-mark button.",
   "toggle-left":"Show or hide the layers and project library panel without changing the scene.",
   "toggle-right":"Show or hide the properties panel; floating selection actions reopen it when needed.",
   "layer-search":"Filter layers by name, type or object ID. Matching branches retain their ancestors.",
@@ -142,9 +182,42 @@ const WPBuilderHelp=(()=>{
  ];
  let api=null,step=0,searchTimer=null,helpOrigin=null;
  function description(id,label){return tips[id]||(id?.startsWith("custom-color-")?"Edit one of the five foundation palette colors. Save and apply to update the project.":id?.startsWith("template-")?"Choose the native editable variant of this section.":id?.startsWith("nudge-")?"Move selected free-position objects by eight pixels within their parent.":id?.startsWith("arrange-")?"Align or distribute selected free-position siblings.":"Use "+label+" to configure the selected object or current workspace.")}
- function annotate(root=document){for(const el of root.querySelectorAll("button[id],select[id],input[id],textarea[id]")){if(el.id&&tips[el.id]&&!el.title)el.title=tips[el.id]}}
+ function annotate(root=document){for(const el of root.querySelectorAll("button[id],select[id],input[id],textarea[id]")){if(el.id&&!el.title&&(tips[el.id]||el.id.startsWith("template-")))el.title=description(el.id,el.id)}}
  function fieldHelp(control,label){
   const button=document.createElement("button");button.type="button";button.className="field-help";button.textContent="?";button.setAttribute("aria-label","Help: "+label);button.title=description(control.id,label);button.onclick=()=>{helpOrigin=button;$("control-help-title").textContent=label;$("control-help-body").textContent=description(control.id,label);$("control-help-dialog").showModal()};return button
+ }
+ // Keep action rows compact: explicit help for each library section, plus
+ // adjacent help for field labels. Never put buttons inside a label or summary.
+ const librarySections=[
+  ["project-workspace","Projects and concepts","Projects have independent drafts and saved concepts. Save a concept before exploring a different direction. Project and concept deletion are workspace operations, not scene undo. Export a project backup before deleting important work."],
+  ["template-picker","Composition templates","Choose a language and a preset, or combine individual region variants. Open composition replaces the active draft after confirmation. All resulting objects use the native editable scene; templates are not exact copies of the legacy site."],
+  ["legacy-migration","Legacy conversion","Load a legacy JSON file and select a draft or concept. Preview conversion and inspect the report first. Download the converted scene or explicitly open it. The original source is unchanged; some legacy settings cannot be mapped."],
+  ["component-library","Independent saved components","Save an object and its children as a portable independent copy. Updating a saved item does not affect previous insertions. Insert into a compatible container; internal links are remapped and outside links reset to page top."],
+  ["linked-components","Linked components","Project masters coordinate property changes across linked instances when explicitly published. Local overrides remain. Detach an instance before structural edits; linked masters cannot be deleted while referenced."]
+ ];
+ function annotateLibraryFields(root){
+  annotate(root);
+  for(const label of root.querySelectorAll("label.field")){
+   const control=label.querySelector("input[id],select[id],textarea[id]");
+   if(!control||label.parentElement.classList.contains("help-field"))continue;
+   const name=Array.from(label.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()||control.id;
+   const row=document.createElement("div");row.className="help-field library-help-field";
+   label.before(row);row.append(label,fieldHelp(control,name));
+  }
+  for(const label of root.querySelectorAll("label.import")){const control=label.querySelector("input[id]");if(control)label.title=description(control.id,label.textContent.trim())}
+ }
+ function installLibraryHelp(){
+  for(const [id,title,body] of librarySections){
+   const section=$(id),summary=section.querySelector("summary");
+   if(!section.querySelector(".library-section-help")){
+    const line=document.createElement("div");line.className="library-section-help";
+    const caption=document.createElement("span");caption.textContent="How this works";
+    const b=document.createElement("button");b.type="button";b.className="field-help";b.textContent="?";b.setAttribute("aria-label","Help: "+title);b.title=body;b.onclick=()=>{helpOrigin=b;$("control-help-title").textContent=title;$("control-help-body").textContent=body;$("control-help-dialog").showModal()};
+    line.append(caption,b);summary.after(line);
+   }
+   annotateLibraryFields(section);
+  }
+  const restore=$("restore");restore.closest("label").title=description("restore","Open JSON");
  }
  function renderGuide(){const item=steps[step];$("guide-progress").textContent="Step "+(step+1)+" of "+steps.length;$("guide-step-title").textContent=item.title;$("guide-step-body").textContent=item.body;$("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===steps.length-1?"Finish":"Next";$("guide-next").disabled=false}
  function jump(item){if(item.tab){api.chooseTab(item.tab);const b=$("inspect-"+item.tab);b?.scrollIntoView({block:"nearest"});b?.focus()}else{const target=$(item.target);if(target?.closest("#workspace-left"))api.revealLayers?.();if(target?.tagName==="DETAILS")target.open=true;const el=target?.tagName==="DETAILS"?target.querySelector("summary"):target;el?.scrollIntoView({block:"nearest"});el?.focus()}}
@@ -155,6 +228,6 @@ const WPBuilderHelp=(()=>{
   const status=document.createElement("p");status.className="note";status.textContent=matches.length?matches.length+" matching control"+(matches.length===1?"":"s"):"No matching controls for this selection.";results.append(status);
   for(const item of matches.slice(0,20)){const b=document.createElement("button");b.type="button";b.className="property-result";b.textContent=item.label+" · "+item.tab+(item.disabled?" (unavailable)":"");b.onclick=()=>{api.chooseTab(item.tab);const control=$(item.id);control?.scrollIntoView({block:"nearest"});if(control&&!control.disabled)control.focus();else $("inspect-"+item.tab)?.focus();input.value="";refreshSearch()};results.append(b)}
  }
- function init(callbacks){api=callbacks;$("guide").onclick=()=>{step=0;renderGuide();$("guide-dialog").showModal()};$("guide-close").onclick=()=>$("guide-dialog").close();$("guide-prev").onclick=()=>{step=Math.max(0,step-1);renderGuide()};$("guide-next").onclick=()=>{if(step===steps.length-1)$("guide-dialog").close();else{step++;renderGuide()}};$("guide-open-target").onclick=()=>{const item=steps[step];$("guide-dialog").close();jump(item)};$("control-help-close").onclick=()=>$("control-help-dialog").close();$("control-help-dialog").addEventListener("close",()=>{if(helpOrigin?.isConnected)helpOrigin.focus();helpOrigin=null});$("property-search").addEventListener("input",refreshSearch);$("property-search-clear").onclick=()=>{$("property-search").value="";refreshSearch();$("property-search").focus()};annotate()}
- return {init,annotate,fieldHelp,refreshSearch,description,steps}
+ function init(callbacks){api=callbacks;$("guide").onclick=()=>{step=0;renderGuide();$("guide-dialog").showModal()};$("guide-close").onclick=()=>$("guide-dialog").close();$("guide-prev").onclick=()=>{step=Math.max(0,step-1);renderGuide()};$("guide-next").onclick=()=>{if(step===steps.length-1)$("guide-dialog").close();else{step++;renderGuide()}};$("guide-open-target").onclick=()=>{const item=steps[step];$("guide-dialog").close();jump(item)};$("control-help-close").onclick=()=>$("control-help-dialog").close();$("control-help-dialog").addEventListener("close",()=>{if(helpOrigin?.isConnected)helpOrigin.focus();helpOrigin=null});$("property-search").addEventListener("input",refreshSearch);$("property-search-clear").onclick=()=>{$("property-search").value="";refreshSearch();$("property-search").focus()};annotate();installLibraryHelp()}
+ return {init,annotate,annotateLibraryFields,fieldHelp,refreshSearch,description,steps}
 })();

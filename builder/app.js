@@ -13,7 +13,7 @@
  }
  function clearLegacyResult(message="Choose a source and language, then preview conversion."){legacyResult=null;$("legacy-report").textContent=message;renderLegacyMigration()}
  function renderTemplatePicker(){
-  const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v;$("template-preset").value=""});label.append(select);controls.append(label)}}
+  const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v;$("template-preset").value=""});label.append(select);controls.append(label)}WPBuilderHelp.annotateLibraryFields(controls)}
   $("template-load").disabled=play;$("template-language").disabled=play;$("template-preset").disabled=play;controls.inert=play;
  }
  function renderComponentLibrary(){

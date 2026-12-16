@@ -80,7 +80,27 @@ def main():
             report["editorReadyMs"]=round((perf_counter()-started)*1000)
             editor.screenshot(path=str(OUT/"editor-blank-desktop.png"))
             axe_scan(editor,"editor-blank-desktop",report["axe"])
+            # Library help is explicit, keyboard reachable and non-mutating.
+            initial_scene=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            for section,title in (("project-workspace","Projects and concepts"),("template-picker","Composition templates"),("legacy-migration","Legacy conversion"),("component-library","Independent saved components"),("linked-components","Linked components")):
+                editor.locator("#"+section+" summary").click()
+                help_button=editor.locator("#"+section).get_by_role("button",name="Help: "+title,exact=True)
+                help_button.click()
+                expect(editor.locator("#control-help-dialog")).to_be_visible()
+                expect(editor.locator("#control-help-title")).to_have_text(title)
+                editor.keyboard.press("Escape")
+                expect(help_button).to_be_focused()
+                editor.locator("#"+section+" summary").click()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==initial_scene
             editor.locator("#template-picker summary").click()
+            template_help=editor.locator("#template-variants .field-help").first
+            template_help.click()
+            expect(editor.locator("#control-help-body")).to_contain_text("native editable variant")
+            editor.locator("#control-help-close").click()
+            expect(template_help).to_be_focused()
+            expect(editor.locator("#template-preset")).to_have_attribute("title","Select one of five full composition combinations, or customize sections individually.")
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==initial_scene
+            report["workspace"]["libraryHelp"]=True
             editor.locator("#template-preset").select_option("editorial")
             editor.once("dialog",lambda d:d.accept())
             started=perf_counter()

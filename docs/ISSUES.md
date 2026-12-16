@@ -249,3 +249,6 @@ UX-73 CI #119 baseline complete: all six jobs green, 204 cases, no export overfl
 
 
 UX-74: CI #120 independent unified-canvas QA and functional builder passed at inspection. UX-75 (source-inspection usability issue): narrow stacked layout lacked direct panel navigation and a return path; mobile-only panel jumps, sticky return controls and focus/scroll regression added. Hosted and physical touch verification pending. No scene changes.
+
+
+UX-75: CI #121 independent QA and functional builder passed at inspection. UX-76 (source-inspection help gap): static project/library actions and fields lacked contextual guidance. Added explicit section dialogs, field help, dynamic variant descriptions and static action titles; new hosted regression pending. Physical touch review and complete dynamic-control coverage remain open.
