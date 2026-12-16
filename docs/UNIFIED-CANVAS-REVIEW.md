@@ -2,7 +2,7 @@
 
 **Branch:** `feat/unified-canvas`  
 **Primary route:** `/builder/` (not the legacy `/editor/`)  
-**Status:** Draft, not a request for manual review yet. CI #137 independent QA verified the process-panel fix. Actual screenshots revealed excessive mobile chrome; compact layout fix pending verification. Activate this checklist only after the corrected commit passes all six jobs and the independent evidence is assessed. Record that verified SHA and run/artifact links here. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md; outstanding historical issues are not silently closed.
+**Status:** Draft, not a request for manual review yet. CI #138 independent QA verified compact mobile chrome (populated canvas top 344px at 390px viewport; previous screenshot approximately 744px). Five of six jobs passed; core touch emulation test needs the new More tools navigation. Corrected test pending full rerun. Activate this checklist only after the corrected commit passes all six jobs and the independent evidence is assessed. Record that verified SHA and run/artifact links here. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md; outstanding historical issues are not silently closed.
 
 ## Safe start
 
@@ -49,3 +49,7 @@ Use English and Persian, desktop and narrow viewport, with a disposable blank pr
 ## Explicit scope limits
 
 Local-first application, not a hosted collaborative design service. Forms are illustrative, no submission backend. Existing native component schema and allowlisted HTML/CSS capabilities are intentionally bounded; exact legacy visual parity, full cross-browser/physical input certification, and arbitrary code import are not claimed. Record any additional operator-requested refinements before marking the candidate approved.
+
+## Latest visual evidence (CI #138)
+
+[Independent QA report and screenshots](https://github.com/FouadSarhadi/web-palette/actions/runs/49809880103/artifacts/17006841330). Populated mobile canvas top 344px; 204 rendered cases, ten paired screenshots, 14 axe scans, zero confirmed violations or overflow. Reviewed paired top-of-page captures in both languages and native full-page desktop overviews. During UC-08, pay particular attention to header variant distinction, sizing of contained artwork in wide frames, and pacing/height of the cinematic preset. Legacy reference screenshots include control chrome and do not establish pixel equality. Core touch test rerun remains a release gate. Do not start review until the candidate is activated.
