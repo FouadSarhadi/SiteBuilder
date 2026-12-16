@@ -302,9 +302,36 @@ def main():
             assert editor.evaluate("webPaletteScene.snapshot().locale")=="en"
             editor.screenshot(path=str(OUT/"editor-template-desktop.png"))
             axe_scan(editor,"editor-template-desktop",report["axe"])
+            before_tour=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
             editor.locator("#guide").click()
+            expect(editor.locator("#guide-dialog")).to_be_visible()
             axe_scan(editor,"editor-guide",report["axe"])
+            for i in range(10):
+                expect(editor.locator("#guide-progress")).to_have_text(f"Step {i+1} of 10")
+                expect(editor.locator("#guide-spotlight")).to_be_visible()
+                spot=editor.locator("#guide-spotlight").bounding_box()
+                card=editor.locator("#guide-card").bounding_box()
+                assert spot and card and spot["width"]>0 and spot["height"]>0
+                assert card["x"]>=0 and card["y"]>=0 and card["x"]+card["width"]<=1441
+                assert editor.evaluate("document.querySelector('#guide-dialog').matches(':modal')")
+                if i==1: editor.screenshot(path=str(OUT/"editor-guide-spotlight.png"))
+                editor.locator("#guide-next").click()
+            expect(editor.locator("#guide-dialog")).to_be_hidden()
+            expect(editor.locator("#guide")).to_be_focused()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_tour
+            editor.locator("#guide").click()
             editor.keyboard.press("Escape")
+            expect(editor.locator("#guide")).to_be_focused()
+            # Tooltips cover the live editor chrome, including dynamic inspector
+            # and library actions. No tooltip is emitted into standalone HTML.
+            missing=editor.evaluate("""()=>[...document.querySelectorAll('button,a[href],select,input:not([type=hidden]),textarea,summary,[role=separator],label.import')].filter(e=>!e.dataset.wpTooltip).map(e=>e.id||e.textContent.trim().slice(0,50))""")
+            assert not missing,missing
+            editor.locator("#browse-templates").hover()
+            expect(editor.locator("#wp-editor-tooltip")).to_contain_text("five native compositions")
+            editor.keyboard.press("Escape")
+            expect(editor.locator("#wp-editor-tooltip")).to_have_count(0)
+            report["workspace"]["spotlightGuide"]=True
+            report["workspace"]["tooltipCoverage"]=True
             editor.set_viewport_size({"width":390,"height":844})
             editor.evaluate("window.scrollTo(0,0)")
             expect(editor.locator("#mobile-more-commands")).to_be_visible()
@@ -328,6 +355,17 @@ def main():
             editor.screenshot(path=str(OUT/"editor-template-mobile.png"))
             report["editorMobileGeometry"]=editor.evaluate(METRICS)
             axe_scan(editor,"editor-template-mobile",report["axe"])
+            editor.locator("#mobile-more-commands").click()
+            editor.locator("#guide").click()
+            expect(editor.locator("#guide-spotlight")).to_have_attribute("data-target","browse-templates")
+            editor.locator("#guide-next").click()
+            expect(editor.locator("#guide-spotlight")).to_have_attribute("data-target","tool-box")
+            editor.screenshot(path=str(OUT/"editor-guide-mobile.png"))
+            editor.keyboard.press("Escape")
+            expect(editor.locator("#guide")).to_be_focused()
+            editor.locator("#mobile-more-commands").click()
+            if editor.locator("#mobile-more-tools").get_attribute("aria-expanded")=="true": editor.locator("#mobile-more-tools").click()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_compact
             # Stacked panels must be reachable and return to the canvas without
             # editing the scene, even after the operator hides either panel.
             before_navigation=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")

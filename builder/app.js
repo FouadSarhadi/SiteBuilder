@@ -463,7 +463,7 @@
  $("template-load").onclick=()=>{if(play)return;try{reset(buildComposition(templateChoices,$("template-language").value))}catch(e){message(e.message)}};
  for(const id of ["browse-templates","start-template"])$(id).onclick=()=>openGallery($(id));
  $("start-draw").onclick=()=>{setTool("section");$("tool-section").focus({preventScroll:true})};
- $("start-guide").onclick=()=>$("guide").click();
+ $("start-guide").onclick=()=>WPBuilderHelp.openGuide($("start-guide"));
  $("gallery-close").onclick=()=>$("template-gallery").close();
  $("template-gallery").addEventListener("close",()=>{galleryDraft=null;$("gallery-frame").removeAttribute("srcdoc");if(galleryOrigin?.isConnected&&!galleryOrigin.closest("[hidden]"))galleryOrigin.focus({preventScroll:true});else $("browse-templates").focus({preventScroll:true});galleryOrigin=null});
  $("gallery-language").onchange=renderGallery;
@@ -527,7 +527,7 @@
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
  $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
  WPBuilderNavigation.init({state,selection:()=>[...selection],select:selectNode,nudge:(dx,dy)=>interaction.nudge(dx,dy),nudgeStep,resize:size});
- WPBuilderHelp.init({chooseTab:(key,focus=true)=>chooseTab(key,focus),revealLayers:WPBuilderNavigation.revealLayers});
+ WPBuilderHelp.init({chooseTab:(key,focus=true)=>chooseTab(key,focus),revealLayers:WPBuilderNavigation.revealLayers,revealInspector:WPBuilderNavigation.revealInspector,ensureBuild:()=>{if(play)setView("build")}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))setTool("select")});
  window.webPaletteScene={snapshot:state,selection:()=>[...selection]};
  async function start(error){workspace=await WPBuilderProjects.open(loaded.doc||WPScene.blank(),updateWorkspaceStatus,loaded.error);loadScene(workspace.active().scene);render();if(libraryLoad.error)libraryMessage(libraryLoad.error);message(workspace.blocked?workspace.error:error?"Shared design library unavailable; local editing works.":"Local project workspace opened.");document.documentElement.dataset.builderReady="true"}

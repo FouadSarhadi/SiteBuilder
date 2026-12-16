@@ -3,6 +3,29 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "inspect-type":"Edit the selected object's type, name and content.",
+  "inspect-layout":"Edit size, positioning, responsive scope and child layout.",
+  "inspect-appearance":"Edit colors, materials, typography and design tokens.",
+  "inspect-behavior":"Configure visitor interactions and initial states.",
+  "inspect-html":"Edit semantic tags, accessible names, page metadata and link destinations.",
+  "duplicate-many":"Duplicate the selected sibling objects together as one undoable edit.",
+  "duplicate-single":"Create an independent editable copy of the selected object.",
+  "group-selection":"Group consecutive compatible sibling objects into an editable container.",
+  "clear-selection":"Keep the first selected object and clear the remaining selection.",
+  "select-instance-root":"Select the entire linked component instance rather than its nested child.",
+  "ungroup":"Remove the group wrapper while keeping its children; undo restores the group.",
+  "clear-image":"Remove the embedded image or artwork from this object.",
+  "add-tab-panel":"Add an editable panel or slide to the selected interactive group.",
+  "table-add-row":"Add a trailing row to the editable comparison table.",
+  "table-remove-row":"Remove the final table row after confirmation.",
+  "table-add-column":"Add a trailing column to the editable comparison table.",
+  "table-remove-column":"Remove the final table column after confirmation.",
+  "custom-palette-delete":"Delete an unused scene-local custom palette; existing literal colors remain.",
+  "library-theme":"Choose light or dark colors for the local color pair or material recipe.",
+  "library-role":"Choose the semantic color role to apply to this object.",
+  "clear-library-recipe":"Remove the shared material snapshot without deleting the object.",
+  "brand-clear-logo":"Clear the pending uploaded logo before saving the identity.",
+  "brand-reset":"Remove the saved brand identity from the scene.",
   "mobile-more-commands":"Show or hide secondary project commands on narrow screens.",
   "mobile-more-tools":"Show or hide advanced canvas tools on narrow screens.",
   "nudge-step":"Choose the movement increment for arrow keys and Layout nudge buttons on free-position objects. Shift+arrow moves three increments. Alt+Up/Down still navigates the Layers list.",
@@ -19,13 +42,13 @@ const WPBuilderHelp=(()=>{
   "browse-templates":"Browse five native compositions with read-only previews before applying.",
   "start-draw":"Activate Draw section without adding an object until you draw on the canvas.",
   "start-template":"Browse full-page editable composition templates.",
-  "start-guide":"Open the optional canvas guide.",
+  "start-guide":"Start the optional spotlight walkthrough of the editor.",
   "gallery-language":"Preview and apply the chosen composition in English or Persian.",
   "gallery-width":"Set the exact preview document width; the active canvas is unchanged.",
   "gallery-customize":"Transfer the selected preset choices to the section-variant picker without changing your draft.",
   "gallery-apply":"Replace the active draft with the selected composition after confirmation.",
   "gallery-close":"Close the read-only preview without changing your scene.",
-  "guide":"Open the optional seven-step guide. Close or jump to a tool without editing the scene.",
+  "guide":"Start the optional spotlight walkthrough. Follow highlighted controls, skip or exit at any time without changing the scene.",
   "mobile-open-layers":"Reveal the layers panel and move focus to its search field.",
   "mobile-open-properties":"Reveal properties and move focus to the property search.",
   "mobile-back-layers":"Return to the canvas navigation from Layers.",
@@ -60,8 +83,8 @@ const WPBuilderHelp=(()=>{
   "select-code":"Select the read-only generated HTML for copying.",
   "code-source":"Read-only standalone HTML for the current design. Use Export HTML to save it.",
   "compare-close":"Close the read-only comparison and return to the editor.",
-  "guide-close":"Close the guide without changing the design.",
-  "guide-open-target":"Close the guide and navigate to the tool or property tab described by this step.",
+  "guide-close":"Exit the spotlight walkthrough without changing the design.",
+  "guide-open-target":"Exit the walkthrough and focus the highlighted control to try it yourself.",
   "guide-prev":"Return to the previous guide step.",
   "guide-next":"Continue to the next guide step, or close the guide at the end.",
   "control-help-close":"Close contextual help and return focus to its question-mark button.",
@@ -199,17 +222,100 @@ const WPBuilderHelp=(()=>{
   "insert-linked-instance":"Insert a new linked instance of the chosen project master."
  };
  const steps=[
-  {title:"Start a design",body:"Open a blank canvas, choose a composition preset, or return to an existing project. All of these use the same editable scene model.",target:"template-picker",label:"Composition templates"},
-  {title:"Draw and select",body:"Use Draw section for structural regions and Draw box for free-position objects. Select an object in the canvas or Layers, then choose its type. The small ellipsis by a selected object opens quick actions; double-click text to edit it directly. Hand / pan navigates the canvas without modifying it. Drag or resize free objects; use Ctrl/Command for same-container multi-selection.",target:"tool-box",label:"Draw tools"},
-  {title:"Control layout",body:"Choose stack, row or grid for containers. Switch width between fill, fit and fixed. Base settings apply everywhere unless mobile overrides are set. Preview 390 px before adjusting mobile geometry.",tab:"layout",label:"Layout properties"},
-  {title:"Design appearance",body:"Use project colors, custom palettes and semantic bindings, or apply a local color or material. Project fonts and brand assets are managed on the Page object's Appearance tab.",tab:"appearance",label:"Appearance properties"},
-  {title:"Build interactions",body:"Insert cards, navigation, accordions, tabs and carousels. Edit their nested objects in Build and configure initial states in Behavior. Visitor navigation is tested in Play.",tab:"behavior",label:"Behavior properties"},
-  {title:"Reuse and organize",body:"Save independent components for later reuse or create a linked master for coordinated updates. Use Projects and Concepts to preserve alternative directions before replacing a draft.",target:"project-workspace",label:"Projects and concepts"},
-  {title:"Preview and export",body:"Play tests visitor interactions without changing the draft. Code shows the standalone HTML. Export HTML creates the website file; Backup JSON retains the editable scene.",target:"mode",label:"Build / Play"}
+  {title:"Start a design",body:"Start with a blank page or browse editable full-page compositions. Preview a preset before applying it; replacing a draft requires confirmation.",target:"browse-templates",label:"Templates"},
+  {title:"Draw and select",body:"Draw sections for structure or boxes for free-position objects. Select, drag and resize objects on the canvas. Hand / pan scrolls without editing; the ellipsis opens quick actions.",target:"tool-box",label:"Draw box"},
+  {title:"Control layout",body:"Choose stack, row or grid, sizing and placement. Base settings apply at all widths unless overridden for mobile. Use the width selector to preview the intended breakpoint.",tab:"layout",label:"Layout properties"},
+  {title:"Design appearance",body:"Use project colors, semantic bindings, local materials, corner shapes and typography. Select Page for project fonts, palettes and brand identity.",tab:"appearance",label:"Appearance properties"},
+  {title:"Build interactions",body:"Configure links, accordions, tabs, carousels and other supported interactions. Options depend on the selected object; select a compatible component to see more.",tab:"behavior",label:"Behavior properties"},
+  {title:"Insert components",body:"Browse native components, search by purpose, and inspect a preview. Insert into the selected compatible container or prepare a component for dragging onto the canvas.",target:"browse-components",label:"Component browser"},
+  {title:"Navigate your layers",body:"Search the hierarchy, expand branches and select an object. Use the breadcrumb to move to its parent. Ctrl/Command selects compatible siblings.",target:"layer-search",label:"Layer search"},
+  {title:"Organize projects",body:"Projects keep independent drafts. Save concepts before exploring another direction; compare or restore them later. Export a project backup before deleting important work.",target:"project-workspace",label:"Projects and concepts"},
+  {title:"Arrange your workspace",body:"Hide or reopen panels, resize desktop sidebars, or float the inspector. On narrow screens, use the jump buttons and More tools. These are workspace settings, not exported design.",target:"toggle-right",label:"Properties panel toggle"},
+  {title:"Preview and export",body:"Play tests visitor interactions. Code shows the read-only standalone HTML. Export HTML saves the website; Backup JSON retains the editable scene. Forms are local previews, not live submissions.",target:"download",label:"Export HTML"}
  ];
- let api=null,step=0,searchTimer=null,helpOrigin=null;
- function description(id,label){return tips[id]||(id?.startsWith("custom-color-")?"Edit one of the five foundation palette colors. Save and apply to update the project.":id?.startsWith("template-")?"Choose the native editable variant of this section.":id?.startsWith("nudge-")?"Move selected free-position objects by eight pixels within their parent.":id?.startsWith("arrange-")?"Align or distribute selected free-position siblings.":"Use "+label+" to configure the selected object or current workspace.")}
- function annotate(root=document){for(const el of root.querySelectorAll("button[id],select[id],input[id],textarea[id]")){if(el.id&&!el.title&&(tips[el.id]||el.id.startsWith("template-")))el.title=description(el.id,el.id)}}
+ let api=null,step=0,helpOrigin=null,guideOrigin=null,guideTarget=null,guideExitTarget=null,guideFrame=0;
+ const controlSelector="button,a[href],select,input:not([type=hidden]),textarea,summary,[role=separator],label.import";
+ function description(id,label){
+  if(tips[id])return tips[id];
+  const patterns=[
+   [/^custom-color-/,"Edit one of the five foundation palette colors. Save and apply to update the project."],
+   [/^template-/,"Choose the native editable variant of this section."],
+   [/^nudge-/,"Move selected free-position objects in this direction by the current Nudge increment."],
+   [/^arrange-/,"Align or distribute selected free-position siblings within their parent."],
+   [/^form-type-/,"Choose the input type for this field."],
+   [/^form-label-/,"Edit the visible field label and accessible name."],
+   [/^form-required-/,"Require this field before local validation succeeds."],
+   [/^form-placeholder-/,"Set an optional hint shown in the empty field."],
+   [/^form-options-/,"Enter one selectable option per line."],
+   [/^form-stage-/,"Choose which visible brief stage contains this field."],
+   [/^form-up-/,"Move this form field earlier in the field order."],
+   [/^form-down-/,"Move this form field later in the field order."],
+   [/^form-remove-/,"Remove this field from the form."],
+   [/^table-cell-/,"Edit the text in this table cell; row and column headers retain their semantics."],
+   [/^remove-font-/,"Remove this font from the scene; affected text uses its fallback."],
+   [/^select-n\d+/,"Select this panel or slide to edit its contents."]
+  ];for(const [pattern,body] of patterns)if(pattern.test(id||""))return body;
+  return "Edit or activate "+(label||"this control")+".";
+ }
+ function controlLabel(el){
+  const associated=el.labels?.[0]||el.closest("label");
+  const label=associated&&(associated.dataset.helpLabel||Array.from(associated.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim());
+  return el.getAttribute("aria-label")||label||el.getAttribute("placeholder")||el.textContent?.trim().replace(/\s+/g," ").slice(0,100)||el.id||"this control"
+ }
+ function tooltipText(el){
+  if(el.matches("label.import")){const input=el.querySelector("input");return input?description(input.id,controlLabel(el)):el.title||"Choose a file to import."}
+  if(el.matches("summary"))return "Expand or collapse "+controlLabel(el)+".";
+  if(el.matches(".brand-link"))return "Open the local route directory.";
+  if(el.matches("a[href]"))return el.title||"Open "+controlLabel(el)+".";
+  if(el.matches(".layer"))return "Select layer "+(el.title||controlLabel(el))+".";
+  if(el.matches(".layer-branch"))return el.title||"Expand or collapse this layer branch.";
+  if(el.closest("#selection-path"))return "Select this ancestor: "+controlLabel(el)+".";
+  if(el.matches(".gallery-preset"))return "Preview "+controlLabel(el)+". Applying it is a separate action.";
+  if(el.matches(".component-result"))return "Preview "+controlLabel(el)+". Insert or prepare for dragging separately.";
+  if(el.matches(".property-result"))return "Open the matching property tab and focus "+controlLabel(el)+".";
+  if(el.matches(".field-help"))return el.title||controlLabel(el);
+  if(el.id)return tips[el.id]||el.title||description(el.id,controlLabel(el));
+  return el.title||description("",controlLabel(el));
+ }
+ let activeTip=null,tipTimer=0,tipHideTimer=0,keyboard=true;
+ function annotate(root=document){
+  const controls=[...(root.matches?.(controlSelector)?[root]:[]),...root.querySelectorAll(controlSelector)];
+  for(const el of controls){const body=tooltipText(el);if(!body)continue;el.dataset.wpTooltip=body;if(el!==activeTip?.anchor&&!el.title)el.title=body}
+ }
+ function hideTip(){
+  clearTimeout(tipTimer);clearTimeout(tipHideTimer);
+  if(!activeTip)return;
+  const {anchor,tip,title,described}=activeTip;activeTip=null;tip.remove();
+  if(title!==null)anchor.setAttribute("title",title);
+  if(described===null)anchor.removeAttribute("aria-describedby");else anchor.setAttribute("aria-describedby",described)
+ }
+ function showTip(anchor){
+  hideTip();if(!anchor?.isConnected||!anchor.getClientRects().length)return;
+  const body=anchor.dataset.wpTooltip||tooltipText(anchor);if(!body)return;
+  const tip=document.createElement("div");tip.id="wp-editor-tooltip";tip.className="editor-tooltip";tip.setAttribute("role","tooltip");tip.textContent=body;
+  const host=anchor.closest("dialog[open]")||document.body;host.append(tip);
+  const r=anchor.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  const left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2)),top=r.top>=h+10?r.top-h-6:Math.max(8,Math.min(innerHeight-h-8,r.bottom+6));
+  Object.assign(tip.style,{left:left+"px",top:top+"px"});
+  const title=anchor.getAttribute("title"),described=anchor.getAttribute("aria-describedby");activeTip={anchor,tip,title,described};anchor.removeAttribute("title");
+  anchor.setAttribute("aria-describedby",[described,tip.id].filter(Boolean).join(" "));
+  tip.addEventListener("pointerenter",()=>clearTimeout(tipHideTimer));
+  tip.addEventListener("pointerleave",()=>{tipHideTimer=setTimeout(hideTip,100)})
+ }
+ function scheduleTip(anchor){hideTip();if(anchor)tipTimer=setTimeout(()=>showTip(anchor),350)}
+ function installTooltips(){
+  annotate();
+  const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)annotate(node);if(activeTip&&!activeTip.anchor.isConnected)hideTip()});
+  observer.observe(document.body,{childList:true,subtree:true});
+  const target=e=>e.target.closest?.(controlSelector);
+  document.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const el=target(e);if(el&&!el.contains(e.relatedTarget))scheduleTip(el)});
+  document.addEventListener("pointerout",e=>{const el=target(e);if(el&&!el.contains(e.relatedTarget)&&!activeTip?.tip.contains(e.relatedTarget)){clearTimeout(tipTimer);tipHideTimer=setTimeout(hideTip,100)}});
+  document.addEventListener("pointerdown",()=>{keyboard=false;hideTip()},true);
+  document.addEventListener("keydown",e=>{keyboard=true;if(e.key==="Escape")hideTip()},true);
+  document.addEventListener("focusin",e=>{if(keyboard)scheduleTip(target(e))});
+  document.addEventListener("focusout",()=>hideTip());
+  document.addEventListener("scroll",hideTip,true);window.addEventListener("resize",hideTip)
+ }
  function fieldHelp(control,label){
   const button=document.createElement("button");button.type="button";button.className="field-help";button.textContent="?";button.setAttribute("aria-label","Help: "+label);button.title=description(control.id,label);button.onclick=()=>{helpOrigin=button;$("control-help-title").textContent=label;$("control-help-body").textContent=description(control.id,label);$("control-help-dialog").showModal()};return button
  }
@@ -246,8 +352,59 @@ const WPBuilderHelp=(()=>{
   }
   const restore=$("restore");restore.closest("label").title=description("restore","Open JSON");
  }
- function renderGuide(){const item=steps[step];$("guide-progress").textContent="Step "+(step+1)+" of "+steps.length;$("guide-step-title").textContent=item.title;$("guide-step-body").textContent=item.body;$("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===steps.length-1?"Finish":"Next";$("guide-next").disabled=false}
- function jump(item){if(item.tab){api.chooseTab(item.tab);const b=$("inspect-"+item.tab);b?.scrollIntoView({block:"nearest"});b?.focus()}else{const target=$(item.target);WPBuilderNavigation.revealCompactTarget(target);if(target?.closest("#workspace-left"))api.revealLayers?.();if(target?.tagName==="DETAILS")target.open=true;const el=target?.tagName==="DETAILS"?target.querySelector("summary"):target;el?.scrollIntoView({block:"nearest"});el?.focus()}}
+ function targetFor(item){
+  if(item.tab){api.chooseTab(item.tab,false);api.revealInspector?.();const el=$("inspect-"+item.tab);return el||$("inspect-type")||$("property-search")}
+  const target=$(item.target);if(!target)return $("mode");
+  WPBuilderNavigation.revealCompactTarget(target);
+  if(target.closest("#workspace-left"))api.revealLayers?.();
+  if(target.closest("#workspace-right"))api.revealInspector?.();
+  if(target.tagName==="DETAILS"){target.open=true;return target.querySelector("summary")}
+  return target
+ }
+ function scheduleGuideLayout(){if(!$("guide-dialog").open||guideFrame)return;guideFrame=requestAnimationFrame(()=>{guideFrame=0;layoutGuide()})}
+ function layoutGuide(){
+  if(!$("guide-dialog").open)return;
+  const spotlight=$("guide-spotlight"),card=$("guide-card"),target=guideTarget?.isConnected?guideTarget:$("mode");
+  const r=target.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=innerHeight,pad=5;
+  const left=Math.max(2,Math.min(vw-2,r.left-pad)),top=Math.max(2,Math.min(vh-2,r.top-pad)),right=Math.max(left+1,Math.min(vw-2,r.right+pad)),bottom=Math.max(top+1,Math.min(vh-2,r.bottom+pad));
+  const visible=r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<vw&&r.top<vh;
+  spotlight.hidden=!visible;spotlight.dataset.target=target.id||target.closest("details")?.id||"";
+  Object.assign(spotlight.style,{left:left+"px",top:top+"px",width:(right-left)+"px",height:(bottom-top)+"px"});
+  const margin=12,gap=12,w=Math.min(400,vw-2*margin);
+  card.style.width=w+"px";card.style.maxHeight=Math.max(100,vh-2*margin)+"px";
+  const h=card.offsetHeight,below=vh-bottom-gap-margin,above=top-gap-margin;
+  let x=Math.max(margin,Math.min(vw-w-margin,(left+right-w)/2)),y;
+  if(visible&&vw-right-gap-margin>=w){x=right+gap;y=Math.max(margin,Math.min(vh-h-margin,top))}
+  else if(visible&&left-gap-margin>=w){x=left-gap-w;y=Math.max(margin,Math.min(vh-h-margin,top))}
+  else if(visible&&below>=above){card.style.maxHeight=Math.max(100,below)+"px";y=bottom+gap}
+  else if(visible){card.style.maxHeight=Math.max(100,above)+"px";y=top-gap-card.offsetHeight}
+  else{y=(vh-card.offsetHeight)/2}
+  Object.assign(card.style,{left:x+"px",top:Math.max(margin,Math.min(vh-card.offsetHeight-margin,y))+"px"});
+ }
+ function renderGuide(){
+  hideTip();const item=steps[step];
+  $("guide-progress").textContent="Step "+(step+1)+" of "+steps.length;
+  $("guide-step-title").textContent=item.title;$("guide-step-body").textContent=item.body;
+  $("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===steps.length-1?"Finish":"Next";
+  guideTarget=targetFor(item);
+  const unavailable=item.tab&&guideTarget.id!=="inspect-"+item.tab;
+  $("guide-target-note").textContent=unavailable?"This tab is unavailable for the current selection. Select one compatible object to use it.":"The highlighted control is paused during the tour. Use Go to try it.";
+  guideTarget.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+  scheduleGuideLayout()
+ }
+ function openGuide(origin=$("guide")){
+  if($("guide-dialog").open)return;guideOrigin=origin;guideExitTarget=null;step=0;api.ensureBuild?.();renderGuide();
+  $("guide-dialog").showModal();layoutGuide();$("guide-next").focus({preventScroll:true})
+ }
+ function closeGuide(go=false){
+  guideExitTarget=go?guideTarget:null;$("guide-dialog").close()
+ }
+ function onGuideClosed(){
+  hideTip();if(guideFrame){cancelAnimationFrame(guideFrame);guideFrame=0}
+  const target=guideExitTarget?.isConnected?guideExitTarget:guideOrigin?.isConnected?guideOrigin:$("guide");
+  guideTarget=null;guideOrigin=null;guideExitTarget=null;
+  WPBuilderNavigation.revealCompactTarget(target);target.scrollIntoView({block:"nearest",inline:"nearest"});target.focus({preventScroll:true})
+ }
  function refreshSearch(){
   if(!api)return;const input=$("property-search"),results=$("property-results"),q=input.value.trim().toLowerCase();results.replaceChildren();results.hidden=!q;
   if(!q)return;
@@ -255,6 +412,6 @@ const WPBuilderHelp=(()=>{
   const status=document.createElement("p");status.className="note";status.textContent=matches.length?matches.length+" matching control"+(matches.length===1?"":"s"):"No matching controls for this selection.";results.append(status);
   for(const item of matches.slice(0,20)){const b=document.createElement("button");b.type="button";b.className="property-result";b.textContent=item.label+" · "+item.tab+(item.disabled?" (unavailable)":"");b.onclick=()=>{api.chooseTab(item.tab);const control=$(item.id);control?.scrollIntoView({block:"nearest"});if(control&&!control.disabled)control.focus();else $("inspect-"+item.tab)?.focus();input.value="";refreshSearch()};results.append(b)}
  }
- function init(callbacks){api=callbacks;$("guide").onclick=()=>{step=0;renderGuide();$("guide-dialog").showModal()};$("guide-close").onclick=()=>$("guide-dialog").close();$("guide-prev").onclick=()=>{step=Math.max(0,step-1);renderGuide()};$("guide-next").onclick=()=>{if(step===steps.length-1)$("guide-dialog").close();else{step++;renderGuide()}};$("guide-open-target").onclick=()=>{const item=steps[step];$("guide-dialog").close();jump(item)};$("control-help-close").onclick=()=>$("control-help-dialog").close();$("control-help-dialog").addEventListener("close",()=>{if(helpOrigin?.isConnected)helpOrigin.focus();helpOrigin=null});$("property-search").addEventListener("input",refreshSearch);$("property-search-clear").onclick=()=>{$("property-search").value="";refreshSearch();$("property-search").focus()};annotate();installLibraryHelp()}
- return {init,annotate,annotateLibraryFields,fieldHelp,refreshSearch,description,steps}
+ function init(callbacks){api=callbacks;$("guide").onclick=()=>openGuide($("guide"));$("guide-close").onclick=()=>closeGuide();$("guide-prev").onclick=()=>{step=Math.max(0,step-1);renderGuide()};$("guide-next").onclick=()=>{if(step===steps.length-1)closeGuide();else{step++;renderGuide()}};$("guide-open-target").onclick=()=>closeGuide(true);$("guide-dialog").addEventListener("close",onGuideClosed);window.addEventListener("resize",()=>{if($("guide-dialog").open)renderGuide()});document.addEventListener("scroll",scheduleGuideLayout,true);$("control-help-close").onclick=()=>$("control-help-dialog").close();$("control-help-dialog").addEventListener("close",()=>{if(helpOrigin?.isConnected)helpOrigin.focus();helpOrigin=null});$("property-search").addEventListener("input",refreshSearch);$("property-search-clear").onclick=()=>{$("property-search").value="";refreshSearch();$("property-search").focus()};installLibraryHelp();installTooltips()}
+ return {init,openGuide,annotate,annotateLibraryFields,fieldHelp,refreshSearch,description,steps}
 })();

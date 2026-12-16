@@ -2,7 +2,7 @@
 
 **Branch:** `feat/unified-canvas`  
 **Primary route:** `/builder/` (not the legacy `/editor/`)  
-**Status:** Ready for consolidated operator review; all six CI #139 jobs passed on `9137786bb980cad81b41826e5035998a02817252`. Actual screenshot evidence assessed; remaining aesthetic concerns below. Not a production release or design approval. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md.
+**Status:** Temporarily held for operator-requested spotlight tour and tooltip changes. Previous verified candidate: all six CI #139 jobs passed on `9137786bb980cad81b41826e5035998a02817252`. Actual screenshot evidence assessed; remaining aesthetic concerns below. Not a production release or design approval. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md.
 
 ## Safe start
 
@@ -57,3 +57,6 @@ Local-first application, not a hosted collaborative design service. Forms are il
 ## Final automated verification (CI #139)
 
 [Successful workflow](https://github.com/FouadSarhadi/web-palette/actions/runs/49811897008) · [Independent QA evidence](https://github.com/FouadSarhadi/web-palette/actions/runs/49811897008/artifacts/17007107684). All six jobs passed, including corrected touch navigation and active-site verification. Review may begin. Physical input, cross-browser coverage, aesthetic judgment and operator approval remain open.
+
+### New operator-requested review item
+UC-02/04: Run the actual spotlight guide from the header and blank canvas, inspect every highlight, Previous/Next/Go to/Finish/Escape, and check tooltip clarity on desktop hover/keyboard and help access on touch. Manual review is held until the new implementation passes CI.

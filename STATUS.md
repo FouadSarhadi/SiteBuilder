@@ -392,3 +392,7 @@ CI #138 completed five of six jobs successfully (independent QA, preservation, l
 
 ### P11 candidate — automated gates complete
 CI #139 passed all six jobs on 9137786bb980cad81b41826e5035998a02817252. Activate the consolidated operator review in docs/UNIFIED-CANVAS-REVIEW.md. No application changes in this checkpoint; no merge or deployment. Operator aesthetic/physical input review remains open. Launch with ./start.bat --builder.
+
+
+### P11f9 — operator-requested spotlight tour and tooltips
+Previously verified CI #139 was green; operator requested an in-context spotlight tour and comprehensive tooltips before review. Implemented viewport-sized native modal guide with a live target cutout and black overlay, adaptive explanatory card, ten steps, navigation, focus recovery, compact panel reveal and missing-tab fallback. Added editor-wide static/dynamic tooltip annotation, specific operation descriptions, hover/focus tooltip and native iframe chrome titles. Existing contextual question-mark help retained. No changes to scene schema or exports. Expanded core and independent QA for tour geometry, full step sequence, non-mutation, tooltip audit, dismissal and narrow workflow. Review is temporarily held for new CI and screenshots. See docs/SPOTLIGHT-GUIDE.md.
