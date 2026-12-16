@@ -198,3 +198,6 @@ UX-56 verified CI #102 all jobs passed. UX-57 project palette roles implemented 
 
 
 UX-57 verified CI #103 unified-canvas. UX-58 linked masters: explicit project-scoped publish and property overrides implemented; structural changes require detach, no nested linked instances or live cross-project synchronization. Full browser and visual verification pending.
+
+
+UX-58 verified CI #104 unified-canvas. UX-59 composition migration pilot: 17/41 native variant definitions; actual visual/interaction parity not yet established. Legacy retained, remaining variants and asset/locale fidelity pending.

@@ -1,9 +1,13 @@
 'use strict';
 (()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,linkedMasterId=null,scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
- const libraryLoad=WPComponentLibrary.load();let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
+ const libraryLoad=WPComponentLibrary.load();let templateChoices={...WPTemplateData.presets[0].choices};let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
  const state=()=>history.snapshot;
  function libraryMessage(text){$("library-status").textContent=text}
  function selectedComponent(){const d=state(),n=WPScene.find(d.root,selected);return selection.length===1&&n&&n.kind!=="page"&&!WPScene.panelKind(n.kind)?WPScene.snapshotComponent(d,n):null}
+ function renderTemplatePicker(){
+  const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v});label.append(select);controls.append(label)}}
+  $("template-load").disabled=play;$("template-language").disabled=play;controls.inert=play;
+ }
  function renderComponentLibrary(){
   const choice=$("saved-component"),n=WPScene.find(state().root,selected),item=componentLibrary.items.find(i=>i.id===libraryId);
   if(!item)libraryId=componentLibrary.items[0]?.id??null;
@@ -96,7 +100,7 @@
  if(n.kind!=="page"){if(!WPScene.panelKind(n.kind))panel.append(action("duplicate-single","Duplicate",duplicate));if(n.kind==="group")panel.append(action("ungroup","Ungroup",()=>{const ids=n.children.map(c=>c.id);act({op:"ungroup",id:n.id},ids.length?ids:"page")}));field("Type",choice("type",(WPScene.panelGroup(n.kind)||WPScene.panelKind(n.kind))?[n.kind]:Object.keys(WPScene.registry).filter(k=>k!=="page"&&!WPScene.panelKind(k)),n.kind,kind=>act({op:"convert",id:n.id,kind})));field("Name",input("name",n.name,name=>update({name})))}
  if(!container&&n.kind!=="image"){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
 
- if(n.kind==="image"){const file=element("input");file.type="file";file.id="image-file";file.accept="image/png,image/jpeg,image/webp";file.onchange=async()=>{const f=file.files[0];if(!f)return;const before=JSON.stringify(state());try{if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>250000)throw Error("Choose PNG, JPEG or WebP under 250 KB");const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Image could not be read"));reader.readAsDataURL(f)});const img=new Image();img.src=data;await img.decode();if(img.naturalWidth*img.naturalHeight>16000000)throw Error("Image dimensions exceed the supported limit");if(play||selected!==n.id||JSON.stringify(state())!==before)throw Error("Selection or draft changed; choose the image again");update({src:data})}catch(e){message(e.message);file.value=""}};field("Local image (max 250 KB)",file);if(n.src)panel.append(action("clear-image","Restore placeholder",()=>update({src:""})))}
+ if(n.kind==="image"){const file=element("input");file.type="file";file.id="image-file";file.accept="image/png,image/jpeg,image/webp";file.onchange=async()=>{const f=file.files[0];if(!f)return;const before=JSON.stringify(state());try{if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>250000)throw Error("Choose PNG, JPEG or WebP under 250 KB");const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Image could not be read"));reader.readAsDataURL(f)});const img=new Image();img.src=data;await img.decode();if(img.naturalWidth*img.naturalHeight>16000000)throw Error("Image dimensions exceed the supported limit");if(play||selected!==n.id||JSON.stringify(state())!==before)throw Error("Selection or draft changed; choose the image again");update({src:data})}catch(e){message(e.message);file.value=""}};field("Local image (max 250 KB)",file);field("Built-in artwork",choice("image-art",[["","None"],...Object.entries(WPTemplateAssets).map(([id,asset])=>[id,asset.label[d.locale==="fa"?1:0]])],n.art||"",v=>update(v?{src:"",art:v,alt:WPTemplateAssets[v].label[d.locale==="fa"?1:0]}:{art:null})));if(n.src||n.art)panel.append(action("clear-image","Restore placeholder",()=>update({src:"",art:null})))}
  if(n.id==="page")panel.append(element("p","Page root · add sections or draw objects within the canvas."));
  if(WPScene.panelGroup(n.kind)){panel.append(element("p",n.kind==="carousel"?"Slides are editable containers. Select a slide in Layers.":"Tab labels use panel names. Select a panel in Layers to edit its content."));panel.append(action("add-tab-panel",n.kind==="carousel"?"Add slide":"Add panel",()=>act({op:"addTabPanel",id:n.id},"n"+d.nextId),n.children.length>=12));for(const child of n.children)panel.append(action("select-"+child.id,child.name,()=>selectNode(child.id)))}
  use("layout");field("Layout scope",choice("layout-scope",[["base","All widths (base)"],["mobile","Mobile ≤700px"]],scope,v=>{scope=v;interaction.cancel();render()}));
@@ -165,7 +169,7 @@
  if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})));const desc=element("textarea");desc.id="page-description";desc.maxLength=320;desc.value=d.description||"";desc.onchange=()=>act({op:"page",patch:{description:desc.value}});field("Meta description",desc)}
  const semantic=element("p","Exported element: "+n.tag+" · ID: "+n.id);semantic.className="note";panel.append(semantic);
  }
- chooseTab(inspectorTab);renderComponentLibrary();renderLinkedComponents(d,n);
+ chooseTab(inspectorTab);renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
  if(codeOpen)$("code-source").value=WPScene.render(d);
@@ -174,6 +178,7 @@
  }
  function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}
  for(const kind of ["section","box"])$('add-'+kind).onclick=()=>act({op:"add",parent:selected,kind},"n"+state().nextId);
+ $("template-load").onclick=()=>{if(play)return;try{reset(WPTemplates.build(templateChoices,$("template-language").value,state().design||null))}catch(e){message(e.message)}};
  $("linked-master").onchange=()=>{linkedMasterId=$("linked-master").value;render()};
  $("make-linked-master").onclick=()=>{const d=state(),id="m"+d.nextId;linkedMasterId=id;act({op:"makeMaster",id:selected})};
  $("insert-linked-instance").onclick=()=>act({op:"insertInstance",parent:selected,master:linkedMasterId},"n"+state().nextId);

@@ -924,6 +924,39 @@ def main():
             assert len(snap()["masters"])==1
             assert "instance" not in snap()["root"]["children"][1]
             page.screenshot(path=str(OUT/"linked-components.png"))
+            # P11e1: native baseline and first migrated variants, bilingual content and export.
+            page.locator("#template-picker summary").click()
+            page.locator("#template-home").select_option("centered")
+            page.locator("#template-services").select_option("showcase")
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#template-load").click()
+            expect(frame.locator("h1")).to_have_text("Websites built to be found.")
+            assert len(snap()["root"]["children"])==10
+            assert len(snap()["root"]["children"][2]["children"])>=3
+            assert frame.locator("img").count()>0
+            assert frame.locator("img").first.evaluate("el=>el.complete&&el.naturalWidth>0")
+            page.locator("#mode").click()
+            expect(frame.locator("[data-wp-tabs]").first).to_be_visible()
+            frame.locator("[data-wp-tabs]").first.locator("[data-wp-tab]").nth(1).click()
+            expect(frame.locator("[data-wp-tabs]").first.locator("[data-wp-tab]").nth(1)).to_have_attribute("aria-selected","true")
+            page.locator("#mode").click()
+            page.locator("#template-language").select_option("fa")
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#template-load").click()
+            expect(frame.locator("html")).to_have_attribute("dir","rtl")
+            expect(frame.locator("h1")).to_have_text("وب‌سایت‌هایی برای دیده‌شدن.")
+            page.locator("#viewport").select_option("390")
+            assert frame.locator("html").evaluate("el=>el.scrollWidth<=el.clientWidth")
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            migrated=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            offline=browser.new_page(viewport={"width":390,"height":844})
+            offline.set_content(migrated)
+            expect(offline.locator("h1")).to_have_text("وب‌سایت‌هایی برای دیده‌شدن.")
+            assert offline.locator("img").first.evaluate("el=>el.complete&&el.naturalWidth>0")
+            assert offline.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            offline.close()
+            page.screenshot(path=str(OUT/"composition-migration-fa.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")
