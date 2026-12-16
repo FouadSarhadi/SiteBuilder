@@ -211,6 +211,24 @@ def main():
             assert abs(placed["layout"]["position"]["x"]-40)<=2,placed["layout"]
             assert abs(placed["layout"]["position"]["y"]-10)<=2,placed["layout"]
             assert placed["layout"]["width"]==240
+            # Precision steps use document pixels and preserve the default
+            # keyboard behavior. Use a desktop viewport for the base scope.
+            editor.locator("#canvas-zoom").select_option("100")
+            editor.locator("#viewport").select_option("fit")
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            editor.locator("#nudge-step").select_option("1")
+            layer=editor.locator('#layers [data-id="'+placed["id"]+'"]')
+            layer.press("ArrowRight")
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            assert editor.evaluate("webPaletteScene.snapshot().root.children[0].layout.position.x")==placed["layout"]["position"]["x"]+1
+            layer.press("Shift+ArrowDown")
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            assert editor.evaluate("webPaletteScene.snapshot().root.children[0].layout.position.y")==placed["layout"]["position"]["y"]+3
+            editor.locator("#nudge-step").select_option("8")
+            editor.locator("#undo").click()
+            editor.locator("#undo").click()
+            assert editor.evaluate("webPaletteScene.snapshot().root.children[0].layout.position")==placed["layout"]["position"]
+            report["workspace"]["precisionNudge"]=True
             editor.locator("#undo").click()
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
             editor.locator("#component-placement").select_option("flow")

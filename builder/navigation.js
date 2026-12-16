@@ -167,7 +167,7 @@ const WPBuilderNavigation=(()=>{
    const b=document.createElement("button");b.type="button";b.className="layer";b.dataset.id=n.id;b.title=n.name+" · "+n.kind+" · "+n.id;b.textContent=n.name+" · "+n.kind;b.setAttribute("aria-pressed",String(ids.includes(n.id)));if(query&&matching.has(n.id))b.dataset.match="true";
    b.onclick=e=>{api.select(n.id,e.ctrlKey||e.metaKey);host.querySelector('[data-id="'+n.id+'"]')?.focus({preventScroll:true})};
    b.onkeydown=e=>{
-    if(!e.altKey&&ids.includes(n.id)&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){const step=e.shiftKey?24:8;if(api.nudge(e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0,e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0)){e.preventDefault();return}}
+    if(!e.altKey&&ids.includes(n.id)&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){const step=api.nudgeStep(e.shiftKey);if(api.nudge(e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0,e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0)){e.preventDefault();return}}
     // Preserve arrow nudging for selected free objects; navigate the visible tree with Alt+arrow.
     if(e.altKey&&["ArrowUp","ArrowDown"].includes(e.key)){const buttons=[...host.querySelectorAll(".layer")],index=buttons.indexOf(b),next=buttons[index+(e.key==="ArrowUp"?-1:1)];if(next){e.preventDefault();next.focus()}}
    };

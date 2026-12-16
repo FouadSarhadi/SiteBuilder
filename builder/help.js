@@ -3,6 +3,7 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "nudge-step":"Choose the movement increment for arrow keys and Layout nudge buttons on free-position objects. Shift+arrow moves three increments. Alt+Up/Down still navigates the Layers list.",
   "component-preview-context":"Preview an unsaved insertion in the actual destination at the current canvas width, or switch to an isolated default specimen.",
   "component-prepare-drag":"Choose this component for the canvas toolbar drag grip without inserting it.",
   "component-placement":"Flow appends a component to the destination layout. Free position uses the drop point as a bounded top-left coordinate. Click or keyboard insertion still uses flow.",
