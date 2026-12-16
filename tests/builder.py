@@ -99,6 +99,7 @@ def main():
             expect(page.frame_locator("#preview").locator(".builder-selection")).not_to_be_visible()
             page.locator("#mode").click()
             assert snap()==persisted
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
             page.reload()
             expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
             assert snap()==persisted
@@ -812,6 +813,7 @@ def main():
             frame.locator("#n1 [data-wp-next]").click()
             expect(frame.locator("#n8")).to_be_visible()
             page.locator("#mode").click()
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
             page.reload()
             expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
             page.locator("#component-library summary").click()
@@ -868,6 +870,7 @@ def main():
             for node_id in ["page","n1","n2"]:
                 assert offline.locator("#"+node_id).evaluate("el=>getComputedStyle(el).backgroundColor")==frame.locator("#"+node_id).evaluate("el=>getComputedStyle(el).backgroundColor")
             offline.close()
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
             page.reload()
             expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
             assert snap()==after
@@ -918,6 +921,7 @@ def main():
             assert "instance" not in snap()["root"]["children"][1]
             page.locator("#add-box").click()
             assert len(snap()["root"]["children"][1]["children"])==5
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
             page.reload()
             expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
             expect(frame.locator("#"+copy_heading)).to_have_text("Local heading")
@@ -1022,6 +1026,63 @@ def main():
             expect(page.locator("#legacy-apply")).to_be_disabled()
             assert snap()==converted
             page.screenshot(path=str(OUT/"legacy-migration.png"))
+            # P11e4: multi-project workspace, concepts, comparison and portable project backup.
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            original=snap()
+            page.locator("#project-workspace summary").click()
+            initial_project=page.locator("#project-select").input_value()
+            page.locator("#project-name").fill("Second project")
+            page.locator("#project-new").click()
+            expect(page.locator("#project-current")).to_have_text("Second project")
+            assert snap()["root"]["children"]==[]
+            page.locator("#add-box").click()
+            prop(page,"type").select_option("heading")
+            prop(page,"content").fill("First direction")
+            prop(page,"content").press("Tab")
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            first=snap()
+            page.locator("#concept-name").fill("Direction A")
+            page.locator("#concept-save").click()
+            expect(page.locator("#concept-count")).to_have_text("1 / 10")
+            prop(page,"content").fill("Second direction")
+            prop(page,"content").press("Tab")
+            second=snap()
+            page.locator("#concept-compare").click()
+            expect(page.locator("#compare-dialog")).to_be_visible()
+            expect(page.frame_locator("#compare-current").locator("h1")).to_have_text("Second direction")
+            expect(page.frame_locator("#compare-concept").locator("h1")).to_have_text("First direction")
+            page.locator("#compare-close").click()
+            assert snap()==second
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#concept-restore").click()
+            expect(frame.locator("h1")).to_have_text("First direction")
+            assert snap()==first
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            with page.expect_download() as downloaded:
+                page.locator("#project-export").click()
+            project_json=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            assert json.loads(project_json)["project"]["concepts"][0]["scene"]==first
+            page.locator("#project-select").select_option(initial_project)
+            expect(page.locator("#project-current")).to_have_text("My first project")
+            assert snap()==original
+            page.locator("#project-import").set_input_files({"name":"native.json","mimeType":"application/json","buffer":project_json.encode()})
+            expect(page.locator("#project-count")).to_have_text("3 / 12")
+            expect(frame.locator("h1")).to_have_text("First direction")
+            expect(page.locator("#concept-count")).to_have_text("1 / 10")
+            imported=page.locator("#project-select").input_value()
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
+            page.locator("#project-workspace summary").click()
+            expect(page.locator("#project-select")).to_have_value(imported)
+            assert snap()==first
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#project-delete").click()
+            expect(page.locator("#project-count")).to_have_text("2 / 12")
+            expect(page.locator("#project-current")).to_have_text("My first project")
+            assert snap()==original
+            assert page.evaluate("localStorage.getItem('legacy-sentinel')")=="unchanged"
+            page.screenshot(path=str(OUT/"project-workspace.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

@@ -207,3 +207,6 @@ UX-59 CI #105 unified-canvas verified initial migration. UX-60: 41/41 native var
 
 
 UX-60 CI #106 unified-canvas verified full catalogue/presets. UX-61 legacy conversion: initial non-destructive JSON adapter with explicit field-level report, incomplete fidelity and unsupported legacy settings documented. Native multi-project/concept management, full asset/font migration and visual parity remain open. Browser verification pending.
+
+
+UX-61 verified CI #107 all jobs passed. UX-62 native workspace: project and concept management, static compare and portable backup implemented; browser verification pending. Real quota failures, concurrent tab conflicts and multi-page management require additional evidence; comparison does not execute visitor scripts.
