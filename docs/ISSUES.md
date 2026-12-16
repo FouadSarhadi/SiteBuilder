@@ -201,3 +201,6 @@ UX-57 verified CI #103 unified-canvas. UX-58 linked masters: explicit project-sc
 
 
 UX-58 verified CI #104 unified-canvas. UX-59 composition migration pilot: 17/41 native variant definitions; actual visual/interaction parity not yet established. Legacy retained, remaining variants and asset/locale fidelity pending.
+
+
+UX-59 CI #105 unified-canvas verified initial migration. UX-60: 41/41 native variant coverage, 5 presets, direct structural/export checks passed; exact visual fidelity, semantic matrix, original stage/index behavior and palette-aware vector art remain unresolved. Next migration of schema-1 projects and fidelity improvements. Browser verification pending.

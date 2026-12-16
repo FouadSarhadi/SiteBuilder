@@ -5,8 +5,8 @@
  function libraryMessage(text){$("library-status").textContent=text}
  function selectedComponent(){const d=state(),n=WPScene.find(d.root,selected);return selection.length===1&&n&&n.kind!=="page"&&!WPScene.panelKind(n.kind)?WPScene.snapshotComponent(d,n):null}
  function renderTemplatePicker(){
-  const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v});label.append(select);controls.append(label)}}
-  $("template-load").disabled=play;$("template-language").disabled=play;controls.inert=play;
+  const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v;$("template-preset").value=""});label.append(select);controls.append(label)}}
+  $("template-load").disabled=play;$("template-language").disabled=play;$("template-preset").disabled=play;controls.inert=play;
  }
  function renderComponentLibrary(){
   const choice=$("saved-component"),n=WPScene.find(state().root,selected),item=componentLibrary.items.find(i=>i.id===libraryId);
@@ -178,6 +178,7 @@
  }
  function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}
  for(const kind of ["section","box"])$('add-'+kind).onclick=()=>act({op:"add",parent:selected,kind},"n"+state().nextId);
+ $("template-preset").onchange=()=>{const p=WPTemplateData.presets.find(x=>x.id===$("template-preset").value);if(p){templateChoices={...p.choices};for(const section of WPTemplateData.sections)$("template-"+section.id).value=templateChoices[section.id]}};
  $("template-load").onclick=()=>{if(play)return;try{reset(WPTemplates.build(templateChoices,$("template-language").value,state().design||null))}catch(e){message(e.message)}};
  $("linked-master").onchange=()=>{linkedMasterId=$("linked-master").value;render()};
  $("make-linked-master").onclick=()=>{const d=state(),id="m"+d.nextId;linkedMasterId=id;act({op:"makeMaster",id:selected})};
