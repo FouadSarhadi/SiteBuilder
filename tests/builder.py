@@ -257,6 +257,91 @@ def main():
             offline.close()
             assert page.evaluate("""() => {let d=webPaletteScene.snapshot();for(const layout of [{anchor:'bottom'},{width:'100%'},{maxWidth:-1},{columns:7},{align:'bad'}]){try{WPScene.command(d,{op:'update',id:'n1',patch:{layout}});return false}catch{}}return true}""")
             page.screenshot(path=str(OUT/"layout-constraints.png"))
+            # P11c2: actual layer multi-selection and one-command duplicate/group/ungroup.
+            page.locator("#layout-scope").select_option("base")
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#template").click()
+            page.locator('[data-id="n2"]').click()
+            page.locator('[data-id="n3"]').click(modifiers=["Control"])
+            assert page.evaluate("webPaletteScene.selection()")==["n2","n3"]
+            expect(frame.locator(".builder-multi-selection")).to_have_count(2)
+            # Canvas modifier selection follows the same contract as the layer list.
+            page.locator('[data-id="n2"]').click()
+            frame.locator("#n3").click(modifiers=["Control"])
+            assert page.evaluate("webPaletteScene.selection()")==["n2","n3"]
+            before_group=snap()
+            page.locator("#group-selection").click()
+            expect(frame.locator("#n5 > #n2")).to_be_visible()
+            expect(frame.locator("#n5 > #n3")).to_be_visible()
+            assert snap()["root"]["children"][0]["children"][0]["kind"]=="group"
+            page.locator("#undo").click()
+            assert snap()==before_group
+            page.locator("#redo").click()
+            page.locator('[data-id="n5"]').click()
+            page.locator("#ungroup").click()
+            expect(frame.locator("#n1 > #n2")).to_be_visible()
+            expect(frame.locator("#n1 > #n3")).to_be_visible()
+            assert page.evaluate("webPaletteScene.selection()")==["n2","n3"]
+            before_copy=snap()
+            page.locator("#duplicate-many").click()
+            expect(frame.locator("#n6")).to_be_visible()
+            expect(frame.locator("#n7")).to_be_visible()
+            assert page.evaluate("webPaletteScene.selection()")==["n6","n7"]
+            page.locator("#undo").click()
+            assert snap()==before_copy
+            # Explicit toggle for touch/keyboard users; group deletion is atomic.
+            page.locator('[data-id="n2"]').click()
+            page.locator("#multi-select").click()
+            page.locator('[data-id="n3"]').click()
+            assert page.evaluate("webPaletteScene.selection()")==["n2","n3"]
+            page.locator("#remove").click()
+            expect(frame.locator("#n2")).to_have_count(0)
+            expect(frame.locator("#n3")).to_have_count(0)
+            page.locator("#undo").click()
+            assert snap()==before_copy
+            page.locator("#multi-select").click()
+            # Alignment from real rendered geometry, with one undo.
+            page.locator('[data-id="n2"]').click()
+            page.locator("#width").fill("100")
+            page.locator("#width").press("Tab")
+            page.locator("#placement").select_option("Free")
+            page.locator("#position-x").fill("30")
+            page.locator("#position-x").press("Tab")
+            page.locator('[data-id="n3"]').click()
+            page.locator("#width").fill("120")
+            page.locator("#width").press("Tab")
+            page.locator("#placement").select_option("Free")
+            page.locator("#position-x").fill("90")
+            page.locator("#position-x").press("Tab")
+            page.locator("#position-y").fill("100")
+            page.locator("#position-y").press("Tab")
+            page.locator('[data-id="n2"]').click(modifiers=["Control"])
+            before_align=snap()
+            page.locator("#arrange-left").click()
+            expect(frame.locator("#n3")).to_have_css("left","30px")
+            assert frame.locator("#n2").evaluate("(el)=>Math.abs(el.getBoundingClientRect().left-el.ownerDocument.getElementById('n3').getBoundingClientRect().left)<1")
+            page.locator("#undo").click()
+            assert snap()==before_align
+            assert page.evaluate("""() => {let d=WPScene.template();d=WPScene.command(d,{op:'update',id:'n4',patch:{href:'#n2'}});let c=WPScene.command(d,{op:'duplicateMany',ids:['n2','n4']});return WPScene.find(c.root,'n6').href==='#n5'&&WPScene.find(d.root,'n4').href==='#n2'}""")
+            page.locator('[data-id="n4"]').click()
+            page.locator("#width").fill("100")
+            page.locator("#width").press("Tab")
+            page.locator("#placement").select_option("Free")
+            page.locator("#position-x").fill("450")
+            page.locator("#position-x").press("Tab")
+            page.locator("#position-y").fill("180")
+            page.locator("#position-y").press("Tab")
+            page.locator('[data-id="n2"]').click(modifiers=["Control"])
+            page.locator('[data-id="n3"]').click(modifiers=["Control"])
+            before_distribute=snap()
+            page.locator("#arrange-distribute-x").click()
+            # At 768px the three items have room for equal nonnegative gaps.
+            assert snap()!=before_distribute
+            expect(frame.locator("#n3")).to_have_css("left","230px")
+            assert frame.locator("#n3").evaluate("""el=>{const d=el.ownerDocument,a=d.getElementById('n2').getBoundingClientRect(),b=el.getBoundingClientRect(),c=d.getElementById('n4').getBoundingClientRect();return Math.abs((b.left-a.right)-(c.left-b.right))<=1}""")
+            page.locator("#undo").click()
+            assert snap()==before_distribute
+            page.screenshot(path=str(OUT/"multi-selection.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

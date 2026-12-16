@@ -158,3 +158,6 @@ UX-40 verified #89 all five jobs green; trusted drawing/move/resize/reload/expor
 
 
 UX-44 browser coverage verified in #91. UX-45 (layout capability): P11c1 adds fit/fill/fixed sizing, max width, container alignment/distribution, explicit grid columns and horizontal anchors; no intrinsic free-content height measurement, vertical anchoring or multi-selection yet. Physical anchors intentionally do not mirror in RTL. New geometry/export browser regression pending.
+
+
+UX-46 (capability): multi-selection and atomic sibling operations implemented in P11c2. Free/mixed groups, cross-parent selection, group drag, magnetic snapping and exact reflow-free grouping remain open. Explicit toggle provides touch selection alternative, not real-device approval. Browser gate pending.

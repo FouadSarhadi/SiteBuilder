@@ -6,6 +6,7 @@ const WPScene=(function createSceneEngine(){
   page:{tags:["main"],container:true},
   section:{tags:["section","header","footer","article","aside","div"],container:true},
   box:{tags:["div","article","aside"],container:true},
+  group:{tags:["div"],container:true},
   heading:{tags:["h1","h2","h3","h4","h5","h6"],container:false},
   text:{tags:["p","span"],container:false},
   link:{tags:["a"],container:false},
@@ -31,7 +32,7 @@ const WPScene=(function createSceneEngine(){
  const href=s=>typeof s==="string"&&/^#[a-zA-Z][a-zA-Z0-9_-]{0,80}$/.test(s);
  function node(id,kind){
   if(!own(registry,kind))fail("Unknown component type");
-  return {id,kind,tag:registry[kind].tags[0],name:kind==="page"?"Page":kind[0].toUpperCase()+kind.slice(1),children:[],text:kind==="heading"?"New heading":kind==="text"?"Write something here.":navigates(kind)?"Learn more":"",href:navigates(kind)?"#page":"",...(kind==="image"?{src:"",alt:""}:{}),layout:{mode:"stack",width:kind==="page"||kind==="section"?null:240,minHeight:kind==="section"?180:kind==="box"?72:kind==="image"?120:0,gap:12,padding:kind==="page"?16:kind==="section"?24:kind==="box"?12:0},style:{fill:kind==="box"?"#e9eee9":null,color:"#23332d",radius:kind==="box"?8:0}};
+  return {id,kind,tag:registry[kind].tags[0],name:kind==="page"?"Page":kind[0].toUpperCase()+kind.slice(1),children:[],text:kind==="heading"?"New heading":kind==="text"?"Write something here.":navigates(kind)?"Learn more":"",href:navigates(kind)?"#page":"",...(kind==="image"?{src:"",alt:""}:{}),layout:{mode:"stack",width:kind==="page"||kind==="section"||kind==="group"?null:240,minHeight:kind==="section"?180:kind==="box"?72:kind==="image"?120:0,gap:12,padding:kind==="page"?16:kind==="section"?24:kind==="box"?12:0},style:{fill:kind==="box"?"#e9eee9":null,color:"#23332d",radius:kind==="box"?8:0}};
  }
  function blank(){return {format:FORMAT,version:VERSION,title:"Untitled page",locale:"en",nextId:1,root:node("page","page")}}
  function validate(d){
@@ -43,7 +44,7 @@ const WPScene=(function createSceneEngine(){
    seen.add(n);
    if(typeof n.id!=="string"||(n.id!=="page"&&!/^n[1-9][0-9]{0,8}$/.test(n.id))||ids.has(n.id))fail("Duplicate or invalid ID");
    if(parent===null?(n.kind!=="page"||n.id!=="page"):(n.kind==="page"||n.id==="page"||!registry[parent.kind].container))fail("Invalid nesting");
-   if(parent&&n.kind==="section"&&parent.kind!=="page"&&parent.kind!=="section"&&parent.kind!=="box")fail("Invalid section");
+   if(parent&&n.kind==="section"&&parent.kind!=="page"&&parent.kind!=="section"&&parent.kind!=="box"&&parent.kind!=="group")fail("Invalid section");
    ids.add(n.id);if(n.id!=="page")highest=Math.max(highest,Number(n.id.slice(1)));
    if(!registry[n.kind].tags.includes(n.tag)||!str(n.name,80)||!str(n.text,3000)||!Array.isArray(n.children))fail("Invalid component properties");
    if(!registry[n.kind].container&&n.children.length)fail("Leaf components cannot contain children");
@@ -60,12 +61,41 @@ const WPScene=(function createSceneEngine(){
  function find(root,id){if(root.id===id)return root;for(const child of root.children){const found=find(child,id);if(found)return found}return null}
  function locate(root,id){for(const [index,child] of root.children.entries()){if(child.id===id)return {parent:root,index,node:child};const found=locate(child,id);if(found)return found}return null}
  function patchLayout(n,patch,scope="base"){if(!["base","mobile"].includes(scope))fail("Invalid layout scope");checkLayout(patch,true);if(scope==="mobile")n.layout.mobile={...(n.layout.mobile||{}),...patch};else Object.assign(n.layout,patch)}
+ function siblings(root,ids){
+  if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length)fail("Select 1–100 distinct sibling objects");
+  const entries=ids.map(id=>locate(root,id));if(entries.some(x=>!x)||entries.some(x=>x.parent!==entries[0].parent))fail("Select objects in the same container");
+  return {parent:entries[0].parent,entries:entries.sort((a,b)=>a.index-b.index)}
+ }
+ function flow(n){return !effectiveLayout(n,"base").position&&!effectiveLayout(n,"mobile").position}
+ function groupable(root,ids){try{const {entries}=siblings(root,ids);return entries.length>1&&entries.every((x,i)=>flow(x.node)&&x.index===entries[0].index+i)}catch{return false}}
  function command(doc,cmd){
   validate(doc);if(!obj(cmd)||typeof cmd.op!=="string")fail("Invalid command");
   const d=clone(doc),target=cmd.id?find(d.root,cmd.id):null;
   if(cmd.op==="add"){
    const parent=find(d.root,cmd.parent);if(!parent||!registry[parent.kind].container||cmd.kind==="page")fail("Choose a container");
    const n=node("n"+d.nextId++,cmd.kind);if(cmd.layout!==undefined){if(!keys(cmd.layout,["width","minHeight","position"]))fail("Invalid initial geometry");Object.assign(n.layout,cmd.layout)}parent.children.push(n);
+  }else if(cmd.op==="duplicateMany"){
+   const {parent,entries}=siblings(d.root,cmd.ids),mapping=new Map(),copies=[];
+   function copy(n){const c=clone(n);function assign(x){const old=x.id;x.id="n"+d.nextId++;mapping.set(old,x.id);x.children.forEach(assign)}assign(c);c.name=(c.name+" copy").slice(0,80);return c}
+   entries.forEach(({node})=>copies.push(copy(node)));
+   function remap(n){if(navigates(n.kind)&&mapping.has(n.href.slice(1)))n.href="#"+mapping.get(n.href.slice(1));n.children.forEach(remap)}
+   for(const c of copies){remap(c);for(const l of [c.layout,c.layout.mobile])if(l?.position)l.position={...l.position,y:Math.min(2400,l.position.y+16)}}
+   parent.children.splice(entries[entries.length-1].index+1,0,...copies);
+  }else if(cmd.op==="removeMany"){
+   const {parent,entries}=siblings(d.root,cmd.ids);for(const {index} of entries.reverse())parent.children.splice(index,1);
+  }else if(cmd.op==="group"){
+   if(!groupable(d.root,cmd.ids))fail("Select consecutive flow objects in the same container (both breakpoints)");
+   const {parent,entries}=siblings(d.root,cmd.ids),g=node("n"+d.nextId++,"group");g.name="Group";
+   const base=effectiveLayout(parent),mobile=effectiveLayout(parent,"mobile"),inherit=l=>({mode:l.mode,gap:l.gap,align:l.align,justify:l.justify,columns:l.columns});
+   Object.assign(g.layout,inherit(base));if(JSON.stringify(inherit(base))!==JSON.stringify(inherit(mobile)))g.layout.mobile=inherit(mobile);
+   g.children=entries.map(x=>x.node);parent.children.splice(entries[0].index,entries.length,g);
+  }else if(cmd.op==="ungroup"){
+   const from=locate(d.root,cmd.id);if(!from||from.node.kind!=="group"||!flow(from.node)||!from.node.children.every(flow))fail("Only flow groups with flow children can be ungrouped");
+   from.parent.children.splice(from.index,1,...from.node.children);
+  }else if(cmd.op==="arrange"){
+   const {entries}=siblings(d.root,cmd.ids),scope=cmd.scope||"base";
+   if(!Array.isArray(cmd.positions)||cmd.positions.length!==entries.length||new Set(cmd.positions.map(p=>p.id)).size!==entries.length)fail("Invalid arrangement");
+   for(const {node:n} of entries){const p=cmd.positions.find(p=>p.id===n.id);if(!p||!keys(p,["id","position","anchor"])||!effectiveLayout(n,scope).position)fail("Arrange free-position siblings only");patchLayout(n,{position:p.position,anchor:p.anchor},scope)}
   }else if(cmd.op==="remove"){
    const from=locate(d.root,cmd.id);if(!from)fail("Cannot remove page");from.parent.children.splice(from.index,1);
   }else if(cmd.op==="move"){
@@ -117,5 +147,5 @@ const WPScene=(function createSceneEngine(){
   const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"")+(opaque.length?"\n@media(prefers-reduced-transparency:reduce){\n"+opaque.join("\n")+"\n}\n@supports not (backdrop-filter:blur(1px)){\n"+opaque.join("\n")+"\n}":"");
   return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>'+styles+'</style></head><body>\n'+body+'\n</body></html>'
  }
- return {FORMAT,VERSION,registry,recipes,blank,validate,find,locate,effectiveLayout,command,template,history,render};
+ return {FORMAT,VERSION,registry,recipes,blank,validate,find,locate,siblings,groupable,effectiveLayout,command,template,history,render};
 })();

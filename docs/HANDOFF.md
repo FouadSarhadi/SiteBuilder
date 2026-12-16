@@ -52,3 +52,6 @@ P11b3: verified parent ba75ea7, CI #90 all green. Current batch adds local raste
 
 
 P11c1: CI #91 green at 77e9f41. Current batch adds optional responsive width modes/max width, alignment/distribution/grid and physical horizontal anchors with gesture integration. Recheck hosted CI; next multi-selection and atomic editing/alignment, intrinsic free-content reserve and touch. Legacy untouched; no manual review.
+
+
+P11c2: Ctrl/Meta-click or explicit Multi-select mode for same-parent objects; independent outlines, one-command duplicate/remove, fresh subtree IDs with internal fragment remap, group/ungroup consecutive flow siblings, align/distribute free siblings using measured preview geometry and matching responsive scope. Grouping may reflow layout intentionally; free/mixed/nonconsecutive groups rejected. No batch drag/snapping yet. Existing v1 scenes remain valid. Verify CI #92 and latest push before further work. Next snapping/guides, multi-object drag and touch/focus. No manual review.

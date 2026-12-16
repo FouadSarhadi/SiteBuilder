@@ -196,3 +196,7 @@ CI #90 at ba75ea7 fully passed. Add image and button (semantic anchor for naviga
 
 ### P11c1 — responsive sizing, container alignment and horizontal anchors
 CI #91 at 77e9f41 all green. Optional backward-compatible layout properties: fixed/fill/fit width, maximum width, container cross-axis alignment/main-axis distribution, fixed 1–6 or auto grid columns, left/right/center free-position anchors with mobile overrides. Existing free drag preserves sizing; right-anchor drag/nudge retains right inset, centered horizontal drag/resize switches to left. Reparent clears frame-local anchors and coordinates. Shared compiler and browser tests added. Hosted result pending; intrinsic free-content reserve, vertical anchors, multi-select, snapping, touch and visual review remain open.
+
+
+### P11c2 — sibling multi-selection and atomic group operations
+CI #92 unified-canvas, visual-editor, preservation and UX evidence jobs passed; active-site still running at inspection. Ctrl/Meta-click or explicit Multi-select mode for same-parent objects; independent outlines, one-command duplicate/remove, fresh subtree IDs with internal fragment remap, group/ungroup consecutive flow siblings, align/distribute free siblings using measured preview geometry and matching responsive scope. Grouping may reflow layout intentionally; free/mixed/nonconsecutive groups rejected. No batch drag/snapping yet. Existing v1 scenes remain valid. Direct model checks and browser regression added; new hosted result pending. No legacy changes or operator review.

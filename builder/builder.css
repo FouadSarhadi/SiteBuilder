@@ -9,3 +9,6 @@
 
 /* Keep local asset controls inside the narrow inspector. */
 #properties input[type=file]{font-size:11px;padding:5px;width:100%;max-width:100%}#properties #clear-fill,#properties #clear-image{font-size:12px;min-height:32px}
+
+/* Group selection is transient; selected siblings retain individual outlines. */
+#properties .actions button{max-width:100%;white-space:normal}#multi-select[aria-pressed=true]{background:#285a4b;color:white}

@@ -237,3 +237,6 @@ P11b3: #90 green; typed image/navigation button and initial per-node material re
 
 
 P11c1: #91 fully green; responsive width modes/max width, stack/row/grid alignment and explicit tracks, horizontal anchors and preservation of sizing in direct free drag implemented. Verify browser geometry and export; next P11c2 multi-select/duplicate/group and alignment/snapping with atomic history, then touch and layout quality. No operator review.
+
+
+P11c2: Ctrl/Meta-click or explicit Multi-select mode for same-parent objects; independent outlines, one-command duplicate/remove, fresh subtree IDs with internal fragment remap, group/ungroup consecutive flow siblings, align/distribute free siblings using measured preview geometry and matching responsive scope. Grouping may reflow layout intentionally; free/mixed/nonconsecutive groups rejected. No batch drag/snapping yet. Existing v1 scenes remain valid. Verify hosted geometry/group regression, then magnetic snapping and multi-object drag, touch/focus and intrinsic content sizing. No manual gate yet.

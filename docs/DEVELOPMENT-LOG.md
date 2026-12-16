@@ -306,3 +306,7 @@ CI #90 green. Added validated image source/alt, local raster upload with size/de
 
 ## P11c1 — responsive sizing, container alignment and horizontal anchors
 CI #91 passed all jobs. Extend validated scene layout with optional fit/fill/fixed width and max width, alignment/distribution and explicit grid tracks, physical left/right/center anchors. Preserve existing free sizing during same-parent drag and right inset during keyboard nudge; resize is explicit fixed sizing. New browser geometry/export tests and direct model checks. No schema migration, legacy changes or operator review. Hosted verification pending.
+
+
+## P11c2 — sibling multi-selection and atomic group operations
+Ctrl/Meta-click or explicit Multi-select mode for same-parent objects; independent outlines, one-command duplicate/remove, fresh subtree IDs with internal fragment remap, group/ungroup consecutive flow siblings, align/distribute free siblings using measured preview geometry and matching responsive scope. Grouping may reflow layout intentionally; free/mixed/nonconsecutive groups rejected. No batch drag/snapping yet. Existing v1 scenes remain valid. Model tests and trusted layer-selection, group/undo, duplication/delete, geometry and export regression added. Hosted result pending.
