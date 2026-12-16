@@ -216,3 +216,6 @@ UX-62 verified CI #108 all jobs passed. UX-63 custom scene palettes and project-
 
 
 UX-63 CI #109 unified-canvas verified. UX-64 imported fonts and insertable identity: implemented native assets, offline font CSS and fallback, pending browser verification and legacy typography migration. Full identity board, WOFF2 and portable font packages remain outstanding.
+
+
+UX-64: CI #110 stopped at computed font-family quote serialization (expected alias present); test corrected, load and export checks retained. UX-65: legacy font records and role weights mapped with bounds and report, actual binary loading and complete typography parity pending. Native role weight controls added; explicit local values override defaults.

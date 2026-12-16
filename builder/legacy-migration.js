@@ -108,9 +108,25 @@ const WPLegacyMigration=(()=>{
   d.root.children=["header",...order.filter(k=>!removed.has(k)),"footer"].map(k=>ref(mapping.targets[k]));
   const remaining=new Set();visit(d.root,n=>remaining.add(n.id));let redirected=0;visit(d.root,n=>{if(n.href&&!remaining.has(n.href.slice(1))){n.href="#page";redirected++}});if(redirected)warn("navigation",redirected+" link(s) to removed sections redirected to page top");
   if(plain(raw.identity)){const id={first:raw.identity.first,second:raw.identity.second,mark:raw.identity.mark,logo:raw.identity.logo||""};if(WPScene.validIdentity(id)){d.identity=id;ok("identity","Brand identity saved as an insertable asset; existing wordmarks not automatically replaced")}else warn("identity","Unsupported identity asset")}
-  for(const field of ["fonts","typography","radii"]){const v=raw[field];if(v&&(Array.isArray(v)?v.length:plain(v)?Object.values(v).some(x=>plain(x)?Object.keys(x).length:x!==null&&x!==""):true))warn(field,"Legacy settings or assets remain in the original backup; native migration not yet implemented")}
+  // Import only bounded, schema-valid font records. The browser remains the binary decoder.
+  const faces=[];if(raw.fonts!==undefined&&!Array.isArray(raw.fonts))warn("fonts","Invalid font catalogue");
+  for(const f of Array.isArray(raw.fonts)?raw.fonts.slice(0,18):[]){if(!WPScene.validFace(f)||!WPScene.validFonts([...faces,f])){warn("fonts","Invalid, duplicate or over-budget font face omitted");continue}faces.push(JSON.parse(JSON.stringify(f)));ok("fonts."+f.id,"Embedded "+f.family)}
+  if(Array.isArray(raw.fonts)&&raw.fonts.length>18)warn("fonts","Source catalogue exceeds legacy face limit");
+  if(faces.length)d.fonts=faces;
+  const familyKey=v=>typeof v==="string"?v.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase():"";
+  const types=plain(raw.typography)?raw.typography[locale]:null;
+  if(plain(types)){const mapped={};for(const role of ["heading","body"]){const family=types[role+"Family"],weight=types[role+"Weight"];if(family){const choices=faces.filter(f=>familyKey(f.family)===familyKey(family)&&f.style==="normal");const distance=f=>Math.max(f.min-(weight||400),(weight||400)-f.max,0);choices.sort((a,b)=>distance(a)-distance(b));if(choices.length){mapped[role]="font-"+choices[0].id;ok("typography."+role,"Mapped "+choices[0].family+" to nearest available normal face")}else warn("typography."+role,"Selected font missing from migrated library")}
+  if(Number.isInteger(weight)&&weight>=1&&weight<=1000){mapped[role+"Weight"]=weight;ok("typography."+role+"Weight","Preserved requested role weight")}else if(weight!==undefined)warn("typography."+role+"Weight","Unsupported weight")}
+  if(Object.keys(mapped).length)d.typography=mapped;
+  // Native templates carry explicit heading weights; replace those defaults only when the legacy role supplies one.
+  if(mapped.headingWeight)visit(d.root,n=>{if(n.kind==="heading")n.style.fontWeight=mapped.headingWeight});
+  }else if(types!==undefined&&types!==null)warn("typography","Invalid locale typography");
+  if(plain(raw.typography)&&plain(raw.typography[locale==="en"?"fa":"en"])&&Object.keys(raw.typography[locale==="en"?"fa":"en"]).length)warn("typography.otherLanguage","Convert the other language separately");
+  for(const field of ["radii"]){const v=raw[field];if(v&&(Array.isArray(v)?v.length:plain(v)?Object.values(v).some(x=>plain(x)?Object.keys(x).length:x!==null&&x!==""):true))warn(field,"Legacy settings or assets remain in the original backup; native migration not yet implemented")}
   const knownFields=new Set(["schema","variants","order","removed","design","text","components","photo","photos","instances","groupOrder","groupLayouts","radii","customPalettes","fonts","typography","identity"]);for(const k of Object.keys(raw))if(!knownFields.has(k))warn(k,"Unrecognized legacy field");
-  WPScene.validate(d);if(JSON.stringify(d).length>WPSceneStorage.LIMIT)throw Error("Converted scene exceeds local scene budget; simplify the source first");
+  // Keep the content and report omitted fonts instead of failing conversion for an otherwise valid large draft.
+  while(d.fonts?.length&&JSON.stringify(d).length>WPSceneStorage.LIMIT){const omitted=d.fonts.pop();warn("fonts."+omitted.id,"Omitted to fit native scene budget");const i=report.migrated.findIndex(x=>x.key==="fonts."+omitted.id);if(i>=0)report.migrated.splice(i,1);if(d.typography)for(const role of ["heading","body"])if(d.typography[role]==="font-"+omitted.id){delete d.typography[role];warn("typography."+role,"Selected face omitted by scene budget; fallback used")}}
+  if(d.fonts&&!d.fonts.length)delete d.fonts;WPScene.validate(d);if(JSON.stringify(d).length>WPSceneStorage.LIMIT)throw Error("Converted scene exceeds local scene budget; simplify the source first");
   return {doc:d,report}
  }
  return {LIMIT,MAX_BYTES,parse,convert}

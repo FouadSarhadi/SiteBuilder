@@ -565,7 +565,8 @@ def main():
             page.locator("#font-size").fill("20")
             page.locator("#font-size").press("Tab")
             expect(frame.locator("#n2")).to_have_css("font-size","20px")
-            page.locator("#font-weight").select_option("600")
+            page.locator("#font-weight").fill("600")
+            page.locator("#font-weight").press("Tab")
             expect(frame.locator("#n2")).to_have_css("font-weight","600")
             page.locator("#text-align").select_option("center")
             expect(frame.locator("#n2")).to_have_css("text-align","center")
@@ -1161,7 +1162,7 @@ def main():
             page.locator("#component-kind").select_option("heading")
             page.locator("#add-component").click()
             heading="n"+str(snap()["nextId"]-1)
-            expect(frame.locator("#"+heading)).to_have_css("font-family",f'"WPFont_{face["id"]}", system-ui, sans-serif')
+            expect(frame.locator("#"+heading)).to_have_css("font-family",f'WPFont_{face["id"]}, system-ui, sans-serif')
             assert frame.locator("#"+heading).evaluate("""async(el)=>{await el.ownerDocument.fonts.ready;return [...el.ownerDocument.fonts].some(f=>f.status==='loaded')}""")
             with page.expect_download() as downloaded:
                 page.locator("#download").click()
@@ -1179,6 +1180,16 @@ def main():
             assert "fonts" not in snap() and snap()["typography"]["heading"] is None
             page.locator("#undo").click()
             assert snap()["fonts"][0]["id"]==face["id"]
+            # P11e5c: selected-language legacy fonts and weight mapping, embedded bytes.
+            migrated_font=page.evaluate("""(face)=>WPLegacyMigration.convert({schema:1,fonts:[face],typography:{en:{headingFamily:face.family.toLowerCase(),headingWeight:650,bodyWeight:350}}},'en')""",face)
+            assert migrated_font["doc"]["fonts"][0]["id"]==face["id"]
+            assert migrated_font["doc"]["typography"]["headingWeight"]==650
+            assert migrated_font["doc"]["typography"]["bodyWeight"]==350
+            if face["style"]=="normal":
+                assert migrated_font["doc"]["typography"]["heading"]==ref
+            page.locator("#project-weight-heading").fill("650")
+            page.locator("#project-weight-heading").press("Tab")
+            expect(frame.locator("#"+heading)).to_have_css("font-weight","650")
             page.screenshot(path=str(OUT/"typography-brand.png"))
             assert not errors,errors
             browser.close()
