@@ -97,7 +97,24 @@ def main():
             editor.screenshot(path=str(OUT/"editor-template-mobile.png"))
             report["editorMobileGeometry"]=editor.evaluate(METRICS)
             axe_scan(editor,"editor-template-mobile",report["axe"])
+            # Stacked panels must be reachable and return to the canvas without
+            # editing the scene, even after the operator hides either panel.
+            before_navigation=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            for side,panel,target in (("layers","left","layer-search"),("properties","right","property-search")):
+                editor.locator("#toggle-"+panel).click()
+                expect(editor.locator("#workspace-"+panel)).to_be_hidden()
+                editor.locator("#mobile-open-"+side).click()
+                expect(editor.locator("#workspace-"+panel)).to_be_visible()
+                expect(editor.locator("#"+target)).to_be_focused()
+                expect(editor.locator("#"+target)).to_be_in_viewport()
+                editor.locator("#mobile-back-"+side).click()
+                expect(editor.locator("#mobile-open-"+side)).to_be_focused()
+                expect(editor.locator("#mobile-open-"+side)).to_be_in_viewport()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_navigation
+            report["workspace"]["mobilePanelNavigation"]=True
             editor.set_viewport_size({"width":1440,"height":900})
+            expect(editor.locator("#mobile-open-layers")).to_be_hidden()
+            expect(editor.locator("#mobile-open-properties")).to_be_hidden()
             assert not editor_errors,editor_errors
 
             # Two real IndexedDB clients opened at the same revision. A stale

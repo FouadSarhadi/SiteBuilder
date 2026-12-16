@@ -54,3 +54,7 @@ main[data-left=closed]{grid-template-columns:0 minmax(0,1fr) 260px}main[data-rig
 
 /* QA #119: accessible muted copy and real target sizes, including narrow windows with a mouse. */
 header a{display:inline-flex;align-items:center;min-height:24px}.component-library>summary,#template-picker>summary,#legacy-migration>summary{min-height:24px;padding-block:4px}#canvas-hint{color:#53625a}@media(max-width:850px){.layer-branch,.layer-row .layer,.layer-navigation button,.panel-toggles button,#selection-path button{min-height:44px}.layer-row{grid-template-columns:32px minmax(0,1fr)}.layer-branch,.layer-spacer{width:32px}.component-library>summary,#template-picker>summary,#legacy-migration>summary{min-height:36px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}header a{min-height:36px}}@media(pointer:coarse){.layer-row{grid-template-columns:44px minmax(0,1fr)}.layer-branch,.layer-spacer{width:44px}}
+
+/* P11f6c: stacked workspace navigation without changing desktop chrome or scene. */
+.mobile-panel-jump,.mobile-panel-return{display:none}
+@media(max-width:850px){.mobile-panel-jump{display:flex;flex-wrap:wrap;gap:6px;width:100%}.mobile-panel-jump button{flex:1;min-width:0;min-height:44px}.mobile-panel-return{display:block;position:sticky;top:0;z-index:3;background:white;padding:6px 0 8px;margin:-6px 0 8px;border-bottom:1px solid #d5ded6}.mobile-panel-return button{width:100%;min-height:44px;text-align:start}}

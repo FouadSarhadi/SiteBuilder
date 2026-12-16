@@ -246,3 +246,6 @@ UX-72 CI #118 unified-canvas passed. UX-73 independent release QA harness added;
 
 
 UX-73 CI #119 baseline complete: all six jobs green, 204 cases, no export overflow, 4 identical canvas-hint contrast violations. UX-74 corrections: darken muted copy, give layers named group role, enlarge narrow-screen layer/link/summary targets, mobile immersive art in flow; gates for zero confirmed axe violations and overflow now enabled. Verification pending. Incomplete axe rules remain diagnostic; screenshot parity and physical touch review not signed off.
+
+
+UX-74: CI #120 independent unified-canvas QA and functional builder passed at inspection. UX-75 (source-inspection usability issue): narrow stacked layout lacked direct panel navigation and a return path; mobile-only panel jumps, sticky return controls and focus/scroll regression added. Hosted and physical touch verification pending. No scene changes.

@@ -11,6 +11,18 @@ const WPBuilderNavigation=(()=>{
   if(open&&focus)pane.querySelector(side==="left"?"#layer-search":"#property-search")?.focus({preventScroll:true});
   api?.resize();
  }
+ // On stacked layouts, reveal the destination and move both focus and viewport.
+ function jumpToPanel(side){
+  setPanel(side,true);
+  const target=$(side==="left"?"layer-search":"property-search");
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:"center",inline:"nearest"});
+ }
+ function returnToCanvas(side){
+  const target=$(side==="left"?"mobile-open-layers":"mobile-open-properties");
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:"center",inline:"nearest"});
+ }
  function revealInspector(){if(!panels.right)setPanel("right",true)}
  function revealLayers(){if(!panels.left)setPanel("left",true)}
  function path(root,id){const out=[];function visit(n){out.push(n);if(n.id===id)return true;for(const c of n.children)if(visit(c))return true;out.pop();return false}return visit(root)?out:[]}
@@ -47,6 +59,6 @@ const WPBuilderNavigation=(()=>{
  }
  function revealSelected(){const root=api.state().root,ids=api.selection();revealLayers();$("layer-search").value="";reveal(root,ids);render();const b=$("layers").querySelector('[data-id="'+ids[0]+'"]');b?.scrollIntoView({block:"nearest"});b?.focus({preventScroll:true})}
  function reset(){collapsed.clear();lastSelection="";$("layer-search").value=""}
- function init(callbacks){api=callbacks;$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
+ function init(callbacks){api=callbacks;$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
  return {init,render,reset,revealInspector,revealLayers,setPanel}
 })();
