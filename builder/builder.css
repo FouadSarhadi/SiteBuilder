@@ -61,3 +61,16 @@ header a{display:inline-flex;align-items:center;min-height:24px}.component-libra
 
 /* Library contextual help stays outside interactive labels and disclosure summaries. */
 .library-section-help{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:#53625a;font-size:12px}.library-section-help .field-help{margin:0}.library-help-field .field-help{margin-top:8px}.library-help-field label.field{margin:8px 0;min-width:0}.component-library .library-help-field input,.component-library .library-help-field select{min-width:0;max-width:100%}
+
+/* P11f6e: desktop docked splitters. Keep preview width independent of available chrome. */
+.panel-resizer{display:none}.panel-resizer[hidden]{display:none!important}
+@media(min-width:851px){
+ main[data-left][data-right]{--left-track:var(--panel-left,230px);--right-track:var(--panel-right,260px);--left-handle:24px;--right-handle:24px;grid-template-columns:var(--left-track) var(--left-handle) minmax(0,1fr) var(--right-handle) var(--right-track)}
+ main[data-left=closed][data-right]{--left-track:0px;--left-handle:0px}main[data-left][data-right=closed]{--right-track:0px;--right-handle:0px}
+ #workspace-left{grid-column:1;grid-row:1}.canvas{grid-column:3;grid-row:1}#workspace-right{grid-column:5;grid-row:1}
+ .panel-resizer{display:block;position:sticky;top:0;align-self:start;height:calc(100dvh - 86px);min-height:44px;background:#e6ebe6;cursor:col-resize;touch-action:none;user-select:none;grid-row:1;outline-offset:-3px}
+ #resize-left{grid-column:2}#resize-right{grid-column:4}
+ .panel-resizer::before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:#bdcbbf;transform:translateX(-50%)}
+ .panel-resizer::after{content:"";position:absolute;top:50%;left:50%;width:4px;height:30px;border-radius:4px;background:#81998a;transform:translate(-50%,-50%)}
+ .panel-resizer:hover,.panel-resizer.resizing{background:#dce7de}.panel-resizer:focus-visible{outline:2px solid #347a62}
+}

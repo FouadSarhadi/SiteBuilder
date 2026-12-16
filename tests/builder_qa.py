@@ -135,6 +135,45 @@ def main():
             editor.set_viewport_size({"width":1440,"height":900})
             expect(editor.locator("#mobile-open-layers")).to_be_hidden()
             expect(editor.locator("#mobile-open-properties")).to_be_hidden()
+            # Docked desktop panel sizes affect chrome only, not the fixed preview.
+            editor.locator("#viewport").select_option("390")
+            before_split=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            left=editor.locator("#resize-left")
+            right=editor.locator("#resize-right")
+            expect(left).to_be_visible()
+            expect(right).to_be_visible()
+            left.focus()
+            left.press("Shift+ArrowRight")
+            expect(left).to_have_attribute("aria-valuenow","262")
+            assert round(editor.locator("#workspace-left").bounding_box()["width"])==262
+            right.focus()
+            right.press("Shift+ArrowLeft")
+            expect(right).to_have_attribute("aria-valuenow","292")
+            assert round(editor.locator("#workspace-right").bounding_box()["width"])==292
+            box=right.bounding_box()
+            editor.mouse.move(box["x"]+box["width"]/2,box["y"]+100)
+            editor.mouse.down()
+            editor.mouse.move(box["x"]+box["width"]/2-40,box["y"]+100,steps=4)
+            editor.mouse.up()
+            expect(right).to_have_attribute("aria-valuenow","332")
+            right.press("End")
+            expect(right).to_have_attribute("aria-valuenow","480")
+            right.dblclick()
+            expect(right).to_have_attribute("aria-valuenow","260")
+            editor.locator("#toggle-left").click()
+            expect(left).to_be_hidden()
+            editor.locator("#toggle-left").click()
+            expect(left).to_have_attribute("aria-valuenow","262")
+            left.dblclick()
+            expect(left).to_have_attribute("aria-valuenow","230")
+            assert editor.frame_locator("#preview").locator("html").evaluate("e=>e.ownerDocument.defaultView.innerWidth")==390
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_split
+            editor.set_viewport_size({"width":390,"height":844})
+            expect(left).to_be_hidden()
+            expect(right).to_be_hidden()
+            editor.set_viewport_size({"width":1440,"height":900})
+            editor.locator("#viewport").select_option("fit")
+            report["workspace"]["desktopPanelResize"]=True
             assert not editor_errors,editor_errors
 
             # Two real IndexedDB clients opened at the same revision. A stale

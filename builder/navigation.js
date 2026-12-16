@@ -3,13 +3,61 @@
 const WPBuilderNavigation=(()=>{
  const $=id=>document.getElementById(id);
  let api=null,collapsed=new Set(),lastSelection="",panels={left:true,right:true};
+ const defaultWidths={left:230,right:260},minWidths={left:200,right:230},maxWidths={left:420,right:480},ratios={left:.30,right:.34};
+ const widths={...defaultWidths},desktop=matchMedia("(min-width:851px)");
+ let resizing=null;
+ function maxWidth(side){return Math.max(minWidths[side],Math.min(maxWidths[side],Math.floor(innerWidth*ratios[side])))}
+ function currentWidth(side){return Math.max(minWidths[side],Math.min(maxWidth(side),widths[side]))}
+ function syncWidths(){
+  const main=document.querySelector("main");
+  for(const side of ["left","right"]){
+   const value=currentWidth(side),handle=$("resize-"+side);
+   main.style.setProperty("--panel-"+side,value+"px");
+   handle.setAttribute("aria-valuemax",String(maxWidth(side)));
+   handle.setAttribute("aria-valuenow",String(value));
+   handle.setAttribute("aria-valuetext",value+" pixels");
+   handle.hidden=!desktop.matches||!panels[side];
+  }
+ }
+ function updateWidth(side,value){widths[side]=Math.round(Math.max(minWidths[side],Math.min(maxWidth(side),value)));syncWidths();api?.resize()}
+ function finishResize(cancel=false){
+  if(!resizing)return;
+  const {side,id,original}=resizing;resizing=null;
+  const handle=$("resize-"+side);handle.classList.remove("resizing");
+  if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
+  if(cancel){widths[side]=original;syncWidths();api?.resize()}
+ }
+ function initResizers(){
+  for(const side of ["left","right"]){
+   const handle=$("resize-"+side),direction=side==="left"?1:-1;
+   handle.addEventListener("pointerdown",e=>{
+    if(!desktop.matches||!panels[side]||e.button!==0||resizing)return;
+    resizing={side,id:e.pointerId,x:e.clientX,start:currentWidth(side),original:widths[side]};
+    handle.focus({preventScroll:true});handle.setPointerCapture(e.pointerId);handle.classList.add("resizing");e.preventDefault()
+   });
+   handle.addEventListener("pointermove",e=>{if(resizing?.side===side&&resizing.id===e.pointerId)updateWidth(side,resizing.start+direction*(e.clientX-resizing.x))});
+   handle.addEventListener("pointerup",e=>{if(resizing?.side===side&&resizing.id===e.pointerId)finishResize()});
+   handle.addEventListener("pointercancel",e=>{if(resizing?.side===side&&resizing.id===e.pointerId)finishResize(true)});
+   handle.addEventListener("lostpointercapture",()=>{if(resizing?.side===side)finishResize(true)});
+   handle.addEventListener("dblclick",()=>updateWidth(side,defaultWidths[side]));
+   handle.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&resizing?.side===side){finishResize(true);e.preventDefault();e.stopPropagation();return}
+    const step=e.shiftKey?32:8;
+    const value=e.key==="Home"?minWidths[side]:e.key==="End"?maxWidth(side):e.key==="ArrowLeft"?currentWidth(side)-direction*step:e.key==="ArrowRight"?currentWidth(side)+direction*step:null;
+    if(value!==null){e.preventDefault();e.stopPropagation();updateWidth(side,value)}
+   });
+  }
+  window.addEventListener("resize",()=>{if(resizing&&!desktop.matches)finishResize(true);syncWidths();api?.resize()});
+  syncWidths()
+ }
  function setPanel(side,open,focus=false){
   if(!Object.hasOwn(panels,side))return;panels[side]=!!open;const pane=$(side==="left"?"workspace-left":"workspace-right"),toggle=$("toggle-"+side);
-  if(!open&&pane.contains(document.activeElement))toggle.focus({preventScroll:true});
+  if(!open&&(pane.contains(document.activeElement)||document.activeElement===$("resize-"+side)))toggle.focus({preventScroll:true});
+  if(!open&&resizing?.side===side)finishResize(true);
   pane.hidden=!open;toggle.setAttribute("aria-expanded",String(!!open));document.querySelector("main").dataset[side]=open?"open":"closed";
   toggle.textContent=(open?"Hide ":"Show ")+(side==="left"?"layers":"properties");
   if(open&&focus)pane.querySelector(side==="left"?"#layer-search":"#property-search")?.focus({preventScroll:true});
-  api?.resize();
+  syncWidths();api?.resize();
  }
  // On stacked layouts, reveal the destination and move both focus and viewport.
  function jumpToPanel(side){
@@ -59,6 +107,6 @@ const WPBuilderNavigation=(()=>{
  }
  function revealSelected(){const root=api.state().root,ids=api.selection();revealLayers();$("layer-search").value="";reveal(root,ids);render();const b=$("layers").querySelector('[data-id="'+ids[0]+'"]');b?.scrollIntoView({block:"nearest"});b?.focus({preventScroll:true})}
  function reset(){collapsed.clear();lastSelection="";$("layer-search").value=""}
- function init(callbacks){api=callbacks;$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
+ function init(callbacks){api=callbacks;initResizers();$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
  return {init,render,reset,revealInspector,revealLayers,setPanel}
 })();

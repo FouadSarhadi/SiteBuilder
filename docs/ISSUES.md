@@ -252,3 +252,6 @@ UX-74: CI #120 independent unified-canvas QA and functional builder passed at in
 
 
 UX-75: CI #121 independent QA and functional builder passed at inspection. UX-76 (source-inspection help gap): static project/library actions and fields lacked contextual guidance. Added explicit section dialogs, field help, dynamic variant descriptions and static action titles; new hosted regression pending. Physical touch review and complete dynamic-control coverage remain open.
+
+
+UX-76: expanded library help committed; CI #122 independent QA still running at inspection. UX-77 (workspace ergonomics): desktop side panels previously had fixed widths. Added accessible bounded splitters, keyboard/pointer resizing and session-local width retention on collapse, with fixed-preview/scene-invariance regression. Hosted verification, free-floating inspector and physical interaction review pending.

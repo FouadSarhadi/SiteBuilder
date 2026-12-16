@@ -43,6 +43,8 @@ const WPBuilderHelp=(()=>{
   "guide-prev":"Return to the previous guide step.",
   "guide-next":"Continue to the next guide step, or close the guide at the end.",
   "control-help-close":"Close contextual help and return focus to its question-mark button.",
+  "resize-left":"Drag or use Left/Right arrows to resize the docked layers panel. Shift increases the step; Home/End select limits; double-click resets.",
+  "resize-right":"Drag or use Left/Right arrows to resize the docked properties panel. Shift increases the step; Home/End select limits; double-click resets.",
   "toggle-left":"Show or hide the layers and project library panel without changing the scene.",
   "toggle-right":"Show or hide the properties panel; floating selection actions reopen it when needed.",
   "layer-search":"Filter layers by name, type or object ID. Matching branches retain their ancestors.",
