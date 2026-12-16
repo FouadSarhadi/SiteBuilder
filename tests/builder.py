@@ -1083,6 +1083,59 @@ def main():
             assert snap()==original
             assert page.evaluate("localStorage.getItem('legacy-sentinel')")=="unchanged"
             page.screenshot(path=str(OUT/"project-workspace.png"))
+            # P11e5: custom palette storage, recolored trusted artwork, independent overrides.
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#inspect-appearance").click()
+            page.locator("#custom-palette-name").fill("Copper brand")
+            page.locator("#custom-palette-name").press("Tab")
+            for i,c in enumerate(["#211811","#392a20","#ab6840","#dca57e","#f8efe2"]):
+                page.locator("#custom-color-"+str(i)).evaluate("(el,c)=>{el.value=c;el.dispatchEvent(new Event('change',{bubbles:true}))}",c)
+            page.locator("#custom-palette-save").click()
+            custom=snap()["customPalettes"][0]
+            assert custom["name"]=="Copper brand" and custom["colors"][2]=="#AB6840"
+            assert snap()["design"]["palette"]==custom["id"]
+            page.locator("#component-kind").select_option("image")
+            page.locator("#add-component").click()
+            page.locator("#inspect-type").click()
+            page.locator("#image-art").select_option("brandSystem")
+            expect(frame.locator("#n1")).to_be_visible()
+            colored=frame.locator("#n1").get_attribute("src")
+            assert colored!=page.evaluate("WPTemplateAssets.brandSystem.src")
+            page.locator("#art-theme").select_option("original")
+            expect(frame.locator("#n1")).to_have_attribute("src",page.evaluate("WPTemplateAssets.brandSystem.src"))
+            page.locator("#art-theme").select_option("project")
+            page.locator('[data-id="page"]').click()
+            page.locator("#inspect-appearance").click()
+            before_dark=snap()
+            page.locator("#project-theme").select_option("dark")
+            page.locator("#apply-project-palette").click()
+            assert snap()["design"]["theme"]=="dark" and snap()["design"]["palette"]==custom["id"]
+            expect(frame.locator("#n1")).not_to_have_attribute("src",colored)
+            dark_src=frame.locator("#n1").get_attribute("src")
+            page.locator("#undo").click()
+            assert snap()==before_dark
+            expect(frame.locator("#n1")).to_have_attribute("src",colored)
+            page.locator("#redo").click()
+            expect(frame.locator("#n1")).to_have_attribute("src",dark_src)
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            art_html=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            offline=browser.new_page(viewport={"width":390,"height":844})
+            offline.set_content(art_html)
+            expect(offline.locator("#n1")).to_have_attribute("src",dark_src)
+            assert offline.locator("#n1").evaluate("el=>el.complete&&el.naturalWidth>0")
+            offline.close()
+            expect(page.locator("#workspace-status")).to_have_attribute("data-state","saved")
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
+            assert snap()["customPalettes"]==[custom]
+            expect(frame.locator("#n1")).to_have_attribute("src",dark_src)
+            page.locator("#inspect-appearance").click()
+            expect(page.locator("#project-palette")).to_have_value(custom["id"])
+            page.locator("#custom-palette-edit").select_option(custom["id"])
+            expect(page.locator("#custom-palette-delete")).to_be_disabled()
+            page.screenshot(path=str(OUT/"custom-palette-art.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

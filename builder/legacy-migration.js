@@ -36,14 +36,15 @@ const WPLegacyMigration=(()=>{
   if(settings.tone!==undefined&&!["quiet","balanced","bold"].includes(settings.tone))warn("design.tone","Unsupported tone; balanced used");
   let p=WPBuilderDesign.catalog?.palettes.find(v=>v.id===paletteId);
   if(raw.customPalettes!==undefined&&(!Array.isArray(raw.customPalettes)||raw.customPalettes.length>100))throw Error("Invalid custom palettes");
+  const nativePalettes=[],paletteIds=new Set();for(const candidate of raw.customPalettes||[]){const value=plain(candidate)?{id:candidate.id,name:candidate.name,colors:Array.isArray(candidate.colors)?candidate.colors.map(v=>typeof v==="string"?v.toUpperCase():v):candidate.colors}:null;if(!WPScene.validPalette(value)||paletteIds.has(value.id)||nativePalettes.length>=30){warn("customPalettes","Invalid, duplicate or over-limit custom palette omitted");continue}nativePalettes.push(value);paletteIds.add(value.id);ok("customPalettes."+value.id,"Imported custom color palette; legacy family/baseline metadata not migrated")}
   if(!p&&typeof paletteId==="string"&&/^custom-[a-f0-9]{32}$/.test(paletteId)){
-   const custom=(raw.customPalettes||[]).find(v=>plain(v)&&v.id===paletteId);
+   const custom=nativePalettes.find(v=>v.id===paletteId);
    if(custom&&Array.isArray(custom.colors)&&custom.colors.length===5&&custom.colors.every(hex))p={id:custom.id,colors:custom.colors.slice()}
   }
-  if(p){design=WPBuilderDesign.projectFrom(p,theme,mode,tone);ok("design.palette","Resolved "+paletteId+" / "+theme+" / "+mode+" / "+tone);if(paletteId.startsWith("custom-"))report.notes.push("Selected custom palette colors are preserved as project tokens; the palette catalogue itself is not imported.")}
+  if(p){design=WPBuilderDesign.projectFrom(p,theme,mode,tone);ok("design.palette","Resolved "+paletteId+" / "+theme+" / "+mode+" / "+tone);if(paletteId.startsWith("custom-"))report.notes.push("Selected custom palette and resolved tokens are preserved; legacy palette family and baseline metadata are not migrated.")}
   else warn("design.palette","Palette unavailable; native fallback colors retained");
   for(const [key,value] of entries(settings,40))if(!["palette","theme","mode","tone"].includes(key)&&value!==null&&value!=="")warn("design."+key,"Legacy style/typography setting requires review");
-  const mapping={};let d=WPTemplates.build(choices,locale,design,mapping);d.title=safeName(label).slice(0,100);
+  const mapping={};let d=WPTemplates.build(choices,locale,design,mapping);d.title=safeName(label).slice(0,100);if(nativePalettes.length)d.customPalettes=nativePalettes;
   const ref=id=>WPScene.find(d.root,id);
   const regionFor=key=>mapping.targets[key.split(":")[0]];
   const visit=(n,fn)=>{if(!n)return;fn(n);n.children.forEach(c=>visit(c,fn))};
@@ -106,7 +107,7 @@ const WPLegacyMigration=(()=>{
   // Section omission is last, so legacy references cannot accidentally hit another region.
   d.root.children=["header",...order.filter(k=>!removed.has(k)),"footer"].map(k=>ref(mapping.targets[k]));
   const remaining=new Set();visit(d.root,n=>remaining.add(n.id));let redirected=0;visit(d.root,n=>{if(n.href&&!remaining.has(n.href.slice(1))){n.href="#page";redirected++}});if(redirected)warn("navigation",redirected+" link(s) to removed sections redirected to page top");
-  for(const field of ["fonts","typography","radii","identity","customPalettes"]){const v=raw[field];if(v&&(Array.isArray(v)?v.length:plain(v)?Object.values(v).some(x=>plain(x)?Object.keys(x).length:x!==null&&x!==""):true))warn(field,"Legacy settings or assets remain in the original backup; native migration not yet implemented")}
+  for(const field of ["fonts","typography","radii","identity"]){const v=raw[field];if(v&&(Array.isArray(v)?v.length:plain(v)?Object.values(v).some(x=>plain(x)?Object.keys(x).length:x!==null&&x!==""):true))warn(field,"Legacy settings or assets remain in the original backup; native migration not yet implemented")}
   const knownFields=new Set(["schema","variants","order","removed","design","text","components","photo","photos","instances","groupOrder","groupLayouts","radii","customPalettes","fonts","typography","identity"]);for(const k of Object.keys(raw))if(!knownFields.has(k))warn(k,"Unrecognized legacy field");
   WPScene.validate(d);if(JSON.stringify(d).length>WPSceneStorage.LIMIT)throw Error("Converted scene exceeds local scene budget; simplify the source first");
   return {doc:d,report}

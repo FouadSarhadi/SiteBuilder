@@ -25,7 +25,7 @@ const WPBuilderDesign=(()=>{
   const fill=kind==="button"?t["--style-action"]:t["--style-solid"],color=adapt(kind==="button"?t["--style-on-action"]:t["--style-text"],fill,4.5);
   return {recipe:"plain",fill,color,radius:v.rad[role],material:{id:r.id,palette,theme,surface,border:r.border,elevation:r.elevation,edge:t["--style-decor-edge"],shade:mix(t["--style-bg"],"#000000",theme==="dark"?.48:.18),light:mix(t["--style-bg"],"#FFFFFF",theme==="dark"?.13:.8),blur:parseInt(t["--style-blur"],10),opacity:kind==="button"?100:opacity,corner:v.corner}}
  }
- function projectFrom(p,theme,mode="full",tone="balanced"){return {palette:p.id,theme,roles:Object.fromEntries(["background","surface","accent","tint"].map(role=>[role,colorsFrom(p,theme,role,mode,tone)]))}}
- function project(id,theme){const p=byPalette(id);if(!p)throw Error("Unknown palette");return projectFrom(p,theme)}
- return {load,colors,material,project,projectFrom,get catalog(){return catalog}}
+ function projectFrom(p,theme,mode="full",tone="balanced"){return {palette:p.id,theme,mode,tone,roles:Object.fromEntries(["background","surface","accent","tint"].map(role=>[role,colorsFrom(p,theme,role,mode,tone)]))}}
+ function project(id,theme,mode="full",tone="balanced"){const p=byPalette(id);if(!p)throw Error("Unknown palette");return projectFrom(p,theme,mode,tone)}
+ return {load,colors,colorsFrom,material,project,projectFrom,get catalog(){return catalog}}
 })();
