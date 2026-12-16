@@ -219,3 +219,6 @@ UX-63 CI #109 unified-canvas verified. UX-64 imported fonts and insertable ident
 
 
 UX-64: CI #110 stopped at computed font-family quote serialization (expected alias present); test corrected, load and export checks retained. UX-65: legacy font records and role weights mapped with bounds and report, actual binary loading and complete typography parity pending. Native role weight controls added; explicit local values override defaults.
+
+
+UX-64/65: CI #111 unified-canvas passed repaired font test and migration. UX-66: guided onboarding, searchable inspector and contextual field help implemented; coverage of static controls and visual/docking refinement still open. Browser verification pending.

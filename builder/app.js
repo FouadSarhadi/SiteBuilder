@@ -58,7 +58,7 @@
  function loadScene(doc){interaction.cancel();history=WPScene.history(doc);projectPalette=null;projectTheme=null;projectColorMode=null;projectTone=null;customDraft=null;brandDraft=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");}
  function reset(doc,ask=true){if(workspaceBusy||ask&&!confirm("Replace this scene? Download a backup first if needed."))return;loadScene(doc);render();message(persist()||"New scene saved locally.")}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
- function field(label,control){const e=element("label",label);e.className="field";e.append(control);panel.append(e)}
+ function field(label,control){const row=element("div");row.className="help-field";const e=element("label",label);e.className="field";e.dataset.helpLabel=label;e.append(control);row.append(e,WPBuilderHelp.fieldHelp(control,label));panel.append(row)}
  function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
  function input(id,value,fn,type="text"){const i=element("input");i.id=id;i.type=type;i.value=value;i.onchange=()=>fn(i.value);return i}
  function selectNode(id,toggle=false){const root=state().root;if(!WPScene.find(root,id))return;
@@ -210,9 +210,9 @@
  if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})));const desc=element("textarea");desc.id="page-description";desc.maxLength=320;desc.value=d.description||"";desc.onchange=()=>act({op:"page",patch:{description:desc.value}});field("Meta description",desc)}
  const semantic=element("p","Exported element: "+n.tag+" · ID: "+n.id);semantic.className="note";panel.append(semantic);
  }
- chooseTab(inspectorTab);renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
+ chooseTab(inspectorTab);WPBuilderHelp.annotate($("properties"));WPBuilderHelp.refreshSearch();renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
- $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
+ $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
  if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
@@ -274,7 +274,8 @@
  $('download').onclick=()=>download("scene.html",WPScene.render(state()),"text/html;charset=utf-8");
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
  $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
- document.addEventListener("keydown",e=>{if(e.key==="Escape")setTool("select")});
+ WPBuilderHelp.init({chooseTab});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))setTool("select")});
  window.webPaletteScene={snapshot:state,selection:()=>[...selection]};
  async function start(error){workspace=await WPBuilderProjects.open(loaded.doc||WPScene.blank(),updateWorkspaceStatus,loaded.error);loadScene(workspace.active().scene);render();if(libraryLoad.error)libraryMessage(libraryLoad.error);message(workspace.blocked?workspace.error:error?"Shared design library unavailable; local editing works.":"Local project workspace opened.");document.documentElement.dataset.builderReady="true"}
  WPBuilderDesign.load().then(()=>start(),start);

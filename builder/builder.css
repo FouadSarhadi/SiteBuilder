@@ -31,3 +31,9 @@
 #custom-palette-name{width:100%;min-width:0}#custom-palette-edit{max-width:100%}.design-shelf input[type=color]{height:32px;min-width:40px}
 
 .brand-logo-preview{display:block;width:auto;max-width:100%;max-height:90px;object-fit:contain;margin:8px 0}.design-shelf input[type=file]{max-width:100%;font-size:12px}
+
+/* P11f1: search and accessible context help, independent of scene history. */
+.help-field{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:4px;align-items:start}.help-field label.field{min-width:0}.field-help{width:24px;min-height:24px;height:24px;padding:0;border-radius:50%;font-size:12px;line-height:1;font-weight:650;margin-top:8px;color:#49665a;background:#fff}.field-help:hover{background:#e2eee6}
+#property-search-area{margin-bottom:14px}.property-search-row{display:flex;gap:4px;align-items:center}.property-search-row input{min-width:0;flex:1}.property-search-row button{flex:none;width:36px}.property-result{width:100%;text-align:start;margin:2px 0;font-size:12px;overflow-wrap:anywhere}#property-results{max-height:240px;overflow:auto;padding:6px;border:1px solid #d5ded6;border-radius:6px;margin-top:6px;background:#f8faf8}#property-results[hidden]{display:none}
+#guide-dialog,#control-help-dialog{width:min(92vw,480px);max-width:92vw;padding:20px;border:1px solid #d5ded6;border-radius:12px;background:#fff;color:#23332d;box-shadow:0 12px 48px #23332d26}#guide-dialog::backdrop,#control-help-dialog::backdrop{background:#17282088}.help-heading,.guide-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}.guide-actions{margin-top:20px}#guide-step-title{font-size:20px;margin-top:16px}#guide-step-body,#control-help-body{font-size:14px;color:#23332d;line-height:1.6}#guide-next{background:#285a4b;color:white;border-color:#285a4b}
+@media(pointer:coarse){.help-field{grid-template-columns:minmax(0,1fr) 44px}.field-help{width:44px;height:44px;min-height:44px}}
