@@ -189,3 +189,6 @@ UX-53 verified by CI #99 unified-canvas. UX-54 (tabs): editable panels and keybo
 
 
 UX-54 verified by CI #100 unified-canvas. UX-55: manual carousel and editable gallery added; swipe/lightbox, richer variants, reuse and visual/a11y verification remain open.
+
+
+UX-55 verified CI #101 all jobs passed. UX-56 reusable components: portable snapshot library implemented, linked instance synchronization not yet implemented. Independent copy semantics and external-link reset explicitly documented. Browser verification pending.

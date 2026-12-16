@@ -93,6 +93,17 @@ const WPScene=(function createSceneEngine(){
  }
  function find(root,id){if(root.id===id)return root;for(const child of root.children){const found=find(child,id);if(found)return found}return null}
  function locate(root,id){for(const [index,child] of root.children.entries()){if(child.id===id)return {parent:root,index,node:child};const found=locate(child,id);if(found)return found}return null}
+ function validateComponent(component){
+  if(!obj(component)||component.kind==="page"||panelKind(component.kind))fail("Choose a whole component, not a page or protected panel");
+  const wrapper=blank();wrapper.root.children=[component];wrapper.nextId=1000000000;validate(wrapper);return component
+ }
+ function copyComponent(d,component){
+  validateComponent(component);const c=clone(component),mapping=new Map();
+  function assign(n){const old=n.id;n.id="n"+d.nextId++;mapping.set(old,n.id);n.children.forEach(assign)}assign(c);
+  function remap(n){if(navigates(n.kind))n.href=mapping.has(n.href.slice(1))?"#"+mapping.get(n.href.slice(1)):"#page";n.children.forEach(remap)}remap(c);
+  for(const l of [c.layout,c.layout.mobile])if(l){l.position=null;delete l.anchor}
+  return c
+ }
  function patchLayout(n,patch,scope="base"){if(!["base","mobile"].includes(scope))fail("Invalid layout scope");checkLayout(patch,true);if(scope==="mobile")n.layout.mobile={...(n.layout.mobile||{}),...patch};else Object.assign(n.layout,patch)}
  function siblings(root,ids){
   if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length)fail("Select 1–100 distinct sibling objects");
@@ -108,6 +119,9 @@ const WPScene=(function createSceneEngine(){
    const parent=find(d.root,cmd.parent);if(!parent||!registry[parent.kind].container||cmd.kind==="page")fail("Choose a container");
    if(panelGroup(parent.kind)||panelKind(cmd.kind))fail("Use Add panel in the tabs inspector");
    const n=node("n"+d.nextId++,cmd.kind);if(compositeKinds.includes(n.kind)){configureComposite(n);seedComposite(d,n)}if(cmd.layout!==undefined){if(!keys(cmd.layout,["width","minHeight","position"]))fail("Invalid initial geometry");Object.assign(n.layout,cmd.layout)}parent.children.push(n);
+  }else if(cmd.op==="insertComponent"){
+   const parent=find(d.root,cmd.parent);if(!parent||!registry[parent.kind].container||panelGroup(parent.kind))fail("Choose a content container");
+   const c=copyComponent(d,cmd.component);parent.children.push(c);
   }else if(cmd.op==="addTabPanel"){
    if(!target||!panelGroup(target.kind)||target.children.length>=12)fail("Tabs can contain up to 12 panels");addTabPanel(d,target,(target.kind==="carousel"?"Slide ":"Tab ")+(target.children.length+1));
   }else if(cmd.op==="duplicateMany"){
@@ -256,5 +270,5 @@ const WPScene=(function createSceneEngine(){
   const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}details[data-wp-disclosure]>summary{cursor:pointer;font-weight:600;min-height:44px;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}details[data-wp-disclosure]>:not(summary){margin-block-start:var(--wp-disclosure-gap,12px)}[data-wp-tablist]{display:flex;flex-wrap:wrap;gap:6px;margin-block-end:var(--wp-tabs-gap,12px)}[data-wp-tab]{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:8px 12px;min-height:44px;max-width:100%;overflow-wrap:anywhere;cursor:pointer}[data-wp-tab][aria-selected=true]{font-weight:700;box-shadow:inset 0 -3px currentColor}[data-wp-tab]:focus-visible{outline:2px solid currentColor;outline-offset:3px}[data-wp-panel][hidden]{display:none!important}[data-wp-panel]{margin-block-start:var(--wp-tabs-gap,12px)}[data-wp-slide][hidden]{display:none!important}[data-wp-slide]{margin-block-start:var(--wp-carousel-gap,12px)}[data-wp-carousel-controls]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}[data-wp-carousel-controls] button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer}[data-wp-carousel-controls] button:disabled{opacity:.5;cursor:default}[data-wp-carousel-controls] button:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"")+(opaque.length?"\n@media(prefers-reduced-transparency:reduce){\n"+opaque.join("\n")+"\n}\n@supports not (backdrop-filter:blur(1px)){\n"+opaque.join("\n")+"\n}":"");
   return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; '+(!preview&&(needsRuntime||needsTabs||needsCarousel)?'script-src '+[needsRuntime?'&#39;sha256-'+layoutRuntimeHash+'&#39;':"",needsTabs?'&#39;sha256-'+tabsRuntimeHash+'&#39;':"",needsCarousel?'&#39;sha256-'+carouselRuntimeHash+'&#39;':""].filter(Boolean).join(" ")+'; ':'')+'base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title>'+(doc.description?'<meta name="description" content="'+e(doc.description)+'">':'')+'<style>'+styles+'</style></head><body>\n'+body+(needsRuntime&&!preview?'\n<script>('+attachLayout.toString()+')(document);</script>':'')+(needsTabs&&!preview?'\n<script>('+attachTabs.toString()+')(document);</script>':'')+(needsCarousel&&!preview?'\n<script>('+attachCarousels.toString()+')(document);</script>':'')+'\n</body></html>'
  }
- return {FORMAT,VERSION,registry,recipes,compositeKinds,blank,validate,find,locate,siblings,groupable,effectiveLayout,command,template,history,render,attachLayout,attachTabs,attachCarousels,panelGroup,panelKind};
+ return {FORMAT,VERSION,registry,recipes,compositeKinds,blank,validate,validateComponent,find,locate,siblings,groupable,effectiveLayout,command,template,history,render,attachLayout,attachTabs,attachCarousels,panelGroup,panelKind};
 })();
