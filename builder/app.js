@@ -1,5 +1,5 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,scope="base",rendered="",storageBlocked=!!loaded.error;
+(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,scope="base",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
  const state=()=>history.snapshot;
  function message(text){$('status').textContent=text}
  function persist(){if(storageBlocked)return 'Saved scene was unreadable. Use Open JSON or Blank to explicitly replace it.';return WPSceneStorage.save(state())}
@@ -68,7 +68,7 @@
  }
  $('add-section').disabled=$('add-box').disabled=!container||play||selection.length>1;$('remove').disabled=n.kind==="page"||play;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
- const html=WPScene.render(d,{preview:true});if(html!==rendered){interaction.cancel();rendered=html;$('preview').srcdoc=html}else interaction.refresh();size();
+ const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active)))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
  }
  function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}

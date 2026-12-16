@@ -412,6 +412,16 @@ def main():
             expect(page.locator('[data-id="n3"]')).to_be_focused()
             page.locator("#undo").click()
             assert snap()==before_nudge
+            expect(page.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            # Deliberately issue a keyboard command in the same JS task as Undo, before srcdoc reload.
+            page.locator("#nudge-right").click()
+            expect(frame.locator("#n3")).to_have_css("left","98px")
+            page.evaluate("""() => {document.getElementById('undo').click();const b=document.querySelector('[data-id="n3"]');b.focus();b.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}))}""")
+            expect(frame.locator("#n3")).to_have_css("left","90px")
+            expect(frame.locator("#n3")).to_have_css("top","108px")
+            expect(frame.locator("#n2")).to_have_css("top","8px")
+            page.locator("#undo").click()
+            assert snap()==before_nudge
             page.once("dialog",lambda dialog:dialog.accept())
             page.locator("#blank").click()
             page.locator("#add-section").click()
@@ -453,6 +463,51 @@ def main():
             offline.close()
             page.locator("#mode").click()
             page.screenshot(path=str(OUT/"intrinsic-reserve.png"))
+            # Export resize must recalculate intrinsic reserve rather than freeze the first height.
+            responsive=browser.new_page(viewport={"width":768,"height":844})
+            responsive.set_content(intrinsic)
+            expect(responsive.locator("#n1")).to_have_css("height",str(preview_height)+"px")
+            responsive.set_viewport_size({"width":320,"height":844})
+            expect(responsive.locator("#n1")).to_have_attribute("style",re.compile(r"--wp-intrinsic: [1-9][0-9]*px"))
+            assert responsive.locator("#n3").evaluate("el=>el.getBoundingClientRect().top>=document.getElementById('n2').getBoundingClientRect().bottom")
+            responsive.close()
+            # Touch emulation: tap selection and use the explicit grip rather than stealing ordinary scroll.
+            touch=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+            touch_errors=[]
+            touch.on("pageerror",lambda e:touch_errors.append(str(e)))
+            touch.goto(f"http://127.0.0.1:{server.server_port}/builder/")
+            expect(touch.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            touch.locator("#add-section").tap()
+            touch.locator("#add-box").tap()
+            touch.locator("#placement").select_option("Free")
+            touch.locator("#width").fill("100")
+            touch.locator("#width").press("Tab")
+            touch.locator("#position-x").fill("40")
+            touch.locator("#position-x").press("Tab")
+            touch.locator("#position-y").fill("70")
+            touch.locator("#position-y").press("Tab")
+            touch.locator("#viewport").select_option("390")
+            touch.locator("#layout-scope").select_option("mobile")
+            touch.locator("#snap-toggle").tap()
+            touch.locator('[data-id="n1"]').tap()
+            tf=touch.frame_locator("#preview")
+            tf.locator("#n2").tap()
+            assert touch.evaluate("webPaletteScene.selection()")==["n2"]
+            expect(tf.locator(".builder-move-grip")).to_be_visible()
+            grip=tf.locator(".builder-move-grip")
+            grip.scroll_into_view_if_needed()
+            b=grip.bounding_box();assert b
+            cx=b["x"]+18;cy=b["y"]+18
+            cdp=touch.context.new_cdp_session(touch)
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":cx,"y":cy}]})
+            for k in range(1,7):
+                cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":cx+3*k,"y":cy+4*k}]})
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+            expect(tf.locator("#n2")).to_have_css("left","58px")
+            expect(tf.locator("#n2")).to_have_css("top","94px")
+            touch.screenshot(path=str(OUT/"touch-grip.png"),full_page=True)
+            assert not touch_errors,touch_errors
+            touch.close()
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

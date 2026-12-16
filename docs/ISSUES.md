@@ -169,3 +169,6 @@ UX-46 browser regression verified by CI #93 unified-canvas job (group/ungroup, d
 
 
 UX-47 verified #94 all five jobs passed. UX-48 (layout): actual free-child height reservation and nested resize tracking implemented, static fallback remains; regression and real-device/large-tree performance pending. UX-49 (interaction): atomic free-sibling keyboard nudge, focus restore and coarse-pointer grip/scroll selection added; emulated/physical touch, vertical anchors, collision behavior and resize/draw snapping remain open.
+
+
+UX-50 (confirmed CI regression): CI #95 failed unified-canvas at tests/builder.py:410: layer ArrowDown immediately after Undo expected top 108px, remained 100px; four other jobs passed. Suspected detached/stale srcdoc geometry during navigation. Explicit preview revision token and ready flag prevent geometry from using old documents. Keyboard nudges issued during reload are queued for the matching selection/scope and executed after the current revision attaches; subsequent edits or Play invalidate queued work. Keep original assertion and add deterministic same-task Undo/nudge regression, plus emulated touch-grip test. Independently recomputed SHA-256 of exact export runtime (matches pinned value). No test bypass. Hosted verification pending. Physical device approval still outstanding. P11d awaits this gate.
