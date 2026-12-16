@@ -23,3 +23,5 @@
 .component-insert{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px;margin-top:12px}.component-insert label{display:grid;gap:4px;font-size:12px;min-width:0}.component-insert select{width:100%;min-width:0}.component-insert button{white-space:nowrap}
 
 .component-library{border:1px solid #d5ded6;border-radius:8px;padding:10px;margin-top:12px;background:#f8faf8}.component-library summary{cursor:pointer;font-weight:650;font-size:13px}.component-library summary small{font-weight:400;color:#63716a;float:inline-end}.component-library select{width:100%;min-width:0}.component-library button{font-size:12px;max-width:100%}.component-library .actions{margin-top:8px}.component-library p{overflow-wrap:anywhere;margin:8px 0}.component-library .import{font-size:12px}#component-library-reset[hidden]{display:none}
+
+#legacy-report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font:12px/1.5 system-ui,sans-serif;background:#fff;border:1px solid #d5ded6;border-radius:6px;padding:8px}#legacy-file{width:100%;min-width:0;font-size:12px}

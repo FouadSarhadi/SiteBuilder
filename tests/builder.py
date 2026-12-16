@@ -985,6 +985,43 @@ def main():
             page.locator("#viewport").select_option("320")
             assert frame.locator("html").evaluate("el=>el.scrollWidth<=el.clientWidth")
             page.screenshot(path=str(OUT/"composition-editorial.png"))
+            # P11e3: non-destructive legacy project migration with review report.
+            before_migration=snap()
+            legacy={"schema":1,"variants":{"home":"centered","services":"showcase"},"order":["services","home","work","studio","approach","pricing","insights","contact"],"removed":["insights"],"design":{"palette":"product-cobalt","theme":"dark","mode":"full","tone":"balanced","style":"glass"},"text":{"en":{"home:heroTitle":"Migrated headline","home:missing":"Unmapped text"},"fa":{"home:heroTitle":"عنوان مهاجرت"}}, "components":{"home:art":{"asset":"materialStudy","alt":{"en":"Migrated artwork"},"width":75}},"groupLayouts":{"home:copy":{"all":{"gap":"24"},"mobile":{"gap":"8"}}},"instances":{"home:item123":{"group":"home:copy","kind":"p"}},"groupOrder":{"home:copy":["home:heroTitle","home:item123","home:heroBody"]}}
+            legacy["text"]["en"]["home:item123"]="Inserted legacy paragraph"
+            backup={"format":"web-palette-project","version":1,"project":{"name":"Migration example","draft":legacy,"concepts":[{"name":"Alternate","draft":legacy}]}}
+            page.locator("#legacy-migration summary").click()
+            page.locator("#legacy-file").set_input_files({"name":"legacy.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
+            expect(page.locator("#legacy-source option")).to_have_count(2)
+            page.locator("#legacy-preview").click()
+            expect(page.locator("#legacy-report")).to_contain_text("home:missing")
+            expect(page.locator("#legacy-report")).to_contain_text("review items")
+            assert snap()==before_migration
+            with page.expect_download() as downloaded:
+                page.locator("#legacy-scene-download").click()
+            converted=json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
+            assert converted["design"]["theme"]=="dark" and len(converted["root"]["children"])==9
+            with page.expect_download() as downloaded:
+                page.locator("#legacy-report-download").click()
+            report=json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
+            assert any(x["key"]=="design.style" for x in report["unmapped"])
+            assert snap()==before_migration
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#legacy-apply").click()
+            expect(frame.locator("h1")).to_have_text("Migrated headline")
+            expect(frame.get_by_text("Inserted legacy paragraph",exact=True)).to_be_visible()
+            expect(frame.locator('img[alt="Migrated artwork"]')).to_have_count(1)
+            assert snap()==converted
+            page.locator("#legacy-source").select_option("1")
+            page.locator("#legacy-language").select_option("fa")
+            page.locator("#legacy-preview").click()
+            expect(page.locator("#legacy-report")).to_contain_text("FA")
+            assert snap()==converted
+            page.locator("#legacy-file").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b'{"schema":999}'})
+            expect(page.locator("#legacy-report")).to_contain_text("Expected")
+            expect(page.locator("#legacy-apply")).to_be_disabled()
+            assert snap()==converted
+            page.screenshot(path=str(OUT/"legacy-migration.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

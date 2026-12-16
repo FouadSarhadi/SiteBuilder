@@ -204,3 +204,6 @@ UX-58 verified CI #104 unified-canvas. UX-59 composition migration pilot: 17/41 
 
 
 UX-59 CI #105 unified-canvas verified initial migration. UX-60: 41/41 native variant coverage, 5 presets, direct structural/export checks passed; exact visual fidelity, semantic matrix, original stage/index behavior and palette-aware vector art remain unresolved. Next migration of schema-1 projects and fidelity improvements. Browser verification pending.
+
+
+UX-60 CI #106 unified-canvas verified full catalogue/presets. UX-61 legacy conversion: initial non-destructive JSON adapter with explicit field-level report, incomplete fidelity and unsupported legacy settings documented. Native multi-project/concept management, full asset/font migration and visual parity remain open. Browser verification pending.

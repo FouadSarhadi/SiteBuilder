@@ -1,9 +1,13 @@
 'use strict';
 (()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,linkedMasterId=null,scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
- const libraryLoad=WPComponentLibrary.load();let templateChoices={...WPTemplateData.presets[0].choices};let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
+ const libraryLoad=WPComponentLibrary.load();let templateChoices={...WPTemplateData.presets[0].choices},legacySources=[],legacyResult=null,legacyRead=0;let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
  const state=()=>history.snapshot;
  function libraryMessage(text){$("library-status").textContent=text}
  function selectedComponent(){const d=state(),n=WPScene.find(d.root,selected);return selection.length===1&&n&&n.kind!=="page"&&!WPScene.panelKind(n.kind)?WPScene.snapshotComponent(d,n):null}
+ function renderLegacyMigration(){
+  $("legacy-file").disabled=play;$("legacy-source").disabled=play||!legacySources.length;$("legacy-language").disabled=play;$("legacy-preview").disabled=play||!legacySources.length;$("legacy-apply").disabled=play||!legacyResult;$("legacy-scene-download").disabled=!legacyResult;$("legacy-report-download").disabled=!legacyResult;
+ }
+ function clearLegacyResult(message="Choose a source and language, then preview conversion."){legacyResult=null;$("legacy-report").textContent=message;renderLegacyMigration()}
  function renderTemplatePicker(){
   const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v;$("template-preset").value=""});label.append(select);controls.append(label)}}
   $("template-load").disabled=play;$("template-language").disabled=play;$("template-preset").disabled=play;controls.inert=play;
@@ -169,7 +173,7 @@
  if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})));const desc=element("textarea");desc.id="page-description";desc.maxLength=320;desc.value=d.description||"";desc.onchange=()=>act({op:"page",patch:{description:desc.value}});field("Meta description",desc)}
  const semantic=element("p","Exported element: "+n.tag+" · ID: "+n.id);semantic.className="note";panel.append(semantic);
  }
- chooseTab(inspectorTab);renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
+ chooseTab(inspectorTab);renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
  if(codeOpen)$("code-source").value=WPScene.render(d);
@@ -178,6 +182,12 @@
  }
  function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}
  for(const kind of ["section","box"])$('add-'+kind).onclick=()=>act({op:"add",parent:selected,kind},"n"+state().nextId);
+ $("legacy-file").onchange=async()=>{const file=$("legacy-file").files[0],ticket=++legacyRead;$("legacy-file").value="";legacySources=[];$("legacy-source").replaceChildren(new Option("No source loaded",""));clearLegacyResult();if(!file)return;try{if(file.size>WPLegacyMigration.MAX_BYTES)throw Error("Legacy backup file is too large");const next=WPLegacyMigration.parse(await file.text());if(ticket!==legacyRead)return;legacySources=next;$("legacy-source").replaceChildren(...next.map((s,i)=>new Option(s.name,String(i))));clearLegacyResult(next.length+" source(s) available. Select one to preview.")}catch(e){if(ticket===legacyRead)clearLegacyResult(e.message)}};
+ $("legacy-source").onchange=$("legacy-language").onchange=()=>clearLegacyResult();
+ $("legacy-preview").onclick=()=>{if(play)return;try{const source=legacySources[Number($("legacy-source").value)];if(!source)throw Error("Choose a legacy source");legacyResult=WPLegacyMigration.convert(source.draft,$("legacy-language").value,source.name);const r=legacyResult.report;$("legacy-report").textContent=[r.source+" · "+r.locale.toUpperCase(),r.migrated.length+" migrated settings · "+r.unmapped.length+" review items",...r.notes,"","Review items:",...r.unmapped.slice(0,60).map(x=>x.key+": "+x.detail),...(r.unmapped.length>60?["Download the complete report for remaining items."]:[])].join("\n");renderLegacyMigration()}catch(e){clearLegacyResult(e.message)}};
+ $("legacy-apply").onclick=()=>{if(!play&&legacyResult)reset(legacyResult.doc)};
+ $("legacy-scene-download").onclick=()=>{if(legacyResult)download("migrated.scene.webpalette.json",JSON.stringify(legacyResult.doc,null,2),"application/json")};
+ $("legacy-report-download").onclick=()=>{if(legacyResult)download("migration-report.json",JSON.stringify(legacyResult.report,null,2),"application/json")};
  $("template-preset").onchange=()=>{const p=WPTemplateData.presets.find(x=>x.id===$("template-preset").value);if(p){templateChoices={...p.choices};for(const section of WPTemplateData.sections)$("template-"+section.id).value=templateChoices[section.id]}};
  $("template-load").onclick=()=>{if(play)return;try{reset(WPTemplates.build(templateChoices,$("template-language").value,state().design||null))}catch(e){message(e.message)}};
  $("linked-master").onchange=()=>{linkedMasterId=$("linked-master").value;render()};

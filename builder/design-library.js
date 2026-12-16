@@ -10,13 +10,13 @@ const WPBuilderDesign=(()=>{
   return catalog
  }
  const byPalette=id=>catalog.palettes.find(p=>p.id===id);
- function colors(id,theme,role){
-  const p=byPalette(id);if(!p)throw Error("Unknown palette");
-  const t=tokens(p,theme,"full","balanced");
+ function colorsFrom(p,theme,role,mode="full",tone="balanced"){
+  const t=tokens(p,theme,mode,tone);
   const pair={background:["--bg","--fg"],surface:["--surface","--fg"],accent:["--accent","--on-accent"],tint:["--tint","--fg"]}[role];
   if(!pair)throw Error("Unknown color role");
   return {fill:t[pair[0]],color:adapt(t[pair[1]],t[pair[0]],4.5)}
  }
+ function colors(id,theme,role){const p=byPalette(id);if(!p)throw Error("Unknown palette");return colorsFrom(p,theme,role)}
  function material(id,palette,theme,kind,transparency="opaque"){
   const r=catalog.recipes.find(x=>x.id===id),profile=catalog.shapes.find(x=>x.id===r?.shape);if(!r||!profile||!byPalette(palette))throw Error("Unknown style recipe");
   const v=StyleEngine.resolve({...r,palette,theme,mode:"full",tone:"balanced",transparency,radii:{}},profile,{backdrop:true,squircle:true,bevel:true,reducedTransparency:false,forcedColors:false});
@@ -25,6 +25,7 @@ const WPBuilderDesign=(()=>{
   const fill=kind==="button"?t["--style-action"]:t["--style-solid"],color=adapt(kind==="button"?t["--style-on-action"]:t["--style-text"],fill,4.5);
   return {recipe:"plain",fill,color,radius:v.rad[role],material:{id:r.id,palette,theme,surface,border:r.border,elevation:r.elevation,edge:t["--style-decor-edge"],shade:mix(t["--style-bg"],"#000000",theme==="dark"?.48:.18),light:mix(t["--style-bg"],"#FFFFFF",theme==="dark"?.13:.8),blur:parseInt(t["--style-blur"],10),opacity:kind==="button"?100:opacity,corner:v.corner}}
  }
- function project(id,theme){return {palette:id,theme,roles:Object.fromEntries(["background","surface","accent","tint"].map(role=>[role,colors(id,theme,role)]))}}
- return {load,colors,material,project,get catalog(){return catalog}}
+ function projectFrom(p,theme,mode="full",tone="balanced"){return {palette:p.id,theme,roles:Object.fromEntries(["background","surface","accent","tint"].map(role=>[role,colorsFrom(p,theme,role,mode,tone)]))}}
+ function project(id,theme){const p=byPalette(id);if(!p)throw Error("Unknown palette");return projectFrom(p,theme)}
+ return {load,colors,material,project,projectFrom,get catalog(){return catalog}}
 })();
