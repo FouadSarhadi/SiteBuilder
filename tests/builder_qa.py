@@ -89,6 +89,29 @@ def main():
             expect(editor.locator("#editor-view-label")).to_have_text("Build mode")
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==chrome_scene
             report["workspace"]["commandHierarchy"]=True
+            expect(editor.locator("#canvas-start")).to_be_visible()
+            before_gallery=editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            editor.locator("#start-draw").click()
+            expect(editor.locator("#tool-section")).to_have_attribute("aria-pressed","true")
+            editor.locator("#tool-select").click()
+            editor.locator("#start-template").click()
+            expect(editor.locator("#template-gallery")).to_be_visible()
+            editor.locator("[data-preset=cinematic]").click()
+            editor.locator("#gallery-language").select_option("fa")
+            editor.locator("#gallery-width").select_option("390")
+            expect(editor.frame_locator("#gallery-frame").locator("html")).to_have_attribute("dir","rtl")
+            assert editor.locator("#gallery-frame").bounding_box()["width"]==390
+            editor.keyboard.press("Escape")
+            expect(editor.locator("#start-template")).to_be_focused()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            editor.locator("#browse-templates").click()
+            editor.locator("[data-preset=graphic]").click()
+            editor.once("dialog",lambda d:d.dismiss())
+            editor.locator("#gallery-apply").click()
+            expect(editor.locator("#template-gallery")).to_be_visible()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            editor.locator("#gallery-close").click()
+            report["workspace"]["templateGalleryCancel"]=True
             editor.screenshot(path=str(OUT/"editor-blank-desktop.png"))
             axe_scan(editor,"editor-blank-desktop",report["axe"])
             # Library help is explicit, keyboard reachable and non-mutating.
@@ -119,6 +142,7 @@ def main():
             expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
             expect(editor.locator("#workspace-status")).to_have_attribute("data-state","saved")
             report["editorTemplateAndSaveMs"]=round((perf_counter()-started)*1000)
+            expect(editor.locator("#canvas-start")).to_be_hidden()
             editor.screenshot(path=str(OUT/"editor-template-desktop.png"))
             axe_scan(editor,"editor-template-desktop",report["axe"])
             editor.locator("#guide").click()

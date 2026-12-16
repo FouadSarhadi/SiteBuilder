@@ -261,3 +261,6 @@ UX-77: splitter regression CI #123 running at inspection. UX-78 (workspace ergon
 
 
 UX-77/78: CI #124 green across all six jobs, including combined splitter, floating inspector and preference regression. UX-79: editor chrome hierarchy and visible save/mode feedback improved; new browser regression and screenshot review pending. No claim of final visual quality.
+
+
+UX-79: CI #125 running at inspection. UX-80: blank-start guidance and discoverable native template gallery added; actual preview/locale/width, safe cancellation, and existing section picker handoff. New hosted regression pending; visual quality and full gallery apply flow still need evidence.

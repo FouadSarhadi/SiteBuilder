@@ -12,9 +12,38 @@
   $("legacy-file").disabled=play;$("legacy-source").disabled=play||!legacySources.length;$("legacy-language").disabled=play;$("legacy-preview").disabled=play||!legacySources.length;$("legacy-apply").disabled=play||!legacyResult;$("legacy-scene-download").disabled=!legacyResult;$("legacy-report-download").disabled=!legacyResult;
  }
  function clearLegacyResult(message="Choose a source and language, then preview conversion."){legacyResult=null;$("legacy-report").textContent=message;renderLegacyMigration()}
+ const galleryDescriptions={baseline:"Balanced split hero, featured cases and structured service cards.",centered:"Centered hero, restrained lists and equal portfolio grid.",editorial:"Typographic manifesto, editorial sections and scope matrix.",cinematic:"Immersive artwork, exhibition layouts and interactive showcase.",graphic:"Asymmetric hero, bento services and modular journal."};
+ let galleryChoice="baseline",galleryOrigin=null,galleryDraft=null;
+ function buildComposition(choices,locale){
+  const current=state(),next=WPTemplates.build(choices,locale,current.design||null);
+  for(const key of ["customPalettes","fonts","typography","identity"])if(current[key])next[key]=JSON.parse(JSON.stringify(current[key]));
+  return WPScene.validate(next)
+ }
+ function renderGallery(){
+  const p=WPTemplateData.presets.find(x=>x.id===galleryChoice),lang=$("gallery-language").value;
+  $("gallery-selected").textContent=lang==="fa"?p.fa:p.en;
+  for(const b of $("gallery-presets").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.preset===galleryChoice));
+  $("gallery-frame").style.width=$("gallery-width").value+"px";
+  galleryDraft=null;
+  try{galleryDraft=buildComposition(p.choices,lang);$("gallery-frame").srcdoc=WPScene.render(galleryDraft);$("gallery-status").textContent="Read-only preview · visitor interactions disabled."}
+  catch(e){$("gallery-frame").removeAttribute("srcdoc");$("gallery-status").textContent=e.message}
+  $("gallery-apply").disabled=!galleryDraft
+ }
+ function openGallery(origin){
+  if(play||workspaceBusy)return;
+  galleryOrigin=origin;galleryChoice=$("template-preset").value||"baseline";$("gallery-language").value=$("template-language").value;
+  const host=$("gallery-presets");if(!host.childElementCount)for(const p of WPTemplateData.presets){
+   const b=element("button");b.type="button";b.className="gallery-preset";b.dataset.preset=p.id;b.append(element("strong",p.en),element("span",galleryDescriptions[p.id]));b.onclick=()=>{galleryChoice=p.id;renderGallery()};host.append(b)
+  }
+  $("template-gallery").showModal();renderGallery()
+ }
+ function syncTemplateChoice(p,lang){
+  templateChoices={...p.choices};$("template-preset").value=p.id;$("template-language").value=lang;
+  for(const section of WPTemplateData.sections)$("template-"+section.id).value=templateChoices[section.id]
+ }
  function renderTemplatePicker(){
   const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v;$("template-preset").value=""});label.append(select);controls.append(label)}WPBuilderHelp.annotateLibraryFields(controls)}
-  $("template-load").disabled=play;$("template-language").disabled=play;$("template-preset").disabled=play;controls.inert=play;
+  $("template-load").disabled=play;$("template-language").disabled=play;$("template-preset").disabled=play;controls.inert=play;$("browse-templates").disabled=play||workspaceBusy;
  }
  function renderComponentLibrary(){
   const choice=$("saved-component"),n=WPScene.find(state().root,selected),item=componentLibrary.items.find(i=>i.id===libraryId);
@@ -56,7 +85,7 @@
  function persist(){if(!workspace)return "Workspace not ready. Export a scene backup.";const error=workspace.draft(state());return error||"Saving workspace…"}
  function act(cmd,next){if(workspaceBusy)return;try{const changed=history.commit(cmd);if(next){selection=Array.isArray(next)?next:[next];selected=selection[0]||"page"}render();message(changed?(persist()||"Saved locally."):"No change.")}catch(e){message(e.message);render()}}
  function loadScene(doc){WPBuilderNavigation.reset();interaction.cancel();history=WPScene.history(doc);projectPalette=null;projectTheme=null;projectColorMode=null;projectTone=null;customDraft=null;brandDraft=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");}
- function reset(doc,ask=true){if(workspaceBusy||ask&&!confirm("Replace this scene? Download a backup first if needed."))return;loadScene(doc);render();message(persist()||"New scene saved locally.")}
+ function reset(doc,ask=true){if(workspaceBusy||ask&&!confirm("Replace this scene? Download a backup first if needed."))return false;loadScene(doc);render();message(persist()||"New scene saved locally.");return true}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
  function field(label,control){const row=element("div");row.className="help-field";const e=element("label",label);e.className="field";e.dataset.helpLabel=label;e.append(control);row.append(e,WPBuilderHelp.fieldHelp(control,label));panel.append(row)}
  function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
@@ -253,6 +282,7 @@
  chooseTab(inspectorTab);WPBuilderHelp.annotate($("properties"));WPBuilderHelp.refreshSearch();renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('layer-search').disabled=play;$('layer-search-clear').disabled=play;$('layer-expand-all').disabled=play;$('layer-collapse-all').disabled=play;$('layer-reveal').disabled=play;$('selection-path').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
+ $("canvas-start").hidden=play||d.root.children.length!==0;
  if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
@@ -282,8 +312,17 @@
  $("legacy-apply").onclick=()=>{if(!play&&legacyResult)reset(legacyResult.doc)};
  $("legacy-scene-download").onclick=()=>{if(legacyResult)download("migrated.scene.webpalette.json",JSON.stringify(legacyResult.doc,null,2),"application/json")};
  $("legacy-report-download").onclick=()=>{if(legacyResult)download("migration-report.json",JSON.stringify(legacyResult.report,null,2),"application/json")};
- $("template-preset").onchange=()=>{const p=WPTemplateData.presets.find(x=>x.id===$("template-preset").value);if(p){templateChoices={...p.choices};for(const section of WPTemplateData.sections)$("template-"+section.id).value=templateChoices[section.id]}};
- $("template-load").onclick=()=>{if(play)return;try{const current=state(),next=WPTemplates.build(templateChoices,$("template-language").value,current.design||null);for(const key of ["customPalettes","fonts","typography","identity"])if(current[key])next[key]=JSON.parse(JSON.stringify(current[key]));reset(WPScene.validate(next))}catch(e){message(e.message)}};
+ $("template-preset").onchange=()=>{const p=WPTemplateData.presets.find(x=>x.id===$("template-preset").value);if(p)syncTemplateChoice(p,$("template-language").value)};
+ $("template-load").onclick=()=>{if(play)return;try{reset(buildComposition(templateChoices,$("template-language").value))}catch(e){message(e.message)}};
+ for(const id of ["browse-templates","start-template"])$(id).onclick=()=>openGallery($(id));
+ $("start-draw").onclick=()=>{setTool("section");$("tool-section").focus({preventScroll:true})};
+ $("start-guide").onclick=()=>$("guide").click();
+ $("gallery-close").onclick=()=>$("template-gallery").close();
+ $("template-gallery").addEventListener("close",()=>{galleryDraft=null;$("gallery-frame").removeAttribute("srcdoc");if(galleryOrigin?.isConnected&&!galleryOrigin.closest("[hidden]"))galleryOrigin.focus({preventScroll:true});else $("browse-templates").focus({preventScroll:true});galleryOrigin=null});
+ $("gallery-language").onchange=renderGallery;
+ $("gallery-width").onchange=()=>{$("gallery-frame").style.width=$("gallery-width").value+"px"};
+ $("gallery-customize").onclick=()=>{const p=WPTemplateData.presets.find(x=>x.id===galleryChoice);syncTemplateChoice(p,$("gallery-language").value);$("template-gallery").close();WPBuilderNavigation.revealLayers();$("template-picker").open=true;requestAnimationFrame(()=>{$("template-preset").scrollIntoView({block:"nearest"});$("template-preset").focus({preventScroll:true})})};
+ $("gallery-apply").onclick=()=>{if(!galleryDraft||play||workspaceBusy)return;try{const p=WPTemplateData.presets.find(x=>x.id===galleryChoice),lang=$("gallery-language").value;if(reset(buildComposition(p.choices,lang))){syncTemplateChoice(p,lang);$("template-gallery").close()}}catch(e){$("gallery-status").textContent=e.message}};
  $("linked-master").onchange=()=>{linkedMasterId=$("linked-master").value;render()};
  $("make-linked-master").onclick=()=>{const d=state(),id="m"+d.nextId;linkedMasterId=id;act({op:"makeMaster",id:selected})};
  $("insert-linked-instance").onclick=()=>act({op:"insertInstance",parent:selected,master:linkedMasterId},"n"+state().nextId);

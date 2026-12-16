@@ -3,6 +3,15 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "browse-templates":"Browse five native compositions with read-only previews before applying.",
+  "start-draw":"Activate Draw section without adding an object until you draw on the canvas.",
+  "start-template":"Browse full-page editable composition templates.",
+  "start-guide":"Open the optional canvas guide.",
+  "gallery-language":"Preview and apply the chosen composition in English or Persian.",
+  "gallery-width":"Set the exact preview document width; the active canvas is unchanged.",
+  "gallery-customize":"Transfer the selected preset choices to the section-variant picker without changing your draft.",
+  "gallery-apply":"Replace the active draft with the selected composition after confirmation.",
+  "gallery-close":"Close the read-only preview without changing your scene.",
   "guide":"Open the optional seven-step guide. Close or jump to a tool without editing the scene.",
   "mobile-open-layers":"Reveal the layers panel and move focus to its search field.",
   "mobile-open-properties":"Reveal properties and move focus to the property search.",
