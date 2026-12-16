@@ -519,12 +519,35 @@ def main():
             assert len(remaining_specs)==2
             for spec in remaining_specs:
                 assert spec["principles"]["columns"]==3 and spec["principles"]["mobile"]["columns"]==1
-                assert len(spec["stages"])==len(spec["stageArt"]) and len(spec["stages"])>=3
+                assert len(spec["stages"])==len(spec["stageArt"])==4
                 assert all(x["tracks"]==[6,5] and x["mobile"]["columns"]==1 for x in spec["stages"])
                 assert all(x["imageRatio"]=="5:2" and x["mobile"]["imageRatio"]=="16:9" for x in spec["stageArt"])
                 assert spec["journal"]["tracks"]==[7,5] and spec["lead"]["imageRatio"]=="4:3"
                 assert spec["contact"]["tracks"]==[5,6] and spec["contact"]["mobile"]["columns"]==1
                 assert spec["footer"]["tracks"]==[1,2] and spec["footer"]["mobile"]["mode"]=="stack"
+            # Adding children clones the scene. Regress every process variant,
+            # including the diagram branch, after all children have been built.
+            process_specs=editor.evaluate("""()=>{
+                const rows=[];
+                for(const locale of ['en','fa'])for(const variant of WPTemplates.supported.approach){
+                    const cap={},d=WPTemplates.build({approach:variant},locale,null,cap);
+                    const steps=WPScene.find(d.root,cap.targets.approach).children.find(n=>n.kind==='tabs');
+                    rows.push({locale,variant,stages:steps.children.map(n=>({layout:n.layout,copy:n.children[0].style,children:n.children.map(c=>c.kind)}))});
+                }return rows
+            }""")
+            assert len(process_specs)==8
+            for spec in process_specs:
+                assert len(spec["stages"])==4
+                for stage in spec["stages"]:
+                    assert stage["layout"]["padding"]==16
+                    if spec["variant"]=="diagram":
+                        assert stage["layout"]["align"]=="center"
+                        assert stage["copy"]["textAlign"]=="center"
+                        assert stage["children"]==["text"]
+                    else:
+                        assert stage["layout"]["mode"]=="grid" and stage["layout"]["tracks"]==[6,5]
+                        assert stage["layout"]["mobile"]["columns"]==1
+                        assert stage["children"]==["text","image"]
             report["workspace"]["remainingSectionRefinement"]=True
             def build(choices,lang,theme):
                 result=editor.evaluate("""([choices,lang,theme,palette])=>{
