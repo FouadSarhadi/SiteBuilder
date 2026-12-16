@@ -79,7 +79,20 @@
   }catch(e){message(e.message)}
  }
  function setTool(v){tool=v;for(const k of ["select","section","box"])$('tool-'+k).setAttribute("aria-pressed",String(k===v));$('canvas-hint').textContent=v==="select"?"Select or drag; Ctrl/⌘-click to select siblings. Shift-drag transfers one object; Alt bypasses snapping.":v==="section"?"Drag to set the height of a new page section.":"Drag inside a container to draw a positioned box.";interaction.setTool(v)}
- const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,message,select:selectNode,commit:act,setTool,scope:()=>scope});
+ function quickActions(id){
+  const d=state(),n=WPScene.find(d.root,id);if(!n||id==="page"||selection.length!==1||selected!==id||play)return [];
+  const parent=WPScene.locate(d.root,id)?.parent;
+  return [{key:"type",label:"Type / content"},{key:"layout",label:"Layout"},{key:"appearance",label:"Appearance"},{key:"behavior",label:"Behavior"},{key:"html",label:"HTML / SEO"},{key:"parent",label:"Select parent",disabled:!parent},{key:"duplicate",label:"Duplicate",disabled:WPScene.panelKind(n.kind)},{key:"remove",label:"Remove",disabled:WPScene.panelKind(n.kind)&&parent.children.length===1}]
+ }
+ function quickAction(id,key){
+  if(workspaceBusy||play||selected!==id||selection.length!==1)return;
+  const item=quickActions(id).find(x=>x.key===key);if(!item||item.disabled)return;
+  if(["type","layout","appearance","behavior","html"].includes(key)){chooseTab(key,true);$("inspect-"+key)?.scrollIntoView({block:"nearest"});return}
+  if(key==="parent"){const parent=WPScene.locate(state().root,id)?.parent;if(parent)selectNode(parent.id);return}
+  if(key==="duplicate"){duplicate();return}
+  if(key==="remove")act({op:"remove",id},"page");
+ }
+ const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,message,select:selectNode,commit:act,setTool,scope:()=>scope,quickActions,quickAction});
  function render(){const d=state();selection=selection.filter(id=>WPScene.find(d.root,id));if(!selection.length)selection=["page"];selected=selection[0];const n=WPScene.find(d.root,selected),container=WPScene.registry[n.kind].container,l=WPScene.effectiveLayout(n,scope),active=document.activeElement?.id,activeLayer=document.activeElement?.dataset?.id;
  $('layers').replaceChildren();function walk(node,depth){const b=element("button",node.name+" · "+node.kind);b.className="layer";b.dataset.id=node.id;b.style.setProperty("--depth",depth);b.setAttribute("aria-pressed",String(selection.includes(node.id)));b.onkeydown=e=>{if(!play&&selection.includes(node.id)&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){const step=e.shiftKey?24:8;if(interaction.nudge(e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0,e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0))e.preventDefault()}};b.onclick=e=>{selectNode(node.id,e.ctrlKey||e.metaKey);$("layers").querySelector(`[data-id="${node.id}"]`)?.focus({preventScroll:true})};$('layers').append(b);node.children.forEach(c=>walk(c,depth+1))}walk(d.root,0);
  $('properties').replaceChildren();

@@ -116,7 +116,7 @@ const WPBuilderHelp=(()=>{
  };
  const steps=[
   {title:"Start a design",body:"Open a blank canvas, choose a composition preset, or return to an existing project. All of these use the same editable scene model.",target:"template-picker",label:"Composition templates"},
-  {title:"Draw and select",body:"Use Draw section for structural regions and Draw box for free-position objects. Select an object in the canvas or Layers, then choose its type. Drag or resize free objects; use Ctrl/Command for same-container multi-selection.",target:"tool-box",label:"Draw tools"},
+  {title:"Draw and select",body:"Use Draw section for structural regions and Draw box for free-position objects. Select an object in the canvas or Layers, then choose its type. The small ellipsis by a selected object opens quick actions. Drag or resize free objects; use Ctrl/Command for same-container multi-selection.",target:"tool-box",label:"Draw tools"},
   {title:"Control layout",body:"Choose stack, row or grid for containers. Switch width between fill, fit and fixed. Base settings apply everywhere unless mobile overrides are set. Preview 390 px before adjusting mobile geometry.",tab:"layout",label:"Layout properties"},
   {title:"Design appearance",body:"Use project colors, custom palettes and semantic bindings, or apply a local color or material. Project fonts and brand assets are managed on the Page object's Appearance tab.",tab:"appearance",label:"Appearance properties"},
   {title:"Build interactions",body:"Insert cards, navigation, accordions, tabs and carousels. Edit their nested objects in Build and configure initial states in Behavior. Visitor navigation is tested in Play.",tab:"behavior",label:"Behavior properties"},

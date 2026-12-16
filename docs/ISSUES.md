@@ -222,3 +222,6 @@ UX-64: CI #110 stopped at computed font-family quote serialization (expected ali
 
 
 UX-64/65: CI #111 unified-canvas passed repaired font test and migration. UX-66: guided onboarding, searchable inspector and contextual field help implemented; coverage of static controls and visual/docking refinement still open. Browser verification pending.
+
+
+UX-66 CI #112 unified-canvas passed. UX-67 selection quick actions implemented; full browser gesture regression, touch positioning and contextual inspector docking still pending. Expanded menu is opt-in to reduce interference with canvas movement.
