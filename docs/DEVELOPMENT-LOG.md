@@ -290,3 +290,5 @@ CI #84 reproduced mobile canvas top 443.296875px vs <=440. Reduce only vertical 
 
 ## P11a unified canvas branch
 Preserved verified 596d917 legacy checkpoint (#85/MCP #14 green). Created feat/unified-canvas, native isolated /builder/ scene model and HTML compiler, ordinary starter nodes, button-based insertion/property and sandbox preview/export smoke. Model assertions passed directly; browser verification pending. Legacy source/storage untouched.
+
+P11a CI #87: four legacy jobs green; builder setup blocked by incorrect artifact action SHA. Reuse existing verified pin, no test changes. Operator agrees consolidated manual review only after implementation; P11 roadmap remains sole plan.

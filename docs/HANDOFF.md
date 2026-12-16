@@ -40,3 +40,5 @@ Read docs/UNIFIED-CANVAS.md and new P11 roadmap. User wants single draw/type/sty
 UX-37 baseline stabilization patch: CI #84 reproduced 443.296875px vs <=440. Mobile spacing-only change, unchanged geometry gate, actual height printed in test. Verify new CI and report status before branching to the unified canvas environment; no new builder code.
 
 P11a: work only on feat/unified-canvas, based on fully green 596d917 (CI #85/MCP #14; UX-37 resolved 421.30px). /builder/ native isolated scene model/compiler spike; schema namespace web-palette-scene v1 distinct from editor schema-1; no old storage changes. 12 direct engine assertions passed; browser CI pending. Next verify builder and legacy tests, implement P11b drawing and direct manipulation/local save, then compare against documented engine options before larger commitment. No review or deploy.
+
+P11a follow-up: #87 legacy checks passed; builder job setup failed due mistyped upload-artifact SHA, fixed to existing CI pin. Verify new run before P11b. Existing P11 roadmap and UNIFIED-CANVAS acceptance criteria sufficient; no duplicate plan. Defer manual UI/UX review to P11f.
