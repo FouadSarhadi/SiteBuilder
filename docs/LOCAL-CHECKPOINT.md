@@ -154,3 +154,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### Phase 10 deferred additions (P10d4)
 - [ ] Mobile compact chrome: More opens Share/Compare/Original, keyboard/Escape/focus and dialog return, enough visible canvas at 390/320 widths, no overflow; test on actual phone. Position: coordinates/dimensions/frame and stacking groups, requested vs rendered readout, clamping, align left/center/right and top/middle/bottom, undo, responsive scopes and content-driven height. Compare dense 10-card workflow and desktop typography; actual #82 screenshot review identified these for polish.
+
+### P11b1 deferred manual checks
+- [ ] Draw flow section and positioned box, select/drag/resize/cancel, convert type, undo/reload, Build/Play and JSON backup/open. Check visual feedback and actual phone interaction; responsive anchors/reparent still under development. Manual review remains deferred until P11f.

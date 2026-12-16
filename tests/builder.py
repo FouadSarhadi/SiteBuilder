@@ -22,6 +22,7 @@ def main():
             expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
             snap=lambda:page.evaluate("webPaletteScene.snapshot()")
             assert snap()["root"]["children"]==[]
+            page.evaluate("localStorage.setItem('legacy-sentinel','unchanged')")
             page.locator("#add-section").click()
             page.locator("#add-box").click()
             page.locator("#type").select_option("heading")
@@ -47,9 +48,70 @@ def main():
             page.locator("#content").press("Tab")
             expect(page.frame_locator("#preview").locator("h1")).to_have_text("Editable template heading")
             page.screenshot(path=str(OUT/"desktop.png"))
+            # A different new project, drawn by real pointer input.
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#tool-section").click()
+            root=page.frame_locator("#preview").locator("#page")
+            bounds=root.bounding_box();assert bounds
+            x=bounds["x"]+35;y=bounds["y"]+35
+            before_draw=snap()
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+230,y+200,steps=10)
+            assert snap()==before_draw
+            page.mouse.up()
+            expect(page.frame_locator("#preview").locator("#n1")).to_be_visible()
+            assert snap()["root"]["children"][0]["kind"]=="section"
+            page.locator("#tool-box").click()
+            section=page.frame_locator("#preview").locator("#n1")
+            bounds=section.bounding_box();assert bounds
+            x=bounds["x"]+24;y=bounds["y"]+24
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+100,y+65,steps=8);page.mouse.up()
+            box=page.frame_locator("#preview").locator("#n2")
+            expect(box).to_have_css("position","absolute")
+            assert snap()["root"]["children"][0]["children"][0]["layout"]["position"] is not None
+            before_move=snap()
+            bounds=box.bounding_box();assert bounds
+            x=bounds["x"]+30;y=bounds["y"]+20
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+40,y+20,steps=8)
+            assert snap()==before_move
+            page.mouse.up()
+            assert snap()!=before_move
+            page.locator("#undo").click()
+            assert snap()==before_move
+            page.locator('[data-id="n2"]').click()
+            resize=page.frame_locator("#preview").locator(".builder-resize")
+            expect(resize).to_be_visible()
+            bounds=resize.bounding_box();assert bounds
+            x=bounds["x"]+12;y=bounds["y"]+12
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+30,y+20,steps=8);page.mouse.up()
+            assert snap()["root"]["children"][0]["children"][0]["layout"]["width"]>100
+            page.locator("#type").select_option("heading")
+            expect(page.frame_locator("#preview").locator("h1")).to_be_visible()
+            page.locator("#content").fill("Drawn heading")
+            page.locator("#content").press("Tab")
+            persisted=snap()
+            page.locator("#mode").click()
+            expect(page.frame_locator("#preview").locator(".builder-selection")).not_to_be_visible()
+            page.locator("#mode").click()
+            assert snap()==persisted
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
+            assert snap()==persisted
+            assert page.evaluate("localStorage.getItem('legacy-sentinel')")=="unchanged"
+            with page.expect_download() as downloaded:
+                page.locator("#backup").click()
+            import json
+            assert json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))==persisted
+            page.screenshot(path=str(OUT/"drawn-scene.png"))
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            output=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            assert "data-builder-chrome" not in output and "Drawn heading" in output
+            assert output==page.evaluate("WPScene.render(webPaletteScene.snapshot())")
+
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("390")
-            expect(page.frame_locator("#preview").locator("h1")).to_have_text("Editable template heading")
+            expect(page.frame_locator("#preview").locator("h1")).to_have_text("Drawn heading")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
             page.screenshot(path=str(OUT/"mobile.png"),full_page=True)
             assert not errors,errors

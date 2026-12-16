@@ -227,3 +227,5 @@ P11a baseline fix: UX-37 reproduced #84, targeted mobile chrome spacing correcte
 
 ### P11a implementation checkpoint
 Branch feat/unified-canvas created from fully verified 596d917. UX-37 fixed #85. Native scene/compiler spike /builder/ separate model namespace, no dependency adoption yet, one starter and blank workflow. Verify new builder and all legacy CI; then P11b pointer drawing, selection/drag/resize/reparent with constraints, local save/reopen, responsive preview, core typed components and reusable styles. Retain engine evaluation as a bounded decision; do not claim finished builder or migration.
+
+P11b1: direct canvas drawing/selection/drag/resize, optional scene position, Play toggle and isolated local autosave/JSON backup. #88 builder/preservation green; latest hosted checks pending. Next verify gestures and storage, deepen responsive placement and keyboard/touch/reparent, add actual image/button types, style integration and one complete blank-to-export template workflow. No operator review.

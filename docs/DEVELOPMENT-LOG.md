@@ -292,3 +292,6 @@ CI #84 reproduced mobile canvas top 443.296875px vs <=440. Reduce only vertical 
 Preserved verified 596d917 legacy checkpoint (#85/MCP #14 green). Created feat/unified-canvas, native isolated /builder/ scene model and HTML compiler, ordinary starter nodes, button-based insertion/property and sandbox preview/export smoke. Model assertions passed directly; browser verification pending. Legacy source/storage untouched.
 
 P11a CI #87: four legacy jobs green; builder setup blocked by incorrect artifact action SHA. Reuse existing verified pin, no test changes. Operator agrees consolidated manual review only after implementation; P11 roadmap remains sole plan.
+
+## P11b1 direct canvas interactions
+#88 builder and preservation passed. Add optional position to scene, flow section drawing by height, free box drawing/dragging, resize and selection overlay, rAF-coalesced transient rectangle, single commit, Build/Play. Separate autosave and backup/open; strict validation, malformed storage safeguard, no legacy writes. Trusted Playwright gesture and reload/export parity tests added; hosted pending.

@@ -40,7 +40,8 @@ const WPScene=(function createSceneEngine(){
    if(registry[n.kind].container&&n.text!=="")fail("Container text must be a child");
    if(n.kind==="link"?!href(n.href):n.href!=="")fail("Invalid link");
    const l=n.layout,s=n.style;
-   if(!keys(l,["mode","width","minHeight","gap","padding"])||!["stack","row","grid"].includes(l.mode)||!(l.width===null||num(l.width,24,1600))||!num(l.minHeight,0,1200)||!num(l.gap,0,96)||!num(l.padding,0,96))fail("Invalid layout");
+   if(!keys(l,["mode","width","minHeight","gap","padding","position"])||!["stack","row","grid"].includes(l.mode)||!(l.width===null||num(l.width,24,1600))||!num(l.minHeight,0,1200)||!num(l.gap,0,96)||!num(l.padding,0,96))fail("Invalid layout");
+   if(own(l,"position")&&l.position!==null&&(!keys(l.position,["x","y"])||!num(l.position.x,0,1600)||!num(l.position.y,0,2400)||n.kind==="page"))fail("Invalid position");
    if(!keys(s,["fill","color","radius"])||!(s.fill===null||hex(s.fill))||!hex(s.color)||!num(s.radius,0,120))fail("Invalid appearance");
    n.children.forEach(c=>walk(c,depth+1,n))
   }
@@ -53,7 +54,7 @@ const WPScene=(function createSceneEngine(){
   const d=clone(doc),target=cmd.id?find(d.root,cmd.id):null;
   if(cmd.op==="add"){
    const parent=find(d.root,cmd.parent);if(!parent||!registry[parent.kind].container||cmd.kind==="page")fail("Choose a container");
-   const n=node("n"+d.nextId++,cmd.kind);parent.children.push(n);
+   const n=node("n"+d.nextId++,cmd.kind);if(cmd.layout!==undefined){if(!keys(cmd.layout,["width","minHeight","position"]))fail("Invalid initial geometry");Object.assign(n.layout,cmd.layout)}parent.children.push(n);
   }else if(cmd.op==="remove"){
    const from=locate(d.root,cmd.id);if(!from)fail("Cannot remove page");from.parent.children.splice(from.index,1);
   }else if(cmd.op==="move"){
@@ -67,7 +68,7 @@ const WPScene=(function createSceneEngine(){
    const next=node(target.id,cmd.kind);target.kind=next.kind;target.tag=next.tag;target.text=registry[cmd.kind].container?"":target.text||next.text;target.href=cmd.kind==="link"?next.href:"";
   }else if(cmd.op==="update"){
    if(!target||!keys(cmd.patch,["name","tag","text","href","layout","style"]))fail("Invalid update");
-   for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout"||k==="style"){if(!keys(v,Object.keys(target[k])))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
+   for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout"||k==="style"){if(!keys(v,k==="layout"?["mode","width","minHeight","gap","padding","position"]:Object.keys(target[k])))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
   }else if(cmd.op==="page"){
    if(!keys(cmd.patch,["title","locale"]))fail("Invalid page update");Object.assign(d,cmd.patch);
   }else fail("Unknown command");
@@ -84,14 +85,14 @@ const WPScene=(function createSceneEngine(){
  }
  function history(initial){let present=clone(validate(initial)),past=[],future=[];return {get snapshot(){return clone(present)},get canUndo(){return past.length>0},get canRedo(){return future.length>0},commit(cmd){const next=command(present,cmd);if(JSON.stringify(next)===JSON.stringify(present))return false;past.push(present);if(past.length>50)past.shift();present=next;future=[];return true},undo(){if(!past.length)return false;future.push(present);present=past.pop();return true},redo(){if(!future.length)return false;past.push(present);present=future.pop();return true}}}
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function render(doc){
+ function render(doc,options={}){
   validate(doc);const e=escape;
-  function html(n){const l=n.layout,s=n.style,container=registry[n.kind].container,style=["box-sizing:border-box","max-width:100%","min-width:0","width:"+(l.width===null?"100%":l.width+"px"),"min-height:"+l.minHeight+"px","padding:"+l.padding+"px","border-radius:"+s.radius+"px","color:"+s.color,"overflow-wrap:anywhere"];
-   if(s.fill)style.push("background-color:"+s.fill);if(container){style.push("gap:"+l.gap+"px");if(l.mode==="grid")style.push("display:grid","grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))");else style.push("display:flex","flex-direction:"+(l.mode==="row"?"row":"column"),"flex-wrap:"+(l.mode==="row"?"wrap":"nowrap"))}
+  function html(n){const l=n.layout,s=n.style,container=registry[n.kind].container,requiredHeight=container?Math.max(l.minHeight,...n.children.filter(c=>c.layout.position).map(c=>c.layout.position.y+c.layout.minHeight)):l.minHeight,style=["box-sizing:border-box","max-width:100%","min-width:0","width:"+(l.width===null?"100%":l.width+"px"),"min-height:"+requiredHeight+"px","padding:"+l.padding+"px","border-radius:"+s.radius+"px","color:"+s.color,"overflow-wrap:anywhere"];
+   if(s.fill)style.push("background-color:"+s.fill);if(l.position)style.push("position:absolute","left:min("+l.position.x+"px,max(0px,100% - "+(l.width===null?"100%":l.width+"px")+"))","top:"+l.position.y+"px");if(container){style.push("position:"+(l.position?"absolute":"relative"),"gap:"+l.gap+"px");if(l.mode==="grid")style.push("display:grid","grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))");else style.push("display:flex","flex-direction:"+(l.mode==="row"?"row":"column"),"flex-wrap:"+(l.mode==="row"?"wrap":"nowrap"))}
    const attrs=(n.kind==="page"?' id="page"':' id="'+n.id+'"')+' style="'+e(style.join(";"))+'"'+(n.kind==="link"?' href="'+e(n.href)+'"':"");
    return "<"+n.tag+attrs+">"+(container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"
   }
   return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{display:block;text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style></head><body>\n'+html(doc.root)+'\n</body></html>'
  }
- return {FORMAT,VERSION,registry,blank,validate,find,command,template,history,render};
+ return {FORMAT,VERSION,registry,blank,validate,find,locate,command,template,history,render};
 })();
