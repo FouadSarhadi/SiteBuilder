@@ -2,7 +2,7 @@
 
 Hard gates: completed catalogue scans, valid offline scripts/assets, no outbound
 export requests, workspace revision safety. Overflow, accessibility and timing
-findings are reported separately for triage rather than silently treated as passes.
+findings are reported separately; confirmed overflow and axe violations now fail the gate.
 """
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -174,6 +174,8 @@ def main():
                     "loadMs":elapsed,"htmlBytes":len(payload["html"].encode("utf-8")),
                     "cdp":{"nodes":perf.get("Nodes"),"heapBytes":perf.get("JSHeapUsedSize")},
                     "geometry":data,"requests":list(requests),"errors":list(errors),"consoleErrors":list(console_errors)}
+                if case.startswith("preset-cinematic-") and width<=700:
+                    assert offline.evaluate("""()=>{const hero=[...document.querySelectorAll('h1')][0];const image=hero?.parentElement?.parentElement?.querySelector('img');return !!image&&getComputedStyle(image).position!=='absolute'}"""), "Mobile immersive artwork must be in flow"
                 report["cases"].append(row)
                 assert not (requests or errors or console_errors or data["brokenImages"] or data["duplicateIds"] or data["missingFragments"]),(case,row)
                 return row
@@ -207,6 +209,9 @@ def main():
                 print("PRESET",preset["id"],flush=True)
             assert len(report["cases"])==204 and len(report["pairs"])==10 and len(report["axe"])==14
             assert not report["errors"],report["errors"]
+            assert not any(c["geometry"]["scrollWidth"]>c["width"]+1 for c in report["cases"]), "Export overflow regression; inspect report.json"
+            assert not any(a["violations"] for a in report["axe"]), "Accessibility violations; inspect report.json"
+            assert report["editorMobileGeometry"]["scrollWidth"]<=390+1, "Narrow editor overflow"
             browser.close()
     except Exception:
         report["errors"].append({"traceback":traceback.format_exc()})
