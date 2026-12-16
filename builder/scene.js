@@ -18,6 +18,9 @@ const WPScene=(function createSceneEngine(){
  const num=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
  const str=(s,max)=>typeof s==="string"&&s.length<=max;
  const hex=s=>typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s);
+ const layoutKeys=["mode","width","minHeight","gap","padding","position"];
+ function checkLayout(l,partial=false){if(!keys(l,partial?layoutKeys:[...layoutKeys,"mobile"]))fail("Invalid layout properties");const checks={mode:v=>["stack","row","grid"].includes(v),width:v=>v===null||num(v,24,1600),minHeight:v=>num(v,0,1200),gap:v=>num(v,0,96),padding:v=>num(v,0,96),position:v=>v===null||keys(v,["x","y"])&&num(v.x,0,1600)&&num(v.y,0,2400)};for(const [k,check] of Object.entries(checks)){if((!partial&&k!=="position"||own(l,k))&&!check(l[k]))fail("Invalid layout: "+k)}if(!partial&&own(l,"mobile"))checkLayout(l.mobile,true);return l}
+ function effectiveLayout(n,scope="base"){const {mobile,...base}=n.layout;return scope==="mobile"?{...base,...mobile}:base}
  const href=s=>typeof s==="string"&&/^#[a-zA-Z][a-zA-Z0-9_-]{0,80}$/.test(s);
  function node(id,kind){
   if(!own(registry,kind))fail("Unknown component type");
@@ -40,8 +43,7 @@ const WPScene=(function createSceneEngine(){
    if(registry[n.kind].container&&n.text!=="")fail("Container text must be a child");
    if(n.kind==="link"?!href(n.href):n.href!=="")fail("Invalid link");
    const l=n.layout,s=n.style;
-   if(!keys(l,["mode","width","minHeight","gap","padding","position"])||!["stack","row","grid"].includes(l.mode)||!(l.width===null||num(l.width,24,1600))||!num(l.minHeight,0,1200)||!num(l.gap,0,96)||!num(l.padding,0,96))fail("Invalid layout");
-   if(own(l,"position")&&l.position!==null&&(!keys(l.position,["x","y"])||!num(l.position.x,0,1600)||!num(l.position.y,0,2400)||n.kind==="page"))fail("Invalid position");
+   checkLayout(l);if(n.kind==="page"&&(l.position||l.mobile?.position))fail("Page must remain in flow");
    if(!keys(s,["fill","color","radius"])||!(s.fill===null||hex(s.fill))||!hex(s.color)||!num(s.radius,0,120))fail("Invalid appearance");
    n.children.forEach(c=>walk(c,depth+1,n))
   }
@@ -49,6 +51,7 @@ const WPScene=(function createSceneEngine(){
  }
  function find(root,id){if(root.id===id)return root;for(const child of root.children){const found=find(child,id);if(found)return found}return null}
  function locate(root,id){for(const [index,child] of root.children.entries()){if(child.id===id)return {parent:root,index,node:child};const found=locate(child,id);if(found)return found}return null}
+ function patchLayout(n,patch,scope="base"){if(!["base","mobile"].includes(scope))fail("Invalid layout scope");checkLayout(patch,true);if(scope==="mobile")n.layout.mobile={...(n.layout.mobile||{}),...patch};else Object.assign(n.layout,patch)}
  function command(doc,cmd){
   validate(doc);if(!obj(cmd)||typeof cmd.op!=="string")fail("Invalid command");
   const d=clone(doc),target=cmd.id?find(d.root,cmd.id):null;
@@ -60,7 +63,8 @@ const WPScene=(function createSceneEngine(){
   }else if(cmd.op==="move"){
    const from=locate(d.root,cmd.id),parent=find(d.root,cmd.parent);
    if(!from||!parent||!registry[parent.kind].container||find(from.node,parent.id))fail("Invalid move");
-   from.parent.children.splice(from.index,1);const index=cmd.index===undefined?parent.children.length:cmd.index;if(!num(index,0,parent.children.length))fail("Invalid index");parent.children.splice(index,0,from.node)
+   from.parent.children.splice(from.index,1);const index=cmd.index===undefined?parent.children.length:cmd.index;if(!num(index,0,parent.children.length))fail("Invalid index");parent.children.splice(index,0,from.node);
+   if(from.parent!==parent){from.node.layout.position=null;if(from.node.layout.mobile){delete from.node.layout.mobile.position;if(!Object.keys(from.node.layout.mobile).length)delete from.node.layout.mobile}}if(cmd.layout!==undefined)patchLayout(from.node,cmd.layout,cmd.scope||"base");
   }else if(cmd.op==="convert"){
    if(!target||target.kind==="page"||cmd.kind==="page"||!own(registry,cmd.kind))fail("Invalid type conversion");
    if(target.children.length&&!registry[cmd.kind].container)fail("Move or remove children first");
@@ -68,7 +72,8 @@ const WPScene=(function createSceneEngine(){
    const next=node(target.id,cmd.kind);target.kind=next.kind;target.tag=next.tag;target.text=registry[cmd.kind].container?"":target.text||next.text;target.href=cmd.kind==="link"?next.href:"";
   }else if(cmd.op==="update"){
    if(!target||!keys(cmd.patch,["name","tag","text","href","layout","style"]))fail("Invalid update");
-   for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout"||k==="style"){if(!keys(v,k==="layout"?["mode","width","minHeight","gap","padding","position"]:Object.keys(target[k])))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
+   for(const [k,v] of Object.entries(cmd.patch)){if(k==="layout")patchLayout(target,v,cmd.scope||"base");else if(k==="style"){if(!keys(v,Object.keys(target[k])))fail("Unknown property");target[k]={...target[k],...v}}else target[k]=v}
+  }else if(cmd.op==="clearMobile"){if(!target)fail("Unknown node");if(cmd.field!==undefined&&!layoutKeys.includes(cmd.field))fail("Unknown layout field");if(target.layout.mobile){if(cmd.field===undefined)delete target.layout.mobile;else{delete target.layout.mobile[cmd.field];if(!Object.keys(target.layout.mobile).length)delete target.layout.mobile}}
   }else if(cmd.op==="page"){
    if(!keys(cmd.patch,["title","locale"]))fail("Invalid page update");Object.assign(d,cmd.patch);
   }else fail("Unknown command");
@@ -85,14 +90,16 @@ const WPScene=(function createSceneEngine(){
  }
  function history(initial){let present=clone(validate(initial)),past=[],future=[];return {get snapshot(){return clone(present)},get canUndo(){return past.length>0},get canRedo(){return future.length>0},commit(cmd){const next=command(present,cmd);if(JSON.stringify(next)===JSON.stringify(present))return false;past.push(present);if(past.length>50)past.shift();present=next;future=[];return true},undo(){if(!past.length)return false;future.push(present);present=past.pop();return true},redo(){if(!future.length)return false;past.push(present);present=future.pop();return true}}}
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function render(doc,options={}){
-  validate(doc);const e=escape;
-  function html(n){const l=n.layout,s=n.style,container=registry[n.kind].container,requiredHeight=container?Math.max(l.minHeight,...n.children.filter(c=>c.layout.position).map(c=>c.layout.position.y+c.layout.minHeight)):l.minHeight,style=["box-sizing:border-box","max-width:100%","min-width:0","width:"+(l.width===null?"100%":l.width+"px"),"min-height:"+requiredHeight+"px","padding:"+l.padding+"px","border-radius:"+s.radius+"px","color:"+s.color,"overflow-wrap:anywhere"];
-   if(s.fill)style.push("background-color:"+s.fill);if(l.position)style.push("position:absolute","left:min("+l.position.x+"px,max(0px,100% - "+(l.width===null?"100%":l.width+"px")+"))","top:"+l.position.y+"px");if(container){style.push("position:"+(l.position?"absolute":"relative"),"gap:"+l.gap+"px");if(l.mode==="grid")style.push("display:grid","grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))");else style.push("display:flex","flex-direction:"+(l.mode==="row"?"row":"column"),"flex-wrap:"+(l.mode==="row"?"wrap":"nowrap"))}
-   const attrs=(n.kind==="page"?' id="page"':' id="'+n.id+'"')+' style="'+e(style.join(";"))+'"'+(n.kind==="link"?' href="'+e(n.href)+'"':"");
-   return "<"+n.tag+attrs+">"+(container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"
+ function render(doc){
+  validate(doc);const e=escape,base=[],mobile=[];
+  function reserve(n,scope){const l=effectiveLayout(n,scope);return Math.max(l.minHeight,...n.children.filter(c=>effectiveLayout(c,scope).position).map(c=>effectiveLayout(c,scope).position.y+reserve(c,scope)))}
+  function rules(n,scope){const l=effectiveLayout(n,scope),s=n.style,container=registry[n.kind].container,width=l.width===null?"100%":l.width+"px",style=["box-sizing:border-box","max-width:100%","min-width:0","width:"+width,"min-height:"+reserve(n,scope)+"px","padding:"+l.padding+"px","border-radius:"+s.radius+"px","color:"+s.color,"background-color:"+(s.fill||"transparent"),"overflow-wrap:anywhere","flex-shrink:0","position:"+(l.position?"absolute":"relative"),"left:"+(l.position?"min("+l.position.x+"px,max(0px,100% - "+width+"))":"auto"),"top:"+(l.position?l.position.y+"px":"auto")];
+   if(container){style.push("gap:"+l.gap+"px","display:"+(l.mode==="grid"?"grid":"flex"),"grid-template-columns:"+(l.mode==="grid"?"repeat(auto-fit,minmax(min(100%,180px),1fr))":"none"),"flex-direction:"+(l.mode==="row"?"row":"column"),"flex-wrap:"+(l.mode==="row"?"wrap":"nowrap"))}else style.push("display:block");
+   return "#"+n.id+"{"+style.join(";")+"}"
   }
-  return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{display:block;text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style></head><body>\n'+html(doc.root)+'\n</body></html>'
+  function html(n){base.push(rules(n,"base"));const b=rules(n,"mobile");if(b!==base[base.length-1])mobile.push(b);const attrs=' id="'+n.id+'"'+(n.kind==="link"?' href="'+e(n.href)+'"':"");return "<"+n.tag+attrs+">"+(registry[n.kind].container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"}
+  const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"");
+  return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>'+styles+'</style></head><body>\n'+body+'\n</body></html>'
  }
- return {FORMAT,VERSION,registry,blank,validate,find,locate,command,template,history,render};
+ return {FORMAT,VERSION,registry,blank,validate,find,locate,effectiveLayout,command,template,history,render};
 })();

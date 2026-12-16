@@ -157,3 +157,6 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### P11b1 deferred manual checks
 - [ ] Draw flow section and positioned box, select/drag/resize/cancel, convert type, undo/reload, Build/Play and JSON backup/open. Check visual feedback and actual phone interaction; responsive anchors/reparent still under development. Manual review remains deferred until P11f.
+
+### P11b2 deferred checks
+- [ ] Shift-drag across nested containers, reject own descendants, undo, parent/order controls, keyboard nudge, exact viewport widths, mobile overrides/inherit and desktop isolation, exported responsive CSS and RTL direction. Test actual touch and long text. No review until P11f.

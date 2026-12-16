@@ -109,10 +109,63 @@ def main():
             assert "data-builder-chrome" not in output and "Drawn heading" in output
             assert output==page.evaluate("WPScene.render(webPaletteScene.snapshot())")
 
+            # Transfer an existing object between actual section frames; undo once restores its full geometry and parent.
+            page.locator('[data-id="page"]').click()
+            page.locator("#add-section").click()
+            frame=page.frame_locator("#preview")
+            second=frame.locator("#n3")
+            expect(second).to_be_visible()
+            page.locator('[data-id="n2"]').click()
+            before_transfer=snap()
+            heading=frame.locator("#n2")
+            src=heading.bounding_box();dst=second.bounding_box();assert src and dst
+            x=src["x"]+20;y=src["y"]+20;tx=dst["x"]+60;ty=dst["y"]+45
+            page.keyboard.down("Shift")
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(tx,ty,steps=12)
+            expect(frame.locator(".builder-drop")).to_be_visible()
+            assert snap()==before_transfer
+            page.mouse.up();page.keyboard.up("Shift")
+            expect(frame.locator("#n3 > #n2")).to_be_visible()
+            page.locator("#undo").click()
+            assert snap()==before_transfer
+            page.locator('[data-id="n2"]').click()
+            page.locator("#move-parent").select_option("n3")
+            expect(frame.locator("#n3 > #n2")).to_be_visible()
+            expect(heading).to_have_css("position","relative")
+            page.locator("#undo").click()
+            assert snap()==before_transfer
+            # Explicit responsive scope overrides only mobile; exported CSS uses the same breakpoint.
+            page.locator('[data-id="n2"]').click()
+            desktop_width=heading.evaluate("(el)=>el.offsetWidth")
+            page.locator("#viewport").select_option("390")
+            page.locator("#layout-scope").select_option("mobile")
+            page.locator("#width").fill("260")
+            page.locator("#width").press("Tab")
+            expect(heading).to_have_css("width","260px")
+            assert heading.evaluate("(el)=>el.ownerDocument.defaultView.innerWidth")==390
+            assert snap()["root"]["children"][0]["children"][0]["layout"]["mobile"]["width"]==260
+            page.locator("#viewport").select_option("fit")
+            expect(heading).to_have_css("width",str(desktop_width)+"px")
+            page.locator("#mobile-inherit").click()
+            assert snap()==before_transfer
+            page.locator("#undo").click()
+            assert snap()["root"]["children"][0]["children"][0]["layout"]["mobile"]["width"]==260
+            page.locator("#viewport").select_option("390")
+            expect(heading).to_have_css("width","260px")
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            responsive=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            assert "@media(max-width:700px)" in responsive
+            offline=browser.new_page(viewport={"width":390,"height":844})
+            offline.set_content(responsive)
+            expect(offline.locator("#n2")).to_have_css("width","260px")
+            offline.close()
+            page.screenshot(path=str(OUT/"mobile-overrides.png"))
             page.set_viewport_size({"width":390,"height":844})
             page.locator("#viewport").select_option("390")
             expect(page.frame_locator("#preview").locator("h1")).to_have_text("Drawn heading")
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            assert page.frame_locator("#preview").locator("html").evaluate("(el)=>el.ownerDocument.defaultView.innerWidth")==390
             page.screenshot(path=str(OUT/"mobile.png"),full_page=True)
             assert not errors,errors
             browser.close()

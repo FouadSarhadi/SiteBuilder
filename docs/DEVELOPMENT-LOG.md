@@ -295,3 +295,6 @@ P11a CI #87: four legacy jobs green; builder setup blocked by incorrect artifact
 
 ## P11b1 direct canvas interactions
 #88 builder and preservation passed. Add optional position to scene, flow section drawing by height, free box drawing/dragging, resize and selection overlay, rAF-coalesced transient rectangle, single commit, Build/Play. Separate autosave and backup/open; strict validation, malformed storage safeguard, no legacy writes. Trusted Playwright gesture and reload/export parity tests added; hosted pending.
+
+## P11b2 responsive nesting
+#89 all five jobs passed, screenshots reviewed; mobile preview width mismatch and narrow text noted. Exact viewport, CSS media rules and mobile inheritance, atomic cross-container movement, structural controls, keyboard nudge and RTL/title. Model checks passed; browser tests for transfer/undo, mobile width and offline CSS pending. UX-42/43.

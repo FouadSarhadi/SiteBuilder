@@ -53,3 +53,6 @@ Native DOM/HTML compiler spike selected for initial vertical slice because exist
 
 ### P11b1 implementation
 Native compiler preview now same-origin script-disabled sandbox (trusted validated markup only), editor transient DOM decorations never in export. Optional position {x,y}, fixed width/min-height and basic container reserve; drawn sections remain page flow, boxes free within clicked container; drag converts to positioned within current parent. Selection, resize and Play; one local draft key and validated JSON backup/import. Explicit limitations: no cross-parent drag, no breakpoint anchors, no complex behavior, no real touch verification, no multi-project storage. #88 prototype browser verified; new batch pending.
+
+### P11b2 implementation
+Responsive optional mobile partial layout, base inherited field-by-field, <=700px media rule from same compiler; exact requested iframe width with scroll if needed. Structural transfer globally moves stable subtree, clears old frame coordinates and applies new coordinates in chosen scope; non-position overrides retained. Shift-drag explicit target highlight and inspector parent/order controls, arrows nudge positioned objects. Page language and title editable. Mobile visual wrap and intrinsic absolute content reservation still need deeper constraints; touch and keyboard accessibility not fully verified.

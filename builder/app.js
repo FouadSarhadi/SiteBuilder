@@ -1,5 +1,5 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",tool="select",play=false,rendered="",storageBlocked=!!loaded.error;
+(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",tool="select",play=false,scope="base",rendered="",storageBlocked=!!loaded.error;
  const state=()=>history.snapshot;
  function message(text){$('status').textContent=text}
  function persist(){if(storageBlocked)return 'Saved scene was unreadable. Use Open JSON or Blank to explicitly replace it.';return WPSceneStorage.save(state())}
@@ -7,21 +7,32 @@
  function reset(doc,ask=true){if(ask&&!confirm("Replace this scene? Download a backup first if needed."))return;history=WPScene.history(doc);selected="page";storageBlocked=false;render();message(persist()||"New scene saved locally.")}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
  function field(label,control){const e=element("label",label);e.className="field";e.append(control);$('properties').append(e)}
- function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
+ function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
  function input(id,value,fn,type="text"){const i=element("input");i.id=id;i.type=type;i.value=value;i.onchange=()=>fn(i.value);return i}
  function selectNode(id){if(!WPScene.find(state().root,id))return;selected=id;render()}
- function setTool(v){tool=v;for(const k of ["select","section","box"])$('tool-'+k).setAttribute("aria-pressed",String(k===v));$('canvas-hint').textContent=v==="select"?"Select or drag an object; use its corner to resize.":v==="section"?"Drag to set the height of a new page section.":"Drag inside a container to draw a positioned box.";interaction.setTool(v)}
- const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,select:selectNode,commit:act,setTool});
- function render(){const d=state();if(!WPScene.find(d.root,selected))selected="page";const n=WPScene.find(d.root,selected),container=WPScene.registry[n.kind].container,active=document.activeElement?.id;
+ function setTool(v){tool=v;for(const k of ["select","section","box"])$('tool-'+k).setAttribute("aria-pressed",String(k===v));$('canvas-hint').textContent=v==="select"?"Select or drag; hold Shift to move into another container. Use the resize corner.":v==="section"?"Drag to set the height of a new page section.":"Drag inside a container to draw a positioned box.";interaction.setTool(v)}
+ const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,select:selectNode,commit:act,setTool,scope:()=>scope});
+ function render(){const d=state();if(!WPScene.find(d.root,selected))selected="page";const n=WPScene.find(d.root,selected),container=WPScene.registry[n.kind].container,l=WPScene.effectiveLayout(n,scope),active=document.activeElement?.id;
  $('layers').replaceChildren();function walk(node,depth){const b=element("button",node.name+" · "+node.kind);b.className="layer";b.dataset.id=node.id;b.style.setProperty("--depth",depth);b.setAttribute("aria-pressed",String(node.id===selected));b.onclick=()=>selectNode(node.id);$('layers').append(b);node.children.forEach(c=>walk(c,depth+1))}walk(d.root,0);
- $('properties').replaceChildren();$('properties').append(element("strong",n.name));const update=patch=>act({op:"update",id:n.id,patch});
+ $('properties').replaceChildren();$('properties').append(element("strong",n.name));const update=patch=>act({op:"update",id:n.id,scope,patch});
+ const action=(id,label,fn,disabled=false)=>{const b=element("button",label);b.id=id;b.disabled=disabled;b.onclick=fn;return b};
  if(n.kind!=="page"){field("Type",choice("type",Object.keys(WPScene.registry).filter(k=>k!=="page"),n.kind,kind=>act({op:"convert",id:n.id,kind})));field("HTML tag",choice("tag",WPScene.registry[n.kind].tags,n.tag,tag=>update({tag})));field("Name",input("name",n.name,name=>update({name})))}
  if(!container){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
  if(n.kind==="link")field("Local fragment",input("href",n.href,href=>update({href})));
- if(container)field("Layout",choice("layout",["stack","row","grid"],n.layout.mode,mode=>update({layout:{mode}})));
- field("Width (px; blank = fill)",input("width",n.layout.width??"",v=>update({layout:{width:v===""?null:Number(v)}}),"number"));
- field("Minimum height (px)",input("height",n.layout.minHeight,v=>update({layout:{minHeight:Number(v)}}),"number"));
- if(n.id!=="page"){field("Placement",choice("placement",["Flow","Free"],n.layout.position?"Free":"Flow",v=>update({layout:{position:v==="Free"?{x:0,y:0}:null}})));if(n.layout.position){for(const axis of ["x","y"])field(axis.toUpperCase()+" (px)",input("position-"+axis,n.layout.position[axis],v=>update({layout:{position:{...n.layout.position,[axis]:Number(v)}}}),"number"))}}
+ if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})))}
+ field("Layout scope",choice("layout-scope",[["base","All widths (base)"],["mobile","Mobile ≤700px"]],scope,v=>{scope=v;interaction.cancel();render()}));
+ const scopeNote=element("p",scope==="mobile"?"Mobile edits override the base. Choose a mobile preview to see them.":"Base edits apply at every width unless overridden.");scopeNote.className="note";$('properties').append(scopeNote);
+ if(scope==="mobile")$('properties').append(action("mobile-inherit","Reset mobile overrides",()=>act({op:"clearMobile",id:n.id}),!n.layout.mobile));
+ if(container)field("Layout",choice("layout",["stack","row","grid"],l.mode,mode=>update({layout:{mode}})));
+ field("Width (px; blank = fill)",input("width",l.width??"",v=>update({layout:{width:v===""?null:Number(v)}}),"number"));
+ field("Minimum height (px)",input("height",l.minHeight,v=>update({layout:{minHeight:Number(v)}}),"number"));
+ if(container){field("Gap (px)",input("gap",l.gap,v=>update({layout:{gap:Number(v)}}),"number"));field("Padding (px)",input("padding",l.padding,v=>update({layout:{padding:Number(v)}}),"number"))}
+ if(n.id!=="page"){
+  field("Placement",choice("placement",["Flow","Free"],l.position?"Free":"Flow",v=>update({layout:{position:v==="Free"?{x:0,y:0}:null}})));if(l.position){for(const axis of ["x","y"])field(axis.toUpperCase()+" (px)",input("position-"+axis,l.position[axis],v=>update({layout:{position:{...l.position,[axis]:Number(v)}}}),"number"))}
+  const from=WPScene.locate(d.root,n.id),targets=[];function collect(node){if(node.id===n.id)return;if(WPScene.registry[node.kind].container)targets.push([node.id,node.name+" · "+node.id]);node.children.forEach(collect)}collect(d.root);
+  field("Move into container",choice("move-parent",targets,from.parent.id,parent=>act({op:"move",id:n.id,parent},n.id)));
+  const order=element("div");order.className="actions";order.append(action("order-earlier","Earlier",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index-1},n.id),from.index===0),action("order-later","Later",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index+1},n.id),from.index===from.parent.children.length-1));$('properties').append(order);
+ }
  field("Fill",input("fill",n.style.fill||"#ffffff",fill=>update({style:{fill}}),"color"));
  field("Corner radius (px)",input("radius",n.style.radius,v=>update({style:{radius:Number(v)}}),"number"));
  $('add-section').disabled=$('add-box').disabled=!container||play;$('remove').disabled=n.kind==="page"||play;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
@@ -29,10 +40,10 @@
  const html=WPScene.render(d);if(html!==rendered){interaction.cancel();rendered=html;$('preview').srcdoc=html}else interaction.refresh();size();
  if(active&&$('properties').contains($(active)))$(active)?.focus({preventScroll:true})
  }
- function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth="100%";interaction.refresh()}
+ function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}
  for(const kind of ["section","box"])$('add-'+kind).onclick=()=>act({op:"add",parent:selected,kind},"n"+state().nextId);
  $('remove').onclick=()=>act({op:"remove",id:selected},"page");$('undo').onclick=()=>{history.undo();render();message(persist()||"Undid edit. Saved locally.")};$('redo').onclick=()=>{history.redo();render();message(persist()||"Redid edit. Saved locally.")};
- $('blank').onclick=()=>reset(WPScene.blank());$('template').onclick=()=>reset(WPScene.template());$('viewport').onchange=size;
+ $('blank').onclick=()=>reset(WPScene.blank());$('template').onclick=()=>reset(WPScene.template());$('viewport').onchange=()=>{interaction.cancel();size()};
  for(const k of ["select","section","box"])$('tool-'+k).onclick=()=>setTool(k);
  $('mode').onclick=()=>{play=!play;setTool("select");interaction.setPlay(play);$('mode').textContent=play?"Build":"Play";$('mode').setAttribute("aria-pressed",String(play));document.querySelector('.tools').hidden=play;render()};
  function download(filename,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=element("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
