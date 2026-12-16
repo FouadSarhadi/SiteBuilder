@@ -189,7 +189,6 @@ def main():
             editor.once("dialog",lambda d:d.accept())
             editor.locator("#blank").click()
             expect(editor.locator("#canvas-start")).to_be_visible()
-            editor.locator("#template-language").select_option("en")
             report["workspace"]["templateGalleryApply"]=True
             editor.screenshot(path=str(OUT/"editor-blank-desktop.png"))
             axe_scan(editor,"editor-blank-desktop",report["axe"])
@@ -214,6 +213,9 @@ def main():
             expect(editor.locator("#template-preset")).to_have_attribute("title","Select one of five full composition combinations, or customize sections individually.")
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==initial_scene
             report["workspace"]["libraryHelp"]=True
+            # The advanced picker is now open; restore EN via its real UI.
+            editor.locator("#template-language").select_option("en")
+            expect(editor.locator("#template-language")).to_have_value("en")
             editor.locator("#template-preset").select_option("editorial")
             editor.once("dialog",lambda d:d.accept())
             started=perf_counter()
@@ -222,6 +224,7 @@ def main():
             expect(editor.locator("#workspace-status")).to_have_attribute("data-state","saved")
             report["editorTemplateAndSaveMs"]=round((perf_counter()-started)*1000)
             expect(editor.locator("#canvas-start")).to_be_hidden()
+            assert editor.evaluate("webPaletteScene.snapshot().locale")=="en"
             editor.screenshot(path=str(OUT/"editor-template-desktop.png"))
             axe_scan(editor,"editor-template-desktop",report["axe"])
             editor.locator("#guide").click()
