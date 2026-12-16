@@ -25,5 +25,6 @@ const WPBuilderDesign=(()=>{
   const fill=kind==="button"?t["--style-action"]:t["--style-solid"],color=adapt(kind==="button"?t["--style-on-action"]:t["--style-text"],fill,4.5);
   return {recipe:"plain",fill,color,radius:v.rad[role],material:{id:r.id,palette,theme,surface,border:r.border,elevation:r.elevation,edge:t["--style-decor-edge"],shade:mix(t["--style-bg"],"#000000",theme==="dark"?.48:.18),light:mix(t["--style-bg"],"#FFFFFF",theme==="dark"?.13:.8),blur:parseInt(t["--style-blur"],10),opacity:kind==="button"?100:opacity,corner:v.corner}}
  }
- return {load,colors,material,get catalog(){return catalog}}
+ function project(id,theme){return {palette:id,theme,roles:Object.fromEntries(["background","surface","accent","tint"].map(role=>[role,colors(id,theme,role)]))}}
+ return {load,colors,material,project,get catalog(){return catalog}}
 })();

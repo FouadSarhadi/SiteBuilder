@@ -192,3 +192,6 @@ UX-54 verified by CI #100 unified-canvas. UX-55: manual carousel and editable ga
 
 
 UX-55 verified CI #101 all jobs passed. UX-56 reusable components: portable snapshot library implemented, linked instance synchronization not yet implemented. Independent copy semantics and external-link reset explicitly documented. Browser verification pending.
+
+
+UX-56 verified CI #102 all jobs passed. UX-57 project palette roles implemented with opt-in bindings and partial local overrides. Remaining: automatic role assignment, linked material/typography tokens, custom palette management, linked master instances and contrast review. Browser verification pending.

@@ -828,6 +828,52 @@ def main():
             expect(page.locator("#saved-component option")).to_have_text("Featured carousel · carousel")
             assert page.evaluate("""() => {let d=WPScene.blank();d=WPScene.command(d,{op:'add',parent:'page',kind:'card'});d=WPScene.command(d,{op:'update',id:'n5',patch:{href:'#n3'}});let c=WPScene.find(d.root,'n1');let dest=WPScene.command(d,{op:'insertComponent',parent:'page',component:c});return WPScene.find(dest.root,'n10').href==='#n8'&&dest.root.children[1].layout.position===null}""")
             page.screenshot(path=str(OUT/"saved-components.png"))
+            # P11d7: shared palette roles, local override, atomic theme changes, offline parity.
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#inspect-appearance").click()
+            page.locator("#project-palette").select_option("product-ember")
+            page.locator("#apply-project-palette").click()
+            assert snap()["design"]["palette"]=="product-ember"
+            page.locator("#token-pair").select_option("background")
+            page.locator("#add-box").click()
+            page.locator("#inspect-appearance").click()
+            page.locator("#token-pair").select_option("surface")
+            page.locator('[data-id="page"]').click()
+            page.locator("#add-box").click()
+            page.locator("#inspect-appearance").click()
+            page.locator("#token-pair").select_option("accent")
+            page.locator("#fill").evaluate("el=>{el.value='#123456';el.dispatchEvent(new Event('change',{bubbles:true}))}")
+            assert snap()["root"]["children"][1]["style"]["fillToken"] is None
+            assert snap()["root"]["children"][1]["style"]["colorToken"]=="accent"
+            page.locator('[data-id="page"]').click()
+            before_theme=snap()
+            page.locator("#project-theme").select_option("dark")
+            page.locator("#apply-project-palette").click()
+            after=snap()
+            assert after["design"]["theme"]=="dark"
+            assert after["root"]["children"][1]["style"]["fill"]=="#123456"
+            assert after["root"]["children"][0]["style"]["fill"]!=before_theme["root"]["children"][0]["style"]["fill"]
+            assert after["root"]["children"][0]["layout"]==before_theme["root"]["children"][0]["layout"]
+            assert frame.locator("#n1").evaluate("el=>getComputedStyle(el).backgroundColor")!=frame.locator("#n2").evaluate("el=>getComputedStyle(el).backgroundColor")
+            page.locator("#undo").click()
+            assert snap()==before_theme
+            page.locator("#redo").click()
+            assert snap()==after
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            token_html=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            offline=browser.new_page(viewport={"width":390,"height":844})
+            offline.set_content(token_html)
+            for node_id in ["page","n1","n2"]:
+                assert offline.locator("#"+node_id).evaluate("el=>getComputedStyle(el).backgroundColor")==frame.locator("#"+node_id).evaluate("el=>getComputedStyle(el).backgroundColor")
+            offline.close()
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
+            assert snap()==after
+            page.locator("#inspect-appearance").click()
+            expect(page.locator("#project-theme")).to_have_value("dark")
+            page.screenshot(path=str(OUT/"project-tokens.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

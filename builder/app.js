@@ -1,9 +1,9 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
+(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
  const libraryLoad=WPComponentLibrary.load();let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
  const state=()=>history.snapshot;
  function libraryMessage(text){$("library-status").textContent=text}
- function selectedComponent(){const n=WPScene.find(state().root,selected);return selection.length===1&&n&&n.kind!=="page"&&!WPScene.panelKind(n.kind)?n:null}
+ function selectedComponent(){const d=state(),n=WPScene.find(d.root,selected);return selection.length===1&&n&&n.kind!=="page"&&!WPScene.panelKind(n.kind)?WPScene.snapshotComponent(d,n):null}
  function renderComponentLibrary(){
   const choice=$("saved-component"),n=WPScene.find(state().root,selected),item=componentLibrary.items.find(i=>i.id===libraryId);
   if(!item)libraryId=componentLibrary.items[0]?.id??null;
@@ -32,7 +32,7 @@
  function message(text){$('status').textContent=text}
  function persist(){if(storageBlocked)return 'Saved scene was unreadable. Use Open JSON or Blank to explicitly replace it.';return WPSceneStorage.save(state())}
  function act(cmd,next){try{const changed=history.commit(cmd);if(next){selection=Array.isArray(next)?next:[next];selected=selection[0]||"page"}render();message(changed?(persist()||"Saved locally."):"No change.")}catch(e){message(e.message);render()}}
- function reset(doc,ask=true){if(ask&&!confirm("Replace this scene? Download a backup first if needed."))return;history=WPScene.history(doc);selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");storageBlocked=false;render();message(persist()||"New scene saved locally.")}
+ function reset(doc,ask=true){if(ask&&!confirm("Replace this scene? Download a backup first if needed."))return;history=WPScene.history(doc);projectPalette=null;projectTheme=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");storageBlocked=false;render();message(persist()||"New scene saved locally.")}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
  function field(label,control){const e=element("label",label);e.className="field";e.append(control);panel.append(e)}
  function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
@@ -100,7 +100,24 @@
   const order=element("div");order.className="actions";order.append(action("order-earlier","Earlier",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index-1},n.id),from.index===0),action("order-later","Later",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index+1},n.id),from.index===from.parent.children.length-1));panel.append(order);
  }
  use("appearance");
- const library=WPBuilderDesign.catalog;
+ const library=WPBuilderDesign.catalog,displayStyle=WPScene.effectiveStyle(d,n);
+ if(n.id==="page"&&library){
+  const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Project colors"),element("p",d.design?"Active: "+(library.palettes.find(p=>p.id===d.design.palette)?.name||d.design.palette)+" · "+d.design.theme:"No project palette yet. Existing objects retain their local colors."));panel.append(shelf);const previous=panel;panel=shelf;
+  field("Project palette",choice("project-palette",library.palettes.map(p=>[p.id,p.name]),projectPalette||d.design?.palette||"product-ember",v=>{projectPalette=v;render()}));
+  field("Project theme",choice("project-theme",["light","dark"],projectTheme||d.design?.theme||"light",v=>{projectTheme=v;render()}));
+  panel.append(action("apply-project-palette","Apply project palette",()=>{const p=projectPalette||d.design?.palette||"product-ember",t=projectTheme||d.design?.theme||"light";try{const resolved=WPBuilderDesign.project(p,t);projectPalette=null;projectTheme=null;act({op:"design",design:resolved})}catch(e){message(e.message)}}));
+  if(d.design){const swatches=element("div");swatches.className="palette-swatches";for(const role of WPScene.colorRoles){const sw=element("span");sw.style.backgroundColor=d.design.roles[role].fill;sw.title=role+" "+d.design.roles[role].fill;sw.setAttribute("aria-label",sw.title);swatches.append(sw)}panel.append(swatches)}
+  panel.append(element("p","Only bound objects change. Select objects and choose their token roles below; local overrides stay fixed."));panel=previous
+ }
+ if(d.design||n.style.fillToken||n.style.colorToken){
+  const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Project token bindings"));panel.append(shelf);const previous=panel;panel=shelf;
+  const roles=[["","Local color"],...WPScene.colorRoles.map(k=>[k,k[0].toUpperCase()+k.slice(1)])];
+  field("Fill token",choice("fill-token",roles,n.style.fillToken||"",v=>update({style:{fillToken:v||null}})));
+  field("Text color token",choice("color-token",roles,n.style.colorToken||"",v=>update({style:{colorToken:v||null}})));
+  if(d.design){field("Bind color pair",choice("token-pair",[["","Choose role…"],...WPScene.colorRoles], "",v=>{if(v)update({style:{fillToken:v,colorToken:v}})}))}
+  panel.append(element("p",d.design?"Choose matching roles for contrast. Manual color changes detach only that color.":"No project palette: saved fallback colors are used."));
+  panel=previous
+ }
  if(library){
   const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Design library"),element("p",library.palettes.length+" palettes · "+library.recipes.length+" shared recipes"));panel.append(shelf);const previous=panel;panel=shelf;
   field("Palette",choice("library-palette",library.palettes.map(p=>[p.id,p.name]),designPalette,v=>{designPalette=v;render()}));
@@ -116,9 +133,9 @@
   panel=previous
  }else panel.append(element("p","Shared design library unavailable. Local controls remain usable."));
  field("Local material",choice("recipe",Object.entries(WPScene.recipes),n.style.recipe||"plain",recipe=>update({style:{recipe,material:null}})));
- field("Fill",input("fill",n.style.fill||"#ffffff",fill=>update({style:{fill}}),"color"));
- if(n.style.fill!==null)panel.append(action("clear-fill","Use transparent fill",()=>update({style:{fill:null}})));
- field("Text color",input("text-color",n.style.color,color=>update({style:{color}}),"color"));
+ field("Fill",input("fill",displayStyle.fill||"#ffffff",fill=>update({style:{fill}}),"color"));
+ if(displayStyle.fill!==null)panel.append(action("clear-fill","Use transparent fill",()=>update({style:{fill:null}})));
+ field("Text color",input("text-color",displayStyle.color,color=>update({style:{color}}),"color"));
  field("Corner radius (px; 9999 = pill)",input("radius",n.style.radius,v=>update({style:{radius:Number(v)}}),"number"));
  if(n.kind!=="image"){field("Font family",choice("font-family",[["","Default / inherit"],["system","System sans"],["serif","Serif"],["mono","Monospace"]],n.style.fontFamily||"",v=>update({style:{fontFamily:v||null}})));field("Font size (px; blank = default)",input("font-size",n.style.fontSize??"",v=>update({style:{fontSize:v===""?null:Number(v)}}),"number"));field("Font weight",choice("font-weight",[["","Default / inherit"],...["300","400","500","600","700","800"]],n.style.fontWeight==null?"":String(n.style.fontWeight),v=>update({style:{fontWeight:v===""?null:Number(v)}})));field("Line height (%; blank = default)",input("line-height",n.style.lineHeight??"",v=>update({style:{lineHeight:v===""?null:Number(v)}}),"number"));field("Text alignment",choice("text-align",[["","Default / inherit"],"start","center","end"],n.style.textAlign||"",v=>update({style:{textAlign:v||null}})))}
  use("behavior");
