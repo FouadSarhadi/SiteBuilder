@@ -128,6 +128,7 @@ def main():
             expect(editor.locator("#component-results button")).to_have_count(0)
             expect(editor.locator("#component-browser-insert")).to_be_disabled()
             editor.keyboard.press("Escape")
+            expect(editor.locator("#component-browser")).to_be_hidden()
             expect(editor.locator("#start-component")).to_be_focused()
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
             editor.locator("#start-component").click()

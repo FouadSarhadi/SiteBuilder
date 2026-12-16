@@ -270,3 +270,7 @@ UX-80: gallery regression pending; added successful application coverage. UX-81:
 
 
 UX-81: CI #127 running. UX-82: destination-aware specimen and toolbar drag-to-container added; normal history path, script-disabled preview, guarded target, invalid-drop cancellation. Browser regression pending; physical touch/cross-browser and absolute drop geometry remain open.
+
+
+### P11f6j follow-up — component search Escape
+CI #127 independent QA failed at the no-results search Escape/focus assertion before the render matrix; unified-canvas and preservation passed. Explicitly handle Escape at the browser dialog boundary (including native search fields), restore opener/drag-grip focus, and assert actual closure before focus. The likely native search Escape interception is addressed but root cause and fix are not browser-confirmed yet. All earlier regression assertions retained. Hosted verification required before closing UX-81/82.

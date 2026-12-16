@@ -458,13 +458,21 @@
  $("component-kind").onchange=()=>{insertKind=$("component-kind").value;setDragKind(insertKind)};$("add-component").onclick=()=>act({op:"add",parent:selected,kind:insertKind},"n"+state().nextId);
  for(const id of ["browse-components","start-component"])$(id).onclick=()=>openComponentBrowser($(id));
  $("component-search").addEventListener("input",renderComponentBrowser);
+ // Chromium's native search input may consume Escape to clear its value.
+ // Treat Escape consistently as cancel while the modal is open.
+ $("component-browser").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();$("component-browser").close()}});
  $("component-category").onchange=renderComponentBrowser;
  $("component-preview-context").onchange=renderComponentBrowser;
  $("component-preview-frame").addEventListener("load",()=>{const doc=$("component-preview-frame").contentDocument;doc?.getElementById(specimenId)?.scrollIntoView({block:"start"})});
  $("component-prepare-drag").onclick=()=>{if(!browserKind)return;setDragKind(browserKind);dragFocus=true;$("component-browser").close()};
  initComponentDrag();
  $("component-browser-close").onclick=()=>$("component-browser").close();
- $("component-browser").addEventListener("close",()=>{$("component-preview-frame").removeAttribute("srcdoc");if(dragFocus){$("component-drag-grip").focus({preventScroll:true});dragFocus=false}else if(browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]"))browserOrigin.focus({preventScroll:true});else $("browse-components").focus({preventScroll:true});browserOrigin=null;browserTarget=null;specimenId=null});
+ $("component-browser").addEventListener("close",()=>{
+  const returnTo=dragFocus?$("component-drag-grip"):browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]")?browserOrigin:$("browse-components");
+  dragFocus=false;browserOrigin=null;browserTarget=null;specimenId=null;
+  $("component-preview-frame").removeAttribute("srcdoc");
+  returnTo.focus({preventScroll:true})
+ });
  $("component-browser-insert").onclick=()=>{
   if(!browserKind||componentTarget(browserKind).error)return;
   const kind=browserKind;setDragKind(kind);
