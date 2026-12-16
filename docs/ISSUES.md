@@ -237,3 +237,6 @@ UX-69 CI #115 unified-canvas passed. UX-70 template fidelity: weighted grid trac
 
 
 UX-70 CI #116 passed. UX-71 native semantic table and process tab presentations implemented; direct full catalogue passed, hosted browser verification pending. Contact form interaction, independent visual evidence and precise visual parity remain open.
+
+
+UX-71 CI #117 unified-canvas passed. UX-72 native preview-only forms implemented, direct validation passed, hosted browser verification pending. No submission backend, field-level canvas dragging or actual multi-step wizard; contact forms explicitly local preview only. Visual parity and QA remain open.

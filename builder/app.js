@@ -122,8 +122,27 @@
   linked.append(action("detach-instance","Detach instance",()=>act({op:"detachInstance",id:n.id})));
  }}
  if(n.kind!=="page"){if(!WPScene.panelKind(n.kind))panel.append(action("duplicate-single","Duplicate",duplicate));if(n.kind==="group")panel.append(action("ungroup","Ungroup",()=>{const ids=n.children.map(c=>c.id);act({op:"ungroup",id:n.id},ids.length?ids:"page")}));field("Type",choice("type",(WPScene.panelGroup(n.kind)||WPScene.panelKind(n.kind))?[n.kind]:Object.keys(WPScene.registry).filter(k=>k!=="page"&&!WPScene.panelKind(k)),n.kind,kind=>act({op:"convert",id:n.id,kind})));field("Name",input("name",n.name,name=>update({name})))}
- if(!container&&!["image","table"].includes(n.kind)){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
+ if(!container&&!["image","table","form"].includes(n.kind)){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
 
+ if(n.kind==="form"){
+  const data=n.formData,copy=()=>JSON.parse(JSON.stringify(data)),patch=values=>update({formData:{...copy(),...values}}),edit=(i,values)=>{const next=copy();Object.assign(next.fields[i],values);update({formData:next})};
+  field("Form accessible name",input("form-label",data.label,v=>patch({label:v})));
+  field("Validation button label",input("form-button",data.button,v=>patch({button:v})));
+  field("Form arrangement",choice("form-presentation",["stack","columns","steps"],data.presentation,v=>patch({presentation:v})));
+  panel.append(element("p","Preview only: values are validated locally and never sent or saved. Connect a backend outside the editor before using the exported form for real enquiries."));
+  data.fields.forEach((f,i)=>{
+   const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Field "+(i+1)));panel.append(shelf);const previous=panel;panel=shelf;
+   field("Field type",choice("form-type-"+i,WPScene.formTypes,f.type,v=>edit(i,{type:v,...(v==="select"&&!f.options.length?{options:["Option A","Option B"]}:{})})));
+   field("Field label",input("form-label-"+i,f.label,v=>edit(i,{label:v})));
+   field("Required",choice("form-required-"+i,[["yes","Yes"],["no","No"]],f.required?"yes":"no",v=>edit(i,{required:v==="yes"})));
+   if(f.type!=="checkbox")field("Placeholder",input("form-placeholder-"+i,f.placeholder,v=>edit(i,{placeholder:v})));
+   if(f.type==="select"){const options=element("textarea");options.id="form-options-"+i;options.value=f.options.join("\n");options.onchange=()=>edit(i,{options:options.value.split(/\n/).map(x=>x.trim()).filter(Boolean)});field("Options (one per line)",options)}
+   if(data.presentation==="steps")field("Stage",choice("form-stage-"+i,["1","2","3"],String(f.stage),v=>edit(i,{stage:Number(v)})));
+   const move=delta=>{const next=copy();[next.fields[i],next.fields[i+delta]]=[next.fields[i+delta],next.fields[i]];update({formData:next})};
+   const buttons=element("div");buttons.className="actions";buttons.append(action("form-up-"+i,"Earlier",()=>move(-1),i===0),action("form-down-"+i,"Later",()=>move(1),i===data.fields.length-1),action("form-remove-"+i,"Remove field",()=>{const next=copy();next.fields.splice(i,1);update({formData:next})},data.fields.length<=1));panel.append(buttons);panel=previous
+  });
+  panel.append(action("form-add-field","Add field",()=>{const next=copy();next.fields.push({type:"text",label:"New field",required:false,placeholder:"",options:[],stage:1});update({formData:next})},data.fields.length>=12));
+ }
  if(n.kind==="table"){
   const data=n.tableData,rows=data.rows,copy=()=>JSON.parse(JSON.stringify(data)),resize=(r,c)=>{const next=copy();next.rows=Array.from({length:r},(_,i)=>Array.from({length:c},(_,j)=>rows[i]?.[j]??""));update({tableData:next})};
   field("Table caption",input("table-caption",data.caption,v=>update({tableData:{...copy(),caption:v}})));
