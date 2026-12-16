@@ -51,11 +51,11 @@
   $("linked-note").textContent=root?"Selected inside "+(WPScene.masterFor(d,root.instance.master)?.name||"linked component")+". Use Type to publish or detach.":"Project-local masters are included in scene backups."
  }
  const tabs=[["type","Type"],["layout","Layout"],["appearance","Appearance"],["behavior","Behavior"],["html","HTML / SEO"]];let panel=null;
- function chooseTab(key,focus=false){const buttons=[...$("properties").querySelectorAll("[role=tab]")];if(!buttons.some(b=>b.dataset.tab===key))return;inspectorTab=key;for(const b of buttons){const active=b.dataset.tab===key;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;$(b.getAttribute("aria-controls")).hidden=!active;if(active&&focus)b.focus({preventScroll:true})}}
+ function chooseTab(key,focus=false){const buttons=[...$("properties").querySelectorAll("[role=tab]")];if(!buttons.some(b=>b.dataset.tab===key))return;inspectorTab=key;for(const b of buttons){const active=b.dataset.tab===key;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;$(b.getAttribute("aria-controls")).hidden=!active;if(active&&focus){WPBuilderNavigation.revealInspector();b.focus({preventScroll:true})}}}
  function message(text){$('status').textContent=text}
  function persist(){if(!workspace)return "Workspace not ready. Export a scene backup.";const error=workspace.draft(state());return error||"Saving workspace…"}
  function act(cmd,next){if(workspaceBusy)return;try{const changed=history.commit(cmd);if(next){selection=Array.isArray(next)?next:[next];selected=selection[0]||"page"}render();message(changed?(persist()||"Saved locally."):"No change.")}catch(e){message(e.message);render()}}
- function loadScene(doc){interaction.cancel();history=WPScene.history(doc);projectPalette=null;projectTheme=null;projectColorMode=null;projectTone=null;customDraft=null;brandDraft=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");}
+ function loadScene(doc){WPBuilderNavigation.reset();interaction.cancel();history=WPScene.history(doc);projectPalette=null;projectTheme=null;projectColorMode=null;projectTone=null;customDraft=null;brandDraft=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");}
  function reset(doc,ask=true){if(workspaceBusy||ask&&!confirm("Replace this scene? Download a backup first if needed."))return;loadScene(doc);render();message(persist()||"New scene saved locally.")}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
  function field(label,control){const row=element("div");row.className="help-field";const e=element("label",label);e.className="field";e.dataset.helpLabel=label;e.append(control);row.append(e,WPBuilderHelp.fieldHelp(control,label));panel.append(row)}
@@ -94,7 +94,7 @@
  }
  const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,message,select:selectNode,commit:act,setTool,scope:()=>scope,quickActions,quickAction});
  function render(){const d=state();selection=selection.filter(id=>WPScene.find(d.root,id));if(!selection.length)selection=["page"];selected=selection[0];const n=WPScene.find(d.root,selected),container=WPScene.registry[n.kind].container,l=WPScene.effectiveLayout(n,scope),active=document.activeElement?.id,activeLayer=document.activeElement?.dataset?.id;
- $('layers').replaceChildren();function walk(node,depth){const b=element("button",node.name+" · "+node.kind);b.className="layer";b.dataset.id=node.id;b.style.setProperty("--depth",depth);b.setAttribute("aria-pressed",String(selection.includes(node.id)));b.onkeydown=e=>{if(!play&&selection.includes(node.id)&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){const step=e.shiftKey?24:8;if(interaction.nudge(e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0,e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0))e.preventDefault()}};b.onclick=e=>{selectNode(node.id,e.ctrlKey||e.metaKey);$("layers").querySelector(`[data-id="${node.id}"]`)?.focus({preventScroll:true})};$('layers').append(b);node.children.forEach(c=>walk(c,depth+1))}walk(d.root,0);
+ WPBuilderNavigation.render();
  $('properties').replaceChildren();
  const summary=element("div");summary.className="inspector-summary";const title=element("strong",selection.length>1?selection.length+" objects selected":n.name);const context=element("small",selection.length>1?"Shared container · batch editing":n.kind+" · "+n.id);summary.append(title,context);$("properties").append(summary);
  const available=selection.length>1?tabs.filter(([k])=>k==="type"||k==="layout"):tabs;
@@ -225,7 +225,7 @@
  }
  chooseTab(inspectorTab);WPBuilderHelp.annotate($("properties"));WPBuilderHelp.refreshSearch();renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
- $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
+ $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('layer-search').disabled=play;$('layer-search-clear').disabled=play;$('layer-expand-all').disabled=play;$('layer-collapse-all').disabled=play;$('layer-reveal').disabled=play;$('selection-path').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
  if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
@@ -287,7 +287,8 @@
  $('download').onclick=()=>download("scene.html",WPScene.render(state()),"text/html;charset=utf-8");
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
  $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
- WPBuilderHelp.init({chooseTab});
+ WPBuilderNavigation.init({state,selection:()=>[...selection],select:selectNode,nudge:(dx,dy)=>interaction.nudge(dx,dy),resize:size});
+ WPBuilderHelp.init({chooseTab:(key,focus=true)=>chooseTab(key,focus),revealLayers:WPBuilderNavigation.revealLayers});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))setTool("select")});
  window.webPaletteScene={snapshot:state,selection:()=>[...selection]};
  async function start(error){workspace=await WPBuilderProjects.open(loaded.doc||WPScene.blank(),updateWorkspaceStatus,loaded.error);loadScene(workspace.active().scene);render();if(libraryLoad.error)libraryMessage(libraryLoad.error);message(workspace.blocked?workspace.error:error?"Shared design library unavailable; local editing works.":"Local project workspace opened.");document.documentElement.dataset.builderReady="true"}

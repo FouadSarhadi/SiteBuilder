@@ -3,6 +3,12 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "toggle-left":"Show or hide the layers and project library panel without changing the scene.",
+  "toggle-right":"Show or hide the properties panel; floating selection actions reopen it when needed.",
+  "layer-search":"Filter layers by name, type or object ID. Matching branches retain their ancestors.",
+  "layer-expand-all":"Expand all branches of the layer hierarchy.",
+  "layer-collapse-all":"Collapse child branches while keeping top-level objects visible.",
+  "layer-reveal":"Clear search and expand ancestors of the selected object.",
   "blank":"Replace the active draft with a blank page after confirmation. Save a concept or download a backup first.",
   "template":"Open the simple editable starter scene. Existing draft replacement requires confirmation.",
   "undo":"Reverse the last scene edit. Workspace project operations are not part of scene history.",
@@ -130,7 +136,7 @@ const WPBuilderHelp=(()=>{
   const button=document.createElement("button");button.type="button";button.className="field-help";button.textContent="?";button.setAttribute("aria-label","Help: "+label);button.title=description(control.id,label);button.onclick=()=>{helpOrigin=button;$("control-help-title").textContent=label;$("control-help-body").textContent=description(control.id,label);$("control-help-dialog").showModal()};return button
  }
  function renderGuide(){const item=steps[step];$("guide-progress").textContent="Step "+(step+1)+" of "+steps.length;$("guide-step-title").textContent=item.title;$("guide-step-body").textContent=item.body;$("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===steps.length-1?"Finish":"Next";$("guide-next").disabled=false}
- function jump(item){if(item.tab){api.chooseTab(item.tab);const b=$("inspect-"+item.tab);b?.scrollIntoView({block:"nearest"});b?.focus()}else{const target=$(item.target);if(target?.tagName==="DETAILS")target.open=true;const el=target?.tagName==="DETAILS"?target.querySelector("summary"):target;el?.scrollIntoView({block:"nearest"});el?.focus()}}
+ function jump(item){if(item.tab){api.chooseTab(item.tab);const b=$("inspect-"+item.tab);b?.scrollIntoView({block:"nearest"});b?.focus()}else{const target=$(item.target);if(target?.closest("#workspace-left"))api.revealLayers?.();if(target?.tagName==="DETAILS")target.open=true;const el=target?.tagName==="DETAILS"?target.querySelector("summary"):target;el?.scrollIntoView({block:"nearest"});el?.focus()}}
  function refreshSearch(){
   if(!api)return;const input=$("property-search"),results=$("property-results"),q=input.value.trim().toLowerCase();results.replaceChildren();results.hidden=!q;
   if(!q)return;
