@@ -342,6 +342,59 @@ def main():
             page.locator("#undo").click()
             assert snap()==before_distribute
             page.screenshot(path=str(OUT/"multi-selection.png"))
+            # P11c3: a selected pair moves together, guides are transient, one undo.
+            page.locator('[data-id="n2"]').click()
+            page.locator('[data-id="n3"]').click(modifiers=["Control"])
+            page.locator("#snap-toggle").click()  # deterministic raw delta
+            expect(page.locator("#snap-toggle")).to_have_attribute("aria-pressed","false")
+            before_pair=snap()
+            ra=frame.locator("#n2").bounding_box()
+            rb=frame.locator("#n3").bounding_box()
+            assert ra and rb
+            x=ra["x"]+20;y=ra["y"]+20
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+18,y+28,steps=8)
+            expect(frame.locator(".builder-moving")).to_have_count(2)
+            assert snap()==before_pair
+            page.mouse.up()
+            expect(frame.locator("#n2")).to_have_css("left","48px")
+            expect(frame.locator("#n3")).to_have_css("left","108px")
+            after_a=frame.locator("#n2").bounding_box()
+            after_b=frame.locator("#n3").bounding_box()
+            assert abs((after_a["x"]-ra["x"])-18)<1 and abs((after_b["y"]-rb["y"])-28)<1
+            assert page.evaluate("webPaletteScene.selection()")==["n2","n3"]
+            page.locator("#undo").click()
+            assert snap()==before_pair
+            # Single-object edge snap to the sibling's x=90; Alt preserves a near miss.
+            page.locator('[data-id="n2"]').click()
+            page.locator("#snap-toggle").click()
+            ra=frame.locator("#n2").bounding_box()
+            x=ra["x"]+20;y=ra["y"]+20
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+57,y+35,steps=8)
+            expect(frame.locator(".builder-guide:not([hidden])").first).to_be_visible()
+            assert snap()==before_pair
+            page.mouse.up()
+            expect(frame.locator("#n2")).to_have_css("left","90px")
+            page.locator("#undo").click()
+            assert snap()==before_pair
+            page.keyboard.down("Alt")
+            ra=frame.locator("#n2").bounding_box()
+            x=ra["x"]+20;y=ra["y"]+20
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+57,y+35,steps=8)
+            expect(frame.locator(".builder-draw")).to_be_visible()
+            expect(frame.locator(".builder-guide:not([hidden])")).to_have_count(0)
+            page.mouse.up();page.keyboard.up("Alt")
+            expect(frame.locator("#n2")).to_have_css("left","87px")
+            page.locator("#undo").click()
+            assert snap()==before_pair
+            # Escape cancels a real drag without altering the project.
+            ra=frame.locator("#n2").bounding_box();x=ra["x"]+20;y=ra["y"]+20
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+35,y+40,steps=8)
+            expect(frame.locator(".builder-draw")).to_be_visible()
+            page.keyboard.press("Escape");page.mouse.up()
+            assert snap()==before_pair
+            expect(frame.locator(".builder-guide:not([hidden])")).to_have_count(0)
+            assert "builder-guide" not in page.evaluate("WPScene.render(webPaletteScene.snapshot())")
+            page.screenshot(path=str(OUT/"snap-and-group.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

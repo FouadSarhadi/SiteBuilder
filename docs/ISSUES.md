@@ -161,3 +161,8 @@ UX-44 browser coverage verified in #91. UX-45 (layout capability): P11c1 adds fi
 
 
 UX-46 (capability): multi-selection and atomic sibling operations implemented in P11c2. Free/mixed groups, cross-parent selection, group drag, magnetic snapping and exact reflow-free grouping remain open. Explicit toggle provides touch selection alternative, not real-device approval. Browser gate pending.
+
+
+UX-47 (capability): P11c3 adds same-container snapping, transient guides and free-sibling batch drag; scope mismatch or mixed-flow selection blocks group movement. Resize/draw snapping, cross-parent multi-drag, intrinsic absolute-height reserve and real-device touch/focus remain open. Hosted tests pending. #92 active-site canceled, not failed; four other jobs passed.
+
+UX-46 browser regression verified by CI #93 unified-canvas job (group/ungroup, duplication/delete, actual canvas and layer modifier selection, measured alignment/distribution and undo). Scope restrictions remain intentional.
