@@ -502,6 +502,30 @@ def main():
                 assert len(spec["supportArt"])==2 and all(x["imageRatio"]=="3:1" and x["mobile"]["imageRatio"]=="16:9" for x in spec["supportArt"])
                 assert all(x["mode"]=="grid" and x["tracks"]==[4,7,4] and x["mobile"]["mode"]=="stack" for x in spec["plans"])
             report["workspace"]["nativeSectionRefinement"]=True
+            remaining_specs=editor.evaluate("""()=>{
+                const specs=[];
+                for(const locale of ['en','fa']){
+                    const cap={},d=WPTemplates.build({studio:'editorial',approach:'timeline',insights:'magazine',contact:'split',footer:'directory'},locale,null,cap);
+                    const find=id=>WPScene.find(d.root,id),region=id=>find(cap.targets[id]);
+                    const principles=region('studio').children.find(n=>n.name==='Studio layout').children.find(n=>n.name==='Principles');
+                    const steps=region('approach').children.find(n=>n.kind==='tabs');
+                    const journal=region('insights').children.find(n=>n.name==='Journal');
+                    const lead=find(cap.media['insights:searchArt'][0]);
+                    const contact=region('contact').children.find(n=>n.name==='Contact layout');
+                    specs.push({locale,principles:principles.layout,stages:steps.children.map(n=>n.layout),stageArt:cap.media['approach:stageArt'].map(id=>find(id).layout),journal:journal.layout,lead:lead.layout,contact:contact.layout,footer:region('footer').layout});
+                }
+                return specs
+            }""")
+            assert len(remaining_specs)==2
+            for spec in remaining_specs:
+                assert spec["principles"]["columns"]==3 and spec["principles"]["mobile"]["columns"]==1
+                assert len(spec["stages"])==len(spec["stageArt"]) and len(spec["stages"])>=3
+                assert all(x["tracks"]==[6,5] and x["mobile"]["columns"]==1 for x in spec["stages"])
+                assert all(x["imageRatio"]=="5:2" and x["mobile"]["imageRatio"]=="16:9" for x in spec["stageArt"])
+                assert spec["journal"]["tracks"]==[7,5] and spec["lead"]["imageRatio"]=="4:3"
+                assert spec["contact"]["tracks"]==[5,6] and spec["contact"]["mobile"]["columns"]==1
+                assert spec["footer"]["tracks"]==[1,2] and spec["footer"]["mobile"]["mode"]=="stack"
+            report["workspace"]["remainingSectionRefinement"]=True
             def build(choices,lang,theme):
                 result=editor.evaluate("""([choices,lang,theme,palette])=>{
                     const t=performance.now(),d=WPTemplates.build(choices,lang,WPBuilderDesign.project(palette,theme));
