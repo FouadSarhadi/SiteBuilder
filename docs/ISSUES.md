@@ -228,3 +228,6 @@ UX-66 CI #112 unified-canvas passed. UX-67 selection quick actions implemented; 
 
 
 UX-67 verified CI #113 unified-canvas. UX-68 workspace panels and layer navigation implemented; mobile and desktop browser regression pending. True draggable/dockable inspector, richer layer keyboard semantics and visual review remain open.
+
+
+UX-68 CI #114 unified-canvas passed. UX-69 direct text editing, visual zoom and hand navigation implemented; integrated browser verification and physical touch review pending. Fixed zoom increments rather than infinite canvas; exported scene remains unchanged by navigation.

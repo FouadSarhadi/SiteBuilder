@@ -1,5 +1,5 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,projectColorMode=null,projectTone=null,customDraft=null,brandDraft=null,linkedMasterId=null,scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
+(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,projectColorMode=null,projectTone=null,customDraft=null,brandDraft=null,linkedMasterId=null,scope="base",zoom=1,insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
  const libraryLoad=WPComponentLibrary.load();let templateChoices={...WPTemplateData.presets[0].choices},legacySources=[],legacyResult=null,legacyRead=0;let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
  const state=()=>history.snapshot;let workspace=null,workspaceBusy=false,workspaceStatus={blocked:false,error:"",pending:true},conceptId=null,projectImportTicket=0;
  function updateWorkspaceStatus(s){workspaceStatus=s;const el=$("workspace-status");el.textContent=s.error?s.error:s.pending?"Saving workspace…":"Workspace saved locally.";el.dataset.state=s.error?"error":s.pending?"pending":"saved";if(workspace)renderWorkspace()}
@@ -78,21 +78,22 @@
    act({op:"arrange",ids:selection,scope,positions},selection)
   }catch(e){message(e.message)}
  }
- function setTool(v){tool=v;for(const k of ["select","section","box"])$('tool-'+k).setAttribute("aria-pressed",String(k===v));$('canvas-hint').textContent=v==="select"?"Select or drag; Ctrl/⌘-click to select siblings. Shift-drag transfers one object; Alt bypasses snapping.":v==="section"?"Drag to set the height of a new page section.":"Drag inside a container to draw a positioned box.";interaction.setTool(v)}
+ function setTool(v){tool=v;for(const k of ["select","section","box","pan"])$('tool-'+k).setAttribute("aria-pressed",String(k===v));$('canvas-hint').textContent=v==="select"?"Select or drag; Ctrl/⌘-click to select siblings. Shift-drag transfers one object; Alt bypasses snapping.":v==="section"?"Drag to set the height of a new page section.":v==="pan"?"Drag to scroll the workspace and page without editing objects.":"Drag inside a container to draw a positioned box.";interaction.setTool(v)}
  function quickActions(id){
   const d=state(),n=WPScene.find(d.root,id);if(!n||id==="page"||selection.length!==1||selected!==id||play)return [];
   const parent=WPScene.locate(d.root,id)?.parent;
-  return [{key:"type",label:"Type / content"},{key:"layout",label:"Layout"},{key:"appearance",label:"Appearance"},{key:"behavior",label:"Behavior"},{key:"html",label:"HTML / SEO"},{key:"parent",label:"Select parent",disabled:!parent},{key:"duplicate",label:"Duplicate",disabled:WPScene.panelKind(n.kind)},{key:"remove",label:"Remove",disabled:WPScene.panelKind(n.kind)&&parent.children.length===1}]
+  return [...(["heading","text","link","button"].includes(n.kind)?[{key:"edit-text",label:"Edit text"}]:[]),{key:"type",label:"Type / content"},{key:"layout",label:"Layout"},{key:"appearance",label:"Appearance"},{key:"behavior",label:"Behavior"},{key:"html",label:"HTML / SEO"},{key:"parent",label:"Select parent",disabled:!parent},{key:"duplicate",label:"Duplicate",disabled:WPScene.panelKind(n.kind)},{key:"remove",label:"Remove",disabled:WPScene.panelKind(n.kind)&&parent.children.length===1}]
  }
  function quickAction(id,key){
   if(workspaceBusy||play||selected!==id||selection.length!==1)return;
   const item=quickActions(id).find(x=>x.key===key);if(!item||item.disabled)return;
   if(["type","layout","appearance","behavior","html"].includes(key)){chooseTab(key,true);$("inspect-"+key)?.scrollIntoView({block:"nearest"});return}
+  if(key==="edit-text"){interaction.editText(id);return}
   if(key==="parent"){const parent=WPScene.locate(state().root,id)?.parent;if(parent)selectNode(parent.id);return}
   if(key==="duplicate"){duplicate();return}
   if(key==="remove")act({op:"remove",id},"page");
  }
- const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,message,select:selectNode,commit:act,setTool,scope:()=>scope,quickActions,quickAction});
+ const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,message,select:selectNode,commit:act,setTool,scope:()=>scope,quickActions,quickAction,pan:(dx,dy,win)=>{const stage=$("viewport-stage"),x=stage.scrollLeft,y=stage.scrollTop;stage.scrollBy(dx,dy);win.scrollBy((dx-(stage.scrollLeft-x))/zoom,(dy-(stage.scrollTop-y))/zoom)}});
  function render(){const d=state();selection=selection.filter(id=>WPScene.find(d.root,id));if(!selection.length)selection=["page"];selected=selection[0];const n=WPScene.find(d.root,selected),container=WPScene.registry[n.kind].container,l=WPScene.effectiveLayout(n,scope),active=document.activeElement?.id,activeLayer=document.activeElement?.dataset?.id;
  WPBuilderNavigation.render();
  $('properties').replaceChildren();
@@ -230,7 +231,9 @@
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
  }
- function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}
+ function size(){const w=$('viewport').value,stage=$("viewport-stage"),frame=$("preview"),scale=play?1:zoom;frame.style.zoom=String(scale);stage.classList.toggle("magnified",scale!==1);frame.style.width=w==="fit"?(scale===1?"100%":Math.max(1,stage.clientWidth-2)+"px"):w+"px";frame.style.maxWidth=w==="fit"&&scale===1?"100%":"none";interaction.refresh()}
+ $("canvas-zoom").onchange=()=>{zoom=Number($("canvas-zoom").value)/100;interaction.cancel();size()};
+ $("tool-pan").onclick=()=>setTool("pan");
  for(const kind of ["section","box"])$('add-'+kind).onclick=()=>act({op:"add",parent:selected,kind},"n"+state().nextId);
  $("project-select").onchange=()=>workspaceAction({op:"switch",id:$("project-select").value},true);
  $("project-new").onclick=()=>workspaceAction({op:"new",name:$("project-name").value,scene:WPScene.blank()},true);
@@ -277,7 +280,7 @@
  function setView(view){
   codeOpen=view==="code";play=view!=="build";setTool("select");interaction.setPlay(play);
   $("mode").textContent=play?"Build":"Play";$("mode").setAttribute("aria-pressed",String(view==="play"));$("code-view").setAttribute("aria-pressed",String(codeOpen));
-  document.querySelector(".tools").hidden=play;$("viewport-stage").hidden=codeOpen;$("code-panel").hidden=!codeOpen;$("viewport").disabled=codeOpen;$("canvas-hint").hidden=codeOpen;
+  document.querySelector(".tools").hidden=play;$("viewport-stage").hidden=codeOpen;$("code-panel").hidden=!codeOpen;$("viewport").disabled=codeOpen;$("canvas-zoom").disabled=play;$("canvas-hint").hidden=codeOpen;
   render();if(codeOpen)$("code-source").focus({preventScroll:true})
  }
  $('mode').onclick=()=>setView(play?"build":"play");

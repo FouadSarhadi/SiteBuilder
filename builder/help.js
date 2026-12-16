@@ -18,6 +18,8 @@ const WPBuilderHelp=(()=>{
   "download":"Download a self-contained HTML page with styles, embedded assets and supported interactions.",
   "backup":"Download the editable scene JSON, including masters and scene-local assets.",
   "restore":"Open a native scene JSON backup. This replaces the active draft only after confirmation.",
+  "tool-pan":"Drag to scroll the workspace or the rendered page without changing object geometry.",
+  "canvas-zoom":"Magnify the Build canvas without changing the responsive document width. Play always uses 100%.",
   "tool-select":"Select an object, or drag it to change placement. Use Ctrl or Command to select same-container siblings.",
   "tool-section":"Drag on the page to draw a structural section and choose its height.",
   "tool-box":"Drag within a content container to draw a free-position box. Convert its type in Properties.",
@@ -122,7 +124,7 @@ const WPBuilderHelp=(()=>{
  };
  const steps=[
   {title:"Start a design",body:"Open a blank canvas, choose a composition preset, or return to an existing project. All of these use the same editable scene model.",target:"template-picker",label:"Composition templates"},
-  {title:"Draw and select",body:"Use Draw section for structural regions and Draw box for free-position objects. Select an object in the canvas or Layers, then choose its type. The small ellipsis by a selected object opens quick actions. Drag or resize free objects; use Ctrl/Command for same-container multi-selection.",target:"tool-box",label:"Draw tools"},
+  {title:"Draw and select",body:"Use Draw section for structural regions and Draw box for free-position objects. Select an object in the canvas or Layers, then choose its type. The small ellipsis by a selected object opens quick actions; double-click text to edit it directly. Hand / pan navigates the canvas without modifying it. Drag or resize free objects; use Ctrl/Command for same-container multi-selection.",target:"tool-box",label:"Draw tools"},
   {title:"Control layout",body:"Choose stack, row or grid for containers. Switch width between fill, fit and fixed. Base settings apply everywhere unless mobile overrides are set. Preview 390 px before adjusting mobile geometry.",tab:"layout",label:"Layout properties"},
   {title:"Design appearance",body:"Use project colors, custom palettes and semantic bindings, or apply a local color or material. Project fonts and brand assets are managed on the Page object's Appearance tab.",tab:"appearance",label:"Appearance properties"},
   {title:"Build interactions",body:"Insert cards, navigation, accordions, tabs and carousels. Edit their nested objects in Build and configure initial states in Behavior. Visitor navigation is tested in Play.",tab:"behavior",label:"Behavior properties"},

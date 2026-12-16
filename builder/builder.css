@@ -48,3 +48,6 @@ main[data-left=closed]{grid-template-columns:0 minmax(0,1fr) 260px}main[data-rig
 @media(min-width:851px){#workspace-left,#workspace-right{max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain;position:sticky;top:0;align-self:start}}
 @media(max-width:850px){main[data-left],main[data-right],main[data-left=closed][data-right=closed]{grid-template-columns:minmax(0,1fr)}.canvas,#workspace-left,#workspace-right{grid-column:1}#selection-path{justify-content:flex-start}.workspace-navigation{align-items:flex-start;flex-direction:column}#layers{max-height:42dvh}}
 @media(pointer:coarse){.layer-branch,.layer-row .layer,.panel-toggles button,.layer-navigation button,#selection-path button{min-height:44px}.layer-row{grid-template-columns:36px minmax(0,1fr)}.layer-branch,.layer-spacer{width:36px}}
+
+/* P11f4 canvas magnification is visual only, not a responsive viewport change. */
+#viewport-stage.magnified{max-height:70dvh;overflow:auto;overscroll-behavior:contain}#viewport-stage.magnified iframe{margin-inline:0}#tool-pan[aria-pressed=true]{background:#285a4b;color:white}@media(max-width:850px){#viewport-stage.magnified{max-height:55dvh}}

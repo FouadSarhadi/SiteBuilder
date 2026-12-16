@@ -1308,6 +1308,60 @@ def main():
             page.locator("#toggle-right").click()
             page.set_viewport_size({"width":1440,"height":900})
             page.screenshot(path=str(OUT/"workspace-navigation.png"))
+            # P11f4: direct plain-text editing, undo, visual zoom and non-mutating pan.
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#viewport").select_option("390")
+            page.locator("#component-kind").select_option("heading")
+            page.locator("#add-component").click()
+            title=frame.locator("#n1")
+            expect(title).to_be_visible()
+            old_text=snap()
+            title.dblclick()
+            inline=frame.locator(".builder-inline-text")
+            expect(inline).to_be_visible()
+            inline.fill("New inline <heading>")
+            inline.press("Control+Enter")
+            expect(title).to_have_text("New inline <heading>")
+            assert len(snap()["root"]["children"])==1
+            assert "&lt;heading&gt;" in page.evaluate("WPScene.render(webPaletteScene.snapshot())")
+            page.locator("#undo").click()
+            assert snap()==old_text
+            page.locator('[data-id="n1"]').click()
+            title.dblclick()
+            inline.fill("Discard this")
+            inline.press("Escape")
+            expect(inline).to_have_count(0)
+            assert snap()==old_text
+            before_zoom=snap()
+            page.locator("#canvas-zoom").select_option("50")
+            assert frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
+            assert abs(page.locator("#preview").bounding_box()["width"]-195)<2
+            page.locator("#canvas-zoom").select_option("150")
+            assert frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.innerWidth")==390
+            assert abs(page.locator("#preview").bounding_box()["width"]-585)<2
+            page.locator("#mode").click()
+            expect(page.locator("#canvas-zoom")).to_be_disabled()
+            assert abs(page.locator("#preview").bounding_box()["width"]-390)<2
+            page.locator("#mode").click()
+            page.locator("#canvas-zoom").select_option("100")
+            assert snap()==before_zoom
+            page.locator('[data-id="page"]').click()
+            page.locator("#add-section").click()
+            prop(page,"height").fill("1200")
+            prop(page,"height").press("Tab")
+            expect(frame.locator("#n2")).to_be_visible()
+            before_pan=snap()
+            page.locator("#tool-pan").click()
+            bounds=page.locator("#preview").bounding_box()
+            x=bounds["x"]+100
+            y=bounds["y"]+220
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x,y-120,steps=8);page.mouse.up()
+            assert frame.locator("html").evaluate("el=>el.ownerDocument.defaultView.scrollY")>0
+            assert snap()==before_pan
+            page.locator("#tool-select").click()
+            assert "builder-inline" not in page.evaluate("WPScene.render(webPaletteScene.snapshot())")
+            page.screenshot(path=str(OUT/"inline-edit-navigation.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")
