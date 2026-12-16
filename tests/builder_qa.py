@@ -112,6 +112,55 @@ def main():
             assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
             editor.locator("#gallery-close").click()
             report["workspace"]["templateGalleryCancel"]=True
+            # Component discovery uses the same scene command and has no side effects
+            # until insertion. The native specimen is a separate sandboxed document.
+            editor.locator("#start-component").click()
+            expect(editor.locator("#component-browser")).to_be_visible()
+            expect(editor.locator("#component-results button")).to_have_count(16)
+            editor.locator("#component-category").select_option("interactive")
+            expect(editor.locator("#component-results button")).to_have_count(4)
+            editor.locator("#component-search").fill("carousel")
+            expect(editor.locator("#component-results button")).to_have_count(1)
+            expect(editor.locator("#component-preview-title")).to_have_text("Carousel")
+            expect(editor.locator("#component-insertion-target")).to_contain_text("Insert into:")
+            editor.screenshot(path=str(OUT/"editor-component-browser.png"))
+            editor.locator("#component-search").fill("no matching item")
+            expect(editor.locator("#component-results button")).to_have_count(0)
+            expect(editor.locator("#component-browser-insert")).to_be_disabled()
+            editor.keyboard.press("Escape")
+            expect(editor.locator("#start-component")).to_be_focused()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            editor.locator("#start-component").click()
+            editor.locator("#component-search").fill("heading")
+            editor.locator("#component-results [data-kind=heading]").click()
+            expect(editor.frame_locator("#component-preview-frame").locator("h1,h2,h3,h4,h5,h6")).to_have_count(1)
+            editor.locator("#component-browser-insert").click()
+            expect(editor.locator("#component-browser")).to_be_hidden()
+            assert editor.evaluate("webPaletteScene.snapshot().root.children[0].kind")=="heading"
+            expect(editor.locator("#canvas-start")).to_be_hidden()
+            editor.locator("#browse-components").click()
+            expect(editor.locator("#component-browser-insert")).to_be_disabled()
+            expect(editor.locator("#component-insertion-target")).to_contain_text("Select a content container")
+            editor.locator("#component-browser-close").click()
+            editor.locator("#undo").click()
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            expect(editor.locator("#canvas-start")).to_be_visible()
+            report["workspace"]["componentBrowser"]=True
+            # Exercise the successful gallery route as well as cancellation.
+            editor.locator("#browse-templates").click()
+            editor.locator("[data-preset=centered]").click()
+            editor.locator("#gallery-language").select_option("fa")
+            editor.screenshot(path=str(OUT/"editor-template-gallery.png"))
+            editor.once("dialog",lambda d:d.accept())
+            editor.locator("#gallery-apply").click()
+            expect(editor.locator("#template-gallery")).to_be_hidden()
+            assert editor.evaluate("webPaletteScene.snapshot().locale")=="fa"
+            expect(editor.locator("#canvas-start")).to_be_hidden()
+            editor.once("dialog",lambda d:d.accept())
+            editor.locator("#blank").click()
+            expect(editor.locator("#canvas-start")).to_be_visible()
+            editor.locator("#template-language").select_option("en")
+            report["workspace"]["templateGalleryApply"]=True
             editor.screenshot(path=str(OUT/"editor-blank-desktop.png"))
             axe_scan(editor,"editor-blank-desktop",report["axe"])
             # Library help is explicit, keyboard reachable and non-mutating.

@@ -45,6 +45,57 @@
   const controls=$("template-variants");if(!controls.childElementCount){for(const section of WPTemplateData.sections){const label=element("label",section.en);label.className="field";const select=choice("template-"+section.id,section.variants.filter(v=>WPTemplates.supported[section.id].includes(v.id)).map(v=>[v.id,v.en]),templateChoices[section.id],v=>{templateChoices[section.id]=v;$("template-preset").value=""});label.append(select);controls.append(label)}WPBuilderHelp.annotateLibraryFields(controls)}
   $("template-load").disabled=play;$("template-language").disabled=play;$("template-preset").disabled=play;controls.inert=play;$("browse-templates").disabled=play||workspaceBusy;
  }
+ // Browser cards share the canonical model and insertion command, never a separate object schema.
+ const componentCatalog=[
+  ["section","Section","structure","Structural region for page content."],
+  ["box","Box","structure","Generic container for composing and positioning objects."],
+  ["group","Group","structure","Container for organizing related objects."],
+  ["card","Card","structure","Editable image, heading, description and link."],
+  ["heading","Heading","content","Semantic heading with editable text and level."],
+  ["text","Text","content","Paragraph or inline text for copy."],
+  ["image","Image","content","Image or artwork with editable alternative text."],
+  ["navbar","Navigation bar","navigation","Brand and a group of navigation links."],
+  ["link","Link","navigation","Text link to an internal page fragment."],
+  ["button","Button","navigation","Styled link for a prominent action."],
+  ["accordion","Accordion","interactive","Expandable disclosure with editable content."],
+  ["tabs","Tabs","interactive","Exclusive panels with keyboard navigation in Play."],
+  ["carousel","Carousel","interactive","Editable slides with manual previous and next controls."],
+  ["gallery","Gallery","interactive","A group of editable image objects."],
+  ["table","Table","data","Semantic comparison or data table with editable cells."],
+  ["form","Form","data","Preview-only form with editable fields and local validation."]
+ ];
+ let browserOrigin=null,browserKind="card",browserTarget=null;
+ function componentTarget(kind){
+  const d=state(),n=WPScene.find(d.root,browserTarget);
+  if(play||workspaceBusy||selection.length!==1||selected!==browserTarget||!n||!WPScene.registry[n.kind].container||WPScene.panelGroup(n.kind))return {error:"Select a content container before inserting."};
+  try{WPScene.command(d,{op:"add",parent:n.id,kind});return {name:n.name}}
+  catch(e){return {error:e.message}}
+ }
+ function renderComponentBrowser(){
+  const q=$("component-search").value.trim().toLowerCase().split(/\s+/).filter(Boolean),cat=$("component-category").value;
+  const items=componentCatalog.filter(([id,name,category,desc])=>(!cat||cat===category)&&q.every(term=>(id+" "+name+" "+category+" "+desc).toLowerCase().includes(term)));
+  const list=$("component-results");list.replaceChildren();
+  $("component-match-count").textContent=items.length+" of "+componentCatalog.length+" components";
+  if(!items.some(x=>x[0]===browserKind))browserKind=items[0]?.[0]||null;
+  for(const [id,name,category,desc] of items){
+   const b=element("button");b.type="button";b.className="component-result";b.dataset.kind=id;b.setAttribute("aria-pressed",String(id===browserKind));b.append(element("strong",name),element("span",desc));b.onclick=()=>{browserKind=id;renderComponentBrowser();list.querySelector('[data-kind="'+id+'"]')?.focus({preventScroll:true})};list.append(b)
+  }
+  const item=items.find(x=>x[0]===browserKind),frame=$("component-preview-frame");
+  $("component-preview-title").textContent=item?item[1]:"No matching components";
+  $("component-preview-description").textContent=item?item[3]:"Try a different search or category.";
+  let error="";
+  if(item)try{const specimen=WPScene.command(WPScene.blank(),{op:"add",parent:"page",kind:browserKind});frame.srcdoc=WPScene.render(specimen)}catch(e){error=e.message;frame.removeAttribute("srcdoc")}
+  else frame.removeAttribute("srcdoc");
+  const target=item?componentTarget(browserKind):{error:"Choose a component."};
+  $("component-insertion-target").textContent=error||target.error||"Insert into: "+target.name;
+  $("component-browser-insert").disabled=!!(error||target.error)
+ }
+ function openComponentBrowser(origin){
+  if(play||workspaceBusy)return;
+  browserOrigin=origin;browserTarget=selected;browserKind=insertKind;
+  $("component-search").value="";$("component-category").value="";
+  $("component-browser").showModal();renderComponentBrowser();$("component-search").focus()
+ }
  function renderComponentLibrary(){
   const choice=$("saved-component"),n=WPScene.find(state().root,selected),item=componentLibrary.items.find(i=>i.id===libraryId);
   if(!item)libraryId=componentLibrary.items[0]?.id??null;
@@ -282,7 +333,7 @@
  chooseTab(inspectorTab);WPBuilderHelp.annotate($("properties"));WPBuilderHelp.refreshSearch();renderWorkspace();renderLegacyMigration();renderTemplatePicker();renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('property-search-area').inert=play;$('layers').inert=play;$('layer-search').disabled=play;$('layer-search-clear').disabled=play;$('layer-expand-all').disabled=play;$('layer-collapse-all').disabled=play;$('layer-reveal').disabled=play;$('selection-path').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
- $("canvas-start").hidden=play||d.root.children.length!==0;
+ $("canvas-start").hidden=play||d.root.children.length!==0;$("browse-components").disabled=play||workspaceBusy;$("start-component").disabled=play||workspaceBusy;
  if(codeOpen)$("code-source").value=WPScene.render(d);
  const html=WPScene.render(d,{preview:true});if(html!==rendered){rendered=html;const revision=++previewRevision;interaction.prepare(revision);$('preview').srcdoc=html.replace("<html ","<html data-wp-revision=\""+revision+"\" ")}else interaction.refresh();size();
  if(active&&$('properties').contains($(active))&&!$(active)?.closest('[hidden]'))$(active)?.focus({preventScroll:true});else if(activeLayer)$('layers').querySelector(`[data-id="${activeLayer}"]`)?.focus({preventScroll:true})
@@ -337,6 +388,18 @@
  $("component-library-import").onchange=async()=>{const file=$("component-library-import").files[0];$("component-library-import").value="";if(!file||play)return;const before=componentLibrary;try{if(file.size>WPComponentLibrary.LIMIT*4)throw Error("Library file too large");const next=WPComponentLibrary.decode(await file.text());if(play||before!==componentLibrary)throw Error("Library changed during import; try again");if(!confirm("Replace the current component library? Export a backup first if needed."))return;componentLibrary=next;libraryBlocked=false;libraryId=null;renderComponentLibrary();libraryMessage(WPComponentLibrary.save(next)||"Component library imported. Existing scenes are unchanged.")}catch(e){libraryMessage(e.message)}};
  $("component-library-reset").onclick=()=>{if(play||!libraryBlocked||!confirm("Replace the unreadable local component library with an empty library?"))return;componentLibrary=WPComponentLibrary.blank();libraryBlocked=false;libraryId=null;renderComponentLibrary();libraryMessage(WPComponentLibrary.save(componentLibrary)||"Empty component library saved.")};
  $("component-kind").onchange=()=>{insertKind=$("component-kind").value};$("add-component").onclick=()=>act({op:"add",parent:selected,kind:insertKind},"n"+state().nextId);
+ for(const id of ["browse-components","start-component"])$(id).onclick=()=>openComponentBrowser($(id));
+ $("component-search").addEventListener("input",renderComponentBrowser);
+ $("component-category").onchange=renderComponentBrowser;
+ $("component-browser-close").onclick=()=>$("component-browser").close();
+ $("component-browser").addEventListener("close",()=>{$("component-preview-frame").removeAttribute("srcdoc");if(browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]"))browserOrigin.focus({preventScroll:true});else $("browse-components").focus({preventScroll:true});browserOrigin=null;browserTarget=null});
+ $("component-browser-insert").onclick=()=>{
+  if(!browserKind||componentTarget(browserKind).error)return;
+  const kind=browserKind;
+  act({op:"add",parent:browserTarget,kind},"n"+state().nextId);
+  if([...$("component-kind").options].some(o=>o.value===kind)){$("component-kind").value=kind;insertKind=kind}
+  $("component-browser").close()
+ };
  $('multi-select').onclick=()=>{multiMode=!multiMode;$('multi-select').setAttribute('aria-pressed',String(multiMode));interaction.cancel();render()};
  $('snap-toggle').onclick=()=>{snapEnabled=!snapEnabled;interaction.cancel();$('snap-toggle').setAttribute('aria-pressed',String(snapEnabled));message(snapEnabled?'Magnetic snapping on.':'Magnetic snapping off.')};
  $('remove').onclick=()=>act(selection.length>1?{op:"removeMany",ids:selection}:{op:"remove",id:selected},"page");$('undo').onclick=()=>{history.undo();render();message(persist()||"Undid edit. Saved locally.")};$('redo').onclick=()=>{history.redo();render();message(persist()||"Redid edit. Saved locally.")};

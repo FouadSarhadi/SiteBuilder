@@ -264,3 +264,6 @@ UX-77/78: CI #124 green across all six jobs, including combined splitter, floati
 
 
 UX-79: CI #125 running at inspection. UX-80: blank-start guidance and discoverable native template gallery added; actual preview/locale/width, safe cancellation, and existing section picker handoff. New hosted regression pending; visual quality and full gallery apply flow still need evidence.
+
+
+UX-80: gallery regression pending; added successful application coverage. UX-81: native component discovery previously relied on a small dropdown; searchable categorized component browser with real default specimen and guarded insertion added. New hosted regression and screenshot review pending. Existing saved/linked libraries unchanged.

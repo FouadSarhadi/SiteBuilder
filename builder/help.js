@@ -3,6 +3,12 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "browse-components":"Search native components and preview their default appearance before inserting into the selected container.",
+  "start-component":"Open the component browser from an empty page.",
+  "component-search":"Filter component names, types and descriptions.",
+  "component-category":"Limit the component browser to a purpose-based category.",
+  "component-browser-insert":"Insert the selected component with the normal undoable scene command.",
+  "component-browser-close":"Close the component browser without editing the scene.",
   "browse-templates":"Browse five native compositions with read-only previews before applying.",
   "start-draw":"Activate Draw section without adding an object until you draw on the canvas.",
   "start-template":"Browse full-page editable composition templates.",
