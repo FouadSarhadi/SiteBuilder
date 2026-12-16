@@ -457,6 +457,31 @@ def main():
             cdp.send("Performance.enable")
             reference=context.new_page()
             reference.on("pageerror",lambda e:report["errors"].append({"reference":str(e)}))
+            # Editable native layout values, not imported CSS. Validate the
+            # five hero variants in both locales before rendering the matrix.
+            hero_specs=editor.evaluate("""()=>{
+                const results=[];
+                for(const locale of ['en','fa'])for(const v of WPTemplates.supported.home){
+                    const cap={},d=WPTemplates.build({home:v},locale,null,cap);
+                    const section=WPScene.find(d.root,cap.targets.home),copy=WPScene.find(d.root,cap.groups['home:copy']);
+                    const heading=copy.children.find(n=>n.tag==='h1');
+                    const art=cap.media['home:art']?.[0],image=art?WPScene.find(d.root,art):null;
+                    results.push({locale,v,section:section.layout,copy:copy.layout,heading:heading.style,
+                        art:image?.layout||null,root:d.root.layout});
+                }return results
+            }""")
+            assert len(hero_specs)==10
+            for spec in hero_specs:
+                assert spec["section"]["maxWidth"]==1280 and spec["section"]["mobile"]["padding"]==16
+                assert spec["root"]["mobile"]["padding"]==0
+                assert spec["heading"]["fontSize"]<=48
+                assert spec["heading"]["lineHeight"]==(140 if spec["locale"]=="fa" else 115)
+                if spec["v"]=="split":
+                    assert spec["copy"]["minHeight"]==300 and spec["copy"]["mobile"]["minHeight"]==0
+                    assert spec["art"]["imageRatio"]=="4:3" and spec["art"]["mobile"]["imageRatio"]=="16:9"
+                if spec["v"]=="centered":
+                    assert spec["copy"]["maxWidth"]==800 and spec["art"]["imageRatio"]=="5:2"
+            report["workspace"]["nativeHeroRefinement"]=True
             def build(choices,lang,theme):
                 result=editor.evaluate("""([choices,lang,theme,palette])=>{
                     const t=performance.now(),d=WPTemplates.build(choices,lang,WPBuilderDesign.project(palette,theme));
