@@ -6,6 +6,7 @@ Start `start.bat` from the repository root (or `python scripts/start.py`). The d
 
 | Address | Purpose |
 |---|---|
+| [http://127.0.0.1:8000/builder/](http://127.0.0.1:8000/builder/) | Unified canvas P11a scene-engine prototype (new branch) |
 | [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/) | New visual editor prototype: page tree, live composition, inspector, design controls and Guide |
 | [http://127.0.0.1:8000/](http://127.0.0.1:8000/) | Actual generated agency sample website and real Palette Studio (header entry) |
 | [http://127.0.0.1:8000/routes/](http://127.0.0.1:8000/routes/) | Browser route directory |

@@ -466,6 +466,20 @@
         "tests/compositions.py",
         "tests/styled_compositions.py"
       ]
+    },
+    {
+      "id": "unified-canvas",
+      "paths": [
+        "builder/index.html",
+        "builder/builder.css",
+        "builder/scene.js",
+        "builder/app.js"
+      ],
+      "depends": [],
+      "contracts": "P11a isolated versioned web-palette-scene v1 nested scene tree; no legacy storage or fixed-region keys. Validated bounded commands, atomic history, shared deterministic escaped HTML renderer for sandbox preview/export, starter ordinary nodes. Prototype only: no pointer drawing, free positioning, persistence or complex behavior yet. Tests preserve old editor.",
+      "tests": [
+        "tests/builder.py"
+      ]
     }
   ],
   "hooks": [

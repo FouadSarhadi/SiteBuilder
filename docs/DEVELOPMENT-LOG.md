@@ -287,3 +287,6 @@ Operator described blank/template canvas, draw sections and generic shapes, assi
 
 ## P11a legacy baseline fix — UX-37
 CI #84 reproduced mobile canvas top 443.296875px vs <=440. Reduce only vertical padding and row gaps in mobile appbar/workbar/canvas header; no changes to control size or desktop. Retain assertion and print measured height. Hosted verification pending; no Phase 11 builder code.
+
+## P11a unified canvas branch
+Preserved verified 596d917 legacy checkpoint (#85/MCP #14 green). Created feat/unified-canvas, native isolated /builder/ scene model and HTML compiler, ordinary starter nodes, button-based insertion/property and sandbox preview/export smoke. Model assertions passed directly; browser verification pending. Legacy source/storage untouched.

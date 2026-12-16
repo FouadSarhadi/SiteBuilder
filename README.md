@@ -13,7 +13,8 @@ After running `start.bat`, use the links below (default port 8000). The complete
 
 | Page | Local link |
 |---|---|
-| Unified visual editor (primary design workspace) | [Editor](http://127.0.0.1:8000/editor/) |
+| Unified Canvas (P11a prototype) | [Builder](http://127.0.0.1:8000/builder/) |
+| Legacy visual editor | [Editor](http://127.0.0.1:8000/editor/) |
 | Original website / Palette Studio | [Root](http://127.0.0.1:8000/) |
 | Development workspace | [Workspace](http://127.0.0.1:8000/workspace/) |
 | Wireframe alternatives | [Composition library](http://127.0.0.1:8000/wireframes/) |

@@ -121,3 +121,26 @@ jobs:
           path: test-results/editor-ux/
           if-no-files-found: warn
           retention-days: 30
+
+  unified-canvas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python scripts/install_ci_browser.py
+      - run: python scripts/verify.py builder
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0ec250532a479d7789f
+        if: always()
+        with:
+          name: builder-reference-${{ github.run_attempt }}
+          path: test-results/builder/
+          if-no-files-found: warn
+          retention-days: 14

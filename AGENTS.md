@@ -62,3 +62,6 @@ Phase 10 defect tracking: operator explicitly requested adding every newly disco
 
 ### Unified canvas proposal guard
 The operator's 2026-12-15 direction is documented in docs/UNIFIED-CANVAS.md; ROADMAP P11 records proposed phased execution. On implementation, prioritize a single scene model and common DOM renderer/export for blank and templates, not additional fixed-slot allowlists. Preserve legacy archive/sample/schema-1 projects and original rendering; prove vertical slice and migration before replacing existing editor. Existing issue register and QA gates remain active, including #83 mobile regression. Research/planning commit alone is not implementation or approval of a release.
+
+## P11 active branch (2026-12-16)
+New development: feat/unified-canvas from verified legacy 596d917 (CI #85, MCP #14 green). Keep feat/modular-source unchanged. P11a isolated /builder/ native DOM/compiler spike, separate web-palette-scene version 1 namespace, no legacy storage access. Compare engine options before committing to major framework; no external dependency selected for spike. P11b draw/direct manipulation and durable storage vertical slice next after verification. Keep legacy tests plus independent builder job; actual screenshot critique and operator gate still apply. No merge/deploy.
