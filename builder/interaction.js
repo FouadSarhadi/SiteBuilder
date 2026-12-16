@@ -11,29 +11,31 @@ const WPSceneInteraction=(()=>{
  }
  function bounds(items){const left=Math.min(...items.map(r=>r.left)),top=Math.min(...items.map(r=>r.top)),right=Math.max(...items.map(r=>r.right)),bottom=Math.max(...items.map(r=>r.bottom));return {left,top,right,bottom,width:right-left,height:bottom-top}}
  function init(frame,api){
-  let doc=null,gesture=null,tool='select',play=false,overlay=null,handle=null,draw=null,drop=null,raf=0,multiOverlays=[],guides=[],movingOverlays=[];
+  let doc=null,gesture=null,tool='select',play=false,overlay=null,handle=null,draw=null,drop=null,raf=0,multiOverlays=[],guides=[],movingOverlays=[],disposeLayout=()=>{},moveGrip=null;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n)));
   const nodeAt=e=>e.target.closest?.('[id]')?.id;
   function parentFor(id){const root=api.state().root,n=WPScene.find(root,id);if(!n)return 'page';return WPScene.registry[n.kind].container?id:WPScene.locate(root,id)?.parent.id||'page'}
   function rect(id){return doc?.getElementById(id)?.getBoundingClientRect()}
   function clearMotion(){for(const el of guides)el.hidden=true;for(const el of movingOverlays)el.remove();movingOverlays=[]}
-  function hide(){clearMotion();if(overlay)overlay.hidden=true;if(handle)handle.hidden=true;if(draw)draw.hidden=true;if(drop)drop.hidden=true;for(const el of multiOverlays)el.hidden=true}
+  function hide(){clearMotion();if(moveGrip)moveGrip.hidden=true;if(overlay)overlay.hidden=true;if(handle)handle.hidden=true;if(draw)draw.hidden=true;if(drop)drop.hidden=true;for(const el of multiOverlays)el.hidden=true}
   function box(el,r){if(!el)return;Object.assign(el.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});el.hidden=false}
-  function refresh(){if(!doc||play)return hide();for(const el of multiOverlays)el.remove();multiOverlays=[];const ids=api.selection();if(ids.length>1){overlay.hidden=true;handle.hidden=true;for(const id of ids){const r=rect(id);if(!r)continue;const el=doc.createElement('div');el.className='builder-multi-selection';el.dataset.builderChrome='';el.setAttribute('aria-hidden','true');doc.body.append(el);multiOverlays.push(el);box(el,r)}return}const id=api.selected(),r=id!=='page'&&rect(id);if(!r||!r.width||!r.height){overlay.hidden=true;handle.hidden=true;return}box(overlay,r);if(tool==='select')box(handle,{left:r.right-12,top:r.bottom-12,width:24,height:24});else handle.hidden=true}
+  function refresh(){if(!doc||play)return hide();if(moveGrip)moveGrip.hidden=true;for(const el of multiOverlays)el.remove();multiOverlays=[];const ids=api.selection();if(ids.length>1){overlay.hidden=true;handle.hidden=true;for(const id of ids){const r=rect(id);if(!r)continue;const el=doc.createElement('div');el.className='builder-multi-selection';el.dataset.builderChrome='';el.setAttribute('aria-hidden','true');doc.body.append(el);multiOverlays.push(el);box(el,r)}if(tool==='select'&&!api.multiMode()&&ids.every(id=>WPScene.effectiveLayout(WPScene.find(api.state().root,id),api.scope()).position)){const r=bounds(ids.map(rect).filter(Boolean));showGrip(r)}return}const id=api.selected(),r=id!=='page'&&rect(id);if(!r||!r.width||!r.height){overlay.hidden=true;handle.hidden=true;return}box(overlay,r);if(tool==='select'){box(handle,{left:r.right-12,top:r.bottom-12,width:24,height:24});showGrip(r)}else handle.hidden=true}
+  function showGrip(r){if(moveGrip&&r&&Number.isFinite(r.left))box(moveGrip,{left:Math.max(0,Math.min(doc.defaultView.innerWidth-36,r.left)),top:Math.max(0,r.top-38),width:36,height:36})}
   function cancel(){if(raf&&doc)doc.defaultView.cancelAnimationFrame(raf);raf=0;gesture=null;clearMotion();if(draw)draw.hidden=true;if(drop)drop.hidden=true;refresh()}
   function attach(){
-   cancel();doc=frame.contentDocument;if(!doc?.getElementById('page'))return;
-   const style=doc.createElement('style');style.textContent='[data-builder-chrome]{position:fixed;z-index:2147483640;box-sizing:border-box;pointer-events:none;border:2px solid #25816a;background:transparent}[data-builder-chrome][hidden]{display:none!important}.builder-resize[data-builder-chrome]{border:2px solid white;background:#25816a;pointer-events:auto;cursor:nwse-resize;touch-action:none}.builder-draw[data-builder-chrome]{background:#25816a20;border-style:dashed}.builder-drop[data-builder-chrome]{border-color:#b87829;border-style:dashed;background:#d2a44c12}.builder-guide[data-builder-chrome]{border:0;background:#c47b30;z-index:2147483641}.builder-moving[data-builder-chrome]{background:#25816a18;border-style:dashed}html[data-building=true]{cursor:default}html[data-building=true] #page{min-height:75vh}html[data-drawing=true]{cursor:crosshair;touch-action:none;user-select:none}';doc.head.append(style);
+   disposeLayout();cancel();doc=frame.contentDocument;if(!doc?.getElementById('page'))return;
+   const style=doc.createElement('style');style.textContent='[data-builder-chrome]{position:fixed;z-index:2147483640;box-sizing:border-box;pointer-events:none;border:2px solid #25816a;background:transparent}[data-builder-chrome][hidden]{display:none!important}.builder-resize[data-builder-chrome]{border:2px solid white;background:#25816a;pointer-events:auto;cursor:nwse-resize;touch-action:none}.builder-draw[data-builder-chrome]{background:#25816a20;border-style:dashed}.builder-drop[data-builder-chrome]{border-color:#b87829;border-style:dashed;background:#d2a44c12}.builder-guide[data-builder-chrome]{border:0;background:#c47b30;z-index:2147483641}.builder-moving[data-builder-chrome]{background:#25816a18;border-style:dashed}html[data-building=true]{cursor:default}html[data-building=true] #page{min-height:max(75vh,var(--wp-min-height,0px),var(--wp-intrinsic,0px))}.builder-move-grip[data-builder-chrome]{display:none;border:2px solid white;border-radius:6px;color:white;background:#25816a;pointer-events:auto;touch-action:none;cursor:move;text-align:center;line-height:32px;font-size:23px}@media(pointer:coarse){.builder-move-grip[data-builder-chrome]:not([hidden]){display:block}}html[data-drawing=true]{cursor:crosshair;touch-action:none;user-select:none}';doc.head.append(style);
    const decoration=cls=>{const el=doc.createElement('div');el.className=cls;el.dataset.builderChrome='';el.hidden=true;el.setAttribute('aria-hidden','true');doc.body.append(el);return el};
-   multiOverlays=[];movingOverlays=[];guides=[decoration('builder-guide'),decoration('builder-guide')];overlay=decoration('builder-selection');handle=decoration('builder-resize');draw=decoration('builder-draw');drop=decoration('builder-drop');
-   doc.addEventListener('pointerdown',down,true);doc.addEventListener('pointermove',move,true);doc.addEventListener('pointerup',up,true);doc.addEventListener('pointercancel',cancel,true);doc.addEventListener('lostpointercapture',()=>{if(gesture)cancel()},true);doc.addEventListener('keydown',e=>{if(e.key==='Escape'){cancel();api.setTool('select');return}if(!play&&api.selection().length===1&&tool==='select'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){const id=api.selected(),n=WPScene.find(api.state().root,id);if(!n||id==='page')return;const l=WPScene.effectiveLayout(n,api.scope());if(!l.position)return;e.preventDefault();const step=e.shiftKey?24:8,dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;const anchor=l.anchor==='center'&&dx?'left':l.anchor,pr=rect(WPScene.locate(api.state().root,id).parent.id),r=rect(id),x=l.anchor==='center'&&dx&&pr&&r?r.left-pr.left+dx:l.position.x+(l.anchor==='right'?-dx:dx);api.commit({op:'update',id,scope:api.scope(),patch:{layout:{anchor,position:{x:clamp(x,0,1600),y:clamp(l.position.y+dy,0,2400)}}}},id)}});doc.addEventListener('click',e=>{if(!play){e.preventDefault();e.stopPropagation()}},true);
+   multiOverlays=[];movingOverlays=[];guides=[decoration('builder-guide'),decoration('builder-guide')];overlay=decoration('builder-selection');handle=decoration('builder-resize');draw=decoration('builder-draw');drop=decoration('builder-drop');moveGrip=decoration('builder-move-grip');moveGrip.textContent='✥';
+   doc.addEventListener('pointerdown',down,true);doc.addEventListener('pointermove',move,true);doc.addEventListener('pointerup',up,true);doc.addEventListener('pointercancel',cancel,true);doc.addEventListener('lostpointercapture',()=>{if(gesture)cancel()},true);doc.addEventListener('keydown',e=>{if(e.key==='Escape'){cancel();api.setTool('select');return}if(!play&&tool==='select'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){const step=e.shiftKey?24:8,dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;if(nudge(dx,dy))e.preventDefault()}});doc.addEventListener('click',e=>{if(!play){e.preventDefault();e.stopPropagation()}},true);
    doc.addEventListener('dragstart',e=>{if(!play)e.preventDefault()},true);
-   doc.addEventListener('scroll',()=>{if(gesture)cancel();else refresh()},true);doc.defaultView.addEventListener('resize',()=>{if(gesture)cancel();else refresh()});applyMode()
+   doc.addEventListener('scroll',()=>{if(gesture)cancel();else refresh()},true);doc.defaultView.addEventListener('resize',()=>{if(gesture)cancel();else refresh()});applyMode();disposeLayout=WPScene.attachLayout(doc,()=>{if(!gesture)refresh()})
   }
   function applyMode(){if(!doc)return;doc.documentElement.dataset.building=String(!play);doc.documentElement.dataset.drawing=String(!play&&tool!=='select');if(play)hide();else refresh()}
   function down(e){
    if(play||e.button!==0||!e.isPrimary||gesture)return;
-   const d=api.state(),id=nodeAt(e),selected=api.selected();
+   const d=api.state(),selected=api.selected(),id=e.target===moveGrip?selected:nodeAt(e);
+   if(e.pointerType==='touch'&&tool==='select'&&e.target!==handle&&e.target!==moveGrip){api.select(id||'page');return}
    if(tool!=='select'){
     const parent=tool==='section'?'page':parentFor(id||selected),pr=rect(parent);if(!pr)return;
     const px=clamp(e.clientX-pr.left,0,Math.min(1600,Math.max(0,pr.width-24))),py=clamp(e.clientY-pr.top,0,2400);
@@ -68,6 +70,18 @@ const WPSceneInteraction=(()=>{
    const previews=items.map(({r})=>({left:r.left+sx.delta,top:r.top+sy.delta,width:r.width,height:r.height}));
    return {positions,previews,guideX:sx.guide,guideY:sy.guide}
   }
+  function nudge(dx,dy){
+   if(play||!doc)return false;
+   try{
+    const root=api.state().root,ids=api.selection(),scope=api.scope();
+    if(ids.includes('page'))return false;
+    const {parent,entries}=WPScene.siblings(root,ids),pr=frameRect(parent.id),items=entries.map(({node})=>({id:node.id,r:rect(node.id),l:WPScene.effectiveLayout(node,scope)}));
+    if(!pr||items.some(x=>!x.r||!x.l.position))return false;
+    if((scope==='mobile')!==(doc.defaultView.innerWidth<=700)){api.message('Choose a preview width matching the layout scope.');return false}
+    const g={pr,r:bounds(items.map(x=>x.r)),items,targets:{x:[],y:[]}};
+    const {positions}=groupMove(g,dx,dy,false);api.commit({op:'arrange',ids,scope,positions},ids);return true
+   }catch(e){api.message(e.message);return false}
+  }
   function targetFor(g,x,y,shift){if(g.kind!=='move'||!shift)return null;const root=api.state().root,source=WPScene.find(root,g.id);if(!source)return null;let el=doc.elementFromPoint(x,y);while(el){const id=el.id,n=WPScene.find(root,id);if(n&&id!==g.parent&&WPScene.registry[n.kind].container&&!WPScene.find(source,id)){const pr=frameRect(id);if(pr&&pr.width>=24&&pr.height>=24){const insideOriginal=x>=g.pr.left&&x<=g.pr.right&&y>=g.pr.top&&y<=g.pr.bottom;const isAncestor=!!WPScene.find(n,g.parent);if(!isAncestor||!insideOriginal)return {id,pr}}}el=el.parentElement}return null}
   function compute(g,x,y,shift=false,alt=false){
    const dx=x-g.x,dy=y-g.y,enabled=api.snapEnabled()&&!alt&&!shift;let layout,preview,guideX=null,guideY=null;if(g.kind==='multi')return groupMove(g,dx,dy,enabled);const transfer=targetFor(g,x,y,shift);
@@ -96,7 +110,7 @@ const WPSceneInteraction=(()=>{
   function move(e){const g=gesture;if(!g||e.pointerId!==g.pointer)return;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<4&&!g.moved)return;g.moved=true;g.last={x:e.clientX,y:e.clientY,shift:e.shiftKey,alt:e.altKey};e.preventDefault();if(!raf)raf=doc.defaultView.requestAnimationFrame(()=>{raf=0;if(gesture===g){const next=compute(g,g.last.x,g.last.y,g.last.shift,g.last.alt);motion(g,next)}})}
   function up(e){const g=gesture;if(!g||e.pointerId!==g.pointer)return;const moved=g.moved||Math.hypot(e.clientX-g.x,e.clientY-g.y)>=4;cancel();if(!moved)return;const {layout,transfer,positions}=compute(g,e.clientX,e.clientY,e.shiftKey,e.altKey);if(g.kind==='multi')api.commit({op:'arrange',ids:g.ids,scope:g.scope,positions},g.ids);else if(g.kind==='section'||g.kind==='box'){const id='n'+api.state().nextId;api.commit({op:'add',parent:g.parent,kind:g.kind,layout},id);api.setTool('select')}else if(transfer)api.commit({op:'move',id:g.id,parent:transfer.id,layout,scope:g.scope},g.id);else api.commit({op:'update',id:g.id,scope:g.scope,patch:{layout}},g.id)}
   frame.addEventListener('load',attach);
-  return {refresh,setTool(v){cancel();tool=v;applyMode()},setPlay(v){cancel();play=v;applyMode()},cancel}
+  return {refresh,nudge,setTool(v){cancel();tool=v;applyMode()},setPlay(v){cancel();play=v;applyMode()},cancel}
  }
  return {init,snapAxis,bounds}
 })();

@@ -129,10 +129,37 @@ const WPScene=(function createSceneEngine(){
  }
  function history(initial){let present=clone(validate(initial)),past=[],future=[];return {get snapshot(){return clone(present)},get canUndo(){return past.length>0},get canRedo(){return future.length>0},commit(cmd){const next=command(present,cmd);if(JSON.stringify(next)===JSON.stringify(present))return false;past.push(present);if(past.length>50)past.shift();present=next;future=[];return true},undo(){if(!past.length)return false;future.push(present);present=past.pop();return true},redo(){if(!future.length)return false;past.push(present);present=future.pop();return true}}}
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function render(doc){
-  validate(doc);const e=escape,base=[],mobile=[],opaque=[];
+ function attachLayout(doc,onChange=()=>{}){
+  const view=doc.defaultView,parents=Array.from(doc.querySelectorAll("[data-wp-reserve]")).reverse(),last=new Map();
+  if(!view||!parents.length)return ()=>{};
+  let frame=0,stopped=false,observer=null;
+  function measure(){
+   frame=0;if(stopped)return;let changed=false;
+   for(const parent of parents){
+    let bottom=0;
+    for(const child of parent.children){
+     if(view.getComputedStyle(child).position!=="absolute")continue;
+     bottom=Math.max(bottom,Math.ceil(child.getBoundingClientRect().bottom-parent.getBoundingClientRect().top+parent.offsetHeight-parent.clientHeight-parent.clientTop));
+    }
+    const value=Math.max(0,bottom)+"px";
+    if(last.get(parent)!==value){last.set(parent,value);parent.style.setProperty("--wp-intrinsic",value);changed=true}
+   }
+   if(changed)onChange();
+  }
+  function schedule(){if(!stopped&&!frame)frame=view.requestAnimationFrame(measure)}
+  if(view.ResizeObserver){observer=new view.ResizeObserver(schedule);for(const parent of parents)for(const child of parent.children)observer.observe(child)}
+  view.addEventListener("resize",schedule);doc.addEventListener("load",schedule,true);
+  if(doc.fonts)doc.fonts.ready.then(schedule,()=>{});
+  measure();
+  return ()=>{stopped=true;if(frame)view.cancelAnimationFrame(frame);if(observer)observer.disconnect();view.removeEventListener("resize",schedule);doc.removeEventListener("load",schedule,true)}
+ }
+ // Hash pins the fixed compiler-owned script; browser tests independently recompute it.
+ const layoutRuntimeHash="QWWmXupPHLBvqMMzi7GNgjN8b7SpEHwX9GdvI/INxl4=";
+ function render(doc,{preview=false}={}){
+  validate(doc);const e=escape,base=[],mobile=[],opaque=[];let needsRuntime=false;
+  const needsReserve=n=>n.children.some(c=>effectiveLayout(c,"base").position||effectiveLayout(c,"mobile").position);
   function reserve(n,scope){const l=effectiveLayout(n,scope);return Math.max(l.minHeight,...n.children.filter(c=>effectiveLayout(c,scope).position).map(c=>effectiveLayout(c,scope).position.y+reserve(c,scope)))}
-  function rules(n,scope){const l=effectiveLayout(n,scope),s=n.style,container=registry[n.kind].container,width=l.width===null?"100%":l.width==="fit"?"fit-content":l.width+"px",limit=l.maxWidth===null?"100%":"min(100%,"+l.maxWidth+"px)",fixed=l.width==="fit"?null:"min("+width+","+limit+")",offset=l.position?l.position.x+"px":"0px",fitOffset="min("+offset+",max(0px,100% - 24px))",edge=l.position&&l.anchor!=="center"?(fixed?"min("+offset+",max(0px,100% - "+fixed+"))":fitOffset):"auto",maxWidth=l.position&&l.anchor!=="center"&&!fixed?"min("+limit+",max(24px,100% - "+fitOffset+"))":limit,style=["box-sizing:border-box","max-width:"+maxWidth,"min-width:0","width:"+width,"min-height:"+reserve(n,scope)+"px","padding:"+l.padding+"px","border-radius:"+s.radius+"px","color:"+s.color,"background-color:"+(s.fill||"transparent"),"overflow-wrap:anywhere","flex-shrink:0","position:"+(l.position?"absolute":"relative"),"left:"+(l.position&&l.anchor==="left"?edge:l.position&&l.anchor==="center"?"0":"auto"),"right:"+(l.position&&l.anchor==="right"?edge:l.position&&l.anchor==="center"?"0":"auto"),"margin-inline:"+(l.position&&l.anchor==="center"?"auto":"0"),"top:"+(l.position?l.position.y+"px":"auto")];
+  function rules(n,scope){const l=effectiveLayout(n,scope),s=n.style,container=registry[n.kind].container,width=l.width===null?"100%":l.width==="fit"?"fit-content":l.width+"px",limit=l.maxWidth===null?"100%":"min(100%,"+l.maxWidth+"px)",fixed=l.width==="fit"?null:"min("+width+","+limit+")",offset=l.position?l.position.x+"px":"0px",fitOffset="min("+offset+",max(0px,100% - 24px))",edge=l.position&&l.anchor!=="center"?(fixed?"min("+offset+",max(0px,100% - "+fixed+"))":fitOffset):"auto",maxWidth=l.position&&l.anchor!=="center"&&!fixed?"min("+limit+",max(24px,100% - "+fitOffset+"))":limit,style=["box-sizing:border-box","max-width:"+maxWidth,"min-width:0","width:"+width,"--wp-min-height:"+reserve(n,scope)+"px","--wp-intrinsic:0px","min-height:"+(needsReserve(n)?"max(var(--wp-min-height),var(--wp-intrinsic))":"var(--wp-min-height)"),"padding:"+l.padding+"px","border-radius:"+s.radius+"px","color:"+s.color,"background-color:"+(s.fill||"transparent"),"overflow-wrap:anywhere","flex-shrink:0","position:"+(l.position?"absolute":"relative"),"left:"+(l.position&&l.anchor==="left"?edge:l.position&&l.anchor==="center"?"0":"auto"),"right:"+(l.position&&l.anchor==="right"?edge:l.position&&l.anchor==="center"?"0":"auto"),"margin-inline:"+(l.position&&l.anchor==="center"?"auto":"0"),"top:"+(l.position?l.position.y+"px":"auto")];
    if(container){style.push("gap:"+l.gap+"px","display:"+(l.mode==="grid"?"grid":"flex"),"grid-template-columns:"+(l.mode==="grid"?(l.columns===null?"repeat(auto-fit,minmax(min(100%,180px),1fr))":"repeat("+l.columns+",minmax(0,1fr))"):"none"),"flex-direction:"+(l.mode==="row"?"row":"column"),"flex-wrap:"+(l.mode==="row"?"wrap":"nowrap"),"align-items:"+(l.mode==="grid"?"start":l.align==="start"?"flex-start":l.align==="end"?"flex-end":l.align),"justify-items:"+(l.mode==="grid"?l.align:"normal"),"justify-content:"+(l.mode==="grid"?"normal":l.justify==="start"?"flex-start":l.justify==="end"?"flex-end":l.justify),"align-content:"+(l.mode==="grid"?l.justify:"normal"))}else style.push("display:block");
    if(n.kind==="image")style.push("object-fit:cover","height:auto","aspect-ratio:16/9");
    if(n.kind==="button")style.push("text-align:center","text-decoration:none","font-weight:600");
@@ -143,9 +170,9 @@ const WPScene=(function createSceneEngine(){
    if(s.recipe==="soft")style.push("background-color:"+fill,"box-shadow:6px 6px 14px rgba(0,0,0,.14),-6px -6px 14px rgba(255,255,255,.7)");
    return "#"+n.id+"{"+style.join(";")+"}"
   }
-  function html(n){base.push(rules(n,"base"));const b=rules(n,"mobile");if(b!==base[base.length-1])mobile.push(b);if(n.style.recipe==="glass")opaque.push("#"+n.id+"{background-color:"+(n.style.fill||"#ffffff")+";backdrop-filter:none}");const attrs=' id="'+n.id+'"'+(navigates(n.kind)?' href="'+e(n.href)+'"':"");if(n.kind==="image")return "<img"+attrs+' src="'+e(n.src||placeholder)+'" alt="'+e(n.alt)+'">';return "<"+n.tag+attrs+">"+(registry[n.kind].container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"}
+  function html(n){base.push(rules(n,"base"));const b=rules(n,"mobile");if(b!==base[base.length-1])mobile.push(b);if(n.style.recipe==="glass")opaque.push("#"+n.id+"{background-color:"+(n.style.fill||"#ffffff")+";backdrop-filter:none}");const measured=needsReserve(n);if(measured)needsRuntime=true;const attrs=' id="'+n.id+'"'+(measured?' data-wp-reserve=""':'')+(navigates(n.kind)?' href="'+e(n.href)+'"':"");if(n.kind==="image")return "<img"+attrs+' src="'+e(n.src||placeholder)+'" alt="'+e(n.alt)+'">';return "<"+n.tag+attrs+">"+(registry[n.kind].container?n.children.map(html).join("\n"):e(n.text))+"</"+n.tag+">"}
   const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"")+(opaque.length?"\n@media(prefers-reduced-transparency:reduce){\n"+opaque.join("\n")+"\n}\n@supports not (backdrop-filter:blur(1px)){\n"+opaque.join("\n")+"\n}":"");
-  return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>'+styles+'</style></head><body>\n'+body+'\n</body></html>'
+  return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; '+(needsRuntime&&!preview?'script-src &#39;sha256-'+layoutRuntimeHash+'&#39;; ':'')+'base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title><style>'+styles+'</style></head><body>\n'+body+(needsRuntime&&!preview?'\n<script>('+attachLayout.toString()+')(document);</script>':'')+'\n</body></html>'
  }
- return {FORMAT,VERSION,registry,recipes,blank,validate,find,locate,siblings,groupable,effectiveLayout,command,template,history,render};
+ return {FORMAT,VERSION,registry,recipes,blank,validate,find,locate,siblings,groupable,effectiveLayout,command,template,history,render,attachLayout};
 })();

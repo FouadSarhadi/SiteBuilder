@@ -12,3 +12,5 @@
 
 /* Group selection is transient; selected siblings retain individual outlines. */
 #properties .actions button{max-width:100%;white-space:normal}#multi-select[aria-pressed=true]{background:#285a4b;color:white}
+
+.nudge-controls button{min-width:80px}@media(pointer:coarse){.nudge-controls button{min-height:44px}}
