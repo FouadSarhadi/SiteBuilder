@@ -107,7 +107,8 @@ const WPLegacyMigration=(()=>{
   // Section omission is last, so legacy references cannot accidentally hit another region.
   d.root.children=["header",...order.filter(k=>!removed.has(k)),"footer"].map(k=>ref(mapping.targets[k]));
   const remaining=new Set();visit(d.root,n=>remaining.add(n.id));let redirected=0;visit(d.root,n=>{if(n.href&&!remaining.has(n.href.slice(1))){n.href="#page";redirected++}});if(redirected)warn("navigation",redirected+" link(s) to removed sections redirected to page top");
-  for(const field of ["fonts","typography","radii","identity"]){const v=raw[field];if(v&&(Array.isArray(v)?v.length:plain(v)?Object.values(v).some(x=>plain(x)?Object.keys(x).length:x!==null&&x!==""):true))warn(field,"Legacy settings or assets remain in the original backup; native migration not yet implemented")}
+  if(plain(raw.identity)){const id={first:raw.identity.first,second:raw.identity.second,mark:raw.identity.mark,logo:raw.identity.logo||""};if(WPScene.validIdentity(id)){d.identity=id;ok("identity","Brand identity saved as an insertable asset; existing wordmarks not automatically replaced")}else warn("identity","Unsupported identity asset")}
+  for(const field of ["fonts","typography","radii"]){const v=raw[field];if(v&&(Array.isArray(v)?v.length:plain(v)?Object.values(v).some(x=>plain(x)?Object.keys(x).length:x!==null&&x!==""):true))warn(field,"Legacy settings or assets remain in the original backup; native migration not yet implemented")}
   const knownFields=new Set(["schema","variants","order","removed","design","text","components","photo","photos","instances","groupOrder","groupLayouts","radii","customPalettes","fonts","typography","identity"]);for(const k of Object.keys(raw))if(!knownFields.has(k))warn(k,"Unrecognized legacy field");
   WPScene.validate(d);if(JSON.stringify(d).length>WPSceneStorage.LIMIT)throw Error("Converted scene exceeds local scene budget; simplify the source first");
   return {doc:d,report}

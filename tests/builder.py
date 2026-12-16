@@ -1136,6 +1136,50 @@ def main():
             page.locator("#custom-palette-edit").select_option(custom["id"])
             expect(page.locator("#custom-palette-delete")).to_be_disabled()
             page.screenshot(path=str(OUT/"custom-palette-art.png"))
+            # P11e5b: font import, role binding and brand identity insertion.
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#inspect-appearance").click()
+            # Use an actual locally installed open font; no network or bundled user font.
+            candidates=[p for p in Path("/usr/share/fonts/truetype").rglob("*.ttf") if p.stat().st_size<=750000]
+            assert candidates,"CI needs a local TTF font fixture"
+            page.locator("#project-font-file").set_input_files(str(candidates[0]))
+            expect(page.locator("#project-font-heading option")).to_have_count(5)
+            face=snap()["fonts"][0]
+            ref="font-"+face["id"]
+            page.locator("#project-font-heading").select_option(ref)
+            page.locator("#brand-first").fill("Studio")
+            page.locator("#brand-first").press("Tab")
+            page.locator("#brand-second").fill("North")
+            page.locator("#brand-second").press("Tab")
+            page.locator("#brand-mark").select_option("diamond")
+            page.locator("#brand-save").click()
+            page.locator("#inspect-type").click()
+            page.locator("#insert-brand").click()
+            expect(frame.get_by_text("StudioNorth",exact=True)).to_be_visible()
+            page.locator('[data-id="page"]').click()
+            page.locator("#component-kind").select_option("heading")
+            page.locator("#add-component").click()
+            heading="n"+str(snap()["nextId"]-1)
+            expect(frame.locator("#"+heading)).to_have_css("font-family",f'"WPFont_{face["id"]}", system-ui, sans-serif')
+            assert frame.locator("#"+heading).evaluate("""async(el)=>{await el.ownerDocument.fonts.ready;return [...el.ownerDocument.fonts].some(f=>f.status==='loaded')}""")
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            font_html=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            assert "font-src data:" in font_html and "@font-face" in font_html
+            offline=browser.new_page(viewport={"width":390,"height":844})
+            offline.set_content(font_html)
+            expect(offline.get_by_text("StudioNorth",exact=True)).to_be_visible()
+            assert offline.locator("#"+heading).evaluate("""async(el)=>{await el.ownerDocument.fonts.ready;return [...el.ownerDocument.fonts].some(f=>f.status==='loaded')}""")
+            offline.close()
+            page.locator('[data-id="page"]').click()
+            page.locator("#inspect-appearance").click()
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#remove-font-"+face["id"]).click()
+            assert "fonts" not in snap() and snap()["typography"]["heading"] is None
+            page.locator("#undo").click()
+            assert snap()["fonts"][0]["id"]==face["id"]
+            page.screenshot(path=str(OUT/"typography-brand.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

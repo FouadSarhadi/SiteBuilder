@@ -213,3 +213,6 @@ UX-61 verified CI #107 all jobs passed. UX-62 native workspace: project and conc
 
 
 UX-62 verified CI #108 all jobs passed. UX-63 custom scene palettes and project-aware trusted vector studies implemented; custom palette material support, typography/identity migration, art-specific contrast and visual parity still open. Browser verification pending.
+
+
+UX-63 CI #109 unified-canvas verified. UX-64 imported fonts and insertable identity: implemented native assets, offline font CSS and fallback, pending browser verification and legacy typography migration. Full identity board, WOFF2 and portable font packages remain outstanding.
