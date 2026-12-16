@@ -231,3 +231,6 @@ Branch feat/unified-canvas created from fully verified 596d917. UX-37 fixed #85.
 P11b1: direct canvas drawing/selection/drag/resize, optional scene position, Play toggle and isolated local autosave/JSON backup. #88 builder/preservation green; latest hosted checks pending. Next verify gestures and storage, deepen responsive placement and keyboard/touch/reparent, add actual image/button types, style integration and one complete blank-to-export template workflow. No operator review.
 
 P11b2: #89 fully green, responsive field-level overrides and exact viewport, atomic reparent + order controls, page RTL and metadata, keyboard nudge. Actual screenshot review informs UX-42/43. Verify new run; next core image/button and appearance integration, then deeper constraints/fit/fill and touch/keyboard/UX diagnostics.
+
+
+P11b3: #90 green; typed image/navigation button and initial per-node material recipes implemented, browser verification pending. Next deepen responsive sizing/anchors and direct manipulation (P11c); then contextual inspector, full token/style integration and real behavior components (P11d). Keep legacy compatibility and consolidated manual gate.

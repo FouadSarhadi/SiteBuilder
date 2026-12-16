@@ -6,3 +6,6 @@
 
 /* Exact viewport widths may exceed the available chrome: scroll the stage, never silently shrink the document. */
 #viewport-stage{overflow:auto;max-width:100%;padding:1px}#viewport-stage iframe{flex:none}#properties .actions{margin:8px 0}.canvas .bar{gap:8px}.layer{max-width:100%;min-width:0}
+
+/* Keep local asset controls inside the narrow inspector. */
+#properties input[type=file]{font-size:11px;padding:5px;width:100%;max-width:100%}#properties #clear-fill,#properties #clear-image{font-size:12px;min-height:32px}

@@ -46,3 +46,6 @@ P11a follow-up: #87 legacy checks passed; builder job setup failed due mistyped 
 P11b1: #88 builder/preservation green, remaining legacy jobs running at inspection. New direct DOM gestures, optional absolute position, Build/Play, isolated local autosave and validated backup/open. Script-disabled same-origin iframe; strict compiler. Verify latest hosted tests; refine placement/reparent, responsive/touch/keyboard, add image/button and shared style engine. No manual review.
 
 P11b2: #88/#89 green; artifact 16972128217 desktop/mobile inspected. Responsive per-field mobile layout (<=700), exact viewport scrolling, common CSS compiler, Shift-drag atomic transfer and parent/order controls, keyboard nudge, locale/title. Reset old parent-relative positions on transfer, preserve remaining overrides. Model checks passed; new browser tests pending. Next image/button and palette/material engine, responsive/touch and contextual UX.
+
+
+P11b3: verified parent ba75ea7, CI #90 all green. Current batch adds local raster image import/alt, semantic navigation button, five local material presets, text/transparent fill controls and export checks. Recheck hosted CI before advancing; full shared palette/recipe integration and advanced responsive sizing remain open. No manual review yet.

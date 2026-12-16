@@ -298,3 +298,7 @@ P11a CI #87: four legacy jobs green; builder setup blocked by incorrect artifact
 
 ## P11b2 responsive nesting
 #89 all five jobs passed, screenshots reviewed; mobile preview width mismatch and narrow text noted. Exact viewport, CSS media rules and mobile inheritance, atomic cross-container movement, structural controls, keyboard nudge and RTL/title. Model checks passed; browser tests for transfer/undo, mobile width and offline CSS pending. UX-42/43.
+
+
+## P11b3 — typed local raster images, navigation buttons and initial material presets
+CI #90 green. Added validated image source/alt, local raster upload with size/decode/dimension/stale-request guards, navigation button rendered as a real link, initial plain/glass/clay/neo-brutal/soft recipe selection, transparent fill and text color. Shared export CSP allows data images only, reduced-transparency/unsupported backdrop fallback. New browser checks pending; no browser or visual verdict claimed for this batch.

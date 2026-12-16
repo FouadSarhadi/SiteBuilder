@@ -17,8 +17,9 @@
  $('properties').replaceChildren();$('properties').append(element("strong",n.name));const update=patch=>act({op:"update",id:n.id,scope,patch});
  const action=(id,label,fn,disabled=false)=>{const b=element("button",label);b.id=id;b.disabled=disabled;b.onclick=fn;return b};
  if(n.kind!=="page"){field("Type",choice("type",Object.keys(WPScene.registry).filter(k=>k!=="page"),n.kind,kind=>act({op:"convert",id:n.id,kind})));field("HTML tag",choice("tag",WPScene.registry[n.kind].tags,n.tag,tag=>update({tag})));field("Name",input("name",n.name,name=>update({name})))}
- if(!container){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
- if(n.kind==="link")field("Local fragment",input("href",n.href,href=>update({href})));
+ if(!container&&n.kind!=="image"){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
+ if(n.kind==="link"||n.kind==="button")field("Navigation target (local fragment)",input("href",n.href,href=>update({href})));
+ if(n.kind==="image"){field("Alternative text (empty if decorative)",input("image-alt",n.alt,alt=>update({alt})));const file=element("input");file.type="file";file.id="image-file";file.accept="image/png,image/jpeg,image/webp";file.onchange=async()=>{const f=file.files[0];if(!f)return;const before=JSON.stringify(state());try{if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>250000)throw Error("Choose PNG, JPEG or WebP under 250 KB");const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Image could not be read"));reader.readAsDataURL(f)});const img=new Image();img.src=data;await img.decode();if(img.naturalWidth*img.naturalHeight>16000000)throw Error("Image dimensions exceed the supported limit");if(play||selected!==n.id||JSON.stringify(state())!==before)throw Error("Selection or draft changed; choose the image again");update({src:data})}catch(e){message(e.message);file.value=""}};field("Local image (max 250 KB)",file);if(n.src)$("properties").append(action("clear-image","Restore placeholder",()=>update({src:""})))}
  if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})))}
  field("Layout scope",choice("layout-scope",[["base","All widths (base)"],["mobile","Mobile ≤700px"]],scope,v=>{scope=v;interaction.cancel();render()}));
  const scopeNote=element("p",scope==="mobile"?"Mobile edits override the base. Choose a mobile preview to see them.":"Base edits apply at every width unless overridden.");scopeNote.className="note";$('properties').append(scopeNote);
@@ -33,7 +34,10 @@
   field("Move into container",choice("move-parent",targets,from.parent.id,parent=>act({op:"move",id:n.id,parent},n.id)));
   const order=element("div");order.className="actions";order.append(action("order-earlier","Earlier",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index-1},n.id),from.index===0),action("order-later","Later",()=>act({op:"move",id:n.id,parent:from.parent.id,index:from.index+1},n.id),from.index===from.parent.children.length-1));$('properties').append(order);
  }
+ field("Material",choice("recipe",Object.entries(WPScene.recipes),n.style.recipe||"plain",recipe=>update({style:{recipe}})));
  field("Fill",input("fill",n.style.fill||"#ffffff",fill=>update({style:{fill}}),"color"));
+ if(n.style.fill!==null)$("properties").append(action("clear-fill","Use transparent fill",()=>update({style:{fill:null}})));
+ field("Text color",input("text-color",n.style.color,color=>update({style:{color}}),"color"));
  field("Corner radius (px)",input("radius",n.style.radius,v=>update({style:{radius:Number(v)}}),"number"));
  $('add-section').disabled=$('add-box').disabled=!container||play;$('remove').disabled=n.kind==="page"||play;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('restore').disabled=play;

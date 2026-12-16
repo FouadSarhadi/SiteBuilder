@@ -56,3 +56,7 @@ Native compiler preview now same-origin script-disabled sandbox (trusted validat
 
 ### P11b2 implementation
 Responsive optional mobile partial layout, base inherited field-by-field, <=700px media rule from same compiler; exact requested iframe width with scroll if needed. Structural transfer globally moves stable subtree, clears old frame coordinates and applies new coordinates in chosen scope; non-position overrides retained. Shift-drag explicit target highlight and inspector parent/order controls, arrows nudge positioned objects. Page language and title editable. Mobile visual wrap and intrinsic absolute content reservation still need deeper constraints; touch and keyboard accessibility not fully verified.
+
+
+### P11b3 implementation
+Add typed image and navigation-button components in the canonical scene registry; use semantic img and a (navigation, not a fake action button). Raster data embedded locally with optional alternative text, strict scheme/MIME allowlist and size budget. Image placeholder is a fixed compiler-owned SVG, not imported SVG. Five initial per-node material presets with local fill/radius/text color, glass fallback; full shared palette/recipe inheritance remains future. Tests cover real file input, conversion, undo and offline output; hosted verification pending.
