@@ -1362,6 +1362,37 @@ def main():
             page.locator("#tool-select").click()
             assert "builder-inline" not in page.evaluate("WPScene.render(webPaletteScene.snapshot())")
             page.screenshot(path=str(OUT/"inline-edit-navigation.png"))
+            # P11f5a: weighted native grids, image framing and token-aware template text.
+            inventory=page.evaluate("""() => {let total=0;const design=WPBuilderDesign.project('product-cobalt','dark');for(const lang of ['en','fa']){for(const section of WPTemplateData.sections)for(const variant of section.variants){const d=WPTemplates.build({[section.id]:variant.id},lang,design);WPScene.validate(d);const check=(n,parent)=>{const role=n.style.fillToken||parent;if(n.style.colorToken!==role||WPScene.effectiveStyle(d,n).color!==design.roles[role].color)throw Error('Incorrect inherited color: '+n.name);n.children.forEach(c=>check(c,role))};check(d.root,'background');total++}}return total}""")
+            assert inventory==82
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#viewport").select_option("1440")
+            page.locator("#add-box").click()
+            prop(page,"layout").select_option("grid")
+            prop(page,"columns").select_option("2")
+            page.locator("#grid-tracks").fill("3,1")
+            page.locator("#grid-tracks").press("Tab")
+            assert snap()["root"]["children"][0]["layout"]["tracks"]==[3,1]
+            assert "minmax(0,3fr) minmax(0,1fr)" in page.evaluate("WPScene.render(webPaletteScene.snapshot())")
+            prop(page,"layout-scope").select_option("mobile")
+            prop(page,"columns").select_option("1")
+            page.locator("#viewport").select_option("390")
+            assert page.evaluate("WPScene.effectiveLayout(webPaletteScene.snapshot().root.children[0],'mobile').tracks") is None
+            prop(page,"layout-scope").select_option("base")
+            page.locator('[data-id="n1"]').click()
+            page.locator("#component-kind").select_option("image")
+            page.locator("#add-component").click()
+            page.locator("#inspect-layout").click()
+            page.locator("#image-ratio").select_option("1:1")
+            page.locator("#image-fit").select_option("contain")
+            expect(frame.locator("#n2")).to_have_css("aspect-ratio","1 / 1")
+            expect(frame.locator("#n2")).to_have_css("object-fit","contain")
+            with page.expect_download() as downloaded:
+                page.locator("#download").click()
+            html=Path(downloaded.value.path()).read_text(encoding="utf-8")
+            assert "aspect-ratio:1/1" in html and "object-fit:contain" in html
+            page.screenshot(path=str(OUT/"template-layout-controls.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

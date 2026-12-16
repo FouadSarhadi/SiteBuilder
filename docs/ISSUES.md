@@ -231,3 +231,6 @@ UX-67 verified CI #113 unified-canvas. UX-68 workspace panels and layer navigati
 
 
 UX-68 CI #114 unified-canvas passed. UX-69 direct text editing, visual zoom and hand navigation implemented; integrated browser verification and physical touch review pending. Fixed zoom increments rather than infinite canvas; exported scene remains unchanged by navigation.
+
+
+UX-69 CI #115 unified-canvas passed. UX-70 template fidelity: weighted grid tracks, responsive image framing and nearest semantic surface text bindings implemented; direct full variant coverage passed, browser verification pending. Exact visual parity and some behavior mappings remain open.
