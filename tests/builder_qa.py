@@ -184,11 +184,25 @@ def main():
             expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
             grip.scroll_into_view_if_needed()
             source=grip.bounding_box()
-            page=editor.frame_locator("#preview").locator("#page").bounding_box()
-            assert page and page["height"]>10
+            # Playwright's nested-frame bounding_box is not a physical
+            # viewport coordinate under outer CSS zoom. Derive the actual
+            # pointer destination from the iframe's rendered rectangle.
+            destination=editor.evaluate("""()=>{
+                const f=document.getElementById('preview'),d=f.contentDocument;
+                const p=d.getElementById('page'),r=f.getBoundingClientRect(),b=p.getBoundingClientRect();
+                const sx=r.width/f.offsetWidth,sy=r.height/f.offsetHeight;
+                const x=r.left+(b.left+p.clientLeft+40)*sx;
+                const y=r.top+(b.top+p.clientTop+10)*sy;
+                return {x,y,sx,sy,outerHit:document.elementFromPoint(x,y)?.id,
+                    innerHit:d.elementFromPoint((x-r.left)/sx,(y-r.top)/sy)?.id};
+            }""")
+            assert abs(destination["sx"]-1.25)<.02,destination
+            assert abs(destination["sy"]-1.25)<.02,destination
+            assert destination["outerHit"]=="preview",destination
+            assert destination["innerHit"]=="page",destination
             editor.mouse.move(source["x"]+source["width"]/2,source["y"]+source["height"]/2)
             editor.mouse.down()
-            editor.mouse.move(page["x"]+50,page["y"]+12,steps=12)
+            editor.mouse.move(destination["x"],destination["y"],steps=12)
             expect(editor.locator(".component-drop-marker")).to_be_visible()
             expect(editor.locator(".component-drop-marker")).to_contain_text("Free")
             editor.mouse.up()
@@ -203,6 +217,22 @@ def main():
             editor.locator("#canvas-zoom").select_option("100")
             editor.locator("#viewport").select_option("fit")
             report["workspace"]["freeComponentPlacement"]=True
+            # An outside-canvas release must not insert a component, even
+            # when free placement is selected.
+            expect(editor.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            editor.locator("#component-placement").select_option("free")
+            grip.scroll_into_view_if_needed()
+            source=grip.bounding_box()
+            outside=editor.locator("#component-placement").bounding_box()
+            editor.mouse.move(source["x"]+source["width"]/2,source["y"]+source["height"]/2)
+            editor.mouse.down()
+            editor.mouse.move(outside["x"]+outside["width"]/2,outside["y"]+outside["height"]/2,steps=12)
+            expect(editor.locator(".component-drop-marker")).to_be_hidden()
+            editor.mouse.up()
+            expect(editor.locator(".component-drop-marker")).to_have_count(0)
+            assert editor.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_gallery
+            editor.locator("#component-placement").select_option("flow")
+            report["workspace"]["invalidFreeDropCanceled"]=True
             # Exercise the successful gallery route as well as cancellation.
             editor.locator("#browse-templates").click()
             editor.locator("[data-preset=centered]").click()

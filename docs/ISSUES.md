@@ -281,3 +281,7 @@ CI #129 core unified-canvas, preservation, legacy visual-editor and UX evidence 
 
 
 UX-82 follow-up: explicit bounded free placement alongside flow; new zoomed-drop and undo regression authored. Browser confirmation and operator review pending.
+
+
+### P11f6k verification correction — CSS-zoom drop coordinates
+CI #131 finished with five of six jobs passing; independent QA stopped at the zoomed free-placement marker visibility assertion. Reproduced Playwright's nested-frame bounding-box mismatch in a local minimal Chromium fixture: at 125% CSS zoom, a physical iframe x=165.25 and width=487.5 were reported as x=132.2 and width=390.4 for the nested page. The prior test therefore aimed outside the actual iframe. Updated QA to project parent-local coordinates through the real iframe rectangle and assert both zoom factors and outer/inner hit targets before moving the real pointer. Retained marker, geometry, width and undo assertions, and added an outside-canvas cancellation regression. Application code unchanged; full integrated CI is still required, not inferred from the minimal reproduction. Precision enhancements deferred until the accumulated gate passes.
