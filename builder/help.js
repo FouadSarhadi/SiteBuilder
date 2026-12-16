@@ -3,6 +3,8 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "mobile-more-commands":"Show or hide secondary project commands on narrow screens.",
+  "mobile-more-tools":"Show or hide advanced canvas tools on narrow screens.",
   "nudge-step":"Choose the movement increment for arrow keys and Layout nudge buttons on free-position objects. Shift+arrow moves three increments. Alt+Up/Down still navigates the Layers list.",
   "component-preview-context":"Preview an unsaved insertion in the actual destination at the current canvas width, or switch to an isolated default specimen.",
   "component-prepare-drag":"Choose this component for the canvas toolbar drag grip without inserting it.",
@@ -245,7 +247,7 @@ const WPBuilderHelp=(()=>{
   const restore=$("restore");restore.closest("label").title=description("restore","Open JSON");
  }
  function renderGuide(){const item=steps[step];$("guide-progress").textContent="Step "+(step+1)+" of "+steps.length;$("guide-step-title").textContent=item.title;$("guide-step-body").textContent=item.body;$("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===steps.length-1?"Finish":"Next";$("guide-next").disabled=false}
- function jump(item){if(item.tab){api.chooseTab(item.tab);const b=$("inspect-"+item.tab);b?.scrollIntoView({block:"nearest"});b?.focus()}else{const target=$(item.target);if(target?.closest("#workspace-left"))api.revealLayers?.();if(target?.tagName==="DETAILS")target.open=true;const el=target?.tagName==="DETAILS"?target.querySelector("summary"):target;el?.scrollIntoView({block:"nearest"});el?.focus()}}
+ function jump(item){if(item.tab){api.chooseTab(item.tab);const b=$("inspect-"+item.tab);b?.scrollIntoView({block:"nearest"});b?.focus()}else{const target=$(item.target);WPBuilderNavigation.revealCompactTarget(target);if(target?.closest("#workspace-left"))api.revealLayers?.();if(target?.tagName==="DETAILS")target.open=true;const el=target?.tagName==="DETAILS"?target.querySelector("summary"):target;el?.scrollIntoView({block:"nearest"});el?.focus()}}
  function refreshSearch(){
   if(!api)return;const input=$("property-search"),results=$("property-results"),q=input.value.trim().toLowerCase();results.replaceChildren();results.hidden=!q;
   if(!q)return;

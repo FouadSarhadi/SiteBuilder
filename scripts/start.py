@@ -15,7 +15,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--workspace", action="store_true", help="Open the development workspace instead of the website")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--workspace", action="store_true", help="Open the development workspace instead of the website")
+    target.add_argument("--builder", action="store_true", help="Open Unified Canvas instead of the website")
     parser.add_argument("--check", action="store_true", help="Build and check without starting a server")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
@@ -33,9 +35,11 @@ def main():
         print(f"Cannot start local server on port {args.port}: {exc}\nClose the existing server or use start.bat --port 8001.", file=sys.stderr)
         return 1
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"Palette Studio: {url}\nDevelopment workspace: {url}workspace/\nWireframe library: {url}wireframes/\nRoute directory: {url}routes/\nPress Ctrl+C to stop. Re-run the build after editing source.", flush=True)
+    print(f"Palette Studio: {url}\nUnified Canvas: {url}builder/\nDevelopment workspace: {url}workspace/\nWireframe library: {url}wireframes/\nRoute directory: {url}routes/\nPress Ctrl+C to stop. Re-run the build after editing source.", flush=True)
     if args.workspace:
         url += "workspace/"
+    elif args.builder:
+        url += "builder/"
     if not args.no_browser:
         timer = Timer(0.3, webbrowser.open, args=(url,))
         timer.daemon = True

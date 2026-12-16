@@ -3,7 +3,7 @@
 Bilingual responsive design exploration and client-presentation tool built around a premium digital-agency sample homepage. The content, case studies, prices and form are illustrative; this is not a live agency site.
 
 ## Quickstart
-- Clone https://github.com/FouadSarhadi/web-palette and check out the intended development branch. Main is the imported v23 checkpoint; modular work is on `feat/modular-source`.
+- Clone https://github.com/FouadSarhadi/web-palette and check out the intended development branch. Main is the imported v23 checkpoint; the active Unified Canvas work is on `feat/unified-canvas`, with `feat/modular-source` preserved as legacy. To launch directly, run `./start.bat --builder` (or `python scripts/start.py --builder`).
 - **Windows:** double-click `start.bat` in the repo root (Python 3.10+ required). It checks module wiring, rebuilds the standalone export, starts a loopback-only HTTP server at http://127.0.0.1:8000/ and opens your browser. Keep the window open; Ctrl+C stops it. If the port is occupied, use `start.bat --port 8001`. On other platforms run `python scripts/start.py`. No backend; the checked-in standalone export is ready to serve. Edit src/ and run `python scripts/build.py` to regenerate it; `python scripts/build.py --check` verifies freshness. Use the same URL/port on repeated tests to retain localStorage (localhost and 127.0.0.1 are different origins). Local HTTP is necessary for storage testing; external Persian fonts require network access.
 - Set up a virtual environment, run `python -m pip install -r requirements-dev.txt`, then `python -m playwright install chromium`. See [test commands](tests/README.md).
 
@@ -13,7 +13,7 @@ After running `start.bat`, use the links below (default port 8000). The complete
 
 | Page | Local link |
 |---|---|
-| Unified Canvas (P11a prototype) | [Builder](http://127.0.0.1:8000/builder/) |
+| Unified Canvas (active development) | [Builder](http://127.0.0.1:8000/builder/) |
 | Legacy visual editor | [Editor](http://127.0.0.1:8000/editor/) |
 | Original website / Palette Studio | [Root](http://127.0.0.1:8000/) |
 | Development workspace | [Workspace](http://127.0.0.1:8000/workspace/) |
@@ -36,7 +36,7 @@ After running `start.bat`, use the links below (default port 8000). The complete
 `src/` contains the editable source; `index.html` is the generated standalone prototype. `archive/versions/v23.html` is the immutable baseline; earlier snapshots and images are tracked in the manifest (some transfers are pending). Original local Git graph is preserved separately in the bundle, not the remote graph. Never modify historical source. Run `python tests/baseline.py` for strict preservation verification and `python tests/active.py` for active app invariants. See STATUS for availability and test limitations.
 
 ## Local checkpoints
-The operator explicitly deferred intermediate manual checks through E3/E4 release-candidate preparation. Use the single consolidated [LOCAL-CHECKPOINT](docs/LOCAL-CHECKPOINT.md) after the release-candidate audit; record the exact tested branch/commit and verdict. Hosted CI is not a substitute for final local/design approval.
+The operator explicitly deferred intermediate manual checks through E3/E4 release-candidate preparation. Use the new consolidated [Unified Canvas review](docs/UNIFIED-CANVAS-REVIEW.md) after it is activated; the old [LOCAL-CHECKPOINT](docs/LOCAL-CHECKPOINT.md) is historical. record the exact tested branch/commit and verdict. Hosted CI is not a substitute for final local/design approval.
 
 For the L1 migration checkpoint, automated comparison is `python tests/parity.py` after installing dev dependencies. Ordinary local review only requires `start.bat`.
 
@@ -52,7 +52,7 @@ Visual-style research (Phase 7 extension): [docs/VISUAL-STYLE-RESEARCH.md](docs/
 S5 styled composition review: [local centered/luxury pilot](http://127.0.0.1:8000/wireframes/compose/?preset=centered&style=luxury). The existing composer has an opt-in style mode and a neutral return; all route/query references in docs/ROUTES.md. Provisional review, not a replacement for the real site.
 
 ## Current local review
-[RC1 consolidated review](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source; functional candidate 99c2bda verified by [CI #66](https://github.com/FouadSarhadi/web-palette/actions/runs/49421645896). RC1 operator review returned FIX/alpha; [Phase 10 UX redesign and quality plan](docs/UX-QUALITY.md) is active. The RC1 checklist is retained as regression coverage, not a new review request. Documentation-only consolidation follows the verified code. No production integration or local/design approval inferred.
+[RC1 consolidated review](docs/LOCAL-CHECKPOINT.md): branch feat/modular-source; functional candidate 99c2bda verified by [CI #66](https://github.com/FouadSarhadi/web-palette/actions/runs/49421645896). RC1 operator review returned FIX/alpha; [Phase 10 UX redesign and quality plan](docs/UX-QUALITY.md) led to the active P11 unified canvas. The new review draft is [UNIFIED-CANVAS-REVIEW](docs/UNIFIED-CANVAS-REVIEW.md). The RC1 checklist is retained as regression coverage, not a new review request. Documentation-only consolidation follows the verified code. No production integration or local/design approval inferred.
 
 ## Anti Slop agent skills
 [Anti Slop v4.1.1](docs/ANTI-SLOP.md) is installed at project scope in `.agents/skills/`, pinned to the operator-selected upstream revision. It is an optional, project-scoped review resource, primarily for focused post-design audits; no mandatory invocation, aesthetic restrictions or delivery gate. AGENTS.md defines the project policy. No additional runtime dependencies.

@@ -6,8 +6,8 @@ Start `start.bat` from the repository root (or `python scripts/start.py`). The d
 
 | Address | Purpose |
 |---|---|
-| [http://127.0.0.1:8000/builder/](http://127.0.0.1:8000/builder/) | Unified canvas P11a scene-engine prototype (new branch) |
-| [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/) | New visual editor prototype: page tree, live composition, inspector, design controls and Guide |
+| [http://127.0.0.1:8000/builder/](http://127.0.0.1:8000/builder/) | Unified Canvas — primary editor on feat/unified-canvas |
+| [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/) | Legacy visual editor: page tree, live composition, inspector, design controls and Guide |
 | [http://127.0.0.1:8000/](http://127.0.0.1:8000/) | Actual generated agency sample website and real Palette Studio (header entry) |
 | [http://127.0.0.1:8000/routes/](http://127.0.0.1:8000/routes/) | Browser route directory |
 | [http://127.0.0.1:8000/workspace/](http://127.0.0.1:8000/workspace/) | Real generated-site development workspace and isolated fixtures |
@@ -56,9 +56,9 @@ Advanced style example: [Liquid Glass-inspired vs clay](http://127.0.0.1:8000/fo
 ## S5 styled composition pilot (review only)
 [Styled whole page](http://127.0.0.1:8000/wireframes/compose/?preset=centered&style=luxury) uses the existing compose route with explicit style. Without style (or style=none) it remains neutral and does not load palette/font assets. Examples: [editorial/neobrutal](http://127.0.0.1:8000/wireframes/compose/?preset=editorial&style=neobrutal), [cinematic/liquid](http://127.0.0.1:8000/wireframes/compose/?preset=cinematic&style=liquid-glass&theme=dark&palette=product-iris), [graphic/clay RTL](http://127.0.0.1:8000/wireframes/compose/?preset=graphic&style=clay&lang=fa). Independent selectors: style, palette, theme, mode, tone, enType, faType, shape, surface, border, elevation, rhythm, transparency and r-component overrides; existing preset/region choices remain valid. Style lab links to full composition and transfers its chosen style inputs, not its specimen-only layout. Return to neutral removes style inputs and preserves composition/language. No real website integration or saved client data.
 
-Current operator review: [LOCAL-CHECKPOINT.md](LOCAL-CHECKPOINT.md) contains the consolidated manual checklist and pilot links. CI #36 verified the S5 route at 10ee8b4. Local and design verdicts pending.
+Current candidate review draft: [UNIFIED-CANVAS-REVIEW.md](UNIFIED-CANVAS-REVIEW.md). The earlier [LOCAL-CHECKPOINT.md](LOCAL-CHECKPOINT.md) is historical. CI #36 verified the S5 route at 10ee8b4. Local and design verdicts pending.
 
 ## Visual editor E0–E4
 Open [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/). Guide in top bar and circled ? controls explain actual features. The editor uses a private opt-in editor=1 query on existing composer frames to hide review-only chrome without forcing embedded geometry. Independent local state; original root preferences and legacy review routes unaffected. See EDITOR-UX.md; run python scripts/verify.py editor. No public SaaS deployment yet.
 
-The editor is the primary design workflow: Page / Library / Design, responsive canvas and inspector, named local projects, Compare, Share palette and Present / Export. Project backup and presentation are editor dialogs, not separate routes. /workspace/ remains an internal fixture viewer. See STATUS.md for the latest verified commit and LOCAL-CHECKPOINT.md for deferred operator checks.
+The legacy editor retains its original design workflow: Page / Library / Design, responsive canvas and inspector, named local projects, Compare, Share palette and Present / Export. Project backup and presentation are editor dialogs, not separate routes. /workspace/ remains an internal fixture viewer. See STATUS.md for the latest verified commit and LOCAL-CHECKPOINT.md for deferred operator checks.

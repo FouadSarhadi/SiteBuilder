@@ -108,3 +108,12 @@ header a{display:inline-flex;align-items:center;min-height:24px}.component-libra
 
 /* Shared editor-only precision preference; 8px remains the default. */
 .nudge-step-label{display:flex;align-items:center;gap:4px;font-size:12px;flex-wrap:wrap}.nudge-step-label select{font-size:12px;max-width:100%}@media(max-width:850px){.nudge-step-label select{min-height:44px}}
+
+/* P11f8a — keep the narrow canvas above the fold. Original controls stay in DOM. */
+#mobile-more-commands,#mobile-more-tools{display:none}
+@media(max-width:850px){
+ #mobile-more-commands,#mobile-more-tools{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:12px;white-space:nowrap}
+ .editor-header{gap:4px;padding:6px 10px 0}.workspace-identity{gap:8px}.command-bar{gap:4px}.command-group{padding:0;border:0}.command-bar[data-expanded=false] #mobile-more-commands{order:10}.command-bar[data-expanded=false] .command-group{display:contents}.command-bar[data-expanded=false] .command-group>*:not(#browse-templates):not(#mode):not(#download){display:none}.command-bar[data-expanded=false] .view-switch{background:none;border:0}.command-bar[data-expanded=false] .command-group button{padding:6px 7px}.workspace-save-strip{padding:3px 0}
+ .canvas{padding:8px}.workspace-navigation{gap:4px;margin-bottom:6px;padding-bottom:4px;flex-direction:row;align-items:center}.panel-toggles{gap:2px}.panel-toggles button{padding:3px 6px}#selection-path{flex-basis:auto;justify-content:flex-start;min-width:44px}#selection-path button{max-width:100px}.mobile-panel-jump{gap:4px}
+ .canvas-toolbar{padding:4px;gap:4px;margin-bottom:8px}.canvas-toolbar[data-expanded=false] #mobile-more-tools{order:2}.canvas-toolbar[data-expanded=false] .tools{gap:4px;flex:1}.canvas-toolbar[data-expanded=false] .canvas-tool-group{padding:0;border:0}.canvas-toolbar[data-expanded=false] #multi-select,.canvas-toolbar[data-expanded=false] #snap-toggle,.canvas-toolbar[data-expanded=false] #tool-pan,.canvas-toolbar[data-expanded=false] .nudge-step-label,.canvas-toolbar[data-expanded=false] #component-placement-tools{display:none}.canvas-toolbar[data-expanded=false] .canvas-view-controls{order:3;width:100%;justify-content:flex-start}.canvas-toolbar .tools button{padding:5px 6px}.canvas-toolbar[data-expanded=true] #mobile-more-tools{margin-right:6px}
+}

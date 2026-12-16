@@ -2,7 +2,7 @@
 
 **Branch:** `feat/unified-canvas`  
 **Primary route:** `/builder/` (not the legacy `/editor/`)  
-**Status:** Draft, not a request for manual review yet. CI #136 exposed a native process-panel construction regression. Activate this checklist only after the corrected commit passes all six jobs and the independent evidence is assessed. Record that verified SHA and run/artifact links here. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md; outstanding historical issues are not silently closed.
+**Status:** Draft, not a request for manual review yet. CI #137 independent QA verified the process-panel fix. Actual screenshots revealed excessive mobile chrome; compact layout fix pending verification. Activate this checklist only after the corrected commit passes all six jobs and the independent evidence is assessed. Record that verified SHA and run/artifact links here. Previous RC1 checklist remains historical in LOCAL-CHECKPOINT.md; outstanding historical issues are not silently closed.
 
 ## Safe start
 
@@ -14,7 +14,7 @@ git fetch origin
 git switch feat/unified-canvas
 git pull --ff-only
 git log -1 --oneline
-./start.bat
+./start.bat --builder
 ```
 
 If the branch is not local, use `git switch --track origin/feat/unified-canvas`. Open http://127.0.0.1:8000/builder/ (same origin/port for persisted projects). No reset, storage wipe, merge, deployment or legacy migration without explicit approval. Use a disposable new project or exported backup for destructive checks.
@@ -33,7 +33,7 @@ Use English and Persian, desktop and narrow viewport, with a disposable blank pr
 | ID | Area | What to review |
 |---|---|---|
 | UC-01 | First impression | Clear purpose, premium non-generic UI, sensible header hierarchy, usable canvas size, no unnecessary controls or oversized text. |
-| UC-02 | Start and guide | Blank start, starter, searchable template gallery, all five presets, individual variants, EN/FA, optional guide and question-mark help. Cancel leaves draft unchanged. |
+| UC-02 | Start and guide | Blank start, starter, template gallery, all five presets, individual variants, EN/FA, optional guide and question-mark help. Cancel leaves draft unchanged. |
 | UC-03 | Free canvas | Draw sections and boxes, insert native objects, move/resize/reparent, undo/redo, duplicate/delete, keyboard shortcuts, zoom/pan and multi-select. Try Flow and Free position with nested containers. |
 | UC-04 | Inspector | Type/content, layout, appearance, behavior and HTML/SEO tabs; property search, theme recipes/materials, color, blur, corners, typography, semantic tags and responsive overrides. Check clarity of disabled controls. |
 | UC-05 | Workspace | Hide/reopen/resize panels, float and drag inspector, reload preferences, reset, search/collapse layers, keyboard focus and narrow-screen navigation. |

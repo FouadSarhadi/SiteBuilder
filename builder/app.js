@@ -497,7 +497,7 @@
  $("component-browser-close").onclick=()=>$("component-browser").close();
  $("component-browser").addEventListener("close",()=>{
   const returnTo=dragFocus?$("component-drag-grip"):browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]")?browserOrigin:$("browse-components");
-  dragFocus=false;browserOrigin=null;browserTarget=null;specimenId=null;
+  if(dragFocus)WPBuilderNavigation.revealCompactTarget($("component-drag-grip"));dragFocus=false;browserOrigin=null;browserTarget=null;specimenId=null;
   $("component-preview-frame").removeAttribute("srcdoc");
   returnTo.focus({preventScroll:true})
  });
