@@ -195,3 +195,6 @@ UX-55 verified CI #101 all jobs passed. UX-56 reusable components: portable snap
 
 
 UX-56 verified CI #102 all jobs passed. UX-57 project palette roles implemented with opt-in bindings and partial local overrides. Remaining: automatic role assignment, linked material/typography tokens, custom palette management, linked master instances and contrast review. Browser verification pending.
+
+
+UX-57 verified CI #103 unified-canvas. UX-58 linked masters: explicit project-scoped publish and property overrides implemented; structural changes require detach, no nested linked instances or live cross-project synchronization. Full browser and visual verification pending.

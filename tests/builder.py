@@ -874,6 +874,56 @@ def main():
             page.locator("#inspect-appearance").click()
             expect(page.locator("#project-theme")).to_have_value("dark")
             page.screenshot(path=str(OUT/"project-tokens.png"))
+            # P11d8: project-local linked master, atomic publish and per-field overrides.
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#blank").click()
+            page.locator("#component-kind").select_option("card")
+            page.locator("#add-component").click()
+            page.locator("#linked-components summary").click()
+            page.locator("#make-linked-master").click()
+            expect(page.locator("#linked-count")).to_have_text("1 / 20")
+            page.locator('[data-id="page"]').click()
+            copy_id="n"+str(snap()["nextId"])
+            page.locator("#insert-linked-instance").click()
+            expect(frame.locator("#"+copy_id)).to_be_visible()
+            copy_node=snap()["root"]["children"][1]
+            copy_heading=copy_node["children"][1]["id"]
+            copy_text=copy_node["children"][2]["id"]
+            page.locator('[data-id="'+copy_heading+'"]').click()
+            prop(page,"content").fill("Local heading")
+            prop(page,"content").press("Tab")
+            page.locator('[data-id="n3"]').click()
+            prop(page,"content").fill("Published heading")
+            prop(page,"content").press("Tab")
+            page.locator('[data-id="n4"]').click()
+            prop(page,"content").fill("Published description")
+            prop(page,"content").press("Tab")
+            page.locator('[data-id="n1"]').click()
+            page.locator("#inspect-type").click()
+            before_publish=snap()
+            page.once("dialog",lambda dialog:dialog.accept())
+            page.locator("#publish-master").click()
+            expect(frame.locator("#"+copy_heading)).to_have_text("Local heading")
+            expect(frame.locator("#"+copy_text)).to_have_text("Published description")
+            after_publish=snap()
+            assert after_publish["root"]["children"][1]["id"]==copy_id
+            page.locator("#undo").click()
+            assert snap()==before_publish
+            page.locator("#redo").click()
+            assert snap()==after_publish
+            assert page.evaluate("""() => {let d=webPaletteScene.snapshot();try{WPScene.command(d,{op:'add',parent:d.root.children[1].id,kind:'box'});return false}catch{return true}}""")
+            page.locator('[data-id="'+copy_id+'"]').click()
+            page.locator("#inspect-type").click()
+            page.locator("#detach-instance").click()
+            assert "instance" not in snap()["root"]["children"][1]
+            page.locator("#add-box").click()
+            assert len(snap()["root"]["children"][1]["children"])==5
+            page.reload()
+            expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
+            expect(frame.locator("#"+copy_heading)).to_have_text("Local heading")
+            assert len(snap()["masters"])==1
+            assert "instance" not in snap()["root"]["children"][1]
+            page.screenshot(path=str(OUT/"linked-components.png"))
             assert not errors,errors
             browser.close()
         print("PASS: blank scene, nested insertion, type conversion, validation, undo, editable template, exact export and mobile smoke")

@@ -41,7 +41,7 @@ const WPScene=(function createSceneEngine(){
  const tokenRef=x=>x===null||colorRoles.includes(x);
  function validDesign(d){return keys(d,["palette","theme","roles"])&&typeof d.palette==="string"&&/^[a-z0-9-]{1,80}$/.test(d.palette)&&["light","dark"].includes(d.theme)&&keys(d.roles,colorRoles)&&colorRoles.every(k=>keys(d.roles[k],["fill","color"])&&hex(d.roles[k].fill)&&hex(d.roles[k].color))}
  function effectiveStyle(doc,n){const s=n.style,r=doc.design?.roles;return {...s,fill:r&&s.fillToken?r[s.fillToken].fill:s.fill,color:r&&s.colorToken?r[s.colorToken].color:s.color}}
- function snapshotComponent(doc,n){const c=clone(n);function walk(node){node.style=effectiveStyle(doc,node);node.children.forEach(walk)}walk(c);return c}
+ function snapshotComponent(doc,n){const c=clone(n);function walk(node){node.style=effectiveStyle(doc,node);delete node.instance;node.children.forEach(walk)}walk(c);return c}
 
  const fontFamilies={system:"system-ui,sans-serif",serif:"Georgia,serif",mono:"ui-monospace,monospace"};
  const materialIds=["minimal","flat","editorial","neobrutal","glass","material3","fluent2","apple-hig","liquid-glass","neumorph","clay","skeuomorphic","luxury","carbon"];
@@ -74,12 +74,17 @@ const WPScene=(function createSceneEngine(){
  }
  function blank(){return {format:FORMAT,version:VERSION,title:"Untitled page",locale:"en",nextId:1,root:node("page","page")}}
  function validate(d){
-  if(!keys(d,["format","version","title","description","locale","nextId","root","design"])||d.format!==FORMAT||d.version!==VERSION||!str(d.title,100)||(own(d,"description")&&!str(d.description,320))||!["en","fa"].includes(d.locale)||!num(d.nextId,1,1000000000))fail("Invalid scene document");
+  if(!keys(d,["format","version","title","description","locale","nextId","root","design","masters"])||d.format!==FORMAT||d.version!==VERSION||!str(d.title,100)||(own(d,"description")&&!str(d.description,320))||!["en","fa"].includes(d.locale)||!num(d.nextId,1,1000000000))fail("Invalid scene document");
   if(own(d,"design")&&!validDesign(d.design))fail("Invalid project design tokens");
+  const masters=new Map();if(own(d,"masters")){
+   if(!Array.isArray(d.masters)||d.masters.length>20)fail("Invalid project masters");
+   for(const m of d.masters){if(!keys(m,["id","name","component"])||typeof m.id!=="string"||!/^m[1-9][0-9]{0,8}$/.test(m.id)||Number(m.id.slice(1))>=d.nextId||masters.has(m.id)||!str(m.name,80)||!m.name.trim())fail("Invalid master definition");validateComponent(m.component);masters.set(m.id,m)}
+   if(JSON.stringify(d.masters).length>1000000)fail("Project master budget exceeded")
+  }
   const ids=new Set(),seen=new Set();let highest=0,assetSize=0;
-  function walk(n,depth,parent){
+  function walk(n,depth,parent,inside=false){
    if(depth>MAX_DEPTH||ids.size>=MAX_NODES)fail("Scene limit reached");
-   if(!keys(n,["id","kind","tag","name","children","text","href","layout","style","src","alt","disclosure","tabSettings"])||seen.has(n)||!own(registry,n.kind))fail("Invalid node");
+   if(!keys(n,["id","kind","tag","name","children","text","href","layout","style","src","alt","disclosure","tabSettings","instance"])||seen.has(n)||!own(registry,n.kind))fail("Invalid node");
    seen.add(n);
    if(typeof n.id!=="string"||(n.id!=="page"&&!/^n[1-9][0-9]{0,8}$/.test(n.id))||ids.has(n.id))fail("Duplicate or invalid ID");
    if(parent===null?(n.kind!=="page"||n.id!=="page"):(n.kind==="page"||n.id==="page"||!registry[parent.kind].container))fail("Invalid nesting");
@@ -94,20 +99,49 @@ const WPScene=(function createSceneEngine(){
    const l=n.layout,s=n.style;
    checkLayout(l);if(n.kind==="accordion"){if(!keys(n.disclosure,["label","open"])||!str(n.disclosure.label,160)||!n.disclosure.label.trim()||typeof n.disclosure.open!=="boolean")fail("Invalid disclosure settings");if(effectiveLayout(n).mode!=="stack"||effectiveLayout(n,"mobile").mode!=="stack")fail("Accordion uses stack layout")}else if(own(n,"disclosure"))fail("Disclosure settings belong to accordions");if(parent?.kind==="accordion"&&(effectiveLayout(n).position||effectiveLayout(n,"mobile").position))fail("Direct accordion children must remain in flow");if(panelGroup(n.kind)){if(!keys(n.tabSettings,["label","initial"])||!str(n.tabSettings.label,160)||!n.tabSettings.label.trim()||!num(n.tabSettings.initial,0,n.children.length-1)||n.children.length>12||!n.children.length)fail("Tabs require 1–12 panels and a valid initial tab");if(effectiveLayout(n).mode!=="stack"||effectiveLayout(n,"mobile").mode!=="stack")fail("Tabs use stack layout")}else if(own(n,"tabSettings"))fail("Tab settings belong to tabs");if(panelKind(n.kind)&&(!n.name.trim()||!flow(n)))fail("Tab panels need a label and flow placement");if(n.kind==="page"&&(l.position||l.mobile?.position))fail("Page must remain in flow");
    if(!keys(s,styleKeys)||!(s.fill===null||hex(s.fill))||!hex(s.color)||!(num(s.radius,0,120)||s.radius===9999)||(own(s,"recipe")&&!own(recipes,s.recipe))||(own(s,"material")&&!validMaterial(s.material))||(own(s,"fontSize")&&s.fontSize!==null&&!num(s.fontSize,10,96))||(own(s,"fontWeight")&&s.fontWeight!==null&&![300,400,500,600,700,800].includes(s.fontWeight))||(own(s,"lineHeight")&&s.lineHeight!==null&&!num(s.lineHeight,100,250))||(own(s,"fontFamily")&&s.fontFamily!==null&&!own(fontFamilies,s.fontFamily))||(own(s,"textAlign")&&s.textAlign!==null&&!["start","center","end"].includes(s.textAlign))||(own(s,"fillToken")&&!tokenRef(s.fillToken))||(own(s,"colorToken")&&!tokenRef(s.colorToken)))fail("Invalid appearance");
-   n.children.forEach(c=>walk(c,depth+1,n))
+   if(own(n,"instance")){if(inside||n.kind==="page"||panelKind(n.kind)||!keys(n.instance,["master"])||!masters.has(n.instance.master)||!sameStructure(n,masters.get(n.instance.master).component))fail("Invalid linked component structure");inside=true}
+   n.children.forEach(c=>walk(c,depth+1,n,inside))
   }
   walk(d.root,0,null);if(d.nextId<=highest)fail("ID sequence is stale");return d;
  }
  function find(root,id){if(root.id===id)return root;for(const child of root.children){const found=find(child,id);if(found)return found}return null}
  function locate(root,id){for(const [index,child] of root.children.entries()){if(child.id===id)return {parent:root,index,node:child};const found=locate(child,id);if(found)return found}return null}
+ function sameStructure(a,b,ids=false){return a&&b&&a.kind===b.kind&&(!ids||a.id===b.id)&&Array.isArray(a.children)&&Array.isArray(b.children)&&a.children.length===b.children.length&&a.children.every((c,i)=>sameStructure(c,b.children[i],ids))}
+ function instanceRoot(root,id){if(root.instance&&find(root,id))return root;for(const c of root.children){const found=instanceRoot(c,id);if(found)return found}return null}
+ function instances(root,master=null){const out=[];function visit(n){if(n.instance&&(!master||n.instance.master===master))out.push(n);n.children.forEach(visit)}visit(root);return out}
+ function masterFor(d,id){return (d.masters||[]).find(m=>m.id===id)}
+ function projectTree(source,target){
+  if(!sameStructure(source,target))fail("Component structure changed; detach before structural edits");
+  const c=clone(source),mapping=new Map();function assign(n,t){mapping.set(n.id,t.id);n.id=t.id;delete n.instance;n.children.forEach((v,i)=>assign(v,t.children[i]))}assign(c,target);
+  function remap(n){if(navigates(n.kind)&&mapping.has(n.href.slice(1)))n.href="#"+mapping.get(n.href.slice(1));n.children.forEach(remap)}remap(c);return c
+ }
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const copied=v=>v===undefined?undefined:clone(v);
+ function mergeValue(before,after,current){
+  if(equal(before,current))return copied(after);
+  if(obj(before)&&obj(after)&&obj(current)){const out={};for(const k of new Set([...Object.keys(before),...Object.keys(after),...Object.keys(current)])){const v=mergeValue(before[k],after[k],current[k]);if(v!==undefined)out[k]=v}return out}
+  return copied(current)
+ }
+ function mergeInstance(oldMaster,newMaster,instance){
+  const before=projectTree(oldMaster,instance),after=projectTree(newMaster,instance);
+  function walk(b,a,c,root=false){
+   const out={id:c.id,kind:c.kind,children:c.children.map((v,i)=>walk(b.children[i],a.children[i],v))};
+   for(const k of new Set([...Object.keys(b),...Object.keys(a),...Object.keys(c)])){if(["id","kind","children","instance"].includes(k))continue;const v=mergeValue(b[k],a[k],c[k]);if(v!==undefined)out[k]=v}
+   // Color/token and material/recipe pairs are indivisible overrides.
+   for(const group of [["fill","fillToken"],["color","colorToken"],["recipe","material"]])if(group.some(k=>!equal(b.style[k],c.style[k])))for(const k of group){if(own(c.style,k))out.style[k]=copied(c.style[k]);else delete out.style[k]}
+   if(root){out.instance=clone(c.instance);for(const scope of ["base","mobile"]){const actual=scope==="base"?c.layout:c.layout.mobile,merged=scope==="base"?out.layout:out.layout.mobile;if(merged){for(const k of ["position","anchor"]){if(actual&&own(actual,k))merged[k]=copied(actual[k]);else delete merged[k]}if(scope==="mobile"&&!Object.keys(merged).length)delete out.layout.mobile}}}
+   return out
+  }
+  return walk(before,after,instance,true)
+ }
  function validateComponent(component){
   if(!obj(component)||component.kind==="page"||panelKind(component.kind))fail("Choose a whole component, not a page or protected panel");
   const wrapper=blank();wrapper.root.children=[component];wrapper.nextId=1000000000;validate(wrapper);return component
  }
- function copyComponent(d,component){
+ function copyComponent(d,component,preserveExternal=false){
   validateComponent(component);const c=clone(component),mapping=new Map();
   function assign(n){const old=n.id;n.id="n"+d.nextId++;mapping.set(old,n.id);n.children.forEach(assign)}assign(c);
-  function remap(n){if(navigates(n.kind))n.href=mapping.has(n.href.slice(1))?"#"+mapping.get(n.href.slice(1)):"#page";n.children.forEach(remap)}remap(c);
+  function remap(n){if(navigates(n.kind))n.href=mapping.has(n.href.slice(1))?"#"+mapping.get(n.href.slice(1)):preserveExternal?n.href:"#page";n.style=effectiveStyle(d,n);n.children.forEach(remap)}remap(c);
   for(const l of [c.layout,c.layout.mobile])if(l){l.position=null;delete l.anchor}
   return c
  }
@@ -126,6 +160,27 @@ const WPScene=(function createSceneEngine(){
    const parent=find(d.root,cmd.parent);if(!parent||!registry[parent.kind].container||cmd.kind==="page")fail("Choose a container");
    if(panelGroup(parent.kind)||panelKind(cmd.kind))fail("Use Add panel in the tabs inspector");
    const n=node("n"+d.nextId++,cmd.kind);if(compositeKinds.includes(n.kind)){configureComposite(n);seedComposite(d,n)}if(cmd.layout!==undefined){if(!keys(cmd.layout,["width","minHeight","position"]))fail("Invalid initial geometry");Object.assign(n.layout,cmd.layout)}parent.children.push(n);
+  }else if(cmd.op==="makeMaster"){
+   if(!target||target.kind==="page"||panelKind(target.kind)||instanceRoot(d.root,target.id)||instances(target).length)fail("Choose an unlinked whole component");
+   if((d.masters||[]).length>=20)fail("Project supports 20 linked masters");
+   const id="m"+d.nextId++,name=cmd.name||target.name||target.kind,component=snapshotComponent(d,target);validateComponent(component);
+   (d.masters||(d.masters=[])).push({id,name,component});target.instance={master:id};
+  }else if(cmd.op==="insertInstance"){
+   const parent=find(d.root,cmd.parent),master=masterFor(d,cmd.master);
+   if(!parent||!registry[parent.kind].container||panelGroup(parent.kind)||instanceRoot(d.root,parent.id)||!master)fail("Choose an unlinked content container and a master");
+   const c=copyComponent(d,master.component,true);c.instance={master:master.id};parent.children.push(c);
+  }else if(cmd.op==="publishMaster"){
+   if(!target?.instance)fail("Select the linked component root");
+   const master=masterFor(d,target.instance.master),previous=master.component,next=projectTree(snapshotComponent(d,target),previous);
+   // Instance placement belongs to its canvas, not the shared definition.
+   for(const scope of ["base","mobile"]){const p=scope==="base"?previous.layout:previous.layout.mobile,m=scope==="base"?next.layout:next.layout.mobile;if(m)for(const k of ["position","anchor"]){if(p&&own(p,k))m[k]=copied(p[k]);else delete m[k]}}
+   for(const instance of instances(d.root,master.id)){if(instance.id===target.id)continue;const from=locate(d.root,instance.id);from.parent.children[from.index]=mergeInstance(previous,next,instance)}
+   master.component=next;
+  }else if(cmd.op==="detachInstance"){
+   if(!target?.instance)fail("Select the linked component root");delete target.instance;
+  }else if(cmd.op==="removeMaster"){
+   const master=masterFor(d,cmd.master);if(!master||instances(d.root,master.id).length)fail("Detach or remove all instances before deleting the master");
+   d.masters=d.masters.filter(m=>m.id!==master.id);if(!d.masters.length)delete d.masters;
   }else if(cmd.op==="insertComponent"){
    const parent=find(d.root,cmd.parent);if(!parent||!registry[parent.kind].container||panelGroup(parent.kind))fail("Choose a content container");
    const c=copyComponent(d,cmd.component);parent.children.push(c);
@@ -147,7 +202,7 @@ const WPScene=(function createSceneEngine(){
    Object.assign(g.layout,inherit(base));if(JSON.stringify(inherit(base))!==JSON.stringify(inherit(mobile)))g.layout.mobile=inherit(mobile);
    g.children=entries.map(x=>x.node);parent.children.splice(entries[0].index,entries.length,g);
   }else if(cmd.op==="ungroup"){
-   const from=locate(d.root,cmd.id);if(!from||from.node.kind!=="group"||!flow(from.node)||!from.node.children.every(flow))fail("Only flow groups with flow children can be ungrouped");
+   const from=locate(d.root,cmd.id);if(!from||from.node.instance||from.node.kind!=="group"||!flow(from.node)||!from.node.children.every(flow))fail("Only flow groups with flow children can be ungrouped");
    from.parent.children.splice(from.index,1,...from.node.children);
   }else if(cmd.op==="arrange"){
    const {entries}=siblings(d.root,cmd.ids),scope=cmd.scope||"base";
@@ -175,10 +230,12 @@ const WPScene=(function createSceneEngine(){
   }else if(cmd.op==="design"){
    if(!validDesign(cmd.design))fail("Invalid project design tokens");d.design=clone(cmd.design);
    // Keep literal fallback values current for standalone reusable snapshots.
-   function sync(n){for(const [field,token] of [["fill","fillToken"],["color","colorToken"]])if(n.style[token])n.style[field]=d.design.roles[n.style[token]][field];n.children.forEach(sync)}sync(d.root);
+   function sync(n){for(const [field,token] of [["fill","fillToken"],["color","colorToken"]])if(n.style[token])n.style[field]=d.design.roles[n.style[token]][field];n.children.forEach(sync)}sync(d.root);for(const m of d.masters||[])sync(m.component);
   }else if(cmd.op==="page"){
    if(!keys(cmd.patch,["title","locale","description"]))fail("Invalid page update");Object.assign(d,cmd.patch);
   }else fail("Unknown command");
+  // Protect correspondence even when same-kind siblings are reordered.
+  for(const old of instances(doc.root)){const current=find(d.root,old.id);if(current?.instance&&!sameStructure(old,current,true))fail("Detach the linked component before changing its structure")}
   return validate(d)
  }
  function template(){
@@ -281,5 +338,5 @@ const WPScene=(function createSceneEngine(){
   const body=html(doc.root),styles="body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff}h1,h2,h3,h4,h5,h6,p{margin:0}a{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}details[data-wp-disclosure]>summary{cursor:pointer;font-weight:600;min-height:44px;line-height:1.5;padding-block:10px;overflow-wrap:anywhere}details[data-wp-disclosure]>:not(summary){margin-block-start:var(--wp-disclosure-gap,12px)}[data-wp-tablist]{display:flex;flex-wrap:wrap;gap:6px;margin-block-end:var(--wp-tabs-gap,12px)}[data-wp-tab]{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:8px 12px;min-height:44px;max-width:100%;overflow-wrap:anywhere;cursor:pointer}[data-wp-tab][aria-selected=true]{font-weight:700;box-shadow:inset 0 -3px currentColor}[data-wp-tab]:focus-visible{outline:2px solid currentColor;outline-offset:3px}[data-wp-panel][hidden]{display:none!important}[data-wp-panel]{margin-block-start:var(--wp-tabs-gap,12px)}[data-wp-slide][hidden]{display:none!important}[data-wp-slide]{margin-block-start:var(--wp-carousel-gap,12px)}[data-wp-carousel-controls]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}[data-wp-carousel-controls] button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer}[data-wp-carousel-controls] button:disabled{opacity:.5;cursor:default}[data-wp-carousel-controls] button:focus-visible{outline:2px solid currentColor;outline-offset:3px}\n"+base.join("\n")+(mobile.length?"\n@media(max-width:700px){\n"+mobile.join("\n")+"\n}":"")+(opaque.length?"\n@media(prefers-reduced-transparency:reduce){\n"+opaque.join("\n")+"\n}\n@supports not (backdrop-filter:blur(1px)){\n"+opaque.join("\n")+"\n}":"");
   return '<!doctype html>\n<html lang="'+doc.locale+'" dir="'+(doc.locale==="fa"?"rtl":"ltr")+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; '+(!preview&&(needsRuntime||needsTabs||needsCarousel)?'script-src '+[needsRuntime?'&#39;sha256-'+layoutRuntimeHash+'&#39;':"",needsTabs?'&#39;sha256-'+tabsRuntimeHash+'&#39;':"",needsCarousel?'&#39;sha256-'+carouselRuntimeHash+'&#39;':""].filter(Boolean).join(" ")+'; ':'')+'base-uri &#39;none&#39;; form-action &#39;none&#39;"><title>'+e(doc.title)+'</title>'+(doc.description?'<meta name="description" content="'+e(doc.description)+'">':'')+'<style>'+styles+'</style></head><body>\n'+body+(needsRuntime&&!preview?'\n<script>('+attachLayout.toString()+')(document);</script>':'')+(needsTabs&&!preview?'\n<script>('+attachTabs.toString()+')(document);</script>':'')+(needsCarousel&&!preview?'\n<script>('+attachCarousels.toString()+')(document);</script>':'')+'\n</body></html>'
  }
- return {FORMAT,VERSION,registry,recipes,compositeKinds,colorRoles,effectiveStyle,snapshotComponent,blank,validate,validateComponent,find,locate,siblings,groupable,effectiveLayout,command,template,history,render,attachLayout,attachTabs,attachCarousels,panelGroup,panelKind};
+ return {FORMAT,VERSION,registry,recipes,compositeKinds,colorRoles,effectiveStyle,snapshotComponent,blank,validate,validateComponent,instanceRoot,instances,masterFor,find,locate,siblings,groupable,effectiveLayout,command,template,history,render,attachLayout,attachTabs,attachCarousels,panelGroup,panelKind};
 })();

@@ -1,5 +1,5 @@
 'use strict';
-(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
+(()=>{const $=id=>document.getElementById(id),loaded=WPSceneStorage.load();let history=WPScene.history(loaded.doc||WPScene.blank()),selected="page",selection=["page"],multiMode=false,snapEnabled=true,tool="select",play=false,codeOpen=false,designPalette="product-ember",designTheme="light",designRole="surface",designRecipe="minimal",designTransparency="opaque",projectPalette=null,projectTheme=null,linkedMasterId=null,scope="base",insertKind="card",inspectorTab="type",rendered="",previewRevision=0,storageBlocked=!!loaded.error;
  const libraryLoad=WPComponentLibrary.load();let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
  const state=()=>history.snapshot;
  function libraryMessage(text){$("library-status").textContent=text}
@@ -27,12 +27,23 @@
   try{const next=WPComponentLibrary.edit(componentLibrary,cmd);componentLibrary=next;if(nextId!==null)libraryId=nextId;const error=WPComponentLibrary.save(next);renderComponentLibrary();libraryMessage(error||"Component library saved locally.")}
   catch(e){libraryMessage(e.message)}
  }
+ function renderLinkedComponents(d,n){
+  const masters=d.masters||[],select=$("linked-master"),root=WPScene.instanceRoot(d.root,n.id);
+  if(!masters.some(m=>m.id===linkedMasterId))linkedMasterId=masters[0]?.id||null;
+  select.replaceChildren(...(masters.length?masters.map(m=>new Option(m.name+" · "+WPScene.instances(d.root,m.id).length+" instances",m.id)):[new Option("No linked masters","")]));
+  select.value=linkedMasterId||"";select.disabled=play||!masters.length;
+  $("make-linked-master").disabled=play||selection.length!==1||n.kind==="page"||WPScene.panelKind(n.kind)||!!root||WPScene.instances(n).length>0||masters.length>=20;
+  $("insert-linked-instance").disabled=play||selection.length!==1||!linkedMasterId||!!root||!WPScene.registry[n.kind].container||WPScene.panelGroup(n.kind);
+  $("remove-linked-master").disabled=play||!linkedMasterId||WPScene.instances(d.root,linkedMasterId).length>0;
+  $("linked-count").textContent=masters.length+" / 20";
+  $("linked-note").textContent=root?"Selected inside "+(WPScene.masterFor(d,root.instance.master)?.name||"linked component")+". Use Type to publish or detach.":"Project-local masters are included in scene backups."
+ }
  const tabs=[["type","Type"],["layout","Layout"],["appearance","Appearance"],["behavior","Behavior"],["html","HTML / SEO"]];let panel=null;
  function chooseTab(key,focus=false){const buttons=[...$("properties").querySelectorAll("[role=tab]")];if(!buttons.some(b=>b.dataset.tab===key))return;inspectorTab=key;for(const b of buttons){const active=b.dataset.tab===key;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;$(b.getAttribute("aria-controls")).hidden=!active;if(active&&focus)b.focus({preventScroll:true})}}
  function message(text){$('status').textContent=text}
  function persist(){if(storageBlocked)return 'Saved scene was unreadable. Use Open JSON or Blank to explicitly replace it.';return WPSceneStorage.save(state())}
  function act(cmd,next){try{const changed=history.commit(cmd);if(next){selection=Array.isArray(next)?next:[next];selected=selection[0]||"page"}render();message(changed?(persist()||"Saved locally."):"No change.")}catch(e){message(e.message);render()}}
- function reset(doc,ask=true){if(ask&&!confirm("Replace this scene? Download a backup first if needed."))return;history=WPScene.history(doc);projectPalette=null;projectTheme=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");storageBlocked=false;render();message(persist()||"New scene saved locally.")}
+ function reset(doc,ask=true){if(ask&&!confirm("Replace this scene? Download a backup first if needed."))return;history=WPScene.history(doc);projectPalette=null;projectTheme=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");storageBlocked=false;render();message(persist()||"New scene saved locally.")}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
  function field(label,control){const e=element("label",label);e.className="field";e.append(control);panel.append(e)}
  function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
@@ -77,6 +88,11 @@
   const free=selection.every(id=>WPScene.effectiveLayout(WPScene.find(d.root,id),scope).position);
   const align=element("div");align.className="actions";for(const [mode,label] of [["left","Align left"],["center","Align center"],["right","Align right"],["top","Align top"],["middle","Align middle"],["bottom","Align bottom"],["distribute-x","Distribute horizontally"],["distribute-y","Distribute vertically"]])align.append(action("arrange-"+mode,label,()=>arrange(mode),!free||(mode.startsWith("distribute")&&selection.length<3)));panel.append(align);if(free)nudgeControls();
  }else{
+ const linkedRoot=WPScene.instanceRoot(d.root,n.id);
+ if(linkedRoot){const master=WPScene.masterFor(d,linkedRoot.instance.master),linked=element("section");linked.className="design-shelf";linked.append(element("strong","Linked · "+master.name),element("p","Content and property overrides are editable. Detach before changing child structure."));panel.append(linked);if(linkedRoot.id!==n.id)linked.append(action("select-instance-root","Select instance root",()=>selectNode(linkedRoot.id)));else{
+  linked.append(action("publish-master","Publish to linked instances",()=>{if(confirm("Publish this instance as the master? Other instances keep their local property overrides."))act({op:"publishMaster",id:n.id})}));
+  linked.append(action("detach-instance","Detach instance",()=>act({op:"detachInstance",id:n.id})));
+ }}
  if(n.kind!=="page"){if(!WPScene.panelKind(n.kind))panel.append(action("duplicate-single","Duplicate",duplicate));if(n.kind==="group")panel.append(action("ungroup","Ungroup",()=>{const ids=n.children.map(c=>c.id);act({op:"ungroup",id:n.id},ids.length?ids:"page")}));field("Type",choice("type",(WPScene.panelGroup(n.kind)||WPScene.panelKind(n.kind))?[n.kind]:Object.keys(WPScene.registry).filter(k=>k!=="page"&&!WPScene.panelKind(k)),n.kind,kind=>act({op:"convert",id:n.id,kind})));field("Name",input("name",n.name,name=>update({name})))}
  if(!container&&n.kind!=="image"){const text=element("textarea");text.id="content";text.value=n.text;text.onchange=()=>update({text:text.value});field("Content",text)}
 
@@ -149,7 +165,7 @@
  if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})));const desc=element("textarea");desc.id="page-description";desc.maxLength=320;desc.value=d.description||"";desc.onchange=()=>act({op:"page",patch:{description:desc.value}});field("Meta description",desc)}
  const semantic=element("p","Exported element: "+n.tag+" · ID: "+n.id);semantic.className="note";panel.append(semantic);
  }
- chooseTab(inspectorTab);renderComponentLibrary();
+ chooseTab(inspectorTab);renderComponentLibrary();renderLinkedComponents(d,n);
  $('add-section').disabled=$('add-box').disabled=$('add-component').disabled=$('component-kind').disabled=!container||WPScene.panelGroup(n.kind)||play||selection.length>1;$('remove').disabled=n.kind==="page"||play||WPScene.panelKind(n.kind)&&WPScene.locate(d.root,n.id).parent.children.length===1;$('undo').disabled=!history.canUndo||play;$('redo').disabled=!history.canRedo||play;
  $('properties').inert=play;$('layers').inert=play;$('blank').disabled=$('template').disabled=play;$('multi-select').disabled=play;$('snap-toggle').disabled=play;$('restore').disabled=play;
  if(codeOpen)$("code-source").value=WPScene.render(d);
@@ -158,6 +174,10 @@
  }
  function size(){const w=$('viewport').value;$('preview').style.width=w==="fit"?"100%":w+"px";$('preview').style.maxWidth=w==="fit"?"100%":"none";interaction.refresh()}
  for(const kind of ["section","box"])$('add-'+kind).onclick=()=>act({op:"add",parent:selected,kind},"n"+state().nextId);
+ $("linked-master").onchange=()=>{linkedMasterId=$("linked-master").value;render()};
+ $("make-linked-master").onclick=()=>{const d=state(),id="m"+d.nextId;linkedMasterId=id;act({op:"makeMaster",id:selected})};
+ $("insert-linked-instance").onclick=()=>act({op:"insertInstance",parent:selected,master:linkedMasterId},"n"+state().nextId);
+ $("remove-linked-master").onclick=()=>{if(confirm("Delete this unused project master?"))act({op:"removeMaster",master:linkedMasterId})};
  $("saved-component").onchange=()=>{libraryId=Number($("saved-component").value);$("component-library-name").value="";renderComponentLibrary()};
  $("save-component").onclick=()=>{const n=selectedComponent();if(!n)return;const name=$("component-library-name").value.trim()||n.name||n.kind;changeLibrary({op:"add",name,component:n},componentLibrary.nextId)};
  $("rename-component").onclick=()=>{const name=$("component-library-name").value.trim();if(!name){libraryMessage("Enter a new component name.");return}changeLibrary({op:"rename",id:libraryId,name})};
