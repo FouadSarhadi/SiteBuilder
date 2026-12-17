@@ -98,3 +98,15 @@
 .workflow-link-picker{background:#f8f9fb;border:1px solid var(--wp-line);padding:8px;margin:8px 0}.workflow-link-picker select{width:100%;margin-top:4px}
 #workflow-behavior-note{margin:4px 0 8px}
 @media(max-width:850px){.workflow-interaction-actions button,#workflow-semantic-findings button{min-height:44px}}
+
+/* P12d3 — review, visitor preview and exports reuse the existing file commands. */
+#workflow-review{display:none}
+.guided-workspace[data-workflow-stage=review] :is(#template-picker,#legacy-migration,#component-library,#linked-components,#browse-components,.component-insert,#component-placement-tools){display:none}
+.guided-workspace[data-workflow-stage=review] #properties:has(#inspect-html) :is(#inspect-type,#inspect-layout,#inspect-appearance,#inspect-behavior){display:none}
+.guided-workspace[data-workflow-stage=review] #workflow-responsive{display:grid;gap:6px;padding:8px 10px;background:#fff;border:1px solid var(--wp-line);margin:0 0 8px}
+.guided-workspace[data-workflow-stage=review] #workflow-review{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;background:#fff;border:1px solid var(--wp-line);padding:12px;margin-bottom:8px}
+.workflow-review-group{display:flex;flex-direction:column;gap:6px;min-width:0}.workflow-review-group>strong{font-size:13px}.workflow-review-note{font-size:11px;line-height:1.5;color:#536078;margin:0}
+.workflow-review-actions,.workflow-review-files{display:flex;flex-wrap:wrap;gap:4px}.workflow-review-actions button,.workflow-review-files button{display:flex;align-items:center;gap:5px;min-height:32px;font-size:11px;padding:6px 8px;white-space:normal;text-align:start}.workflow-review-actions button svg,.workflow-review-files button svg{flex:none}
+.guided-workspace .workflow-review-actions button[aria-pressed=true]{background:var(--wp-pink);color:var(--wp-accent);border-color:#cf6a72}.guided-workspace .workflow-review-primary{color:#fff;background:var(--wp-accent);border-color:var(--wp-accent);font-weight:650}
+.workflow-review-summary{font-size:11px;font-weight:600;color:#344052;overflow-wrap:anywhere}
+@media(max-width:850px){.workflow-review-actions button,.workflow-review-files button{min-height:44px}.guided-workspace[data-workflow-stage=review] #workflow-review{grid-template-columns:1fr}}

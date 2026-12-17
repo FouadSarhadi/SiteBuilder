@@ -289,6 +289,45 @@ def main():
             guided.locator("#undo").click()
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
             report["workspace"]["guidedInteractionReview"]=True
+            guided.locator('#workflow-ribbon [data-stage="review"]').click()
+            expect(guided.locator("#workflow-review")).to_be_visible()
+            expect(guided.locator("#inspect-html")).to_have_attribute("aria-selected","true")
+            expect(guided.locator("#workflow-review-summary")).to_contain_text("1 object")
+            guided.locator('[data-responsive-width="390"]').click()
+            expect(guided.locator("#viewport")).to_have_value("390")
+            guided.locator("#workflow-review-play").click()
+            expect(guided.locator("#editor-view-label")).to_have_text("Preview mode")
+            guided.locator("#workflow-review-code").click()
+            expect(guided.locator("#code-panel")).to_be_visible()
+            expect(guided.locator("#workflow-review-code")).to_have_attribute("aria-pressed","true")
+            expect(guided.locator('[data-responsive-width="390"]')).to_be_disabled()
+            source=guided.locator("#code-source").input_value()
+            assert "<!doctype html>" in source.lower()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            with guided.expect_download() as html_download:
+                guided.locator("#workflow-review-html-export").click()
+            html_file=html_download.value
+            assert html_file.suggested_filename=="scene.html"
+            assert html_file.path().read_text(encoding="utf-8")==source
+            with guided.expect_download() as scene_download:
+                guided.locator("#workflow-review-scene-export").click()
+            assert json.loads(scene_download.value.path().read_text(encoding="utf-8"))==json.loads(before_stage)
+            guided.locator("#workflow-review-build").click()
+            expect(guided.locator("#editor-view-label")).to_have_text("Build mode")
+            expect(guided.locator("#workflow-review-project-export")).to_be_enabled()
+            with guided.expect_download() as project_download:
+                guided.locator("#workflow-review-project-export").click()
+            assert project_download.value.suggested_filename=="project.native.webpalette.json"
+            guided.locator('[data-responsive-width="fit"]').click()
+            guided.screenshot(path=str(OUT/"guided-review.png"))
+            guided.locator("#workflow-review-findings").click()
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","interactions")
+            assert guided.locator("#workflow-semantic-review").evaluate("(el)=>el.open")
+            guided.locator('#workflow-ribbon [data-stage="review"]').click()
+            guided.locator("#workflow-review-concepts").click()
+            expect(guided.locator("#concept-name")).to_be_focused()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            report["workspace"]["guidedReviewExports"]=True
             guided.locator("#workflow-file").click()
             expect(guided.locator("#workflow-start")).to_be_visible()
             guided.locator("#workflow-resume").click()
