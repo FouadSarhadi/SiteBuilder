@@ -1,7 +1,7 @@
 'use strict';
 // Guided workspace migration: editor chrome only, same scene/history/storage/compiler.
 const WPBuilderWorkflow=(()=>{
- const $=id=>document.getElementById(id),enabled=new URLSearchParams(location.search).get("workflow")==="guided";
+ const $=id=>document.getElementById(id),enabled=new URLSearchParams(location.search).get("workflow")!=="classic";
  const stages=[
   ["structure","Structure","Sketch the page","Draw sections and boxes, organize their hierarchy, and establish responsive layout.","layout","layout"],
   ["content","Components","Give each shape a purpose","Convert shapes to components, add content and reuse library items.","type","blocks"],

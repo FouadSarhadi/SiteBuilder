@@ -73,8 +73,9 @@ def main():
             context.route("https://**",lambda r:r.abort())
             guided_context=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="reduce")
             guided=guided_context.new_page()
-            guided.goto(origin+"/builder/?workflow=guided")
+            guided.goto(origin+"/builder/")
             expect(guided.locator("#workflow-start")).to_be_visible()
+            expect(guided.locator("#workflow-ribbon")).to_be_visible()
             guided.locator("#workflow-new-name").fill("Guided QA website")
             guided.locator("#workflow-create").click()
             expect(guided.locator("#workflow-source-step")).to_be_visible()
@@ -392,6 +393,7 @@ def main():
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==cross_edited
             expect(guided.locator("#concept-select option",has_text="Cross-workspace concept")).to_have_count(1)
             report["workspace"]["guidedClassicRoundTrip"]=True
+            report["workspace"]["guidedDefaultRoute"]=True
             guided_context.close()
             report["workspace"]["guidedWorkflowSlice"]=True
             # Independent guided matrix: actual editable templates in English and
@@ -465,7 +467,7 @@ def main():
             editor_errors=[]
             editor.on("pageerror",lambda e:editor_errors.append(str(e)))
             started=perf_counter()
-            editor.goto(origin+"/builder/")
+            editor.goto(origin+"/builder/?workflow=classic")
             expect(editor.locator("html")).to_have_attribute("data-builder-ready","true")
             report["editorReadyMs"]=round((perf_counter()-started)*1000)
             expect(editor.locator("#header-save-state")).to_have_attribute("data-state","saved")
@@ -859,7 +861,7 @@ def main():
             # Two real IndexedDB clients opened at the same revision. A stale
             # writer must not overwrite the winning draft; reload recovers it.
             second=context.new_page()
-            second.goto(origin+"/builder/")
+            second.goto(origin+"/builder/?workflow=classic")
             expect(second.locator("html")).to_have_attribute("data-builder-ready","true")
             editor.locator('[data-id="page"]').click()
             editor.locator("#inspect-html").click()

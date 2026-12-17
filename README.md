@@ -13,8 +13,8 @@ After running `start.bat`, use the links below (default port 8000). The complete
 
 | Page | Local link |
 |---|---|
-| Unified Canvas (active development) | [Builder](http://127.0.0.1:8000/builder/) |
-| Guided workspace (verification candidate) | [Guided](http://127.0.0.1:8000/builder/?workflow=guided) |
+| Unified Canvas (guided default) | [Builder](http://127.0.0.1:8000/builder/) |
+| Guided workspace (explicit route) | [Guided](http://127.0.0.1:8000/builder/?workflow=guided) |
 | Explicit classic fallback (same projects) | [Classic](http://127.0.0.1:8000/builder/?workflow=classic) |
 | Legacy visual editor | [Editor](http://127.0.0.1:8000/editor/) |
 | Original website / Palette Studio | [Root](http://127.0.0.1:8000/) |

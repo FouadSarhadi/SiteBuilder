@@ -23,7 +23,7 @@ def main():
             page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
-            page.goto(f"http://127.0.0.1:{server.server_port}/builder/")
+            page.goto(f"http://127.0.0.1:{server.server_port}/builder/?workflow=classic")
             expect(page.locator("html")).to_have_attribute("data-builder-ready","true")
             snap=lambda:page.evaluate("webPaletteScene.snapshot()")
             assert snap()["root"]["children"]==[]
@@ -481,7 +481,7 @@ def main():
             touch=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
             touch_errors=[]
             touch.on("pageerror",lambda e:touch_errors.append(str(e)))
-            touch.goto(f"http://127.0.0.1:{server.server_port}/builder/")
+            touch.goto(f"http://127.0.0.1:{server.server_port}/builder/?workflow=classic")
             expect(touch.locator("#preview")).to_have_attribute("data-preview-ready","true")
             touch.locator("#add-section").tap()
             touch.locator("#add-box").tap()
