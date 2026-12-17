@@ -110,3 +110,10 @@
 .guided-workspace .workflow-review-actions button[aria-pressed=true]{background:var(--wp-pink);color:var(--wp-accent);border-color:#cf6a72}.guided-workspace .workflow-review-primary{color:#fff;background:var(--wp-accent);border-color:var(--wp-accent);font-weight:650}
 .workflow-review-summary{font-size:11px;font-weight:600;color:#344052;overflow-wrap:anywhere}
 @media(max-width:850px){.workflow-review-actions button,.workflow-review-files button{min-height:44px}.guided-workspace[data-workflow-stage=review] #workflow-review{grid-template-columns:1fr}}
+
+/* P12d4 — contextual tours and project entry preferences. */
+.guided-workspace #workflow-stage-guide{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:11px;white-space:nowrap}
+#workflow-start .workflow-entry-detail{font-size:12px;line-height:1.5;margin:6px 0}
+#workflow-start #workflow-current-detail{font-weight:650;color:#101D38}
+#workflow-start .workflow-entry-import{margin-top:16px;border-top:1px solid #d9dce4;padding-top:12px}
+@media(max-width:850px){.guided-workspace #workflow-stage-guide{min-height:44px}.guided-workspace #workflow-context{flex-wrap:wrap}.guided-workspace .workflow-actions{flex-wrap:wrap}}

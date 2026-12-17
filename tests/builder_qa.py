@@ -328,11 +328,42 @@ def main():
             expect(guided.locator("#concept-name")).to_be_focused()
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
             report["workspace"]["guidedReviewExports"]=True
+            guided.locator("#workflow-stage-guide").click()
+            expect(guided.locator("#guide-title")).to_have_text("Review guide")
+            expect(guided.locator("#guide-progress")).to_have_text("Step 1 of 3")
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","review")
+            guided.locator("#guide-next").click()
+            expect(guided.locator("#guide-progress")).to_have_text("Step 2 of 3")
+            guided.screenshot(path=str(OUT/"guided-stage-tour.png"))
+            guided.locator("#guide-close").click()
+            expect(guided.locator("#workflow-stage-guide")).to_be_focused()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
             guided.locator("#workflow-file").click()
             expect(guided.locator("#workflow-start")).to_be_visible()
             guided.locator("#workflow-resume").click()
             expect(guided.locator("#workflow-start")).to_be_hidden()
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","review")
+            expect(guided.locator("#header-save-state")).to_have_attribute("data-state","saved")
+            guided.reload()
+            expect(guided.locator("#workflow-start")).to_be_visible()
+            expect(guided.locator("#workflow-current-detail")).to_contain_text("Last stage: Review")
+            guided.locator("#workflow-resume").click()
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","review")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator("#workflow-file").click()
+            guided.locator("#workflow-import-project").set_input_files(str(project_download.value.path()))
+            expect(guided.locator("#workflow-start")).to_be_hidden()
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","structure")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator("#workflow-file").click()
+            guided.locator("#workflow-existing").select_option(label="Guided QA website")
+            expect(guided.locator("#workflow-selected-detail")).to_contain_text("Last stage: Review")
+            guided.locator("#workflow-open").click()
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","review")
+            expect(guided.locator("#project-current")).to_have_text("Guided QA website")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            report["workspace"]["guidedOnboardingResume"]=True
             guided_context.close()
             report["workspace"]["guidedWorkflowSlice"]=True
             editor=context.new_page()

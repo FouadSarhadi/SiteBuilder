@@ -250,7 +250,7 @@ const WPBuilderHelp=(()=>{
   {title:"Arrange your workspace",body:"Hide or reopen panels, resize desktop sidebars, or float the inspector. On narrow screens, use the jump buttons and More tools. These are workspace settings, not exported design.",target:"toggle-right",label:"Properties panel toggle"},
   {title:"Preview and export",body:"Play tests visitor interactions. Code shows the read-only standalone HTML. Export HTML saves the website; Backup JSON retains the editable scene. Forms are local previews, not live submissions.",target:"download",label:"Export HTML"}
  ];
- let api=null,step=0,helpOrigin=null,guideOrigin=null,guideTarget=null,guideExitTarget=null,guideFrame=0;
+ let api=null,activeSteps=steps,step=0,helpOrigin=null,guideOrigin=null,guideTarget=null,guideExitTarget=null,guideFrame=0;
  const controlSelector="button,a[href],select,input:not([type=hidden]),textarea,summary,[role=separator],label.import";
  function description(id,label){
   if(tips[id])return tips[id];
@@ -399,18 +399,18 @@ const WPBuilderHelp=(()=>{
   Object.assign(card.style,{left:x+"px",top:Math.max(margin,Math.min(vh-card.offsetHeight-margin,y))+"px"});
  }
  function renderGuide(){
-  hideTip();const item=steps[step];
-  $("guide-progress").textContent="Step "+(step+1)+" of "+steps.length;
+  hideTip();const item=activeSteps[step];
+  $("guide-progress").textContent="Step "+(step+1)+" of "+activeSteps.length;
   $("guide-step-title").textContent=item.title;$("guide-step-body").textContent=item.body;
-  $("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===steps.length-1?"Finish":"Next";
+  $("guide-open-target").textContent="Go to "+item.label;$("guide-prev").disabled=step===0;$("guide-next").textContent=step===activeSteps.length-1?"Finish":"Next";
   guideTarget=targetFor(item);
   const unavailable=item.tab&&guideTarget.id!=="inspect-"+item.tab;
   $("guide-target-note").textContent=unavailable?"This tab is unavailable for the current selection. Select one compatible object to use it.":"The highlighted control is paused during the tour. Use Go to try it.";
   guideTarget.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
   scheduleGuideLayout()
  }
- function openGuide(origin=$("guide")){
-  if($("guide-dialog").open)return;WPBuilderWorkflow.fullForGuide();guideOrigin=origin;guideExitTarget=null;step=0;api.ensureBuild?.();renderGuide();
+ function openGuide(origin=$("guide"),customSteps=null,title="Canvas guide"){
+  if($("guide-dialog").open)return;if(!customSteps)WPBuilderWorkflow.fullForGuide();activeSteps=customSteps||steps;$("guide-title").textContent=title;guideOrigin=origin;guideExitTarget=null;step=0;api.ensureBuild?.();renderGuide();
   $("guide-dialog").showModal();layoutGuide();$("guide-next").focus({preventScroll:true})
  }
  function closeGuide(go=false){
@@ -429,6 +429,6 @@ const WPBuilderHelp=(()=>{
   const status=document.createElement("p");status.className="note";status.textContent=matches.length?matches.length+" matching control"+(matches.length===1?"":"s"):"No matching controls for this selection.";results.append(status);
   for(const item of matches.slice(0,20)){const b=document.createElement("button");b.type="button";b.className="property-result";b.textContent=item.label+" · "+item.tab+(item.disabled?" (unavailable)":"");b.onclick=()=>{WPBuilderWorkflow.revealControl();api.chooseTab(item.tab);const control=$(item.id);control?.scrollIntoView({block:"nearest"});if(control&&!control.disabled)control.focus();else $("inspect-"+item.tab)?.focus();input.value="";refreshSearch()};results.append(b)}
  }
- function init(callbacks){api=callbacks;$("guide").onclick=()=>openGuide($("guide"));$("guide-close").onclick=()=>closeGuide();$("guide-prev").onclick=()=>{step=Math.max(0,step-1);renderGuide()};$("guide-next").onclick=()=>{if(step===steps.length-1)closeGuide();else{step++;renderGuide()}};$("guide-open-target").onclick=()=>closeGuide(true);$("guide-dialog").addEventListener("close",onGuideClosed);window.addEventListener("resize",()=>{if($("guide-dialog").open)renderGuide()});document.addEventListener("scroll",scheduleGuideLayout,true);$("control-help-close").onclick=()=>$("control-help-dialog").close();$("control-help-dialog").addEventListener("close",()=>{if(helpOrigin?.isConnected)helpOrigin.focus();helpOrigin=null});$("property-search").addEventListener("input",refreshSearch);$("property-search-clear").onclick=()=>{$("property-search").value="";refreshSearch();$("property-search").focus()};installLibraryHelp();installTooltips()}
+ function init(callbacks){api=callbacks;$("guide").onclick=()=>openGuide($("guide"));$("guide-close").onclick=()=>closeGuide();$("guide-prev").onclick=()=>{step=Math.max(0,step-1);renderGuide()};$("guide-next").onclick=()=>{if(step===activeSteps.length-1)closeGuide();else{step++;renderGuide()}};$("guide-open-target").onclick=()=>closeGuide(true);$("guide-dialog").addEventListener("close",onGuideClosed);window.addEventListener("resize",()=>{if($("guide-dialog").open)renderGuide()});document.addEventListener("scroll",scheduleGuideLayout,true);$("control-help-close").onclick=()=>$("control-help-dialog").close();$("control-help-dialog").addEventListener("close",()=>{if(helpOrigin?.isConnected)helpOrigin.focus();helpOrigin=null});$("property-search").addEventListener("input",refreshSearch);$("property-search-clear").onclick=()=>{$("property-search").value="";refreshSearch();$("property-search").focus()};installLibraryHelp();installTooltips()}
  return {init,openGuide,annotate,annotateLibraryFields,fieldHelp,refreshSearch,description,steps}
 })();

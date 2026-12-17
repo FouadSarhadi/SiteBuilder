@@ -329,6 +329,48 @@ const WPBuilderWorkflow=(()=>{
   const paper=`html{background:#eceef2!important}#page{background-color:#fff!important;background-image:radial-gradient(#d9dde6 .7px,transparent .7px)!important;background-size:16px 16px!important;color:#344052!important}#page [id]{background-color:#f7f8fa!important;background-image:none!important;color:#344052!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;border-radius:0!important;outline:1px dashed #a2aab7;outline-offset:-1px}#page img{opacity:.18;filter:grayscale(1)!important}#page [data-builder-chrome]{outline:none!important}`;
   style.textContent=building?chrome+(stage==="structure"?paper:""):"";
  }
+ const stageStorageKey="web-palette-guided-stage-v1";
+ function stageMap(){try{const v=JSON.parse(localStorage.getItem(stageStorageKey)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch{return {}}}
+ function storedStage(id){const v=stageMap()[id];return stages.some(s=>s[0]===v)?v:"structure"}
+ function saveStage(key){
+  if(!api||!stages.some(s=>s[0]===key))return;
+  try{const old=stageMap(),next=Object.fromEntries(api.list().map(p=>[p.id,stages.some(s=>s[0]===old[p.id])?old[p.id]:"structure"]));next[api.active().id]=key;localStorage.setItem(stageStorageKey,JSON.stringify(next))}catch{}
+ }
+ function projectChanged(){if(!enabled||!api||busy)return;go(api.state().root.children.length?storedStage(api.active().id):"structure",false)}
+ function updateStartProject(){
+  const p=api.active(),chosen=api.list().find(x=>x.id===$("workflow-existing").value),label=id=>stages.find(s=>s[0]===storedStage(id))?.[1]||"Structure";
+  $("workflow-current-detail").textContent=p.name+" · "+(api.state().root.children.length?"Last stage: "+label(p.id):"Blank draft");
+  $("workflow-selected-detail").textContent=chosen?chosen.concepts+" saved "+(chosen.concepts===1?"concept":"concepts")+" · Last stage: "+label(chosen.id):"No project selected";
+ }
+ const stageTours={
+  structure:[
+   {title:"Draw the page",body:"Draw sections to establish page regions, then boxes inside them. The neutral paper preview keeps attention on structure.",target:"tool-section",label:"Draw section"},
+   {title:"Organize the hierarchy",body:"Select containers and placeholders in Layers. Boxes can be converted to components later.",target:"layer-search",label:"Layers"},
+   {title:"Set geometry",body:"Choose Stack, Row or Grid, size and position. All edits use the same scene and Undo history.",tab:"layout",label:"Layout"}],
+  content:[
+   {title:"Give shapes a purpose",body:"Select an independent box or group and choose its component type. Preview before converting; compatible geometry and identity remain.",tab:"type",label:"Content properties"},
+   {title:"Insert native components",body:"Browse native objects and inspect their previews. Select a compatible container before inserting.",target:"browse-components",label:"Component browser"},
+   {title:"Reuse your work",body:"Save independent copies or use linked masters. Linked structural changes require detaching first.",target:"component-library",label:"Saved components"}],
+  design:[
+   {title:"Choose the design scope",body:"Select Page for project-wide palettes, typography and identity. Select an object to edit local appearance.",tab:"appearance",label:"Appearance"},
+   {title:"Preview before applying",body:"Compare color swatches and rendered material or font specimens. Apply explicitly to change the scene.",tab:"appearance",label:"Design categories"}],
+  responsive:[
+   {title:"Preview screen widths",body:"Switch desktop, tablet and mobile widths without changing your scene. Fit uses the available canvas width.",target:"workflow-responsive",label:"Preview widths"},
+   {title:"Edit the correct scope",body:"Mobile overrides apply at 700px and below. Reset overrides to inherit base values. Preview width and edit scope are independent.",tab:"layout",label:"Layout scope"}],
+  interactions:[
+   {title:"Configure behavior",body:"Select a link, button, accordion, tabs or carousel. Settings depend on the component type.",tab:"behavior",label:"Behavior"},
+   {title:"Test as a visitor",body:"Play pauses editing while you interact with the rendered website. Return to Build to make changes.",target:"workflow-test-behavior",label:"Test in Play"},
+   {title:"Review markup",body:"Check missing destinations, image alternatives and metadata. These checks are limited; manually test keyboard access.",target:"workflow-semantic-summary",label:"Markup review"}],
+  review:[
+   {title:"Inspect the result",body:"Use visitor preview at several widths. Raw HTML is the generated source, not another editable design.",target:"workflow-review-play",label:"Visitor preview"},
+   {title:"Keep an editable copy",body:"Scene JSON contains the current draft. Project JSON includes the saved draft and its concepts, and requires completed saving.",target:"workflow-review-scene-export",label:"Scene backup"},
+   {title:"Export the website",body:"Export HTML produces the standalone website. Forms validate locally only; connect a backend before accepting submissions.",target:"workflow-review-html-export",label:"Export HTML"}]
+ };
+ function initStageGuide(){
+  const b=document.createElement("button");b.type="button";b.id="workflow-stage-guide";labelButton(b,"help","Stage guide");b.title="Open the current stage walkthrough without leaving it.";
+  b.onclick=()=>{const tour=stageTours[stage];if(tour)WPBuilderHelp.openGuide(b,tour,(stages.find(s=>s[0]===stage)?.[1]||"Stage")+" guide");else WPBuilderHelp.openGuide(b)};
+  document.querySelector(".workflow-actions").prepend(b);WPBuilderHelp.annotate(b)
+ }
  function sync(){
   document.body.dataset.workflowStage=stage;
   const i=stages.findIndex(s=>s[0]===stage),row=stages[i];
@@ -339,12 +381,12 @@ const WPBuilderWorkflow=(()=>{
   for(const button of $("workflow-ribbon").querySelectorAll("[data-stage]"))button.setAttribute("aria-pressed",String(button.dataset.stage===stage));
   enhanceInspector();refreshPreview();api.size();updateResponsive();updateInteractions();updateReview()
  }
- function go(key){if(!enabled||!api)return;api.ensureBuild();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);sync()}
+ function go(key,remember=true){if(!enabled||!api)return;api.ensureBuild();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);if(remember)saveStage(key);sync()}
  function fullForGuide(){if(enabled&&api)go("all")}
  function setSource(show){$("workflow-project-step").hidden=show;$("workflow-source-step").hidden=!show;$("workflow-start-title").textContent=show?"Choose a starting point":"Open a project";$("workflow-start-status").textContent="";if(show)$("workflow-blank").focus()}
- function openStart(){if(busy)return;api.ensureBuild();setSource(false);const projects=api.list();$("workflow-existing").replaceChildren(...projects.map(p=>new Option(p.name,p.id)));$("workflow-existing").value=api.active().id;if(!$("workflow-start").open)$("workflow-start").showModal()}
- async function perform(fn,after){if(busy)return;busy=true;const controls=[...$("workflow-start").querySelectorAll("button,input,select")];controls.forEach(e=>e.disabled=true);$("workflow-start-status").textContent="Saving project…";try{if(await fn())after();else $("workflow-start-status").textContent="Could not complete project operation. Check workspace save status and try again."}catch(e){$("workflow-start-status").textContent=e.message}finally{controls.forEach(e=>e.disabled=false);busy=false}}
- function continueDraft(){if(api.state().root.children.length){$("workflow-start").close();go("structure")}else setSource(true)}
+ function openStart(){if(busy)return;api.ensureBuild();setSource(false);const projects=api.list();$("workflow-existing").replaceChildren(...projects.map(p=>new Option(p.name,p.id)));$("workflow-existing").value=api.active().id;updateStartProject();if(!$("workflow-start").open)$("workflow-start").showModal()}
+ async function perform(fn,after){if(busy)return;busy=true;const controls=[...$("workflow-start").querySelectorAll("button,input,select")];controls.forEach(e=>e.disabled=true);$("workflow-start-status").textContent="Saving project…";try{if(await fn())after();else $("workflow-start-status").textContent="Could not complete project operation. Check workspace save status and try again."}catch(e){$("workflow-start-status").textContent=e.message}finally{controls.forEach(e=>e.disabled=false);busy=false;if($("workflow-start").open&&!$("workflow-source-step").hidden)$("workflow-blank").focus()}}
+ function continueDraft(){if(api.state().root.children.length){$("workflow-start").close();go(storedStage(api.active().id))}else setSource(true)}
  function templateApplied(){if(enabled&&pendingTemplate){pendingTemplate=false;go("structure")}}
  function decorateTip(anchor,tip){
   if(!enabled)return;
@@ -361,7 +403,8 @@ const WPBuilderWorkflow=(()=>{
   for(const [id,name] of Object.entries({"tool-select":"select","tool-section":"layout","tool-box":"box","undo":"undo","redo":"redo","mode":"play","code-view":"code","download":"download","guide":"help","add-section":"plus","add-box":"plus","browse-components":"blocks","browse-templates":"layout"})){const b=$(id);if(b){const s=icon(name);b.prepend(s);b.classList.add("workflow-icon-command")}}
   $("workflow-back").onclick=()=>{const i=stages.findIndex(s=>s[0]===stage);if(i>0)go(stages[i-1][0])};$("workflow-next").onclick=()=>{const i=stages.findIndex(s=>s[0]===stage);if(i>=0&&i<stages.length-1)go(stages[i+1][0])};
   $("workflow-create").onclick=()=>{const name=$("workflow-new-name").value.trim();if(!name){$("workflow-start-status").textContent="Enter a project name.";$("workflow-new-name").focus();return}perform(()=>api.create(name),()=>setSource(true))};
-  $("workflow-open").onclick=()=>perform(()=>api.open($("workflow-existing").value),continueDraft);$("workflow-resume").onclick=continueDraft;
+  $("workflow-open").onclick=()=>perform(()=>api.open($("workflow-existing").value),continueDraft);$("workflow-resume").onclick=continueDraft;$("workflow-existing").onchange=updateStartProject;
+  $("workflow-import-project").onchange=()=>{const input=$("workflow-import-project"),file=input.files[0];input.value="";if(file)perform(()=>api.importProject(file),continueDraft)};
   $("workflow-blank").onclick=()=>{$("workflow-start").close();go("structure")};
   $("workflow-template").onclick=()=>{pendingTemplate=true;$("workflow-start").close();api.openGallery()};
   $("template-gallery").addEventListener("close",()=>{if(pendingTemplate){pendingTemplate=false;$("workflow-start").showModal();setSource(true)}});
@@ -369,7 +412,7 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen-close").onclick=()=>$("workflow-specimen").close();$("workflow-specimen-apply").onclick=applySpecimen;
   $("workflow-specimen-frame").addEventListener("load",()=>{const doc=$("workflow-specimen-frame").contentDocument;doc?.getElementById(specimen?.previewId)?.scrollIntoView({block:"center"})});
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
-  $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();WPBuilderHelp.annotate(ribbon);go("structure");openStart()
+  $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();initStageGuide();WPBuilderHelp.annotate(ribbon);WPBuilderHelp.annotate($("workflow-start"));go("structure",false);openStart()
  }
- return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview}
+ return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged}
 })();
