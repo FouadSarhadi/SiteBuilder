@@ -11,7 +11,7 @@ const WPBuilderWorkflow=(()=>{
   ["review","Review","Test and export","Preview the website, inspect raw HTML and export the standalone page.","html","check"]
  ];
  const icons={file:'<path d="M4 3h7l3 3v15H4zM11 3v4h4"/>',layout:'<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M10 9v12"/>',blocks:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="16" r="1"/><path d="M16 16h1"/>',devices:'<rect x="2" y="4" width="15" height="11"/><path d="M6 19h7M9 15v4"/><rect x="17" y="11" width="5" height="10"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',check:'<path d="m4 12 5 5L20 6"/>',all:'<path d="M4 4h16v16H4zM4 8h16M8 4v16"/>',select:'<path d="m5 3 14 10-7 1-3 7z"/>',box:'<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>',undo:'<path d="M9 5 3 11l6 6M3 11h11a5 5 0 0 1 5 5"/>',redo:'<path d="m15 5 6 6-6 6m6-6H10a5 5 0 0 0-5 5"/>',play:'<path d="m6 4 14 8-14 8z"/>',code:'<path d="m8 5-6 7 6 7m8-14 6 7-6 7M14 3l-4 18"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3h.01"/>',plus:'<path d="M12 4v16M4 12h16"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'};
- let api=null,stage="structure",pendingTemplate=false,busy=false,advanced=false;
+ let api=null,stage="structure",pendingTemplate=false,busy=false,advanced=false,designGroup="colors",customExpanded=false,paletteGallery=null,paletteQuery="";
  function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","16");svg.setAttribute("height","16");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.65");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("stroke-linecap","round");svg.setAttribute("aria-hidden","true");svg.innerHTML=icons[name]||icons.all;return svg}
  function labelButton(button,name,label){button.replaceChildren(icon(name),document.createTextNode(label));button.title=label}
  const choices={
@@ -20,11 +20,67 @@ const WPBuilderWorkflow=(()=>{
   placement:[["Flow","Flow","Follows layout","flow"],["Free","Free","Position freely","free"]]
  };
  const advancedFields=new Set(["layout-scope","align","justify","max-width","move-parent","image-ratio","image-fit"]);
- const focusedTabs={structure:["type","layout"],content:["type","layout"]};
+ const focusedTabs={structure:["type","layout"],content:["type","layout"],design:["appearance","layout"]};
  function allowedTabs(tabs){return enabled&&focusedTabs[stage]?tabs.filter(([key])=>focusedTabs[stage].includes(key)):tabs}
  function revealTab(key){if(enabled&&api&&focusedTabs[stage]&&!focusedTabs[stage].includes(key)){stage="all";sync()}}
  function revealControl(){if(enabled&&api&&focusedTabs[stage]){stage="all";sync()}}
  function diagram(mode){const demo=document.createElement("span");demo.className="workflow-demo";demo.dataset.demo=mode;demo.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)demo.append(document.createElement("span"));return demo}
+ const designGroups=[["colors","Colors","palette"],["materials","Style","box"],["fonts","Typography","file"],["identity","Identity","blocks"]];
+ function colorStrip(colors){const strip=document.createElement("span");strip.className="workflow-color-strip";for(const color of colors||[]){const sw=document.createElement("span");sw.style.backgroundColor=color;sw.title=color;strip.append(sw)}return strip}
+ function enhancePalette(id){
+  const select=$(id),row=select?.closest(".help-field");if(!row||row.nextElementSibling?.dataset.paletteFor===id)return;
+  const palettes=[...(WPBuilderDesign.catalog?.palettes||[]),...(api.state().customPalettes||[])],selected=palettes.find(p=>p.id===select.value);
+  const shelf=document.createElement("div");shelf.className="workflow-palette-shelf";shelf.dataset.paletteFor=id;
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="workflow-palette-toggle";toggle.title="Browse and compare palette swatches. Choosing a palette is not the same as applying it.";toggle.setAttribute("aria-expanded",String(paletteGallery===id));
+  const label=document.createElement("span");label.textContent=selected?.name||"Choose palette";toggle.append(colorStrip(selected?.colors),label,icon("search"));shelf.append(toggle);
+  const results=document.createElement("div");results.className="workflow-palette-results";results.hidden=paletteGallery!==id;
+  const search=document.createElement("input");search.type="search";search.placeholder="Find a palette…";search.setAttribute("aria-label","Search palettes");search.title="Filter palettes by name or color code.";search.value=paletteQuery;
+  const grid=document.createElement("div");grid.className="workflow-palette-grid";
+  function filter(){const q=search.value.trim().toLowerCase();grid.replaceChildren();for(const p of palettes.filter(p=>(p.name+" "+p.id+" "+p.colors.join(" ")).toLowerCase().includes(q))){
+    const b=document.createElement("button");b.type="button";b.dataset.paletteId=p.id;b.title="Choose "+p.name+" for preview settings; Apply commits the change.";b.setAttribute("aria-pressed",String(p.id===select.value));b.append(colorStrip(p.colors));const name=document.createElement("span");name.textContent=p.name;b.append(name);b.onclick=()=>{if(select.value===p.id)return;paletteGallery=id;paletteQuery=search.value;select.value=p.id;select.dispatchEvent(new Event("change",{bubbles:true}));requestAnimationFrame(()=>{const next=[...document.querySelectorAll('[data-palette-for="'+id+'"] [data-palette-id]')].find(el=>el.dataset.paletteId===p.id);next?.focus({preventScroll:true})})};grid.append(b)
+   }if(!grid.childElementCount){const empty=document.createElement("p");empty.textContent="No matching palettes.";grid.append(empty)}WPBuilderHelp.annotate(grid)}
+  search.oninput=()=>{paletteQuery=search.value;filter()};toggle.onclick=()=>{const open=results.hidden;paletteGallery=open?id:null;results.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)search.focus()};
+  results.append(search,grid);shelf.append(results);row.after(shelf);filter();WPBuilderHelp.annotate(shelf)
+ }
+ function updateDesignGroups(){
+  const host=$("panel-appearance");if(!host)return;const keys=new Set([...host.querySelectorAll("[data-design-group]")].map(el=>el.dataset.designGroup));
+  if(!keys.has(designGroup))designGroup=keys.has("colors")?"colors":keys.values().next().value||"colors";
+  host.dataset.designActive=designGroup;host.dataset.customExpanded=String(customExpanded);
+  for(const b of host.querySelectorAll("[data-design-choice]")){b.hidden=!keys.has(b.dataset.designChoice);b.setAttribute("aria-pressed",String(b.dataset.designChoice===designGroup))}
+  const custom=host.querySelector("#workflow-custom-more");if(custom){custom.setAttribute("aria-expanded",String(customExpanded));custom.textContent=customExpanded?"Hide custom palette editor":"Create or edit a custom palette"}
+ }
+ function enhanceDesign(){
+  const host=$("panel-appearance");if(!host||!api)return;
+  for(const shelf of host.querySelectorAll(":scope > .design-shelf")){
+   const key=shelf.querySelector("#project-palette")||shelf.querySelector("#fill-token")?"colors":shelf.querySelector("#library-recipe")?"materials":shelf.querySelector("#project-font-file")?"fonts":shelf.querySelector("#brand-first")?"identity":null;
+   if(key)shelf.dataset.designGroup=key;
+   if(shelf.querySelector("#custom-palette-edit")&&!shelf.querySelector("#workflow-custom-more")){
+    const row=$("custom-palette-edit").closest(".help-field"),button=document.createElement("button");button.type="button";button.id="workflow-custom-more";button.className="workflow-custom-more";button.title="Show the five foundation color controls and save a custom palette.";button.onclick=()=>{customExpanded=!customExpanded;updateDesignGroups()};
+    for(const el of shelf.children)if(el.matches(".help-field")&&el.querySelector('[id^="custom-"]')||el.matches('[id^="custom-palette-"]'))el.classList.add("workflow-custom-field");
+    row.before(button)
+   }
+  }
+  for(const el of host.children){if(el.classList.contains("design-shelf")||el.classList.contains("workflow-design-nav"))continue;
+   const id=el.querySelector?.("input[id],select[id],textarea[id]")?.id||el.id;
+   if(["fill","text-color","clear-fill"].includes(id))el.dataset.designGroup="colors";
+   if(["recipe","radius"].includes(id))el.dataset.designGroup="materials";
+   if(["font-family","font-size","font-weight","line-height","text-align"].includes(id))el.dataset.designGroup="fonts"
+  }
+  for(const id of ["project-palette","library-palette"])enhancePalette(id);
+  if(!host.querySelector(".workflow-design-nav")){
+   const nav=document.createElement("div");nav.className="workflow-design-nav";
+   const scope=document.createElement("div");scope.className="workflow-design-scope";
+   const current=api.state(),selectedId=api.selected?.()||"page",isPage=selectedId==="page";
+   const heading=document.createElement("strong");heading.textContent=isPage?"Project-wide settings":"Selected object";
+   const note=document.createElement("span");note.textContent=isPage?"Shared colors, fonts and identity":"Changes apply to this object only";
+   scope.append(heading,note);
+   if(!isPage){const page=document.createElement("button");page.type="button";page.id="workflow-project-design";page.title="Select Page to manage project-wide colors, fonts and brand identity.";labelButton(page,"palette","Project settings");page.onclick=()=>{designGroup="colors";api.select("page")};scope.append(page)}
+   const group=document.createElement("div");group.className="workflow-design-tabs";group.setAttribute("role","group");group.setAttribute("aria-label","Design category");
+   for(const [key,label,symbol] of designGroups){const b=document.createElement("button");b.type="button";b.dataset.designChoice=key;labelButton(b,symbol,label);b.title="Show "+label.toLowerCase()+" settings for the current selection.";b.onclick=()=>{designGroup=key;paletteGallery=null;updateDesignGroups()};group.append(b)}
+   nav.append(scope,group);host.prepend(nav);WPBuilderHelp.annotate(nav)
+  }
+  updateDesignGroups()
+ }
  function enhanceInspector(){
   if(!enabled||!api)return;
   const host=$("properties"),layout=$("panel-layout");if(!layout)return;
@@ -54,7 +110,7 @@ const WPBuilderWorkflow=(()=>{
    const button=document.createElement("button");button.type="button";button.id="workflow-convert";labelButton(button,"blocks","Choose component type");button.title="Preview and convert this independent shape while retaining compatible geometry.";button.onclick=()=>api.openConverter(button);
    shelf.append(headline,note,button);content.prepend(shelf);WPBuilderHelp.annotate(shelf)
   }
-  updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
+  enhanceDesign();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
  }
  function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
  function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":kind==="image"?"palette":kind==="heading"||kind==="text"?"file":"blocks"):null}
@@ -78,7 +134,7 @@ const WPBuilderWorkflow=(()=>{
   for(const button of $("workflow-ribbon").querySelectorAll("[data-stage]"))button.setAttribute("aria-pressed",String(button.dataset.stage===stage));
   enhanceInspector();refreshPreview();api.size()
  }
- function go(key){if(!enabled||!api)return;api.ensureBuild();stage=key;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);sync()}
+ function go(key){if(!enabled||!api)return;api.ensureBuild();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);sync()}
  function fullForGuide(){if(enabled&&api)go("all")}
  function setSource(show){$("workflow-project-step").hidden=show;$("workflow-source-step").hidden=!show;$("workflow-start-title").textContent=show?"Choose a starting point":"Open a project";$("workflow-start-status").textContent="";if(show)$("workflow-blank").focus()}
  function openStart(){if(busy)return;api.ensureBuild();setSource(false);const projects=api.list();$("workflow-existing").replaceChildren(...projects.map(p=>new Option(p.name,p.id)));$("workflow-existing").value=api.active().id;if(!$("workflow-start").open)$("workflow-start").showModal()}

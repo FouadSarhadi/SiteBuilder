@@ -50,6 +50,8 @@ const WPBuilderHelp=(()=>{
   "component-search":"Filter component names, types and descriptions.",
   "component-category":"Limit the component browser to a purpose-based category.",
   "component-browser-insert":"Insert or convert the selected component as one undoable scene edit.",
+  "workflow-project-design":"Select the page to configure project-wide colors, fonts and brand assets.",
+  "workflow-custom-more":"Reveal or collapse the custom palette editor. Existing colors are not changed.",
   "workflow-convert":"Preview a component in the selected independent shape, then explicitly convert it without losing compatible geometry.",
   "component-browser-close":"Close the component browser without editing the scene.",
   "browse-templates":"Browse five native compositions with read-only previews before applying.",
