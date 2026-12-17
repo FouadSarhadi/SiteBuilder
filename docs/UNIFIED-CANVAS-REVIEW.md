@@ -2,7 +2,7 @@
 
 **Branch:** `feat/unified-canvas`  
 **Primary route:** `/builder/` (not the legacy `/editor/`)  
-**Status:** Active — ready for combined operator review. All six CI #141 jobs passed on `f5cd2d58317386d964ed4f67f10681c1bad808f1`. Operator explicitly elected to review the spotlight guide and editor together. Guide screenshot aesthetics remain part of that review, not independently approved. No production release or design sign-off.
+**Status:** Suspended — UC-01 FIX; guided workspace redesign active. All six CI #141 jobs passed on `f5cd2d58317386d964ed4f67f10681c1bad808f1`. Operator explicitly elected to review the spotlight guide and editor together. Guide screenshot aesthetics remain part of that review, not independently approved. No production release or design sign-off.
 
 ## Safe start
 
@@ -64,3 +64,6 @@ UC-02/04: Run the actual spotlight guide from the header and blank canvas, inspe
 
 ### P11f9 — combined operator review active
 CI #141 all six jobs passed on f5cd2d58317386d964ed4f67f10681c1bad808f1. [Workflow](https://github.com/FouadSarhadi/web-palette/actions/runs/49814406730) and [QA evidence](https://github.com/FouadSarhadi/web-palette/actions/runs/49814406730/artifacts/17008495867). Operator explicitly elected to inspect the guide and editor in the same manual review; new guide screenshot aesthetic assessment is deferred to that session, not claimed complete. All ten steps and editor tooltip coverage passed automated gates. Active checklist: docs/UNIFIED-CANVAS-REVIEW.md. No code changes, merge or deployment.
+
+## UC-01 operator review — redesign required
+Operator rejected generic appearance and simultaneous all-tools UX. No further manual review until the guided workflow redesign is fully implemented and independently verified. The replacement checklist must be simple to follow but thorough, with concrete tasks, expected results and reproduction fields per stage; see GUIDED-WORKSPACE.md. Old checklist retained for regression only.

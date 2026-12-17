@@ -3,6 +3,18 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "workflow-create":"Create a separate named blank project, then choose its starting point.",
+  "workflow-open":"Open the selected saved project without replacing its saved scene.",
+  "workflow-resume":"Continue editing the active project.",
+  "workflow-new-name":"Name the new website project.",
+  "workflow-existing":"Choose a saved local project to open.",
+  "workflow-blank":"Start drawing on a blank structural canvas.",
+  "workflow-template":"Browse native templates without applying one until confirmed.",
+  "workflow-source-back":"Return to project selection; the new draft is retained.",
+  "workflow-next":"Move to the next design stage without modifying the saved scene.",
+  "workflow-back":"Return to the previous design stage.",
+  "workflow-start-close":"Close project selection and return to the current draft.",
+  "guided-workspace-link":"Open the guided workspace redesign preview.",
   "inspect-type":"Edit the selected object's type, name and content.",
   "inspect-layout":"Edit size, positioning, responsive scope and child layout.",
   "inspect-appearance":"Edit colors, materials, typography and design tokens.",
@@ -292,7 +304,7 @@ const WPBuilderHelp=(()=>{
  function showTip(anchor){
   hideTip();if(!anchor?.isConnected||!anchor.getClientRects().length)return;
   const body=anchor.dataset.wpTooltip||tooltipText(anchor);if(!body)return;
-  const tip=document.createElement("div");tip.id="wp-editor-tooltip";tip.className="editor-tooltip";tip.setAttribute("role","tooltip");tip.textContent=body;
+  const tip=document.createElement("div");tip.id="wp-editor-tooltip";tip.className="editor-tooltip";tip.setAttribute("role","tooltip");tip.textContent=body;WPBuilderWorkflow.decorateTip(anchor,tip);
   const host=anchor.closest("dialog[open]")||document.body;host.append(tip);
   const r=anchor.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
   const left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2)),top=r.top>=h+10?r.top-h-6:Math.max(8,Math.min(innerHeight-h-8,r.bottom+6));
@@ -393,7 +405,7 @@ const WPBuilderHelp=(()=>{
   scheduleGuideLayout()
  }
  function openGuide(origin=$("guide")){
-  if($("guide-dialog").open)return;guideOrigin=origin;guideExitTarget=null;step=0;api.ensureBuild?.();renderGuide();
+  if($("guide-dialog").open)return;WPBuilderWorkflow.fullForGuide();guideOrigin=origin;guideExitTarget=null;step=0;api.ensureBuild?.();renderGuide();
   $("guide-dialog").showModal();layoutGuide();$("guide-next").focus({preventScroll:true})
  }
  function closeGuide(go=false){

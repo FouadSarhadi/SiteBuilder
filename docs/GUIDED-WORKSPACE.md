@@ -1,0 +1,34 @@
+# P12 — Guided zero-code workspace redesign
+
+## Operator feedback and acceptance
+UC-01 FIX: previous UI generic/unpolished, resembles the retired SEO software. Use SudoMedia calculator red/pink, restrained typography, square buttons, professional software-inspired command rows, meaningful icons and hover help. Start with project selection, then blank/template, then a paper-like structural drawing stage. Reduce simultaneous decisions; do not restrict the number of stages. Keep raw HTML viewer. No operator review until integrated redesign is ready. Reviews must be simple but thorough.
+
+## Sources and design decisions
+- Calculator source: FouadSarhadi/sudomedia-catalogs hotfix/calculator at d630404ac0adf83cdc079d27ab4ba8d8cc1f7e44, calculator/style.css. Verified accent #F23C41 and ink #101D38. Use deeper #b82432 for accessible text/filled buttons, pale pink selection states. Chrome only, never override the user's website palette.
+- Microsoft Office ribbon: https://support.microsoft.com/en-us/powerpoint/where-are-the-menus-and-toolbars — commands grouped by task, contextual tabs, separate file operations.
+- Framer layout: https://www.framer.com/academy/topics/layout — frames, stacks, sizing, positioning, breakpoints.
+- Figma auto layout: https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout-in-Figma — vertical/horizontal/grid flows and visual examples.
+- Webflow navigator: https://help.webflow.com/hc/en-us/articles/33961320786451-Navigator — separate hierarchy, styling, settings and interactions.
+Do not copy product appearance or add external runtime dependencies.
+
+## Intended sequence
+1. Project: create, open local project, import, continue. Preserve previous drafts.
+2. Starting point: blank drawing paper or preview/apply editable template.
+3. Structure: regions, generic boxes, nesting, hierarchy, grid/row/stack, resizing and placement. Neutral preview only; no destructive style removal.
+4. Components and content: convert drawn placeholders, fill text/media, reusable items and linked masters. Preserve geometry/identity where compatible.
+5. Visual design: palette and token binding, fonts, theme/materials, styles, appearance. Show actual preview and stage-appropriate options.
+6. Responsive: widths, base/mobile overrides, automatic layout, visual checks. Remain reversible.
+7. Interactions: navigation, semantic HTML/SEO, native behavior, keyboard and accessibility checks.
+8. Review and export: visitor preview, code viewer for troubleshooting, backup/export and optional concept snapshots.
+All stages are views over the same scene and history, not a mandatory destructive wizard. Allow jumping backward, preserve edits, provide All tools escape hatch.
+
+## Delivery plan
+- P12a (implemented first slice, pending CI): isolated guided workspace opt-in at /builder/?workflow=guided; real project entry, source choice, six working-stage ribbon, neutral paper preview, square chrome, actual red/navy palette, initial icons and small CSS tooltip demos. Existing /builder/ remains verified during migration. Stage switches preserve scene. This is NOT the finished UX, nor a new review request.
+- P12b: dedicated structural controls/shape roles; responsive layout picker with three visual animated choices; reduce irrelevant properties and library chrome without losing functionality; keyboard/accessibility.
+- P12c: contextual component/content stage, visual design stage, palette/typography and materials workflow, meaningful iconography throughout; improve inspector ergonomics and advanced controls; animations explaining sizing, spacing, positioning, layout, fill/fit, anchors and responsive scope. Native select option hover is not a reliable cross-browser interaction; use accessible visible choice tiles where demonstration matters.
+- P12d: responsive and interaction stages, review/export; file operations and return/resume state; integrate spotlight tour into stages. Ensure no hidden-control search/navigation traps, no accidental resets, local persistence and offline output parity.
+- P12e: independent Chromium evidence for both workflows, all stages, EN/FA, narrow, focus/touch, conflict handling, reduced motion, hover/focus tooltip coverage, 204-case existing export matrix and all six jobs. Inspect actual screenshots and compare professional density, spacing, hierarchy. Make guided workspace the default only after integration and verified migration; preserve old editor as explicit advanced/legacy fallback.
+- P12f: replace the previous checklist with a single detailed task-based manual review, step-by-step expected results, small failure-report template, representative projects and mobile checks. Do not request operator review prematurely.
+
+## Guardrails
+Existing project namespace, scene schema, native renderer/export, history, templates, original site and legacy editor stay unchanged unless a separately tested change is needed. Guided stage state is workspace-only. No main merge/deployment. Pending: initial slice CI, actual screenshots, full staged migration, icon/animation expansion, complete manual review.
