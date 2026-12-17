@@ -20,9 +20,9 @@ const WPBuilderWorkflow=(()=>{
   placement:[["Flow","Flow","Follows layout","flow"],["Free","Free","Position freely","free"]]
  };
  const advancedFields=new Set(["layout-scope","align","justify","max-width","move-parent","image-ratio","image-fit"]);
- const focusedTabs={structure:["type","layout"],content:["type","layout"],design:["appearance","layout"],responsive:["layout"]};
- function allowedTabs(tabs){return enabled&&focusedTabs[stage]?tabs.filter(([key])=>focusedTabs[stage].includes(key)):tabs}
- function revealTab(key){if(enabled&&api&&focusedTabs[stage]&&!focusedTabs[stage].includes(key)){stage="all";sync()}}
+ const focusedTabs={structure:["type","layout"],content:["type","layout"],design:["appearance","layout"],responsive:["layout"],interactions:["behavior","html"]};
+ function allowedTabs(tabs){const filtered=enabled&&focusedTabs[stage]?tabs.filter(([key])=>focusedTabs[stage].includes(key)):tabs;return filtered.length?filtered:tabs}
+ function revealTab(key){if(enabled&&api&&focusedTabs[stage]&&!focusedTabs[stage].includes(key)&&!(stage==="interactions"&&!$("inspect-behavior"))){stage="all";sync()}}
  function revealControl(){if(enabled&&api&&focusedTabs[stage]){stage="all";sync()}}
  function diagram(mode){const demo=document.createElement("span");demo.className="workflow-demo";demo.dataset.demo=mode;demo.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)demo.append(document.createElement("span"));return demo}
  const designGroups=[["colors","Colors","palette"],["materials","Style","box"],["fonts","Typography","file"],["identity","Identity","blocks"]];
@@ -192,6 +192,65 @@ const WPBuilderWorkflow=(()=>{
   }
   updateResponsive()
  }
+ function sceneObjects(root){const result=[];function visit(n,depth){result.push({n,depth});n.children.forEach(c=>visit(c,depth+1))}visit(root,0);return result}
+ function initInteractions(){
+  const shelf=document.createElement("section");shelf.id="workflow-interactions";shelf.setAttribute("aria-label","Visitor behavior and markup");
+  const header=document.createElement("div");header.className="workflow-interaction-header";
+  const copy=document.createElement("div");const title=document.createElement("strong");title.textContent="Test visitor behavior";const note=document.createElement("span");note.textContent="Try links, tabs, slides and disclosures in Play. Editing is paused until you return to Build.";copy.append(title,note);
+  const controls=document.createElement("div");controls.className="workflow-interaction-actions";
+  const test=document.createElement("button");test.type="button";test.id="workflow-test-behavior";test.title="Enter visitor preview, or return to editing. Does not modify the scene.";test.onclick=()=>api.view($("editor-view-label").textContent==="Build mode"?"play":"build");
+  const page=document.createElement("button");page.type="button";page.id="workflow-page-semantics";labelButton(page,"file","Page metadata");page.title="Select Page and open language, title and description settings.";page.onclick=()=>{api.ensureBuild();api.selectOne("page");api.chooseTab("html",true)};
+  controls.append(test,page);header.append(copy,controls);
+  const audit=document.createElement("details");audit.id="workflow-semantic-review";const summary=document.createElement("summary");summary.id="workflow-semantic-summary";summary.textContent="Basic markup review";audit.append(summary);
+  const list=document.createElement("div");list.id="workflow-semantic-findings";list.setAttribute("aria-label","Markup review items");audit.append(list);
+  const disclaimer=document.createElement("p");disclaimer.className="workflow-interaction-note";disclaimer.textContent="Checks local link destinations, image text alternatives and page metadata only. Review decorative images and keyboard behavior manually; this is not a full accessibility audit.";audit.append(disclaimer);
+  shelf.append(header,audit);$("workflow-responsive").after(shelf);WPBuilderHelp.annotate(shelf)
+ }
+ function semanticFindings(doc){
+  const objects=sceneObjects(doc.root),ids=new Set(objects.map(({n})=>n.id)),items=[];
+  if(!String(doc.title||"").trim())items.push({id:"page",tab:"html",label:"Page title is empty"});
+  if(!String(doc.description||"").trim())items.push({id:"page",tab:"html",label:"Page description is empty"});
+  for(const {n} of objects){
+   if(["link","button"].includes(n.kind)&&!ids.has(n.href.slice(1)))items.push({id:n.id,tab:"behavior",label:n.name+" · missing destination "+n.href});
+   if(n.kind==="image"&&!String(n.alt||"").trim())items.push({id:n.id,tab:"html",label:n.name+" · confirm decorative image or add alternative text"});
+  }
+  return items
+ }
+ function updateInteractions(){
+  if(stage!=="interactions"||!$("workflow-interactions"))return;
+  const build=$("editor-view-label").textContent==="Build mode",test=$("workflow-test-behavior");
+  labelButton(test,build?"play":"select",build?"Test in Play":"Return to Build");
+  test.title=build?"Test native visitor behavior without changing the scene.":"Return to editing the same scene.";
+  const findings=semanticFindings(api.state()),summary=$("workflow-semantic-summary"),host=$("workflow-semantic-findings");
+  summary.textContent="Basic markup review · "+findings.length+" "+(findings.length===1?"item":"items")+" to check";
+  host.replaceChildren();
+  if(!findings.length){const p=document.createElement("p");p.textContent="No items found by these limited checks.";host.append(p)}
+  for(const item of findings){const b=document.createElement("button");b.type="button";b.dataset.findingId=item.id;b.dataset.findingTab=item.tab;b.textContent=item.label;b.title="Select this object and open its relevant inspector.";b.onclick=()=>{api.ensureBuild();api.selectOne(item.id);api.chooseTab(item.tab,true)};host.append(b)}
+  WPBuilderHelp.annotate(host)
+ }
+ function enhanceInteractions(){
+  if(stage!=="interactions")return;
+  const field=$("href"),row=field?.closest(".help-field");
+  if(row&&!$("workflow-link-target")){
+   const box=document.createElement("div");box.id="workflow-link-picker";box.className="workflow-link-picker";
+   const label=document.createElement("label");label.className="field";label.textContent="Choose a page destination";
+   const select=document.createElement("select");select.id="workflow-link-target";
+   const objects=sceneObjects(api.state().root);
+   if(!objects.some(({n})=>"#"+n.id===field.value))select.append(new Option("Missing: "+field.value,field.value));
+   for(const {n,depth} of objects)select.append(new Option((depth?"· ".repeat(depth):"")+n.name+" ("+n.id+")","#"+n.id));
+   select.value=field.value;select.title="Choose an existing object as a local fragment link. The original target field stays available.";
+   select.onchange=()=>{if(field.value===select.value)return;field.value=select.value;field.dispatchEvent(new Event("change",{bubbles:true}));requestAnimationFrame(()=>$("workflow-link-target")?.focus({preventScroll:true}))};
+   label.append(select);box.append(label);row.before(box);WPBuilderHelp.annotate(box)
+  }
+  const behavior=$("panel-behavior");
+  if(behavior&&!$("workflow-behavior-note")){
+   const note=document.createElement("p");note.id="workflow-behavior-note";note.className="workflow-interaction-note";
+   const n=WPScene.find(api.state().root,api.selected());
+   note.textContent=["link","button","accordion","tabs","carousel"].includes(n?.kind)?"Set the initial behavior here, then use Play to test it.":n?.kind==="form"?"Form validation is available in Play; forms do not send data. Edit fields in Components.":"This object has no direct behavior settings. Select a link, button, accordion, tabs or carousel, or open HTML for semantic settings.";
+   behavior.prepend(note)
+  }
+  updateInteractions()
+ }
  function enhanceInspector(){
   if(!enabled||!api)return;
   const host=$("properties"),layout=$("panel-layout");if(!layout)return;
@@ -221,7 +280,7 @@ const WPBuilderWorkflow=(()=>{
    const button=document.createElement("button");button.type="button";button.id="workflow-convert";labelButton(button,"blocks","Choose component type");button.title="Preview and convert this independent shape while retaining compatible geometry.";button.onclick=()=>api.openConverter(button);
    shelf.append(headline,note,button);content.prepend(shelf);WPBuilderHelp.annotate(shelf)
   }
-  enhanceDesign();enhanceResponsive();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
+  enhanceDesign();enhanceResponsive();enhanceInteractions();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
  }
  function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
  function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":kind==="image"?"palette":kind==="heading"||kind==="text"?"file":"blocks"):null}
@@ -243,7 +302,7 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-back").disabled=i<=0;$("workflow-next").disabled=i<0||i>=stages.length-1;
   $("workflow-next").textContent=i>=0&&i<stages.length-1?"Next: "+stages[i+1][1]:"Next stage";
   for(const button of $("workflow-ribbon").querySelectorAll("[data-stage]"))button.setAttribute("aria-pressed",String(button.dataset.stage===stage));
-  enhanceInspector();refreshPreview();api.size();updateResponsive()
+  enhanceInspector();refreshPreview();api.size();updateResponsive();updateInteractions()
  }
  function go(key){if(!enabled||!api)return;api.ensureBuild();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);sync()}
  function fullForGuide(){if(enabled&&api)go("all")}
@@ -275,7 +334,7 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen-close").onclick=()=>$("workflow-specimen").close();$("workflow-specimen-apply").onclick=applySpecimen;
   $("workflow-specimen-frame").addEventListener("load",()=>{const doc=$("workflow-specimen-frame").contentDocument;doc?.getElementById(specimen?.previewId)?.scrollIntoView({block:"center"})});
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
-  $("preview").addEventListener("load",refreshPreview);initResponsive();WPBuilderHelp.annotate(ribbon);go("structure");openStart()
+  $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();WPBuilderHelp.annotate(ribbon);go("structure");openStart()
  }
  return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon}
 })();

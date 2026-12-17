@@ -253,6 +253,42 @@ def main():
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
             guided.locator('[data-responsive-width="fit"]').click()
             report["workspace"]["guidedResponsiveScope"]=True
+            guided.locator('#workflow-ribbon [data-stage="content"]').click()
+            guided.locator('#layers [data-id="n1"]').click()
+            guided.locator("#component-kind").select_option("link")
+            guided.locator("#add-component").click()
+            link_id=guided.evaluate("webPaletteScene.snapshot().root.children[0].children[0].id")
+            guided.locator('#workflow-ribbon [data-stage="interactions"]').click()
+            expect(guided.locator("#inspect-behavior")).to_have_attribute("aria-selected","true")
+            expect(guided.locator("#inspect-appearance")).to_be_hidden()
+            link_before=guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            guided.locator("#workflow-link-target").select_option("#n1")
+            assert guided.evaluate("webPaletteScene.snapshot().root.children[0].children[0].href")=="#n1"
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==link_before
+            guided.locator("#href").fill("#missing")
+            guided.locator("#href").press("Tab")
+            guided.locator("#workflow-semantic-summary").click()
+            finding=guided.locator('[data-finding-id="'+link_id+'"][data-finding-tab="behavior"]')
+            expect(finding).to_contain_text("missing destination")
+            guided.locator("#workflow-page-semantics").click()
+            expect(guided.locator("#page-description")).to_be_visible()
+            finding.click()
+            expect(guided.locator("#href")).to_have_value("#missing")
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==link_before
+            expect(finding).to_have_count(0)
+            guided.locator("#workflow-semantic-summary").click()
+            guided.screenshot(path=str(OUT/"guided-interactions.png"))
+            guided.locator("#workflow-test-behavior").click()
+            expect(guided.locator("#editor-view-label")).to_have_text("Preview mode")
+            expect(guided.frame_locator("#preview").locator("#"+link_id)).to_have_attribute("href","#page")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==link_before
+            guided.locator("#workflow-test-behavior").click()
+            expect(guided.locator("#editor-view-label")).to_have_text("Build mode")
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            report["workspace"]["guidedInteractionReview"]=True
             guided.locator("#workflow-file").click()
             expect(guided.locator("#workflow-start")).to_be_visible()
             guided.locator("#workflow-resume").click()
