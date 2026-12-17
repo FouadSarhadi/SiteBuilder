@@ -41,7 +41,7 @@ const WPBuilderHelp=(()=>{
   "mobile-more-commands":"Show or hide secondary project commands on narrow screens.",
   "mobile-more-tools":"Show or hide advanced canvas tools on narrow screens.",
   "nudge-step":"Choose the movement increment for arrow keys and Layout nudge buttons on free-position objects. Shift+arrow moves three increments. Alt+Up/Down still navigates the Layers list.",
-  "component-preview-context":"Preview an unsaved insertion in the actual destination at the current canvas width, or switch to an isolated default specimen.",
+  "component-preview-context":"Preview an unsaved insertion or shape conversion in context at the current canvas width, or switch to an isolated default specimen.",
   "component-prepare-drag":"Choose this component for the canvas toolbar drag grip without inserting it.",
   "component-placement":"Flow appends a component to the destination layout. Free position uses the drop point as a bounded top-left coordinate. Click or keyboard insertion still uses flow.",
   "component-drag-grip":"Drag the chosen component onto a compatible canvas container. Click or press Enter to insert into the selected container instead.",
@@ -49,7 +49,8 @@ const WPBuilderHelp=(()=>{
   "start-component":"Open the component browser from an empty page.",
   "component-search":"Filter component names, types and descriptions.",
   "component-category":"Limit the component browser to a purpose-based category.",
-  "component-browser-insert":"Insert the selected component with the normal undoable scene command.",
+  "component-browser-insert":"Insert or convert the selected component as one undoable scene edit.",
+  "workflow-convert":"Preview a component in the selected independent shape, then explicitly convert it without losing compatible geometry.",
   "component-browser-close":"Close the component browser without editing the scene.",
   "browse-templates":"Browse five native compositions with read-only previews before applying.",
   "start-draw":"Activate Draw section without adding an object until you draw on the canvas.",
@@ -283,7 +284,7 @@ const WPBuilderHelp=(()=>{
   if(el.matches(".layer-branch"))return el.title||"Expand or collapse this layer branch.";
   if(el.closest("#selection-path"))return "Select this ancestor: "+controlLabel(el)+".";
   if(el.matches(".gallery-preset"))return "Preview "+controlLabel(el)+". Applying it is a separate action.";
-  if(el.matches(".component-result"))return "Preview "+controlLabel(el)+". Insert or prepare for dragging separately.";
+  if(el.matches(".component-result"))return "Preview "+controlLabel(el)+". Confirm insertion or conversion separately.";
   if(el.matches(".property-result"))return "Open the matching property tab and focus "+controlLabel(el)+".";
   if(el.matches(".field-help"))return el.title||controlLabel(el);
   if(el.id)return tips[el.id]||el.title||description(el.id,controlLabel(el));

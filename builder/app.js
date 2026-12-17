@@ -65,9 +65,19 @@
   ["table","Table","data","Semantic comparison or data table with editable cells."],
   ["form","Form","data","Preview-only form with editable fields and local validation."]
  ];
- let browserOrigin=null,browserKind="card",browserTarget=null,specimenId=null,dragKind="card",componentDrag=null,suppressDragClick=false,dragFocus=false;
+ let browserOrigin=null,browserKind="card",browserTarget=null,browserMode="insert",specimenId=null,dragKind="card",componentDrag=null,suppressDragClick=false,dragFocus=false;
+ function convertibleShape(id=selected){
+  const d=state(),n=WPScene.find(d.root,id);
+  return !play&&!workspaceBusy&&selection.length===1&&selected===id&&!!n&&["box","group"].includes(n.kind)&&!WPScene.instanceRoot(d.root,id)
+ }
  function componentTarget(kind){
   const d=state(),n=WPScene.find(d.root,browserTarget);
+  if(browserMode==="convert"){
+   if(!convertibleShape(browserTarget))return {error:"Select an independent box or group to convert."};
+   if(n.kind===kind)return {error:"This shape is already this type."};
+   try{return {name:n.name,doc:WPScene.command(d,{op:"convert",id:n.id,kind}),id:n.id}}
+   catch(e){return {error:e.message}}
+  }
   if(play||workspaceBusy||selection.length!==1||selected!==browserTarget||!n||!WPScene.registry[n.kind].container||WPScene.panelGroup(n.kind))return {error:"Select a content container before inserting."};
   try{return {name:n.name,doc:WPScene.command(d,{op:"add",parent:n.id,kind}),id:"n"+d.nextId}}
   catch(e){return {error:e.message}}
@@ -79,7 +89,7 @@
   $("component-match-count").textContent=items.length+" of "+componentCatalog.length+" components";
   if(!items.some(x=>x[0]===browserKind))browserKind=items[0]?.[0]||null;
   for(const [id,name,category,desc] of items){
-   const b=element("button");b.type="button";b.className="component-result";b.dataset.kind=id;b.setAttribute("aria-pressed",String(id===browserKind));b.append(element("strong",name),element("span",desc));b.onclick=()=>{browserKind=id;renderComponentBrowser();list.querySelector('[data-kind="'+id+'"]')?.focus({preventScroll:true})};list.append(b)
+   const b=element("button");b.type="button";b.className="component-result";b.dataset.kind=id;b.setAttribute("aria-pressed",String(id===browserKind));const symbol=WPBuilderWorkflow.layerIcon(id),title=element("strong",name);if(symbol)title.prepend(symbol);b.append(title,element("span",desc));if(browserMode==="convert"){const candidate=componentTarget(id);if(candidate.error){b.dataset.incompatible="true";const reason=element("small",candidate.error);reason.className="component-compatibility";b.append(reason)}}b.onclick=()=>{browserKind=id;renderComponentBrowser();list.querySelector('[data-kind="'+id+'"]')?.focus({preventScroll:true})};list.append(b)
   }
   const item=items.find(x=>x[0]===browserKind),frame=$("component-preview-frame");
   $("component-preview-title").textContent=item?item[1]:"No matching components";
@@ -87,7 +97,7 @@
   let error="";specimenId=null;
   const target=item?componentTarget(browserKind):{error:"Choose a component."};
   const contextual=!!target.doc&&$("component-preview-context").value==="destination";
-  $("component-context-note").textContent=contextual?"Preview of an unsaved insertion in the actual page, at the current canvas width.":"Default specimen; destination layout and project styles may change its appearance.";
+  $("component-context-note").textContent=contextual?(browserMode==="convert"?"Preview of the converted shape in its actual location. The draft is unchanged.":"Preview of an unsaved insertion in the actual page, at the current canvas width."):"Default specimen; destination layout and project styles may change its appearance.";
   if(item)try{
    const specimen=contextual?target.doc:WPScene.command(WPScene.blank(),{op:"add",parent:"page",kind:browserKind});
    specimenId=contextual?target.id:"n1";
@@ -95,9 +105,9 @@
    frame.style.width=width?width+"px":"100%";frame.srcdoc=WPScene.render(specimen,{preview:true})
   }catch(e){error=e.message;frame.removeAttribute("srcdoc")}
   else frame.removeAttribute("srcdoc");
-  $("component-insertion-target").textContent=error||target.error||"Insert into: "+target.name;
+  $("component-insertion-target").textContent=error||target.error||(browserMode==="convert"?"Convert: "+target.name+" · Keeps ID, compatible geometry and children.":"Insert into: "+target.name);
   $("component-browser-insert").disabled=!!(error||target.error);
-  $("component-prepare-drag").disabled=!item||!!error
+  $("component-prepare-drag").hidden=browserMode==="convert";$("component-prepare-drag").disabled=browserMode==="convert"||!item||!!error
  }
  function setDragKind(kind){
   if(!componentCatalog.some(x=>x[0]===kind))return;
@@ -185,9 +195,14 @@
    act({op:"add",parent:selected,kind:dragKind},"n"+d.nextId)
   });
  }
- function openComponentBrowser(origin){
-  if(play||workspaceBusy)return;
-  browserOrigin=origin;browserTarget=selected;browserKind=insertKind;
+ function openComponentBrowser(origin,mode="insert"){
+  if(play||workspaceBusy||mode==="convert"&&!convertibleShape())return;
+  browserOrigin=origin;browserTarget=selected;browserMode=mode;browserKind=mode==="convert"?"heading":insertKind;
+  $("component-browser-title").textContent=mode==="convert"?"Convert selected shape":"Insert a component";
+  $("component-browser-instructions").textContent=mode==="convert"?"Choose what this drawn shape should become. Compatible layout and children are retained; interactive containers may require their own layout. Preview before converting.":"Browse native objects, preview their starting appearance, and insert into the selected container.";
+  $("component-browser-insert").textContent=mode==="convert"?"Convert shape":"Insert component";
+  $("component-preview-context").options[0].textContent=mode==="convert"?"Selected shape":"Selected destination";
+  if(mode==="convert")$("component-preview-context").value="destination";
   $("component-search").value="";$("component-category").value="";
   $("component-browser").showModal();renderComponentBrowser();$("component-search").focus()
  }
@@ -492,18 +507,18 @@
  $("component-category").onchange=renderComponentBrowser;
  $("component-preview-context").onchange=renderComponentBrowser;
  $("component-preview-frame").addEventListener("load",()=>{const doc=$("component-preview-frame").contentDocument;doc?.getElementById(specimenId)?.scrollIntoView({block:"start"})});
- $("component-prepare-drag").onclick=()=>{if(!browserKind)return;setDragKind(browserKind);dragFocus=true;$("component-browser").close()};
+ $("component-prepare-drag").onclick=()=>{if(browserMode==="convert"||!browserKind)return;setDragKind(browserKind);dragFocus=true;$("component-browser").close()};
  initComponentDrag();
  $("component-browser-close").onclick=()=>$("component-browser").close();
  $("component-browser").addEventListener("close",()=>{
-  const returnTo=dragFocus?$("component-drag-grip"):browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]")?browserOrigin:$("browse-components");
-  if(dragFocus)WPBuilderNavigation.revealCompactTarget($("component-drag-grip"));dragFocus=false;browserOrigin=null;browserTarget=null;specimenId=null;
+  const returnTo=dragFocus?$("component-drag-grip"):browserOrigin?.isConnected&&!browserOrigin.closest("[hidden]")?browserOrigin:browserMode==="convert"?$("inspect-type"):$("browse-components");
+  if(dragFocus)WPBuilderNavigation.revealCompactTarget($("component-drag-grip"));dragFocus=false;browserOrigin=null;browserTarget=null;browserMode="insert";specimenId=null;
   $("component-preview-frame").removeAttribute("srcdoc");
   returnTo.focus({preventScroll:true})
  });
  $("component-browser-insert").onclick=()=>{
   if(!browserKind||componentTarget(browserKind).error)return;
-  const kind=browserKind;setDragKind(kind);
+  const kind=browserKind;if(browserMode==="convert"){act({op:"convert",id:browserTarget,kind},browserTarget);$("component-browser").close();return}setDragKind(kind);
   act({op:"add",parent:browserTarget,kind},"n"+state().nextId);
   if([...$("component-kind").options].some(o=>o.value===kind)){$("component-kind").value=kind;insertKind=kind}
   $("component-browser").close()
@@ -530,6 +545,6 @@
  WPBuilderHelp.init({chooseTab:(key,focus=true)=>chooseTab(key,focus),revealLayers:WPBuilderNavigation.revealLayers,revealInspector:WPBuilderNavigation.revealInspector,ensureBuild:()=>{if(play)setView("build")}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))setTool("select")});
  window.webPaletteScene={snapshot:state,selection:()=>[...selection]};
- async function start(error){workspace=await WPBuilderProjects.open(loaded.doc||WPScene.blank(),updateWorkspaceStatus,loaded.error);loadScene(workspace.active().scene);render();if(libraryLoad.error)libraryMessage(libraryLoad.error);message(workspace.blocked?workspace.error:error?"Shared design library unavailable; local editing works.":"Local project workspace opened.");document.documentElement.dataset.builderReady="true";WPBuilderWorkflow.init({state,list:()=>workspace.list(),active:()=>workspace.active(),create:name=>workspaceAction({op:"new",name,scene:WPScene.blank()},true),open:id=>workspaceAction({op:"switch",id},true),chooseTab:key=>chooseTab(key,false),ensureBuild:()=>{if(play)setView("build")},view:setView,openGallery:()=>openGallery($("workflow-template")),size})}
+ async function start(error){workspace=await WPBuilderProjects.open(loaded.doc||WPScene.blank(),updateWorkspaceStatus,loaded.error);loadScene(workspace.active().scene);render();if(libraryLoad.error)libraryMessage(libraryLoad.error);message(workspace.blocked?workspace.error:error?"Shared design library unavailable; local editing works.":"Local project workspace opened.");document.documentElement.dataset.builderReady="true";WPBuilderWorkflow.init({state,list:()=>workspace.list(),active:()=>workspace.active(),create:name=>workspaceAction({op:"new",name,scene:WPScene.blank()},true),open:id=>workspaceAction({op:"switch",id},true),chooseTab:key=>chooseTab(key,false),ensureBuild:()=>{if(play)setView("build")},view:setView,openGallery:()=>openGallery($("workflow-template")),canConvert:convertibleShape,openConverter:origin=>openComponentBrowser(origin,"convert"),size})}
  WPBuilderDesign.load().then(()=>start(),start);
 })();

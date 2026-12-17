@@ -113,6 +113,48 @@ def main():
             guided.locator("#workflow-next").click()
             expect(guided.locator("body")).to_have_attribute("data-workflow-stage","content")
             expect(guided.locator("#browse-components")).to_be_visible()
+            expect(guided.locator("#inspect-appearance")).to_be_hidden()
+            # Convert a drawn placeholder in context; identity and compatible
+            # geometry stay intact, cancel/preview never edits the scene.
+            guided.locator("#add-box").click()
+            expect(guided.locator("#preview")).to_have_attribute("data-preview-ready","true")
+            shape=guided.evaluate("webPaletteScene.snapshot().root.children[0].children[0]")
+            shape_id=shape["id"]
+            convert_before=guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            guided.locator("#workflow-convert").click()
+            expect(guided.locator("#component-browser-title")).to_have_text("Convert selected shape")
+            expect(guided.locator("#component-prepare-drag")).to_be_hidden()
+            guided.locator('#component-results [data-kind="heading"]').click()
+            expect(guided.locator("#component-insertion-target")).to_contain_text("Convert:")
+            expect(guided.frame_locator("#component-preview-frame").locator("#"+shape_id)).to_be_visible()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==convert_before
+            guided.screenshot(path=str(OUT/"guided-conversion.png"))
+            guided.keyboard.press("Escape")
+            expect(guided.locator("#workflow-convert")).to_be_focused()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==convert_before
+            guided.locator("#workflow-convert").click()
+            guided.locator('#component-results [data-kind="heading"]').click()
+            guided.locator("#component-browser-insert").click()
+            expect(guided.locator("#component-browser")).to_be_hidden()
+            converted=guided.evaluate("webPaletteScene.snapshot().root.children[0].children[0]")
+            assert converted["id"]==shape_id and converted["kind"]=="heading" and converted["layout"]==shape["layout"]
+            expect(guided.locator("#content")).to_be_visible()
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==convert_before
+            guided.locator('#layers [data-id="'+shape_id+'"]').click()
+            guided.locator("#add-box").click()
+            guided.locator('#layers [data-id="'+shape_id+'"]').click()
+            nested_before=guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            guided.locator("#workflow-convert").click()
+            guided.locator('#component-results [data-kind="heading"]').click()
+            expect(guided.locator("#component-browser-insert")).to_be_disabled()
+            expect(guided.locator("#component-insertion-target")).to_contain_text("children")
+            guided.keyboard.press("Escape")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==nested_before
+            guided.locator("#undo").click()
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            report["workspace"]["guidedShapeConversion"]=True
             guided.locator('#workflow-ribbon [data-stage="design"]').click()
             expect(guided.locator("#inspect-appearance")).to_have_attribute("aria-selected","true")
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage

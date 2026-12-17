@@ -45,3 +45,12 @@
 .guided-workspace[data-workflow-stage=structure] #template-picker,.guided-workspace[data-workflow-stage=structure] #start-component{display:none}.guided-workspace[data-workflow-stage=structure] #canvas-start p{font-size:12px}.guided-workspace[data-workflow-stage=structure] #canvas-start{border-radius:0}
 .guided-workspace .workflow-icon-command:is(#add-section,#add-box) svg{display:none}
 @media(max-width:850px){.workflow-choice-grid button{min-height:82px}.guided-workspace[data-workflow-stage=structure] #panel-layout .workflow-geometry-more{min-height:44px}}
+
+/* P12c1 — turn a drawn shape into a native component. */
+.workflow-conversion-shelf{display:none}
+.guided-workspace[data-workflow-stage=content] .workflow-conversion-shelf{display:grid;gap:8px;padding:12px;border-left:3px solid var(--wp-red);background:#f7f8fb;margin-bottom:12px}
+.workflow-conversion-shelf strong{font-size:13px}.workflow-conversion-shelf p{margin:0;font-size:12px;color:#536078}.workflow-conversion-shelf button{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--wp-accent);border-color:var(--wp-accent);color:white;font-weight:650;min-height:38px}.workflow-conversion-shelf button:not(:disabled):hover{background:#971d29;color:#fff}
+.guided-workspace[data-workflow-stage=content] #panel-type:has(#workflow-convert) .help-field[data-workflow-field=type]{display:none}
+.guided-workspace[data-workflow-stage=content] :is(#inspect-appearance,#inspect-behavior,#inspect-html,#template-picker,#legacy-migration){display:none}
+.guided-workspace .component-result strong{display:flex;align-items:center;gap:7px}.guided-workspace .component-result strong svg{flex:none;color:#68768f}.guided-workspace .component-result[data-incompatible=true]{border-left:3px solid #b7bdca}.guided-workspace .component-compatibility{display:block;color:#8c2934;font-size:11px;line-height:1.35}.guided-workspace .component-result[aria-pressed=true]{background:var(--wp-pink);border-color:#cf6a72;color:var(--wp-accent)}
+@media(max-width:850px){.workflow-conversion-shelf button{min-height:44px}}

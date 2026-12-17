@@ -20,9 +20,10 @@ const WPBuilderWorkflow=(()=>{
   placement:[["Flow","Flow","Follows layout","flow"],["Free","Free","Position freely","free"]]
  };
  const advancedFields=new Set(["layout-scope","align","justify","max-width","move-parent","image-ratio","image-fit"]);
- function allowedTabs(tabs){return enabled&&stage==="structure"?tabs.filter(([key])=>["type","layout"].includes(key)):tabs}
- function revealTab(key){if(enabled&&api&&stage==="structure"&&!["type","layout"].includes(key)){stage="all";sync()}}
- function revealControl(){if(enabled&&api&&stage==="structure"){stage="all";sync()}}
+ const focusedTabs={structure:["type","layout"],content:["type","layout"]};
+ function allowedTabs(tabs){return enabled&&focusedTabs[stage]?tabs.filter(([key])=>focusedTabs[stage].includes(key)):tabs}
+ function revealTab(key){if(enabled&&api&&focusedTabs[stage]&&!focusedTabs[stage].includes(key)){stage="all";sync()}}
+ function revealControl(){if(enabled&&api&&focusedTabs[stage]){stage="all";sync()}}
  function diagram(mode){const demo=document.createElement("span");demo.className="workflow-demo";demo.dataset.demo=mode;demo.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)demo.append(document.createElement("span"));return demo}
  function enhanceInspector(){
   if(!enabled||!api)return;
@@ -45,7 +46,15 @@ const WPBuilderWorkflow=(()=>{
   if(!layout.querySelector("#workflow-geometry-more")){
    const more=document.createElement("button");more.type="button";more.id="workflow-geometry-more";more.className="workflow-geometry-more";more.title="Show or hide advanced geometry settings, including responsive scope and alignment.";more.onclick=()=>{advanced=!advanced;updateAdvanced()};layout.prepend(more);WPBuilderHelp.annotate(more)
   }
-  updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":"Type";
+  const content=$("panel-type");
+  if(content&&api.canConvert?.()&&!content.querySelector("#workflow-convert")){
+   const shelf=document.createElement("div");shelf.className="workflow-conversion-shelf";
+   const headline=document.createElement("strong");headline.textContent="Turn this shape into a component";
+   const note=document.createElement("p");note.textContent="Preview a type in this shape’s location. The existing object is converted, not replaced.";
+   const button=document.createElement("button");button.type="button";button.id="workflow-convert";labelButton(button,"blocks","Choose component type");button.title="Preview and convert this independent shape while retaining compatible geometry.";button.onclick=()=>api.openConverter(button);
+   shelf.append(headline,note,button);content.prepend(shelf);WPBuilderHelp.annotate(shelf)
+  }
+  updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
  }
  function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
  function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":kind==="image"?"palette":kind==="heading"||kind==="text"?"file":"blocks"):null}
