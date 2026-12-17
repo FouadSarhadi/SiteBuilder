@@ -117,3 +117,34 @@
 #workflow-start #workflow-current-detail{font-weight:650;color:#101D38}
 #workflow-start .workflow-entry-import{margin-top:16px;border-top:1px solid #d9dce4;padding-top:12px}
 @media(max-width:850px){.guided-workspace #workflow-stage-guide{min-height:44px}.guided-workspace #workflow-context{flex-wrap:wrap}.guided-workspace .workflow-actions{flex-wrap:wrap}}
+
+/* P12e1 — visual evidence pass: reduce duplicate stage chrome and unify dialog accents. */
+.guided-workspace:not([data-workflow-stage=all]) .command-bar .command-group[aria-label="Start design"]{display:none}
+.guided-workspace:not([data-workflow-stage=all]) .command-bar #guided-workspace-link{display:none}
+.guided-workspace[data-workflow-stage=review] .command-bar :is(.view-switch,.command-group[aria-label="File and export"]){display:none}
+.guided-workspace:is([data-workflow-stage=responsive],[data-workflow-stage=review]) .canvas-view-controls label:has(#viewport){display:none}
+.guided-workspace:not([data-workflow-stage=all]) .workspace-navigation{background:#f8f9fb;border:1px solid var(--wp-line);padding:6px 8px;margin-bottom:8px}
+.guided-workspace .workspace-navigation .panel-toggles button[aria-expanded=false]{background:var(--wp-pink);color:var(--wp-accent)}
+.guided-workspace #workflow-heading{font-size:16px;line-height:1.35}
+.guided-workspace #workflow-description{font-size:12px;line-height:1.5}
+.guided-workspace .inspector-tabs button,.guided-workspace .layer,.guided-workspace .workflow-design-tabs button{font-size:12px}
+.guided-workspace .workflow-choice-heading,.guided-workspace .workflow-responsive-intro strong{font-size:13px}
+.guided-workspace :is(#component-browser,#template-gallery,#compare-dialog,#control-help-dialog){border-radius:0;border-color:var(--wp-line);border-top:3px solid var(--wp-red);color:var(--wp-ink)}
+.guided-workspace :is(#component-browser,#template-gallery,#compare-dialog,#control-help-dialog)::backdrop{background:#101d3899}
+.guided-workspace :is(#component-browser-insert,#gallery-apply){background:var(--wp-accent);border-color:var(--wp-accent);color:#fff}
+.guided-workspace :is(#component-browser-insert,#gallery-apply):not(:disabled):hover,.guided-workspace #download:not(:disabled):hover{background:#921d29;border-color:#921d29;color:#fff}
+.guided-workspace .gallery-preset[aria-pressed=true]{background:var(--wp-pink);border-color:#cf6a72;color:var(--wp-accent)}
+.guided-workspace :is(.gallery-stage,.component-specimen-stage,.component-specimen){border-color:var(--wp-line);border-radius:0}
+.guided-workspace .component-specimen{background:#f8f9fb}
+.guided-workspace :is(.component-result,.gallery-preset) span{color:#536078}
+.guided-workspace :is(.support-commands a,.component-browser-trigger){color:var(--wp-ink)}
+.guided-workspace .component-drop-marker{border-color:var(--wp-accent);background:#f23c411c;color:var(--wp-accent)}
+@media(max-width:850px){
+ .guided-workspace #workflow-ribbon{min-width:0;max-width:100%}
+ .guided-workspace #workflow-context>div{min-width:0}
+ .guided-workspace .workflow-actions{max-width:100%;flex-shrink:1}
+ .guided-workspace .workflow-actions button{white-space:normal;min-width:0}
+ .guided-workspace .workspace-navigation{padding:4px}
+ .guided-workspace #workflow-review{gap:8px;padding:8px}
+ .guided-workspace .workflow-review-group+.workflow-review-group{border-top:1px solid var(--wp-line);padding-top:8px}
+}

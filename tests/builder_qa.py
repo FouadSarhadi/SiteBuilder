@@ -366,6 +366,61 @@ def main():
             report["workspace"]["guidedOnboardingResume"]=True
             guided_context.close()
             report["workspace"]["guidedWorkflowSlice"]=True
+            # Independent guided matrix: actual editable templates in English and
+            # Persian, three outer widths, all stages, real stage guides. No
+            # changes to the scene are expected from switching views or tours.
+            report["guidedMatrix"]=[]
+            report["guidedAxe"]=[]
+            for locale in ("en","fa"):
+                ctx=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="reduce")
+                ctx.route("https://**",lambda r:r.abort())
+                page=ctx.new_page()
+                page_errors=[]
+                page.on("pageerror",lambda e:page_errors.append(str(e)))
+                page.goto(origin+"/builder/?workflow=guided")
+                expect(page.locator("#workflow-start")).to_be_visible()
+                page.locator("#workflow-new-name").fill("Guided matrix "+locale)
+                page.locator("#workflow-create").click()
+                expect(page.locator("#workflow-source-step")).to_be_visible()
+                page.locator("#workflow-template").click()
+                expect(page.locator("#template-gallery")).to_be_visible()
+                page.locator("#gallery-language").select_option(locale)
+                page.locator("[data-preset=baseline]").click()
+                page.once("dialog",lambda d:d.accept())
+                page.locator("#gallery-apply").click()
+                expect(page.locator("#template-gallery")).to_be_hidden()
+                expect(page.locator("#preview")).to_have_attribute("data-preview-ready","true")
+                expect(page.frame_locator("#preview").locator("html")).to_have_attribute("dir","rtl" if locale=="fa" else "ltr")
+                snapshot=page.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+                for width in (1440,768,390):
+                    page.set_viewport_size({"width":width,"height":900})
+                    for stage,tab in (("structure","layout"),("content","type"),("design","appearance"),("responsive","layout"),("interactions","behavior"),("review","html")):
+                        name=f"guided-{locale}-{width}-{stage}"
+                        page.locator(f'#workflow-ribbon [data-stage="{stage}"]').click()
+                        expect(page.locator("body")).to_have_attribute("data-workflow-stage",stage)
+                        expect(page.locator("#inspect-"+tab)).to_have_attribute("aria-selected","true")
+                        assert page.evaluate("JSON.stringify(webPaletteScene.snapshot())")==snapshot,name
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" outer overflow"
+                        geometry=page.evaluate(METRICS)
+                        report["guidedMatrix"].append({"case":name,"locale":locale,"width":width,"stage":stage,"geometry":geometry})
+                        if width in (1440,390):
+                            page.screenshot(path=str(OUT/(name+".png")))
+                        # Diagnostic until the initial all-stage findings have
+                        # been triaged; existing export and editor gates remain.
+                        if width==1440 and locale=="en":
+                            axe_scan(page,name,report["guidedAxe"])
+                        if width==390:
+                            page.locator("#workflow-stage-guide").click()
+                            expect(page.locator("#guide-dialog")).to_be_visible()
+                            expect(page.locator("body")).to_have_attribute("data-workflow-stage",stage)
+                            page.keyboard.press("Escape")
+                            expect(page.locator("#guide-dialog")).to_be_hidden()
+                            expect(page.locator("#workflow-stage-guide")).to_be_focused()
+                            assert page.evaluate("JSON.stringify(webPaletteScene.snapshot())")==snapshot,name+" guide changed scene"
+                assert not page_errors,page_errors
+                ctx.close()
+            assert len(report["guidedMatrix"])==36 and len(report["guidedAxe"])==6
+            report["workspace"]["guidedStageMatrix"]=True
             editor=context.new_page()
             editor_errors=[]
             editor.on("pageerror",lambda e:editor_errors.append(str(e)))
