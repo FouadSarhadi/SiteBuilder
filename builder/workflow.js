@@ -11,15 +11,53 @@ const WPBuilderWorkflow=(()=>{
   ["review","Review","Test and export","Preview the website, inspect raw HTML and export the standalone page.","html","check"]
  ];
  const icons={file:'<path d="M4 3h7l3 3v15H4zM11 3v4h4"/>',layout:'<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M10 9v12"/>',blocks:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="16" r="1"/><path d="M16 16h1"/>',devices:'<rect x="2" y="4" width="15" height="11"/><path d="M6 19h7M9 15v4"/><rect x="17" y="11" width="5" height="10"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',check:'<path d="m4 12 5 5L20 6"/>',all:'<path d="M4 4h16v16H4zM4 8h16M8 4v16"/>',select:'<path d="m5 3 14 10-7 1-3 7z"/>',box:'<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>',undo:'<path d="M9 5 3 11l6 6M3 11h11a5 5 0 0 1 5 5"/>',redo:'<path d="m15 5 6 6-6 6m6-6H10a5 5 0 0 0-5 5"/>',play:'<path d="m6 4 14 8-14 8z"/>',code:'<path d="m8 5-6 7 6 7m8-14 6 7-6 7M14 3l-4 18"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3h.01"/>',plus:'<path d="M12 4v16M4 12h16"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'};
- let api=null,stage="structure",pendingTemplate=false,busy=false;
+ let api=null,stage="structure",pendingTemplate=false,busy=false,advanced=false;
  function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","16");svg.setAttribute("height","16");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.65");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("stroke-linecap","round");svg.setAttribute("aria-hidden","true");svg.innerHTML=icons[name]||icons.all;return svg}
  function labelButton(button,name,label){button.replaceChildren(icon(name),document.createTextNode(label));button.title=label}
+ const choices={
+  layout:[["stack","Stack","Vertical flow","stack"],["row","Row","Side by side","row"],["grid","Grid","Rows and columns","grid"]],
+  "width-mode":[["fill","Fill","Available width","fill"],["fit","Fit","Content width","fit"],["fixed","Fixed","Pixel width","fixed"]],
+  placement:[["Flow","Flow","Follows layout","flow"],["Free","Free","Position freely","free"]]
+ };
+ const advancedFields=new Set(["layout-scope","align","justify","max-width","move-parent","image-ratio","image-fit"]);
+ function allowedTabs(tabs){return enabled&&stage==="structure"?tabs.filter(([key])=>["type","layout"].includes(key)):tabs}
+ function revealTab(key){if(enabled&&api&&stage==="structure"&&!["type","layout"].includes(key)){stage="all";sync()}}
+ function revealControl(){if(enabled&&api&&stage==="structure"){stage="all";sync()}}
+ function diagram(mode){const demo=document.createElement("span");demo.className="workflow-demo";demo.dataset.demo=mode;demo.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)demo.append(document.createElement("span"));return demo}
+ function enhanceInspector(){
+  if(!enabled||!api)return;
+  const host=$("properties"),layout=$("panel-layout");if(!layout)return;
+  for(const row of host.querySelectorAll(".help-field")){const control=row.querySelector("input[id],select[id],textarea[id]");if(!control)continue;row.dataset.workflowField=control.id;if(advancedFields.has(control.id))row.classList.add("workflow-advanced-field")}
+  for(const [id,items] of Object.entries(choices)){
+   const select=$(id),row=select?.closest(".help-field");if(!row||row.previousElementSibling?.dataset.choiceFor===id)continue;
+   row.classList.add("workflow-native-choice");
+   const group=document.createElement("div");group.className="workflow-visual-choice";group.dataset.choiceFor=id;group.setAttribute("role","group");
+   const label=row.querySelector("label")?.dataset.helpLabel||id;group.setAttribute("aria-label",label);
+   const heading=document.createElement("div");heading.className="workflow-choice-heading";heading.textContent=label;group.append(heading);
+   const grid=document.createElement("div");grid.className="workflow-choice-grid";
+   for(const [value,name,desc,mode] of items){
+    const button=document.createElement("button");button.type="button";button.dataset.choiceValue=value;button.dataset.demoMode=mode;button.title=desc+". "+WPBuilderHelp.description(id,label);button.setAttribute("aria-pressed",String(select.value===value));button.setAttribute("aria-label",name+" — "+desc);button.disabled=select.disabled;
+    const title=document.createElement("strong");title.textContent=name;const sub=document.createElement("small");sub.textContent=desc;button.append(diagram(mode),title,sub);
+    button.onclick=()=>{if(select.disabled||select.value===value)return;select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));requestAnimationFrame(()=>document.querySelector('[data-choice-for="'+id+'"] [data-choice-value="'+value+'"]')?.focus({preventScroll:true}))};grid.append(button)
+   }
+   group.append(grid);row.before(group);WPBuilderHelp.annotate(group)
+  }
+  if(!layout.querySelector("#workflow-geometry-more")){
+   const more=document.createElement("button");more.type="button";more.id="workflow-geometry-more";more.className="workflow-geometry-more";more.title="Show or hide advanced geometry settings, including responsive scope and alignment.";more.onclick=()=>{advanced=!advanced;updateAdvanced()};layout.prepend(more);WPBuilderHelp.annotate(more)
+  }
+  updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":"Type";
+ }
+ function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
+ function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":kind==="image"?"palette":kind==="heading"||kind==="text"?"file":"blocks"):null}
  function refreshPreview(){
   if(!enabled||!api)return;
   const doc=$("preview").contentDocument;if(!doc?.getElementById("page"))return;
   let style=doc.getElementById("wp-guided-paper");
   if(!style){style=doc.createElement("style");style.id="wp-guided-paper";doc.head.append(style)}
-  style.textContent=stage==="structure"&&!$("viewport-stage").hidden&&$("editor-view-label").textContent==="Build mode"?`html{background:#eceef2!important}#page{background:#fff!important;color:#344052!important}#page [id]{background:#f7f8fa!important;background-image:none!important;color:#344052!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;border-radius:0!important;outline:1px dashed #a2aab7;outline-offset:-1px}#page img{opacity:.18;filter:grayscale(1)!important}#page [data-builder-chrome]{outline:none!important}`:"";
+  const building=!$("viewport-stage").hidden&&$("editor-view-label").textContent==="Build mode";
+  const chrome=`[data-builder-chrome]{border-color:#b82432!important}.builder-resize[data-builder-chrome],.builder-move-grip[data-builder-chrome]{background:#b82432!important;border-color:#fff!important}.builder-draw[data-builder-chrome],.builder-moving[data-builder-chrome]{background:#f23c4118!important}.builder-guide[data-builder-chrome]{background:#b82432!important}.builder-drop[data-builder-chrome]{border-color:#9a661c!important}.builder-quick-toggle{border-radius:0!important}`;
+  const paper=`html{background:#eceef2!important}#page{background-color:#fff!important;background-image:radial-gradient(#d9dde6 .7px,transparent .7px)!important;background-size:16px 16px!important;color:#344052!important}#page [id]{background-color:#f7f8fa!important;background-image:none!important;color:#344052!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;border-radius:0!important;outline:1px dashed #a2aab7;outline-offset:-1px}#page img{opacity:.18;filter:grayscale(1)!important}#page [data-builder-chrome]{outline:none!important}`;
+  style.textContent=building?chrome+(stage==="structure"?paper:""):"";
  }
  function sync(){
   document.body.dataset.workflowStage=stage;
@@ -29,7 +67,7 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-back").disabled=i<=0;$("workflow-next").disabled=i<0||i>=stages.length-1;
   $("workflow-next").textContent=i>=0&&i<stages.length-1?"Next: "+stages[i+1][1]:"Next stage";
   for(const button of $("workflow-ribbon").querySelectorAll("[data-stage]"))button.setAttribute("aria-pressed",String(button.dataset.stage===stage));
-  refreshPreview();api.size()
+  enhanceInspector();refreshPreview();api.size()
  }
  function go(key){if(!enabled||!api)return;api.ensureBuild();stage=key;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);sync()}
  function fullForGuide(){if(enabled&&api)go("all")}
@@ -40,9 +78,9 @@ const WPBuilderWorkflow=(()=>{
  function templateApplied(){if(enabled&&pendingTemplate){pendingTemplate=false;go("structure")}}
  function decorateTip(anchor,tip){
   if(!enabled)return;
-  let mode=anchor.id==="layout"?anchor.value:anchor.id==="width-mode"?anchor.value:anchor.id==="placement"?anchor.value:anchor.id==="tool-section"?"section":anchor.id==="tool-box"?"free":anchor.id==="grid-tracks"?"grid":anchor.id==="gap"?"gap":anchor.id==="padding"?"padding":null;
+  let mode=anchor.dataset.demoMode|| (anchor.id==="layout"?anchor.value:anchor.id==="width-mode"?anchor.value:anchor.id==="placement"?anchor.value:anchor.id==="tool-section"?"section":anchor.id==="tool-box"?"free":anchor.id==="grid-tracks"?"grid":anchor.id==="gap"?"gap":anchor.id==="padding"?"padding":null);
   if(!mode||!["stack","row","grid","fill","fit","fixed","flow","free","section","gap","padding"].includes(mode))return;
-  const demo=document.createElement("div");demo.className="workflow-demo";demo.dataset.demo=mode;demo.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)demo.append(document.createElement("span"));tip.append(demo)
+  tip.append(diagram(mode))
  }
  function init(callbacks){
   if(!enabled)return;api=callbacks;document.body.classList.add("guided-workspace");
@@ -60,5 +98,5 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-source-back").onclick=openStart;$("workflow-start-close").onclick=()=>{if(!busy)$("workflow-start").close()};$("workflow-start").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
   $("preview").addEventListener("load",refreshPreview);WPBuilderHelp.annotate(ribbon);go("structure");openStart()
  }
- return {init,templateApplied,refreshPreview,decorateTip,fullForGuide}
+ return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon}
 })();

@@ -32,3 +32,7 @@ All stages are views over the same scene and history, not a mandatory destructiv
 
 ## Guardrails
 Existing project namespace, scene schema, native renderer/export, history, templates, original site and legacy editor stay unchanged unless a separately tested change is needed. Guided stage state is workspace-only. No main merge/deployment. Pending: initial slice CI, actual screenshots, full staged migration, icon/animation expansion, complete manual review.
+
+
+### P12b — structural workspace and visual geometry controls
+CI #143 core and independent QA passed (five jobs green; active-site pending at initial inspection). Downloaded actual guided-structure screenshot from artifact 17135522962: new palette and ribbon are present, but generic inspector remains too dense and selection chrome green. Added visual Stack/Row/Grid, Fill/Fit/Fixed and Flow/Free controls mapped to existing native selects and undoable scene commands, meaningful diagrams with hover animation and reduced-motion fallback, stage-scoped structural inspector tabs, advanced geometry disclosure, layer icons, faint drawing-paper grid and red selection chrome. Structure hides component libraries and unrelated controls; All tools and property search still reveal existing options. No schema/renderer/export changes. Added tests for actual layout command, animated tooltip, advanced geometry and nested box insertion/undo. More stage-specific design/content, start flow, visual quality and mobile work remain. New CI pending; no operator review.
