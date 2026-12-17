@@ -6,7 +6,9 @@ Start `start.bat` from the repository root (or `python scripts/start.py`). The d
 
 | Address | Purpose |
 |---|---|
-| [http://127.0.0.1:8000/builder/](http://127.0.0.1:8000/builder/) | Unified Canvas — primary editor on feat/unified-canvas |
+| [http://127.0.0.1:8000/builder/](http://127.0.0.1:8000/builder/) | Unified Canvas — current default (classic during verification) |
+| [Guided workspace](http://127.0.0.1:8000/builder/?workflow=guided) | Staged redesign, opt-in until final verification |
+| [Classic workspace](http://127.0.0.1:8000/builder/?workflow=classic) | Explicit fallback using the same native projects and renderer |
 | [http://127.0.0.1:8000/editor/](http://127.0.0.1:8000/editor/) | Legacy visual editor: page tree, live composition, inspector, design controls and Guide |
 | [http://127.0.0.1:8000/](http://127.0.0.1:8000/) | Actual generated agency sample website and real Palette Studio (header entry) |
 | [http://127.0.0.1:8000/routes/](http://127.0.0.1:8000/routes/) | Browser route directory |

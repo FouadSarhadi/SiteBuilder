@@ -364,6 +364,34 @@ def main():
             expect(guided.locator("#project-current")).to_have_text("Guided QA website")
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
             report["workspace"]["guidedOnboardingResume"]=True
+            # Cross-workspace migration must use the same saved project and
+            # canonical compiler, not a clone or a parallel storage namespace.
+            guided.locator("#workflow-review-concepts").click()
+            guided.locator("#concept-name").fill("Cross-workspace concept")
+            guided.locator("#concept-save").click()
+            expect(guided.locator("#concept-select option",has_text="Cross-workspace concept")).to_have_count(1)
+            expect(guided.locator("#header-save-state")).to_have_attribute("data-state","saved")
+            cross_html=guided.evaluate("WPScene.render(webPaletteScene.snapshot())")
+            guided.locator("#workflow-file").click()
+            guided.locator("#workflow-classic-link").click()
+            expect(guided).to_have_url(origin+"/builder/?workflow=classic")
+            expect(guided.locator("html")).to_have_attribute("data-builder-ready","true")
+            expect(guided.locator("#workflow-ribbon")).to_be_hidden()
+            expect(guided.locator("#project-current")).to_have_text("Guided QA website")
+            expect(guided.locator("#concept-select option",has_text="Cross-workspace concept")).to_have_count(1)
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            assert guided.evaluate("WPScene.render(webPaletteScene.snapshot())")==cross_html
+            guided.locator("#add-section").click()
+            expect(guided.locator("#header-save-state")).to_have_attribute("data-state","saved")
+            cross_edited=guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")
+            assert cross_edited!=before_stage
+            guided.locator("#guided-workspace-link").click()
+            expect(guided.locator("#workflow-start")).to_be_visible()
+            guided.locator("#workflow-resume").click()
+            expect(guided.locator("body")).to_have_attribute("data-workflow-stage","review")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==cross_edited
+            expect(guided.locator("#concept-select option",has_text="Cross-workspace concept")).to_have_count(1)
+            report["workspace"]["guidedClassicRoundTrip"]=True
             guided_context.close()
             report["workspace"]["guidedWorkflowSlice"]=True
             # Independent guided matrix: actual editable templates in English and

@@ -172,3 +172,6 @@
  .guided-workspace #workflow-responsive{padding:6px;gap:4px}
  .guided-workspace #workflow-responsive .workflow-responsive-widths button{flex:1 1 auto}
 }
+
+/* P12e3 — explicit classic fallback, independent of the default route. */
+.workflow-entry-footer{border-top:1px solid var(--wp-line,#d9dce4);margin-top:18px;padding-top:12px}.workflow-entry-footer a{display:inline-flex;align-items:center;min-height:32px;font-size:12px;color:var(--wp-accent,#b82432);font-weight:650}.workflow-entry-footer a:focus-visible{outline:2px solid var(--wp-accent,#b82432);outline-offset:2px}@media(max-width:850px){.workflow-entry-footer a{min-height:44px}}
