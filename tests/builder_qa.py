@@ -190,6 +190,38 @@ def main():
             guided.locator('[data-design-choice="identity"]').click()
             expect(guided.locator("#brand-first")).to_be_visible()
             report["workspace"]["guidedDesignCategories"]=True
+            guided.locator('[data-design-choice="fonts"]').click()
+            guided.locator("#workflow-preview-project-font-heading").click()
+            expect(guided.locator("#workflow-specimen")).to_be_visible()
+            guided.locator('#workflow-specimen-choices [data-specimen-value="serif"]').click()
+            expect(guided.frame_locator("#workflow-specimen-frame").locator("#n1")).to_contain_text("Design with clarity")
+            expect(guided.frame_locator("#workflow-specimen-frame").locator("#n1")).to_have_css("font-family","Georgia, serif")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.screenshot(path=str(OUT/"guided-font-specimen.png"))
+            guided.locator("#workflow-specimen-apply").click()
+            expect(guided.locator("#workflow-specimen")).to_be_hidden()
+            assert guided.evaluate("webPaletteScene.snapshot().typography.heading")=="serif"
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator('#layers [data-id="n1"]').click()
+            guided.locator('[data-design-choice="materials"]').click()
+            guided.locator("#workflow-preview-library-recipe").click()
+            expect(guided.locator("#workflow-specimen")).to_be_visible()
+            guided.locator('#workflow-specimen-choices [data-specimen-value="glass"]').click()
+            expect(guided.frame_locator("#workflow-specimen-frame").locator("#n1")).to_be_visible()
+            expect(guided.locator("#workflow-specimen-apply")).to_be_enabled()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.screenshot(path=str(OUT/"guided-material-specimen.png"))
+            guided.keyboard.press("Escape")
+            expect(guided.locator("#workflow-specimen")).to_be_hidden()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator("#workflow-preview-library-recipe").click()
+            guided.locator('#workflow-specimen-choices [data-specimen-value="glass"]').click()
+            guided.locator("#workflow-specimen-apply").click()
+            assert guided.evaluate("webPaletteScene.snapshot().root.children[0].style.material.id")=="glass"
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            report["workspace"]["guidedAppearanceSpecimens"]=True
             guided.locator("#workflow-file").click()
             expect(guided.locator("#workflow-start")).to_be_visible()
             guided.locator("#workflow-resume").click()

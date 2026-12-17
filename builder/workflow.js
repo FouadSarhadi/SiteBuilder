@@ -49,6 +49,73 @@ const WPBuilderWorkflow=(()=>{
   for(const b of host.querySelectorAll("[data-design-choice]")){b.hidden=!keys.has(b.dataset.designChoice);b.setAttribute("aria-pressed",String(b.dataset.designChoice===designGroup))}
   const custom=host.querySelector("#workflow-custom-more");if(custom){custom.setAttribute("aria-expanded",String(customExpanded));custom.textContent=customExpanded?"Hide custom palette editor":"Create or edit a custom palette"}
  }
+ let specimen=null;
+ const specimenFields=["library-recipe","recipe","project-font-heading","project-font-body","font-family"];
+ function specimenCommand(field,value,doc,id){
+  const n=WPScene.find(doc.root,id);if(!n)throw Error("Selected object is unavailable.");
+  if(field==="library-recipe"){
+   const palette=$("library-palette")?.value,theme=$("library-theme")?.value,transparency=$("library-transparency")?.value;
+   if(!WPBuilderDesign.catalog?.palettes.some(p=>p.id===palette))throw Error("Shared materials require a built-in palette.");
+   return {op:"update",id,patch:{style:WPBuilderDesign.material(value,palette,theme,n.kind,transparency)}}
+  }
+  if(field==="recipe")return {op:"update",id,patch:{style:{recipe:value,material:null}}};
+  if(field==="project-font-heading"||field==="project-font-body")return {op:"typography",patch:{[field.slice(13)]:value||null}};
+  if(field==="font-family")return {op:"update",id,patch:{style:{fontFamily:value||null}}};
+  throw Error("Unknown appearance choice.")
+ }
+ function specimenDocument(field,value,doc,id){
+  const candidate=WPScene.command(doc,specimenCommand(field,value,doc,id));
+  // A separate sample is useful even if a blank project has no text yet.
+  if(field.includes("font")){
+   let sample=WPScene.blank();sample.locale=doc.locale;
+   if(candidate.fonts)sample.fonts=candidate.fonts;
+   if(candidate.typography)sample.typography=candidate.typography;
+   if(candidate.design)sample.design=candidate.design;
+   const n=WPScene.find(candidate.root,id),heading=doc.locale==="fa"?"عنوان نمونه":"Design with clarity",body=doc.locale==="fa"?"نمونه‌ای از متن برای بررسی خوانایی و وزن قلم.":"A readable line of body text, with numbers 0123456789.";
+   sample=WPScene.command(sample,{op:"add",parent:"page",kind:"heading"});
+   sample=WPScene.command(sample,{op:"add",parent:"page",kind:"text"});
+   const font=field==="font-family"?{fontFamily:value||null}:{};
+   sample=WPScene.command(sample,{op:"update",id:"n1",patch:{text:heading,layout:{width:null},style:{...font,fontSize:32}}});
+   sample=WPScene.command(sample,{op:"update",id:"n2",patch:{text:body,layout:{width:null},style:{...font,fontSize:16}}});
+   return {doc:sample,id:"page",sample:true}
+  }
+  return {doc:candidate,id,sample:false}
+ }
+ function renderSpecimen(){
+  if(!specimen)return;
+  const frame=$("workflow-specimen-frame"),status=$("workflow-specimen-status"),apply=$("workflow-specimen-apply");
+  for(const b of $("workflow-specimen-choices").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.specimenValue===specimen.value));
+  try{
+   const result=specimenDocument(specimen.field,specimen.value,specimen.doc,specimen.id);specimen.previewId=result.id;
+   frame.style.width=result.sample?"100%":Math.max(240,$("preview").contentDocument?.documentElement.clientWidth||600)+"px";
+   frame.srcdoc=WPScene.render(result.doc,{preview:true});
+   status.textContent=result.sample?"Font sample · actual embedded font renderer.":"Actual page context · scroll to inspect the selected object.";
+   apply.disabled=false
+  }catch(e){frame.removeAttribute("srcdoc");status.textContent=e.message;apply.disabled=true}
+ }
+ function openSpecimen(field,origin){
+  const select=$(field);if(!select||select.disabled||!api)return;
+  specimen={field,origin,id:api.selected(),doc:api.state(),before:JSON.stringify(api.state()),value:select.value};
+  const font=field.includes("font"),host=$("workflow-specimen-choices");host.replaceChildren();
+  $("workflow-specimen-title").textContent=font?"Compare typography":"Preview material";
+  $("workflow-specimen-note").textContent=font?"Compare font families in a rendered heading and paragraph.":"Choose a material to preview in the selected object’s real page context.";
+  for(const opt of select.options){const b=document.createElement("button");b.type="button";b.dataset.specimenValue=opt.value;b.textContent=opt.textContent;b.title="Preview "+opt.textContent+" without changing the saved scene.";b.disabled=opt.disabled;b.onclick=()=>{specimen.value=opt.value;renderSpecimen()};host.append(b)}
+  $("workflow-specimen-apply").textContent=font?"Apply font":"Apply material";
+  WPBuilderHelp.annotate(host);$("workflow-specimen").showModal();renderSpecimen()
+ }
+ function applySpecimen(){
+  if(!specimen)return;const {field,id,value,before}=specimen;
+  if(api.selected()!==id||JSON.stringify(api.state())!==before){$("workflow-specimen-status").textContent="The design changed. Close and reopen the preview.";return}
+  const select=$(field);if(!select||select.disabled||![...select.options].some(o=>o.value===value&&!o.disabled))return;
+  // Reuse the normal inspector operation: material recipe is pending until Apply.
+  $("workflow-specimen").close();if(select.value!==value){select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}))}
+  if(field==="library-recipe")$("apply-library-recipe")?.click()
+ }
+ function enhanceSpecimenControls(){
+  for(const id of specimenFields){const row=$(id)?.closest(".help-field");if(!row||row.querySelector(".workflow-specimen-launch"))continue;
+   const b=document.createElement("button");b.type="button";b.className="workflow-specimen-launch";b.id="workflow-preview-"+id;labelButton(b,id.includes("font")?"file":"palette",id.includes("font")?"Compare fonts":"Preview material");b.title="Open a read-only rendered preview before applying this choice.";b.onclick=()=>openSpecimen(id,b);row.append(b);WPBuilderHelp.annotate(b)
+  }
+ }
  function enhanceDesign(){
   const host=$("panel-appearance");if(!host||!api)return;
   for(const shelf of host.querySelectorAll(":scope > .design-shelf")){
@@ -79,7 +146,7 @@ const WPBuilderWorkflow=(()=>{
    for(const [key,label,symbol] of designGroups){const b=document.createElement("button");b.type="button";b.dataset.designChoice=key;labelButton(b,symbol,label);b.title="Show "+label.toLowerCase()+" settings for the current selection.";b.onclick=()=>{designGroup=key;paletteGallery=null;updateDesignGroups()};group.append(b)}
    nav.append(scope,group);host.prepend(nav);WPBuilderHelp.annotate(nav)
   }
-  updateDesignGroups()
+  enhanceSpecimenControls();updateDesignGroups()
  }
  function enhanceInspector(){
   if(!enabled||!api)return;
@@ -161,6 +228,9 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-template").onclick=()=>{pendingTemplate=true;$("workflow-start").close();api.openGallery()};
   $("template-gallery").addEventListener("close",()=>{if(pendingTemplate){pendingTemplate=false;$("workflow-start").showModal();setSource(true)}});
   $("workflow-source-back").onclick=openStart;$("workflow-start-close").onclick=()=>{if(!busy)$("workflow-start").close()};$("workflow-start").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
+  $("workflow-specimen-close").onclick=()=>$("workflow-specimen").close();$("workflow-specimen-apply").onclick=applySpecimen;
+  $("workflow-specimen-frame").addEventListener("load",()=>{const doc=$("workflow-specimen-frame").contentDocument;doc?.getElementById(specimen?.previewId)?.scrollIntoView({block:"center"})});
+  $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
   $("preview").addEventListener("load",refreshPreview);WPBuilderHelp.annotate(ribbon);go("structure");openStart()
  }
  return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon}
