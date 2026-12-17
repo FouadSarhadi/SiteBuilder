@@ -20,7 +20,7 @@ const WPBuilderWorkflow=(()=>{
   placement:[["Flow","Flow","Follows layout","flow"],["Free","Free","Position freely","free"]]
  };
  const advancedFields=new Set(["layout-scope","align","justify","max-width","move-parent","image-ratio","image-fit"]);
- const focusedTabs={structure:["type","layout"],content:["type","layout"],design:["appearance","layout"]};
+ const focusedTabs={structure:["type","layout"],content:["type","layout"],design:["appearance","layout"],responsive:["layout"]};
  function allowedTabs(tabs){return enabled&&focusedTabs[stage]?tabs.filter(([key])=>focusedTabs[stage].includes(key)):tabs}
  function revealTab(key){if(enabled&&api&&focusedTabs[stage]&&!focusedTabs[stage].includes(key)){stage="all";sync()}}
  function revealControl(){if(enabled&&api&&focusedTabs[stage]){stage="all";sync()}}
@@ -148,6 +148,50 @@ const WPBuilderWorkflow=(()=>{
   }
   enhanceSpecimenControls();updateDesignGroups()
  }
+ const responsiveWidths=[["fit","Fit"],["1440","Desktop · 1440"],["768","Tablet · 768"],["390","Mobile · 390"],["320","Compact · 320"]];
+ function initResponsive(){
+  const shelf=document.createElement("section");shelf.id="workflow-responsive";shelf.setAttribute("aria-label","Responsive preview");
+  const controls=document.createElement("div");controls.className="workflow-responsive-widths";controls.setAttribute("role","group");controls.setAttribute("aria-label","Preview widths");
+  for(const [value,label] of responsiveWidths){
+   const b=document.createElement("button");b.type="button";b.dataset.responsiveWidth=value;labelButton(b,"devices",label);
+   b.title="Preview at "+(value==="fit"?"available canvas width":value+" CSS pixels")+". This does not change the layout or editing scope.";
+   b.onclick=()=>{const v=$("viewport");if(v.disabled)return;v.value=value;v.dispatchEvent(new Event("change",{bubbles:true}));updateResponsive()};controls.append(b)
+  }
+  const status=document.createElement("div");status.className="workflow-responsive-status";status.id="workflow-responsive-status";status.setAttribute("role","status");
+  const intro=document.createElement("div");intro.className="workflow-responsive-intro";const h=document.createElement("strong");h.textContent="Preview width";const note=document.createElement("span");note.textContent="Resize the preview without changing the design.";intro.append(h,note);
+  shelf.append(intro,controls,status);document.querySelector(".canvas-toolbar").after(shelf);
+  $("viewport").addEventListener("change",updateResponsive);$("preview").addEventListener("load",updateResponsive);
+  if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(updateResponsive);observer.observe($("preview"))}
+  WPBuilderHelp.annotate(shelf)
+ }
+ function updateResponsive(){
+  const shelf=$("workflow-responsive");if(!shelf||stage!=="responsive")return;
+  const v=$("viewport"),frame=$("preview"),scope=$("layout-scope")?.value;
+  const width=v.value==="fit"?frame.clientWidth:Number(v.value);
+  const mismatch=width>0&&scope&&((scope==="mobile")!==(width<=700));
+  for(const b of shelf.querySelectorAll("[data-responsive-width]")){b.setAttribute("aria-pressed",String(b.dataset.responsiveWidth===v.value));b.disabled=v.disabled}
+  const status=$("workflow-responsive-status");
+  const message=(width>0?width+"px preview · ":"")+(scope==="mobile"?"Mobile overrides (≤700px)":"Base layout")+(mismatch?" · Preview and edit scope differ.":"");
+  if(status.textContent!==message)status.textContent=message;status.dataset.mismatch=String(Boolean(mismatch));
+  const info=$("workflow-responsive-inspector-note");
+  if(info){const selected=WPScene.find(api.state().root,api.selected());info.textContent=scope==="mobile"?(selected?.layout.mobile?"This object has mobile overrides. Reset mobile overrides to inherit the base.":"This object inherits the base. Editing a layout value creates a mobile override."):"Base edits apply at all widths unless overridden on mobile."}
+ }
+ function enhanceResponsive(){
+  const panel=$("panel-layout"),select=$("layout-scope");if(!panel||!select)return;
+  if(!panel.querySelector("#workflow-responsive-inspector")){
+   const box=document.createElement("section");box.id="workflow-responsive-inspector";
+   const heading=document.createElement("strong");heading.textContent="Edit layout at";
+   const note=document.createElement("p");note.id="workflow-responsive-inspector-note";
+   const controls=document.createElement("div");controls.className="workflow-responsive-scopes";controls.setAttribute("role","group");controls.setAttribute("aria-label","Layout editing scope");
+   for(const [value,label,description] of [["base","Base","All widths"],["mobile","Mobile","700px and below"]]){
+    const b=document.createElement("button");b.type="button";b.dataset.responsiveScope=value;b.title=description+". Changing scope does not modify the scene.";
+    b.setAttribute("aria-pressed",String(select.value===value));const title=document.createElement("strong");title.textContent=label;const sub=document.createElement("small");sub.textContent=description;b.append(title,sub);
+    b.onclick=()=>{if(select.value===value)return;select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}));requestAnimationFrame(()=>document.querySelector('[data-responsive-scope="'+value+'"]')?.focus({preventScroll:true}))};controls.append(b)
+   }
+   box.append(heading,controls,note);panel.prepend(box);WPBuilderHelp.annotate(box)
+  }
+  updateResponsive()
+ }
  function enhanceInspector(){
   if(!enabled||!api)return;
   const host=$("properties"),layout=$("panel-layout");if(!layout)return;
@@ -177,7 +221,7 @@ const WPBuilderWorkflow=(()=>{
    const button=document.createElement("button");button.type="button";button.id="workflow-convert";labelButton(button,"blocks","Choose component type");button.title="Preview and convert this independent shape while retaining compatible geometry.";button.onclick=()=>api.openConverter(button);
    shelf.append(headline,note,button);content.prepend(shelf);WPBuilderHelp.annotate(shelf)
   }
-  enhanceDesign();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
+  enhanceDesign();enhanceResponsive();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
  }
  function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
  function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":kind==="image"?"palette":kind==="heading"||kind==="text"?"file":"blocks"):null}
@@ -199,7 +243,7 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-back").disabled=i<=0;$("workflow-next").disabled=i<0||i>=stages.length-1;
   $("workflow-next").textContent=i>=0&&i<stages.length-1?"Next: "+stages[i+1][1]:"Next stage";
   for(const button of $("workflow-ribbon").querySelectorAll("[data-stage]"))button.setAttribute("aria-pressed",String(button.dataset.stage===stage));
-  enhanceInspector();refreshPreview();api.size()
+  enhanceInspector();refreshPreview();api.size();updateResponsive()
  }
  function go(key){if(!enabled||!api)return;api.ensureBuild();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);sync()}
  function fullForGuide(){if(enabled&&api)go("all")}
@@ -231,7 +275,7 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen-close").onclick=()=>$("workflow-specimen").close();$("workflow-specimen-apply").onclick=applySpecimen;
   $("workflow-specimen-frame").addEventListener("load",()=>{const doc=$("workflow-specimen-frame").contentDocument;doc?.getElementById(specimen?.previewId)?.scrollIntoView({block:"center"})});
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
-  $("preview").addEventListener("load",refreshPreview);WPBuilderHelp.annotate(ribbon);go("structure");openStart()
+  $("preview").addEventListener("load",refreshPreview);initResponsive();WPBuilderHelp.annotate(ribbon);go("structure");openStart()
  }
  return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon}
 })();

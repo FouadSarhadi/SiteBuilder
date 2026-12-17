@@ -222,6 +222,37 @@ def main():
             guided.locator("#undo").click()
             assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
             report["workspace"]["guidedAppearanceSpecimens"]=True
+            # Responsive width and editing scope are independent, with mobile
+            # edits using the existing scene override and undo pipeline.
+            guided.locator('#workflow-ribbon [data-stage="responsive"]').click()
+            expect(guided.locator("#inspect-layout")).to_have_attribute("aria-selected","true")
+            expect(guided.locator("#inspect-appearance")).to_be_hidden()
+            expect(guided.locator("#workflow-responsive")).to_be_visible()
+            guided.locator('[data-responsive-width="390"]').click()
+            expect(guided.locator("#viewport")).to_have_value("390")
+            expect(guided.locator("#workflow-responsive-status")).to_have_attribute("data-mismatch","true")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator('[data-responsive-scope="mobile"]').click()
+            expect(guided.locator("#workflow-responsive-status")).to_have_attribute("data-mismatch","false")
+            expect(guided.locator("#mobile-inherit")).to_be_disabled()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator("#gap").fill("31")
+            guided.locator("#gap").press("Tab")
+            assert guided.evaluate("webPaletteScene.snapshot().root.children[0].layout.mobile.gap")==31
+            expect(guided.locator("#mobile-inherit")).to_be_enabled()
+            guided.screenshot(path=str(OUT/"guided-responsive.png"))
+            guided.locator("#mobile-inherit").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator("#undo").click()
+            assert guided.evaluate("webPaletteScene.snapshot().root.children[0].layout.mobile.gap")==31
+            guided.locator("#undo").click()
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator('[data-responsive-scope="base"]').click()
+            guided.locator('[data-responsive-width="1440"]').click()
+            expect(guided.locator("#workflow-responsive-status")).to_have_attribute("data-mismatch","false")
+            assert guided.evaluate("JSON.stringify(webPaletteScene.snapshot())")==before_stage
+            guided.locator('[data-responsive-width="fit"]').click()
+            report["workspace"]["guidedResponsiveScope"]=True
             guided.locator("#workflow-file").click()
             expect(guided.locator("#workflow-start")).to_be_visible()
             guided.locator("#workflow-resume").click()
