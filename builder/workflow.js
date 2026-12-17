@@ -272,7 +272,20 @@ const WPBuilderWorkflow=(()=>{
   action(files,"workflow-review-scene-export","file","Scene JSON","Download the current draft, including unsaved scene changes.",()=>$("backup").click());
   action(files,"workflow-review-project-export","file","Project JSON","Download the saved project with its concepts when local saving has completed.",()=>$("project-export").click());
   const status=document.createElement("p");status.id="workflow-review-save";status.className="workflow-review-note";status.setAttribute("role","status");exports.append(status);
-  $("workflow-interactions").after(shelf);WPBuilderHelp.annotate(shelf)
+  const more=document.createElement("button");more.type="button";more.id="workflow-review-more";more.setAttribute("aria-controls","workflow-review-checks workflow-review-exports");more.title="Expand or collapse review checks and file export options on narrow screens.";more.onclick=()=>setReviewExpanded(shelf.dataset.expanded!=="true");checks.id="workflow-review-checks";exports.id="workflow-review-exports";views.after(more);$("workflow-interactions").after(shelf);setReviewExpanded(false);WPBuilderHelp.annotate(shelf)
+ }
+ function setReviewExpanded(expanded){
+  const shelf=$("workflow-review"),more=$("workflow-review-more");if(!shelf||!more)return;
+  shelf.dataset.expanded=String(expanded);more.setAttribute("aria-expanded",String(expanded));more.textContent=expanded?"Hide checks and exports":"Checks and exports";
+ }
+ function revealGuideTarget(target){
+  if(!enabled||!target)return;
+  if(target.closest("#workflow-review-checks,#workflow-review-exports"))setReviewExpanded(true)
+ }
+ function compactStageChrome(){
+  if(!matchMedia("(max-width:850px)").matches)return;
+  for(const id of ["mobile-more-commands","mobile-more-tools"]){const b=$(id);if(b?.getAttribute("aria-expanded")==="true")b.click()}
+  setReviewExpanded(false)
  }
  function updateReview(){
   if(stage!=="review"||!$("workflow-review")||!api)return;
@@ -381,7 +394,7 @@ const WPBuilderWorkflow=(()=>{
   for(const button of $("workflow-ribbon").querySelectorAll("[data-stage]"))button.setAttribute("aria-pressed",String(button.dataset.stage===stage));
   enhanceInspector();refreshPreview();api.size();updateResponsive();updateInteractions();updateReview()
  }
- function go(key,remember=true){if(!enabled||!api)return;api.ensureBuild();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);if(remember)saveStage(key);sync()}
+ function go(key,remember=true){if(!enabled||!api)return;api.ensureBuild();if(stage!==key&&key!=="all")compactStageChrome();stage=key;paletteGallery=null;const row=stages.find(s=>s[0]===key);if(row)api.chooseTab(row[4]);if(remember)saveStage(key);sync()}
  function fullForGuide(){if(enabled&&api)go("all")}
  function setSource(show){$("workflow-project-step").hidden=show;$("workflow-source-step").hidden=!show;$("workflow-start-title").textContent=show?"Choose a starting point":"Open a project";$("workflow-start-status").textContent="";if(show)$("workflow-blank").focus()}
  function openStart(){if(busy)return;api.ensureBuild();setSource(false);const projects=api.list();$("workflow-existing").replaceChildren(...projects.map(p=>new Option(p.name,p.id)));$("workflow-existing").value=api.active().id;updateStartProject();if(!$("workflow-start").open)$("workflow-start").showModal()}
@@ -414,5 +427,5 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
   $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();initStageGuide();WPBuilderHelp.annotate(ribbon);WPBuilderHelp.annotate($("workflow-start"));go("structure",false);openStart()
  }
- return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged}
+ return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
 })();

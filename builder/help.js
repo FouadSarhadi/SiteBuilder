@@ -372,7 +372,7 @@ const WPBuilderHelp=(()=>{
  function targetFor(item){
   if(item.tab){api.chooseTab(item.tab,false);api.revealInspector?.();const el=$("inspect-"+item.tab);return el||$("inspect-type")||$("property-search")}
   const target=$(item.target);if(!target)return $("mode");
-  WPBuilderNavigation.revealCompactTarget(target);
+  WPBuilderNavigation.revealCompactTarget(target);WPBuilderWorkflow.revealGuideTarget(target);
   if(target.closest("#workspace-left"))api.revealLayers?.();
   if(target.closest("#workspace-right"))api.revealInspector?.();
   if(target.tagName==="DETAILS"){target.open=true;return target.querySelector("summary")}

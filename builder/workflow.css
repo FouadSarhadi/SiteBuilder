@@ -148,3 +148,27 @@
  .guided-workspace #workflow-review{gap:8px;padding:8px}
  .guided-workspace .workflow-review-group+.workflow-review-group{border-top:1px solid var(--wp-line);padding-top:8px}
 }
+
+/* P12e2 — compact guided workspace; preserve the canvas on narrow screens. */
+#workflow-review-more{display:none}
+.guided-workspace #workflow-semantic-summary{min-height:28px;line-height:1.45;padding:4px 0}
+@media(max-width:850px){
+ .guided-workspace #workflow-semantic-summary{min-height:44px;padding:10px 0}
+ .guided-workspace:not([data-workflow-stage=all]) .editor-header:has(.command-bar[data-expanded=false]){grid-template-columns:minmax(0,1fr) auto}
+ .guided-workspace:not([data-workflow-stage=all]) .editor-header:has(.command-bar[data-expanded=false]) .workspace-identity{flex-wrap:nowrap;gap:6px}
+ .guided-workspace:not([data-workflow-stage=all]) .editor-header:has(.command-bar[data-expanded=false]) .project-identity{padding-left:6px}
+ .guided-workspace:not([data-workflow-stage=all]) .command-bar[data-expanded=false] .command-group>*{display:none}
+ .guided-workspace:not([data-workflow-stage=all]) .command-bar[data-expanded=false]{justify-content:flex-end}
+ .guided-workspace:not([data-workflow-stage=all]) .workspace-navigation .panel-toggles{display:none}
+ .guided-workspace:not([data-workflow-stage=all]) .workspace-navigation{padding:4px;gap:4px}
+ .guided-workspace:not([data-workflow-stage=all]) #selection-path{flex-basis:100%;min-width:0}
+ .guided-workspace:not([data-workflow-stage=all]) .canvas-toolbar[data-expanded=false] .canvas-view-controls{width:auto;order:1}
+ .guided-workspace:is([data-workflow-stage=responsive],[data-workflow-stage=interactions],[data-workflow-stage=review]) .canvas-toolbar[data-expanded=false] .tools{display:none}
+ .guided-workspace:is([data-workflow-stage=responsive],[data-workflow-stage=review]) .canvas-toolbar[data-expanded=false] .canvas-view-controls{flex:1}
+ .guided-workspace[data-workflow-stage=review] #workflow-review-more{display:block;text-align:start;min-height:44px;font-weight:600;color:var(--wp-accent)}
+ .guided-workspace[data-workflow-stage=review] #workflow-review[data-expanded=false] :is(#workflow-review-checks,#workflow-review-exports){display:none}
+ .guided-workspace[data-workflow-stage=review] #workflow-review .workflow-review-group>p{margin:0}
+ .guided-workspace[data-workflow-stage=review] #workflow-review .workflow-review-group:first-child>p{display:none}
+ .guided-workspace #workflow-responsive{padding:6px;gap:4px}
+ .guided-workspace #workflow-responsive .workflow-responsive-widths button{flex:1 1 auto}
+}

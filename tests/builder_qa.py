@@ -392,7 +392,7 @@ def main():
                 expect(page.locator("#preview")).to_have_attribute("data-preview-ready","true")
                 expect(page.frame_locator("#preview").locator("html")).to_have_attribute("dir","rtl" if locale=="fa" else "ltr")
                 snapshot=page.evaluate("JSON.stringify(webPaletteScene.snapshot())")
-                for width in (1440,768,390):
+                for width in (1440,768,390,320):
                     page.set_viewport_size({"width":width,"height":900})
                     for stage,tab in (("structure","layout"),("content","type"),("design","appearance"),("responsive","layout"),("interactions","behavior"),("review","html")):
                         name=f"guided-{locale}-{width}-{stage}"
@@ -403,23 +403,35 @@ def main():
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" outer overflow"
                         geometry=page.evaluate(METRICS)
                         report["guidedMatrix"].append({"case":name,"locale":locale,"width":width,"stage":stage,"geometry":geometry})
-                        if width in (1440,390):
+                        if width in (1440,390,320):
                             page.screenshot(path=str(OUT/(name+".png")))
-                        # Diagnostic until the initial all-stage findings have
-                        # been triaged; existing export and editor gates remain.
-                        if width==1440 and locale=="en":
+                        # Include mobile and RTL templates in the guided axe gate.
+                        if width in (1440,390):
                             axe_scan(page,name,report["guidedAxe"])
-                        if width==390:
+                        if stage=="interactions":
+                            assert page.locator("#workflow-semantic-summary").bounding_box()["height"]>=24,name
+                        if width in (390,320):
+                            if stage=="review":
+                                expect(page.locator("#workflow-review-more")).to_have_attribute("aria-expanded","false")
+                                expect(page.locator("#workflow-review-html-export")).to_be_hidden()
+                                page.locator("#workflow-review-more").click()
+                                expect(page.locator("#workflow-review-html-export")).to_be_visible()
+                                page.locator("#workflow-review-more").click()
                             page.locator("#workflow-stage-guide").click()
                             expect(page.locator("#guide-dialog")).to_be_visible()
                             expect(page.locator("body")).to_have_attribute("data-workflow-stage",stage)
+                            if stage=="review":
+                                page.locator("#guide-next").click()
+                                expect(page.locator("#workflow-review-more")).to_have_attribute("aria-expanded","true")
+                                expect(page.locator("#workflow-review-scene-export")).to_be_visible()
                             page.keyboard.press("Escape")
                             expect(page.locator("#guide-dialog")).to_be_hidden()
                             expect(page.locator("#workflow-stage-guide")).to_be_focused()
                             assert page.evaluate("JSON.stringify(webPaletteScene.snapshot())")==snapshot,name+" guide changed scene"
                 assert not page_errors,page_errors
                 ctx.close()
-            assert len(report["guidedMatrix"])==36 and len(report["guidedAxe"])==6
+            assert len(report["guidedMatrix"])==48 and len(report["guidedAxe"])==24
+            assert not any(a["violations"] for a in report["guidedAxe"]), "Guided workspace accessibility violations; inspect report.json"
             report["workspace"]["guidedStageMatrix"]=True
             editor=context.new_page()
             editor_errors=[]
