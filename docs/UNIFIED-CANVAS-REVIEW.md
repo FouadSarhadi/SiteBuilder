@@ -114,3 +114,5 @@ Use a fresh template in the guided builder. Prior checklists are historical cont
 
 ### P14 operator response
 R01 improved Design, Typography and Identity. R02 spacing and numeric input follow-up. R03 and R04 accepted. R05 clarification only — select an object → canvas ⋯ → Quick edit. R06 accepted. R07 materials need individual polish. R08 extend right-click to canvas. R09 nested editor fixed. R10 insufficient professional components and controls. Next consolidated review follows [P15](ROADMAP.md).
+
+R05 follow-up — operator approved keeping Quick edit and requested ongoing polish. Launcher height increased. Retain contextual editing and organize future additions by task.

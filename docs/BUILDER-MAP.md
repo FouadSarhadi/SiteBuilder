@@ -41,3 +41,20 @@ All file paths in this table are relative to builder/. Availability depends on s
 - 96 built-in palettes. New native children inherit a scoped branch palette. Existing moves, saved copies and explicit overrides need separate handling. Materials are resolved snapshots. Current glass treatment is an approximation.
 - Code view displays generated output. Links are local fragments. Forms have no submission backend. Image uploads embed data and encounter multiple budgets. See P15 for missing capabilities.
 - Regression entry points in tests/: builder.py for core and export, builder_review.py for Play and typography, builder_live.py for swaps, builder_controls.py for layers, builder_inspector.py for Quick edit and inheritance, builder_qa.py for broader visual and accessibility evidence.
+
+## Placement rules for future controls
+
+Give each task one primary location. Shortcuts should open that same control or call the same command. Show the active scope and resulting change in plain language. Keep navigation available in any order.
+
+| User question | Primary location | What belongs here |
+|---|---|---|
+| Which project or version? | File and Projects | Create, open, restore, import and compare |
+| Where does it go? | Structure and Layers | Draw, arrange, nest, move, select and find |
+| What goes here? | Components | Insert, replace, browse variations and edit content. Separate sections, blocks, saved items and artwork. |
+| How big and how far apart? | Layout | Dimensions, units, spacing and placement. Keep shorthand visible and expand sides on demand. |
+| What should it look like? | Design | Colors, Typography, Identity, Style and planned Effects. Distinguish page, branch and layer. Show inheritance and reset next to overrides. |
+| What changes by screen size? | Responsive | Preview widths, overrides, inherited values and reset |
+| What happens on activation? | Interactions | Destinations, actions, states, behavior and Play |
+| Is it ready? | Review | Semantics, accessibility checks, preview and delivery |
+
+Use Live design for visual comparisons. Keep Quick edit as a contextual shortcut to the inspector. Put frequent actions first in the ⋯ menu and share context commands with Layers. Preserve a compact default view. Use disclosures for deeper controls, the wider canvas or dialogs for comparisons, and the stage guide for the next useful action. Do not require the guide or force a sequence. Keep labels, keyboard access, touch targets, help, undo and preview behavior consistent across surfaces.

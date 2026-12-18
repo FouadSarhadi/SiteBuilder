@@ -532,3 +532,6 @@ Goal: reach a usable professional site-building baseline before adding more cosm
 
 #### Evidence and review
 Run impact mapping before source work, rebuild, verify quick, builder and builder-qa, plus relevant independent checks and hosted CI. Keep old scenes and archives intact. Compare dock, Quick edit, live preview and exported output at narrow and wide sizes. Preserve keyboard access and reduced motion. Record failures and fixes in ISSUES. One consolidated operator review after the runnable batch. No automatic approval or merge.
+
+### P15 cross-cutting direction — operator R05 accepted
+Keep Quick edit and polish it incrementally. Apply the [menu placement rules](BUILDER-MAP.md#placement-rules-for-future-controls) to each P15 batch. Give each tool one primary home, contextual shortcuts and an optional next step. Use the available panels and stages to separate common tasks from advanced adjustments. Test discoverability without the guide as well as guided use.

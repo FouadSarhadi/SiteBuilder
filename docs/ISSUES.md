@@ -423,3 +423,5 @@ R10-play closed by operator R09. Retain the Play regression tests.
 | P15-06 | High · capability, local fragments and read-only code | URL actions and isolated per-element code workflow |
 | P15-07 | High · capability and operator judgment | Border, opacity, blur, lighting, shadow, glow, material quality and real refraction |
 | P15-08 | High · operator R10 and inventory gaps | Refine existing blocks and add missing component families in P15d |
+
+P15-09 · medium, operator and source. Selection menu launcher was 32 × 30 px on desktop. Changed to a 44 × 44 px button with visible states. Local EN/FA Fit and 390 px inspector tests and screenshot review passed.
