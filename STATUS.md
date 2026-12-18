@@ -466,3 +466,7 @@ Local branch codex/live-design-workflow created from feat/unified-canvas at 78c7
 Local evidence includes tests/builder.py, tests/builder_review.py, tests/builder_live.py, impact check, deterministic build and quick checks. Live regression exercises 41 section choices per language at model level, EN/FA browser style and hero swaps, protected links, saved reload, mobile width, CRLF script input and blank insertion. Reviewed live desktop and phone screenshots. Full axe suite unavailable locally as previously recorded. No hosted CI or user acceptance claimed. See ROADMAP P13 for analysis, ISSUES P13-01 through P13-06 for boundaries and UNIFIED-CANVAS-REVIEW for the next consolidated check.
 
 Windows launcher added on codex/live-design-workflow. Updated origin to FouadSarhadi/SiteBuilder and published the branch. update-builder.bat --check passed fetch, switch, fast-forward-only pull, impact and build checks. Browser launch skipped in check mode.
+
+### P13b — content matching and button variants
+
+Template content slots survive renaming. Older templates without slots use name and type matching. Preview lists removals, artwork changes and page-top links. Live design → Buttons previews color, shape and width in place with the original action. Material inheritance remains a snapshot and mobile overrides still take precedence. Local core, review, quick and live tests passed including 82 model replacements, renamed copy, button rendering, undo and reload. Hosted verification requested separately.

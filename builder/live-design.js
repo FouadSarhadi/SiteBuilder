@@ -34,7 +34,10 @@ const WPLiveDesign=(()=>{
    const peers=doc.root.children.filter(n=>n.kind==="section"&&regionOf(n)===key&&n!==old);
    if(peers.length===1)destinations.set(target,peers[0].id)
   }
-  const key=n=>n.kind+"|"+n.name;
+  const semantic=nodes.some(n=>n.slotKey);
+  const key=n=>n.kind+"|"+(semantic&&n.slotKey?"slot:"+n.slotKey:"name:"+n.name);
+  const changes=[];
+  const describe=n=>[n.name,n.text||n.alt||n.disclosure?.label,n.href].filter(Boolean).join(" · ").slice(0,140);
   const slots=new Map();
   for(const n of nodes.slice(1)){
    const k=key(n);slots.set(k,slots.has(k)?null:n)
@@ -53,6 +56,8 @@ const WPLiveDesign=(()=>{
    }
    if(compatible){
     used.add(prior.id);
+    if(prior.slotKey)n.name=prior.name;
+    if(prior.disclosure)n.disclosure=copy(prior.disclosure);
     if(["heading","text","button","link"].includes(n.kind)){
      n.text=prior.text;
      for(const k of ["fontFamily","direction","decoration","fontStyle"])if(prior.style[k]!=null)n.style[k]=prior.style[k];
@@ -60,6 +65,9 @@ const WPLiveDesign=(()=>{
      kept++
     }else if(n.kind==="image"&&prior.src){
      delete n.art;delete n.artTheme;n.src=prior.src;n.alt=prior.alt;kept++
+    }else if(n.kind==="image"){
+     if(n.art!==prior.art)changes.push("Artwork changes · "+describe(prior));
+     if(n.art===prior.art||prior.alt!==WPTemplateAssets[prior.art]?.label[doc.locale==="fa"?1:0])n.alt=prior.alt;
     }else if(n.kind==="form"){
      n.formData={...copy(prior.formData),presentation:n.formData.presentation};kept++
     }
@@ -70,7 +78,7 @@ const WPLiveDesign=(()=>{
    const key=n.href.slice(1);
    if(key==="page")continue;
    const target=map.get(key)||destinations.get(key);
-   if(!target)missing++;
+   if(!target){missing++;changes.push("Goes to page top · "+describe(n))}
    n.href="#"+(target||"page")
   }
   if(match){
@@ -83,11 +91,13 @@ const WPLiveDesign=(()=>{
     }
    }
   }
-  const omitted=nodes.slice(1).filter(n=>!used.has(n.id)&&(!n.children.length||n.disclosure)).length;
+  const removed=nodes.slice(1).filter(n=>!used.has(n.id)&&(!n.children.length||n.disclosure));
+  for(const n of removed)changes.push("Remove · "+describe(n));
+  const omitted=removed.length;
   const notes=[old?kept+" matching content items kept.":"Appends a new section."];
   if(omitted)notes.push(omitted+" unmatched items will be removed.");
   if(missing)notes.push(missing+" links point to page top until you set their destinations.");
-  return {cmd:{op:"sectionVariant",id,section,nextId},note:notes.join(" "),warn:omitted>0||missing>0}
+  return {changes,cmd:{op:"sectionVariant",id,section,nextId},note:notes.join(" "),warn:omitted>0||missing>0}
  }
  function init(api){
   const launch=document.createElement("button");launch.type="button";launch.id="live-launch";
@@ -104,7 +114,7 @@ const WPLiveDesign=(()=>{
      <button id="live-cancel">Cancel</button>
     </div>
     <div class="live-side">
-     <div class="live-switch" role="group" aria-label="Design tools"><button id="live-page">Page style</button><button id="live-sections">Sections</button></div>
+     <div class="live-switch" role="group" aria-label="Design tools"><button id="live-page">Page style</button><button id="live-sections">Sections</button><button id="live-actions">Buttons</button></div>
      <div id="live-colors">
       <label>Palette<select id="live-palette"></select></label>
       <div id="live-chips" aria-hidden="true"></div>
@@ -122,9 +132,17 @@ const WPLiveDesign=(()=>{
       <label>Appearance<select id="live-match"><option value="page">Match page theme</option><option value="original">Template defaults</option></select></label>
       <label>Size<select id="live-size"><option value="fit">Keep current outer size</option><option value="original">Template dimensions</option></select></label>
       <label>Content<select id="live-content"><option value="keep">Keep matching content</option><option value="reset">Use sample content</option></select></label>
-      <p>Replacement rebuilds this section. Unique matching names and types keep text, links, uploads and form fields. Check both widths before applying.</p>
+      <p>Replacement rebuilds this section. Matching template slots keep text, links, uploads and form fields. Check both widths before applying.</p>
+     </div>
+     <div id="live-controls" hidden>
+      <label>Button<select id="live-button"></select></label>
+      <label>Color role<select id="live-role"><option value="accent">Accent</option><option value="surface">Surface</option><option value="tint">Tint</option></select></label>
+      <label>Shape<select id="live-shape"><option value="inherit">Page style</option><option value="0">Square</option><option value="10">Rounded</option><option value="9999">Pill</option></select></label>
+      <label>Size<select id="live-width"><option value="keep">Keep existing</option><option value="fit">Fit text</option><option value="fill">Full width</option></select></label>
+      <p>Keep the label and link. Color roles follow your page palette. Page style uses the page material when available.</p>
      </div>
      <div id="live-status" role="status"></div>
+     <ul id="live-changes" hidden></ul>
      <label id="live-confirm" hidden><input type="checkbox" id="live-ack"> I reviewed the changes above</label>
      <button class="workflow-primary" id="live-apply">Apply changes</button>
     </div>
@@ -156,6 +174,20 @@ const WPLiveDesign=(()=>{
    }
    return sectionChoice(base,{id:value("target"),region,match,fit:value("size")==="fit",content:value("content")==="keep"},cache)
   }
+  function buttonDraft(){
+   const id=value("button"),n=WPScene.find(base.root,id);
+   if(!n)throw Error("Insert a button first.");
+   const role=value("role"),theme=base.design||WPBuilderDesign.project("product-ember","light");
+   const style={...theme.roles[role],colorToken:role,fillToken:role};
+   const m=base.root.style.material;
+   if(value("shape")==="inherit"&&m){
+    const {material,radius,recipe}=stylesFor(m.id,m.palette,m.theme).button;
+    Object.assign(style,{material,radius,recipe})
+   }else if(value("shape")!=="inherit")Object.assign(style,{radius:Number(value("shape")),material:null,recipe:"plain"});
+   const patch={style};
+   if(value("width")!=="keep")patch.layout={width:value("width")==="fit"?"fit":null};
+   return {cmd:{op:"update",id,patch},note:"Destination "+n.href+(base.design?"":" · Default Ember colors until you apply a palette.")}
+  }
   function pageDraft(){
    const id=value("palette"),library=WPBuilderDesign.catalog;
    const preset=library.palettes.find(p=>p.id===id),palette=preset||base.customPalettes?.find(p=>p.id===id);
@@ -170,12 +202,17 @@ const WPLiveDesign=(()=>{
   function preview(){
    pressed("light",theme==="light");pressed("dark",theme==="dark");
    $("ack").checked=false;command=null;warning=false;
+   $("changes").replaceChildren();$("changes").hidden=true;
    const frame=$("frame"),scroll=frame.contentWindow?.scrollY||0;
    try{
-    const result=sections?sectionDraft():pageDraft();
+    const result=sections==="buttons"?buttonDraft():sections?sectionDraft():pageDraft();
+    for(const item of result.changes||[]){
+     const row=document.createElement("li");row.textContent=item;$("changes").append(row)
+    }
+    $("changes").hidden=!$("changes").childElementCount;
     const draft=WPScene.command(base,result.cmd);
     const html=WPScene.render(draft,{preview:true});
-    focusId=sections?result.cmd.section.id:null;
+    focusId=sections==="buttons"?result.cmd.id:sections?result.cmd.section.id:null;
     cleanup();
     frame.onload=()=>{
      const doc=frame.contentDocument;if(!doc||!dialog.open)return;
@@ -194,9 +231,10 @@ const WPLiveDesign=(()=>{
    $("confirm").hidden=!warning;allow()
   }
   function show(next){
-   sections=next;$("colors").hidden=sections;$("variants").hidden=!sections;
-   pressed("page",!sections);pressed("sections",sections);
-   $("apply").textContent=sections?(value("target")?"Replace section":"Insert section"):"Apply page style";
+   sections=next;$("colors").hidden=!!sections;$("variants").hidden=sections!==true;
+   $("controls").hidden=sections!=="buttons";pressed("actions",sections==="buttons");
+   pressed("page",!sections);pressed("sections",sections===true);
+   $("apply").textContent=sections==="buttons"?"Apply button":sections?(value("target")?"Replace section":"Insert section"):"Apply page style";
    preview()
   }
   function phone(on){
@@ -215,13 +253,24 @@ const WPLiveDesign=(()=>{
    options("material",[["","Keep existing"],...library.recipes.map(r=>[r.id,r.name])]);
    theme=design?.theme||"light";$("tone").value=design?.tone||"balanced";$("mode").value=design?.mode||"full";
    $("scope").value=design?"linked":"all";
+   const buttons=flatten(base.root).filter(n=>n.kind==="button");
+   options("button",buttons.map(n=>[n.id,n.text+" · "+n.id]),api.selected());
+   $("actions").disabled=!buttons.length;
+   resetButton();
    dialog.showModal();phone(false);show(!base.root.children.length);
   };
   for(const name of ["light","dark"])$(name).onclick=()=>{theme=name;preview()};
+  function resetButton(){
+   const n=WPScene.find(base.root,value("button"));
+   $("role").value=["accent","tint","surface"].includes(n?.style.fillToken)?n.style.fillToken:"accent";
+   $("shape").value="inherit";$("width").value="keep"
+  }
+  $("actions").onclick=()=>show("buttons");
   $("page").onclick=()=>show(false);$("sections").onclick=()=>show(true);
   $("phone").onclick=()=>phone(true);$("fit").onclick=()=>phone(false);
   dialog.onchange=e=>{
    if(e.target===$("ack")){allow();return}
+   if(e.target===$("button"))resetButton();
    if(e.target===$("target"))target();
    if(e.target===$("region"))layouts();
    show(sections)

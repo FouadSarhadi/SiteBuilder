@@ -392,3 +392,5 @@ CI #154 on 26f3179 fully green: all six jobs including guided/classic round-trip
 | P13-04 | Medium, screenshot. Template wrapper fills leaked through after automatic binding, and an unnecessary acknowledgement appeared. | Build template roles before enabling future auto-binding. Restore hidden label behavior. Regression covers both. |
 | P13-05 | High, local test. Windows line endings in embedded runtime code broke export parity. | Normalize compiler runtime source and pin file EOL. Exercise CRLF delivery in the FA path and retain full standalone comparison. |
 | P13-06 | High, isolated blank-project browser check. Live design stayed disabled after workspace creation. | Remove stale busy-state flag on the launcher. Header inert state and action guard cover the busy period. Retest insertion immediately after creation. |
+
+P13-07 · High, renamed content loss. A rename broke match-by-name. Stable slots now use the final generated tree after an initial stale-root regression was caught and corrected. EN/FA replacement tests preserve renamed heading copy. Older scenes lacking slots still require original names. Duplicate keys remain intentionally unmatched.

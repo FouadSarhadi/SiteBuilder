@@ -49,12 +49,28 @@ def exercise(page,locale):
     assert snap()==themed
     hero=themed["root"]["children"][1]
     ui("#live-launch").click()
+    ui("#live-actions").click()
+    button=ui("#live-button").input_value()
+    ui("#live-shape").select_option("9999")
+    ui("#live-role").select_option("tint")
+    ui("#live-width").select_option("fill")
+    expect(preview.locator("#"+button)).to_have_css("border-radius","9999px")
+    page.screenshot(path=OUT/f"live-buttons-{locale}.png")
+    ui("#live-apply").click()
+    changed=page.evaluate("id=>WPScene.find(webPaletteScene.snapshot().root,id)",button)
+    original=next(n for n in themed["root"]["children"][0]["children"] if n["id"]==button)
+    assert changed["href"]==original["href"] and changed["text"]==original["text"]
+    assert changed["style"]["fillToken"]=="tint" and changed["layout"]["width"] is None
+    ui("#undo").click()
+    assert snap()==themed
+    ui("#live-launch").click()
     ui("#live-sections").click()
     ui("#live-target").select_option(hero["id"])
     ui("#live-layout").select_option("manifesto")
     ui("#live-phone").click()
     expect(ui("#live-confirm")).to_be_visible()
     expect(ui("#live-apply")).to_be_disabled()
+    expect(ui("#live-changes")).to_contain_text("Remove")
     ui("#live-ack").check()
     expect(preview.locator("h1")).to_have_css("font-size","48px")
     assert preview.locator("html").evaluate("el=>el.scrollWidth<=390")
@@ -84,7 +100,7 @@ def exercise(page,locale):
       let title,link;
       WPScene.themeMap(home,n=>{if(n.tag==="h1")title=n});
       WPScene.themeMap(d.root.children[0],n=>{if(n.href)link=n});
-      title.text="Operator copy";home.layout.maxWidth=950;
+      title.name="Renamed heading";title.text="Operator copy";home.layout.maxWidth=950;
       for(const [region,variants] of Object.entries(WPTemplates.supported)){
        const target=d.root.children.find(n=>n.regionKey===region);
        for(const variant of variants){

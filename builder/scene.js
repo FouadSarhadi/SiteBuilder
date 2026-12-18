@@ -104,7 +104,8 @@ const WPScene=(function createSceneEngine(){
   const ids=new Set(),seen=new Set();let highest=0,assetSize=0;
   function walk(n,depth,parent,inside=false){
    if(depth>MAX_DEPTH||ids.size>=MAX_NODES)fail("Scene limit reached");
-   if(!keys(n,["id","kind","tag","name","children","text","href","layout","style","src","alt","art","artTheme","disclosure","tabSettings","tableData","formData","instance","regionKey"])||seen.has(n)||!own(registry,n.kind))fail("Invalid node");
+   if(!keys(n,["id","kind","tag","name","children","text","href","layout","style","src","alt","art","artTheme","disclosure","tabSettings","tableData","formData","instance","regionKey","slotKey"])||seen.has(n)||!own(registry,n.kind))fail("Invalid node");
+   if(own(n,"slotKey")&&(!str(n.slotKey,160)||!n.slotKey.trim()))fail("Invalid content slot");
    if(own(n,"regionKey")&&(n.kind!=="section"||typeof n.regionKey!=="string"||!/^[a-z]{1,30}$/.test(n.regionKey)))fail("Invalid section identity");
    seen.add(n);
    if(typeof n.id!=="string"||(n.id!=="page"&&!/^n[1-9][0-9]{0,8}$/.test(n.id))||ids.has(n.id))fail("Duplicate or invalid ID");
@@ -278,7 +279,7 @@ const WPScene=(function createSceneEngine(){
    if(target.children.length&&!registry[cmd.kind].container)fail("Move or remove children first");
    if(!registry[target.kind].container&&target.text&&registry[cmd.kind].container)fail("Remove text before converting to container");
    if(target.kind===cmd.kind)return d;
-   delete target.regionKey;
+   delete target.regionKey;delete target.slotKey;
    const next=node(target.id,cmd.kind),oldText=target.text,oldHref=target.href;delete target.src;delete target.alt;delete target.art;delete target.artTheme;delete target.disclosure;delete target.tabSettings;delete target.tableData;delete target.formData;target.kind=next.kind;target.tag=next.tag;target.text=registry[cmd.kind].container||["image","table","form"].includes(cmd.kind)?"":oldText||next.text;target.href=navigates(cmd.kind)?oldHref||next.href:"";if(cmd.kind==="image"){target.src="";target.alt=oldText.slice(0,300)}if(cmd.kind==="table")target.tableData=next.tableData;if(cmd.kind==="form")target.formData=next.formData;if(cmd.kind==="accordion"){target.disclosure=next.disclosure;target.layout.mode="stack";if(target.layout.mobile)delete target.layout.mobile.mode}if(panelGroup(cmd.kind)){target.tabSettings=next.tabSettings;target.layout.mode="stack";if(target.layout.mobile)delete target.layout.mobile.mode}if(compositeKinds.includes(cmd.kind)&&!target.children.length)seedComposite(d,target);
   }else if(cmd.op==="update"){
    if(!target||!keys(cmd.patch,["name","tag","text","href","layout","style","src","alt","art","artTheme","disclosure","tabSettings","tableData","formData"]))fail("Invalid update");

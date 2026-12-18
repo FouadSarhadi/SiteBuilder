@@ -72,6 +72,16 @@ const WPTemplates=(()=>{
   for(const [id,to] of links)ref(id).href="#"+(targets[to]||"page");
   // Match text to its nearest token-bound surface, including transparent nested containers.
   function bindText(n,inherited="background"){const role=n.style.fillToken||inherited;if(!n.style.colorToken){n.style.colorToken=role;n.style.color=bind(role).color}n.children.forEach(c=>bindText(c,role))}bindText(d.root);
+  // Stable template roles survive layer renaming. Repeated slots are deliberately ambiguous.
+  for(const region of d.root.children){
+   function mark(n){
+    if(n.kind==="form")n.slotKey=region.regionKey+":form";
+    else if(["heading","text","link","button","accordion"].includes(n.kind))n.slotKey=region.regionKey+":"+n.name;
+    n.children.forEach(mark)
+   }
+   mark(region)
+  }
+  for(const [key,ids] of Object.entries(media))for(const id of ids)ref(id).slotKey=key;
   if(design?.autoBind)d.design.autoBind=true;
   if(capture)Object.assign(capture,{targets,media,groups});return WPScene.validate(d)
  }

@@ -30,3 +30,6 @@
  .live-top{padding:6px}
  #live-title{font-size:15px}
 }
+#live-changes{max-height:130px;overflow:auto;padding:8px 8px 8px 23px;background:#fff3e5;color:#653318;font-size:12px;overflow-wrap:anywhere}
+#live-changes li+li{margin-top:5px}
+#live-dialog .live-side .live-switch button{padding-inline:5px;font-size:12px}

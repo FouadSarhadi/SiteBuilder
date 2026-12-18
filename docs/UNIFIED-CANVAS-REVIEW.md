@@ -96,3 +96,7 @@ For a general visual impression, name the stage and describe what feels wrong (f
 ## Known boundaries
 
 Local-first and native/allowlisted components; no live submission backend, arbitrary code import or hosted collaboration. Automated axe scans do not establish WCAG conformance; color-contrast diagnostics remain incomplete. Physical touch, cross-browser and operator aesthetic judgment remain open. Review only the candidate after its final CI gate passes. Main is untouched.
+
+## P13b review additions
+
+Rename a new template heading, change its text and swap Hero layouts with matching content enabled. Check the removal list before Apply. Try Buttons with a different role, pill corners and full width. Verify its link in Play, then Undo. Try both languages.

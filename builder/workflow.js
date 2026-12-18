@@ -373,7 +373,7 @@ const WPBuilderWorkflow=(()=>{
    {title:"Reuse your work",body:"Save independent copies or use linked masters. Linked structural changes require detaching first.",target:"component-library",label:"Saved components"}],
   design:[
    {title:"Choose the design scope",body:"Select Page to assign colors by role. Whole page replaces local colors. Linked colors only keeps overrides. Select one layer for local edits.",tab:"appearance",label:"Appearance"},
-   {title:"Preview before applying",body:"Open Live design to try palettes, light or dark mode and materials together. Switch to Sections to preview a layout in place. Apply keeps the result as one undoable edit.",tab:"appearance",label:"Design categories"}],
+   {title:"Preview before applying",body:"Open Live design to try palettes, light or dark mode and materials together. Sections previews a replacement and lists affected content. Buttons edits a single action without losing its link. Apply keeps the result as one undoable edit.",tab:"appearance",label:"Design categories"}],
   responsive:[
    {title:"Preview screen widths",body:"Switch desktop, tablet and mobile widths without changing your scene. Fit uses the available canvas width.",target:"workflow-responsive",label:"Preview widths"},
    {title:"Edit the correct scope",body:"Mobile overrides apply at 700px and below. Reset overrides to inherit base values. Preview width and edit scope are independent.",tab:"layout",label:"Layout scope"}],
