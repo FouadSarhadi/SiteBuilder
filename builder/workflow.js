@@ -255,7 +255,7 @@ const WPBuilderWorkflow=(()=>{
   if(!String(doc.title||"").trim())items.push({id:"page",tab:"html",label:"Page title is empty"});
   if(!String(doc.description||"").trim())items.push({id:"page",tab:"html",label:"Page description is empty"});
   for(const {n} of objects){
-   if(["link","button"].includes(n.kind)&&!ids.has(n.href.slice(1)))items.push({id:n.id,tab:"behavior",label:n.name+" · missing destination "+n.href});
+   if(["link","button"].includes(n.kind)&&!WPScene.external(n.href)&&!ids.has(n.href.slice(1)))items.push({id:n.id,tab:"behavior",label:n.name+" · missing destination "+n.href});
    if(n.kind==="image"&&!String(n.alt||"").trim())items.push({id:n.id,tab:"html",label:n.name+" · confirm decorative image or add alternative text"});
   }
   return items
@@ -280,7 +280,7 @@ const WPBuilderWorkflow=(()=>{
    const label=document.createElement("label");label.className="field";label.textContent="Choose a page destination";
    const select=document.createElement("select");select.id="workflow-link-target";
    const objects=sceneObjects(api.state().root);
-   if(!objects.some(({n})=>"#"+n.id===field.value))select.append(new Option("Missing: "+field.value,field.value));
+   if(!objects.some(({n})=>"#"+n.id===field.value))select.append(new Option(WPScene.external(field.value)?"External destination":"Missing: "+field.value,field.value));
    for(const {n,depth} of objects)select.append(new Option((depth?"· ".repeat(depth):"")+n.name+" ("+n.id+")","#"+n.id));
    select.value=field.value;select.title="Choose an existing object as a local fragment link. The original target field stays available.";
    select.onchange=()=>{if(field.value===select.value)return;field.value=select.value;field.dispatchEvent(new Event("change",{bubbles:true}));requestAnimationFrame(()=>$("workflow-link-target")?.focus({preventScroll:true}))};

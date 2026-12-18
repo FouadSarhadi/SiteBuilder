@@ -76,6 +76,45 @@ def check(page):
     print("PASS dimensions, sides, keyboard, scrolling, canvas context")
 
 
+def check_assets(page):
+    import base64, random, struct, zlib
+    def chunk(tag,data):
+        return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data))
+    rng=random.Random(15)
+    pixels=b"".join(bytes(1)+rng.randbytes(3072) for _ in range(800))
+    raster=(bytes.fromhex("89504e470d0a1a0a")+chunk(b"IHDR",struct.pack(">IIBBBBB",1024,800,8,2,0,0,0))
+            +chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b""))
+    assert len(raster)>2*1024*1024
+    page.set_default_timeout(15000)
+    q=page.locator
+    q('#layers [data-id="n1"]').click()
+    q("#add-box").click()
+    q('[data-stage="content"]').click()
+    q("#workflow-convert").click()
+    q('#component-results [data-kind="image"]').click()
+    q("#component-browser-insert").click()
+    q("#image-file").set_input_files({"name":"large.png","mimeType":"image/png","buffer":raster})
+    expect(q("#clear-image")).to_be_attached()
+    expect(q("#workspace-status")).to_have_attribute("data-state","saved")
+    page.reload()
+    q("#workflow-start-close").click()
+    expect(q('#layers [data-id="n2"]')).to_be_attached()
+    assert page.evaluate("""expected=>{
+      const d=webPaletteScene.snapshot(),n=WPScene.find(d.root,"n2"),p=WPBuilderProjects,l=WPComponentLibrary;
+      const project=p.decode(p.encode(p.active(p.fresh(d))));
+      const library=l.edit(l.blank(),{op:"add",name:"Photo",component:WPScene.snapshotComponent(d,n)});
+      return n.src===expected&&WPScene.render(d).includes(expected)&&
+        WPScene.find(project.scene.root,n.id).src===expected&&
+        l.decode(JSON.stringify(library)).items[0].component.src===expected&&
+        WPScene.find(WPSceneStorage.decode(JSON.stringify(d)).root,n.id).src===expected
+    }""","data:image/png;base64,"+base64.b64encode(raster).decode())
+    q('[data-stage="content"]').click()
+    q('#layers [data-id="n2"]').click()
+    q("#clear-image").click()
+    assert page.evaluate('WPScene.find(webPaletteScene.snapshot().root,"n2").src')==""
+    print("PASS large PNG, persistence, scene and project backups, component, HTML and removal")
+
+
 if __name__=="__main__":
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=str(ROOT)))
     Thread(target=server.serve_forever,daemon=True).start()
@@ -86,6 +125,7 @@ if __name__=="__main__":
             page.on("pageerror",lambda e:print(e.stack[:300],flush=True))
             page.goto(f"http://127.0.0.1:{server.server_port}/builder/")
             check(page)
+            check_assets(page)
             b.close()
     finally:
         server.shutdown()

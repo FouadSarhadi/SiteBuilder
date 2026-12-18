@@ -1,7 +1,7 @@
 'use strict';
 // Browser-local component snapshots. Not linked instances or a second scene model.
 const WPComponentLibrary=(()=>{
- const KEY="web-palette-unified-components-v1",FORMAT="web-palette-components",VERSION=1,LIMIT=1500000,MAX=30;
+ const KEY="web-palette-unified-components-v1",FORMAT="web-palette-components",VERSION=1,LIMIT=WPScene.sceneLimit,MAX=30;
  const clone=x=>JSON.parse(JSON.stringify(x));
  const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
  const keys=(x,allowed)=>x&&Object.getPrototypeOf(x)===Object.prototype&&Object.keys(x).every(k=>allowed.includes(k));
@@ -19,7 +19,7 @@ const WPComponentLibrary=(()=>{
  }
  function decode(raw){if(typeof raw!=="string"||raw.length>LIMIT)throw Error("Library exceeds its size limit");return validate(JSON.parse(raw))}
  function load(){try{const raw=localStorage.getItem(KEY);return {doc:raw===null?blank():decode(raw),error:null}}catch{return {doc:blank(),error:"Saved component library could not be opened. Import a valid library or explicitly reset it."}}}
- function save(d){try{localStorage.setItem(KEY,JSON.stringify(validate(d)));return null}catch{return "Library was not saved; download a backup before leaving."}}
+ function save(d){try{localStorage.setItem(KEY,JSON.stringify(validate(d)));return null}catch{return "Browser storage could not save this library. Download a backup before leaving."}}
  function edit(d,cmd){
   validate(d);const next=clone(d);
   if(cmd.op==="add"){if(next.items.length>=MAX)throw Error("Library supports up to 30 components");WPScene.validateComponent(cmd.component);next.items.push({id:next.nextId++,name:cmd.name,component:clone(cmd.component)})}

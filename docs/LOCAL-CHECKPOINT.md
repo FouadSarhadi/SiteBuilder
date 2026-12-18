@@ -164,3 +164,5 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 ### Deferred P15a checks for the next combined review
 - On your usual screen, reach the last Layout control in docked Properties and Quick edit. Try typing, replacing and cancelling a width, then set a percentage.
 - Open Individual sides, vary one margin and one padding, and check a mobile override. Try a canvas right-click and ⋯ → Layer actions. Check rename, move, undo and text selection.
+
+Deferred P15b review · Try a photo and logo over 250 KB. Verify them after reopening. In Live design → Buttons, switch between a page destination and URL, choose the tab behavior, and compare Play with downloaded HTML.

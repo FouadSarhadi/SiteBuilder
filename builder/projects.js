@@ -1,7 +1,7 @@
 'use strict';
 // Separate native workspace. Old single-scene storage is a read-only migration source.
 const WPBuilderProjects=(()=>{
- const DB="web-palette-unified-workspace-v1",STORE="workspace",KEY="local",FORMAT="web-palette-native-workspace",BACKUP="web-palette-native-project",VERSION=1,MAX_PROJECTS=12,MAX_CONCEPTS=10,LIMIT=16*1024*1024,MAX_BYTES=24*1024*1024;
+ const DB="web-palette-unified-workspace-v1",STORE="workspace",KEY="local",FORMAT="web-palette-native-workspace",BACKUP="web-palette-native-project",VERSION=1,MAX_PROJECTS=12,MAX_CONCEPTS=10,LIMIT=4*WPScene.sceneLimit,MAX_BYTES=3*LIMIT;
  const clone=v=>JSON.parse(JSON.stringify(v));
  const plain=v=>v!==null&&typeof v==="object"&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
  const keys=(v,allowed)=>plain(v)&&Object.keys(v).length===allowed.length&&allowed.every(k=>Object.hasOwn(v,k));
@@ -14,7 +14,7 @@ const WPBuilderProjects=(()=>{
  function checkScene(d){WPScene.validate(d);if(JSON.stringify(d).length>WPSceneStorage.LIMIT)throw Error("Scene exceeds supported size");return d}
  function checkConcept(c){if(!keys(c,["id","name","updated","scene"])||!validId(c.id)||!validName(c.name)||!date(c.updated))throw Error("Invalid concept");checkScene(c.scene)}
  function checkProject(p){if(!keys(p,["id","name","updated","scene","concepts"])||!validId(p.id)||!validName(p.name)||!date(p.updated)||!Array.isArray(p.concepts)||p.concepts.length>MAX_CONCEPTS)throw Error("Invalid project");checkScene(p.scene);const ids=new Set();for(const c of p.concepts){checkConcept(c);if(ids.has(c.id))throw Error("Duplicate concept ID");ids.add(c.id)}return p}
- function validate(w){if(!keys(w,["format","version","revision","active","projects"])||w.format!==FORMAT||w.version!==VERSION||!Number.isSafeInteger(w.revision)||w.revision<0||!Array.isArray(w.projects)||!w.projects.length||w.projects.length>MAX_PROJECTS)throw Error("Invalid workspace");const ids=new Set();for(const p of w.projects){checkProject(p);if(ids.has(p.id))throw Error("Duplicate project ID");ids.add(p.id)}if(!ids.has(w.active))throw Error("Invalid active project");if(JSON.stringify(w).length>LIMIT)throw Error("Workspace size limit reached");return w}
+ function validate(w){if(!keys(w,["format","version","revision","active","projects"])||w.format!==FORMAT||w.version!==VERSION||!Number.isSafeInteger(w.revision)||w.revision<0||!Array.isArray(w.projects)||!w.projects.length||w.projects.length>MAX_PROJECTS)throw Error("Invalid workspace");const ids=new Set();for(const p of w.projects){checkProject(p);if(ids.has(p.id))throw Error("Duplicate project ID");ids.add(p.id)}if(!ids.has(w.active))throw Error("Invalid active project");if(JSON.stringify(w).length>LIMIT)throw Error("Workspace is full. Back up the current scene, then undo or remove large images.");return w}
  function project(label,scene,id=uid()){return {id,name:name(label)||"Untitled project",updated:stamp(),scene:clone(checkScene(scene)),concepts:[]}}
  function fresh(scene,label="My first project"){const p=project(label,scene);return {format:FORMAT,version:VERSION,revision:0,active:p.id,projects:[p]}}
  function active(w){return w.projects.find(p=>p.id===w.active)}

@@ -61,7 +61,7 @@ const WPLiveDesign=(()=>{
     if(["heading","text","button","link"].includes(n.kind)){
      n.text=prior.text;
      for(const k of ["fontFamily","direction","decoration","fontStyle"])if(prior.style[k]!=null)n.style[k]=prior.style[k];
-     if(prior.href)n.href=prior.href;
+     if(prior.href){n.href=prior.href;if(prior.newTab!==undefined)n.newTab=prior.newTab}
      kept++
     }else if(n.kind==="image"&&prior.src){
      delete n.art;delete n.artTheme;n.src=prior.src;n.alt=prior.alt;kept++
@@ -74,7 +74,7 @@ const WPLiveDesign=(()=>{
    }
   }
   for(const n of fresh){
-   if(!n.href||used.has(n.id))continue;
+   if(!n.href||WPScene.external(n.href)||used.has(n.id))continue;
    const key=n.href.slice(1);
    if(key==="page")continue;
    const target=map.get(key)||destinations.get(key);
@@ -138,10 +138,12 @@ const WPLiveDesign=(()=>{
      <div id="live-controls" hidden>
       <label>Button<select id="live-button"></select></label>
       <label>On click · go to<select id="live-link"></select></label>
+      <label id="live-address" hidden>URL, email or phone<input id="live-url" dir="ltr" placeholder="https://, mailto: or tel:"></label>
+      <label id="live-window" hidden>Open in<select id="live-tab"><option value="same">Same tab</option><option value="new">New tab</option></select></label>
       <label>Button background<select id="live-role"><option value="accent">Accent</option><option value="surface">Surface</option><option value="tint">Tint</option></select></label>
       <label>Shape<select id="live-shape"><option value="inherit">Page style</option><option value="0">Square</option><option value="10">Rounded</option><option value="9999">Pill</option></select></label>
       <label>Size<select id="live-width"><option value="keep">Keep existing</option><option value="fit">Fit text</option><option value="fill">Full width</option></select></label>
-      <p>Choose a destination on this page. The button uses colors from your page palette. Page style uses the page material when available.</p>
+      <p>Choose a layer or enter an address. External links open only after export. The button uses colors from your page palette. Page style uses the page material when available.</p>
      </div>
      <div id="live-status" role="status"></div>
      <ul id="live-changes" hidden></ul>
@@ -209,7 +211,10 @@ const WPLiveDesign=(()=>{
     const {material,radius,recipe}=stylesFor(m.id,m.palette,m.theme).button;
     Object.assign(style,{material,radius,recipe})
    }else if(value("shape")!=="inherit")Object.assign(style,{radius:Number(value("shape")),material:null,recipe:"plain"});
-   const patch={style,href:value("link")};
+   const href=value("link")||value("url").trim();
+   if(!value("link")&&!WPScene.external(href))throw Error("Enter a web address starting with https:// or http://, mailto: or tel:.");
+   const patch={style,href};
+   if(WPScene.webAddress(href))patch.newTab=value("tab")==="new";
    if(value("width")!=="keep")patch.layout={width:value("width")==="fit"?"fit":null};
    return {cmd:{op:"update",id,patch},note:"Destination "+patch.href+(local?" · Section palette":base.design?"":" · Default Ember colors until you apply a palette.")}
   }
@@ -290,8 +295,12 @@ const WPLiveDesign=(()=>{
   function resetButton(){
    const n=WPScene.find(base.root,value("button"));
    const links=flatten(base.root).filter(item=>item.id!==n?.id).map(item=>["#"+item.id,item.name+" · "+item.id]);
-   if(n&&!links.some(([href])=>href===n.href))links.push([n.href,n.href]);
-   options("link",links,n?.href);
+   if(n&&!WPScene.external(n.href)&&!links.some(([href])=>href===n.href))links.push([n.href,n.href]);
+   links.unshift(["","URL, email or phone"]);
+   const external=WPScene.external(n?.href);
+   options("link",links,external?"":n?.href);
+   $("url").value=external?n.href:"";$("tab").value=n?.newTab?"new":"same";
+   addressFields();
    const role=n?.style.branchRole||n?.style.fillToken;
    $("role").value=["accent","tint","surface"].includes(role)?role:"accent";
    $("shape").value="inherit";$("width").value="keep"
@@ -299,7 +308,18 @@ const WPLiveDesign=(()=>{
   $("actions").onclick=()=>show("buttons");
   $("page").onclick=()=>show(false);$("sections").onclick=()=>show(true);
   $("phone").onclick=()=>phone(true);$("fit").onclick=()=>phone(false);
+  function addressFields(){
+   $("address").hidden=!!value("link");
+   $("window").hidden=!!value("link")||!WPScene.webAddress(value("url").trim())
+  }
+  let addressTimer;
+  $("url").oninput=()=>{
+   addressFields();command=null;allow();clearTimeout(addressTimer);
+   addressTimer=setTimeout(()=>{if(dialog.open&&sections==="buttons")preview()},180)
+  };
+  $("url").addEventListener("change",()=>clearTimeout(addressTimer));
   dialog.onchange=e=>{
+   if(e.target===$("link")){addressFields();if(!value("link"))$("url").focus()}
    if(e.target===$("ack")){allow();return}
    if(e.target===$("button"))resetButton();
    if(e.target===$("target"))target();

@@ -538,3 +538,5 @@ Keep Quick edit and polish it incrementally. Apply the [menu placement rules](BU
 
 #### P15a implementation progress
 Guided Layout now has unit-aware sizes, physical sides and axis gaps. Canvas and Layers share commands. Keep the combined review deferred. Continue with P15b assets and destinations. Keep touch, browser zoom and wider cross-mode checks on the regression list.
+
+P15b progress · URL actions and larger original image imports implemented. Remaining work includes optional optimization, repeated-asset storage, quota recovery tests and isolated element code. Keep code inert by default.

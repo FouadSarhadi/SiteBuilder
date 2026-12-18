@@ -487,3 +487,6 @@ Operator approves Quick edit. Keep it and refine along the way. Updated the canv
 
 ### P15a first implementation
 Guided Layout now offers physical sides, gap axes and unit-aware dimensions. Properties adapts to header height. Canvas users can open layer actions from the context menu or selection menu. Local impact check, build, quick and builder (6 checks) passed, including exported 390/1100 px checks. Reviewed the short-window spacing screenshot. Touch, browser zoom and operator approval remain open. Next up are P15b assets and destinations.
+
+### P15b destinations and original image imports
+Shared URL, email and telephone actions with contained Play previews. Replaced 250 KB image and logo checks with aggregate scene limits. Local impact, build, quick, builder (6 checks, 193.9s) and direct Apply from URL passed. Visual review deferred to operator. Remaining P15b work is in ROADMAP.

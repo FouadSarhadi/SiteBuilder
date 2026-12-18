@@ -255,6 +255,32 @@
  function field(label,control){const row=element("div");row.className="help-field";const e=element("label",label);e.className="field";e.dataset.helpLabel=label;e.append(control);row.append(e,WPBuilderHelp.fieldHelp(control,label));panel.append(row)}
  function choice(id,values,value,fn){const s=element("select");s.id=id;for(const v of values)s.append(Array.isArray(v)?new Option(v[1],v[0]):new Option(v,v));s.value=value;s.onchange=()=>fn(s.value);return s}
  function input(id,value,fn,type="text"){const i=element("input");i.id=id;i.type=type;i.value=value;i.onchange=()=>fn(i.value);return i}
+ async function readImage(file){
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type))throw Error("Choose PNG, JPEG or WebP");
+  if(Math.ceil(file.size/3)*4+32>WPScene.sceneLimit)throw Error("This file alone exceeds the scene budget. Choose a smaller copy.");
+  const img=new Image(),url=URL.createObjectURL(file);
+  try{
+   img.src=url;await img.decode();
+   if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>16000000)throw Error("Image exceeds 16 megapixels. Resize it before importing.")
+  }finally{URL.revokeObjectURL(url)}
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(Error("Image could not be read"));reader.readAsDataURL(file)
+  })
+ }
+ function destinationField(n,id,update){
+  const actions=id==="href";
+  const url=input(id,actions||WPScene.external(n.href)?n.href:"",v=>{
+   if(!WPScene.validDestination(v.trim())){
+    url.setCustomValidity("Enter https://example.com, mailto:name@example.com, tel:+123456 or #page.");
+    url.reportValidity();return
+   }
+   update({href:v.trim()})
+  });
+  url.dir="ltr";url.placeholder="https://, mailto: or tel:";url.oninput=()=>url.setCustomValidity("");
+  field(actions?"Destination URL or #layer":"URL, email or phone",url);
+  if(WPScene.webAddress(n.href))field("Open in",choice(id+"-tab",[["same","Same tab"],["new","New tab"]],n.newTab?"new":"same",v=>update({newTab:v==="new"})))
+ }
  function selectNode(id,toggle=false){const root=state().root;if(!WPScene.find(root,id))return;
   if((toggle||multiMode)&&id!=="page"&&selected!=="page"){const same=WPScene.locate(root,id)?.parent.id===WPScene.locate(root,selected)?.parent.id;if(!same){message("Multi-select is limited to objects in the same container.");return}if(!selection.includes(id)&&selection.length>=100){message("Select up to 100 sibling objects.");return}selection=selection.includes(id)?selection.filter(x=>x!==id):[...selection,id];if(!selection.length)selection=[id];selected=selection[0]}
   else{selected=id;selection=[id]}render()
@@ -332,8 +358,12 @@
   if(n.href){
    const destinations=[];
    WPScene.themeMap(d.root,(node,fill,role,depth)=>{if(node.id!==n.id)destinations.push(["#"+node.id,"· ".repeat(depth)+node.name+" · "+node.id])});
-   if(!destinations.some(([k])=>k===n.href))destinations.push([n.href,n.href]);
-   field("On click · go to",choice("content-link",destinations,n.href,href=>update({href})))
+   if(!WPScene.external(n.href)&&!destinations.some(([k])=>k===n.href))destinations.push([n.href,n.href]);
+   destinations.unshift(["","URL, email or phone"]);
+   field("On click · go to",choice("content-link",destinations,WPScene.external(n.href)?"":n.href,href=>{
+    if(href)update({href});else $("content-url").focus()
+   }));
+   destinationField(n,"content-url",update)
   }
  }
  if(d.identity&&container&&!WPScene.panelGroup(n.kind)&&!WPScene.instanceRoot(d.root,n.id))panel.append(action("insert-brand","Insert brand",()=>act({op:"insertBrand",parent:n.id},"n"+d.nextId)));
@@ -372,7 +402,7 @@
   const controls=element("div");controls.className="actions";controls.append(action("table-add-row","Add row",()=>resize(rows.length+1,rows[0].length),rows.length>=12),action("table-remove-row","Remove last row",()=>{if(confirm("Remove the last row?"))resize(rows.length-1,rows[0].length)},rows.length<=2),action("table-add-column","Add column",()=>resize(rows.length,rows[0].length+1),rows[0].length>=6),action("table-remove-column","Remove last column",()=>{if(confirm("Remove the last column?"))resize(rows.length,rows[0].length-1)},rows[0].length<=2));panel.append(controls);panel.append(element("p","First row contains column headings; first column contains row headings. Cells are plain text."));
   rows.forEach((row,i)=>row.forEach((value,j)=>field("Row "+(i+1)+" · column "+(j+1),input("table-cell-"+i+"-"+j,value,v=>{const next=copy();next.rows[i][j]=v;update({tableData:next})}))));
  }
- if(n.kind==="image"){const file=element("input");file.type="file";file.id="image-file";file.accept="image/png,image/jpeg,image/webp";file.onchange=async()=>{const f=file.files[0];if(!f)return;const before=JSON.stringify(state());try{if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>250000)throw Error("Choose PNG, JPEG or WebP under 250 KB");const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Image could not be read"));reader.readAsDataURL(f)});const img=new Image();img.src=data;await img.decode();if(img.naturalWidth*img.naturalHeight>16000000)throw Error("Image dimensions exceed the supported limit");if(play||selected!==n.id||JSON.stringify(state())!==before)throw Error("Selection or draft changed; choose the image again");update({src:data})}catch(e){message(e.message);file.value=""}};field("Local image (max 250 KB)",file);field("Built-in artwork",choice("image-art",[["","None"],...Object.entries(WPTemplateAssets).map(([id,asset])=>[id,asset.label[d.locale==="fa"?1:0]])],n.art||"",v=>update(v?{src:"",art:v,alt:WPTemplateAssets[v].label[d.locale==="fa"?1:0]}:{art:null})));if(n.art)field("Artwork colors",choice("art-theme",[["project","Follow project palette"],["original","Original artwork colors"]],n.artTheme||"project",v=>update({artTheme:v})));if(n.src||n.art)panel.append(action("clear-image","Restore placeholder",()=>update({src:"",art:null})))}
+ if(n.kind==="image"){const file=element("input");file.type="file";file.id="image-file";file.accept="image/png,image/jpeg,image/webp";file.onchange=async()=>{const f=file.files[0];if(!f)return;const before=JSON.stringify(state());try{const data=await readImage(f);if(play||selected!==n.id||JSON.stringify(state())!==before)throw Error("Selection or draft changed; choose the image again");update({src:data})}catch(e){message(e.message);file.value=""}};field("Local image",file);field("Built-in artwork",choice("image-art",[["","None"],...Object.entries(WPTemplateAssets).map(([id,asset])=>[id,asset.label[d.locale==="fa"?1:0]])],n.art||"",v=>update(v?{src:"",art:v,alt:WPTemplateAssets[v].label[d.locale==="fa"?1:0]}:{art:null})));if(n.art)field("Artwork colors",choice("art-theme",[["project","Follow project palette"],["original","Original artwork colors"]],n.artTheme||"project",v=>update({artTheme:v})));if(n.src||n.art)panel.append(action("clear-image","Restore placeholder",()=>update({src:"",art:null})))}
  if(n.id==="page")panel.append(element("p","Page root · add sections or draw objects within the canvas."));
  if(WPScene.panelGroup(n.kind)){panel.append(element("p",n.kind==="carousel"?"Slides are editable containers. Select a slide in Layers.":"Tab labels use panel names. Select a panel in Layers to edit its content."));panel.append(action("add-tab-panel",n.kind==="carousel"?"Add slide":"Add panel",()=>act({op:"addTabPanel",id:n.id},"n"+d.nextId),n.children.length>=12));for(const child of n.children)panel.append(action("select-"+child.id,child.name,()=>selectNode(child.id)))}
  use("layout");field("Layout scope",choice("layout-scope",[["base","All widths (base)"],["mobile","Mobile ≤700px"]],scope,v=>{scope=v;interaction.cancel();render()}));
@@ -481,7 +511,7 @@
   field("Wordmark first part",input("brand-first",brandDraft.first,v=>{brandDraft.first=v}));
   field("Wordmark second part",input("brand-second",brandDraft.second,v=>{brandDraft.second=v}));
   field("Mark",choice("brand-mark",[["none","No mark"],["signal","◈ Signal"],["diamond","◆ Diamond"],["asterisk","✳ Asterisk"],["upload","Uploaded logo"]],brandDraft.mark,v=>{brandDraft.mark=v;render()}));
-  const logo=element("input");logo.type="file";logo.id="brand-logo";logo.accept="image/png,image/jpeg,image/webp";logo.onchange=async()=>{const f=logo.files[0];if(!f)return;const before=JSON.stringify(state()),pid=workspace?.active().id;try{if(!["image/png","image/jpeg","image/webp"].includes(f.type)||f.size>250000)throw Error("Choose PNG, JPEG or WebP under 250 KB");const data=await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(f)});const img=new Image();img.src=data;await img.decode();if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>16000000)throw Error("Logo dimensions exceed supported limit");if(play||workspaceBusy||pid!==workspace?.active().id||before!==JSON.stringify(state()))throw Error("Project changed during logo import; choose the file again");brandDraft.logo=data;brandDraft.mark="upload";render()}catch(e){message(e.message)}finally{logo.value=""}};field("Logo image (optional)",logo);
+  const logo=element("input");logo.type="file";logo.id="brand-logo";logo.accept="image/png,image/jpeg,image/webp";logo.onchange=async()=>{const f=logo.files[0];if(!f)return;const before=JSON.stringify(state()),pid=workspace?.active().id;try{const data=await readImage(f);if(play||workspaceBusy||pid!==workspace?.active().id||before!==JSON.stringify(state()))throw Error("Project changed during logo import; choose the file again");brandDraft.logo=data;brandDraft.mark="upload";render()}catch(e){message(e.message)}finally{logo.value=""}};field("Logo image (optional)",logo);
   if(brandDraft.logo){const img=element("img");img.src=brandDraft.logo;img.alt="Logo preview";img.className="brand-logo-preview";panel.append(img);panel.append(action("brand-clear-logo","Clear logo",()=>{brandDraft.logo="";if(brandDraft.mark==="upload")brandDraft.mark="none";render()}))}
   panel.append(action("brand-save","Save identity",()=>{const id={...brandDraft,first:brandDraft.first.trim(),second:brandDraft.second.trim()};if(!WPScene.validIdentity(id)){message("Enter a wordmark (up to 40 characters per part) and valid mark.");return}brandDraft={...id};act({op:"identity",identity:id})}));
   if(d.identity)panel.append(action("brand-reset","Remove saved identity",()=>{brandDraft=null;act({op:"identity",identity:null})}));
@@ -497,7 +527,7 @@
  use("behavior");
  if(WPScene.panelGroup(n.kind)){if(n.kind==="tabs")field("Tab presentation",choice("tab-presentation",WPScene.tabPresentations,n.tabSettings.presentation||"standard",v=>update({tabSettings:{presentation:v}})));field(n.kind==="carousel"?"Carousel label":"Tab group label",input("tabs-label",n.tabSettings.label,label=>update({tabSettings:{label}})));field(n.kind==="carousel"?"Initial slide":"Initial tab",choice("initial-tab",n.children.map((c,i)=>[String(i),c.name]),String(n.tabSettings.initial),v=>update({tabSettings:{initial:Number(v)}})));panel.append(element("p",n.kind==="carousel"?"Build displays every slide. Play and export use manual previous/next controls; no autoplay.":"Build displays every panel. Play and export show the initial panel and support click, touch, arrow keys, Home and End."))}
  else if(n.kind==="accordion"){field("Disclosure label",input("disclosure-label",n.disclosure.label,label=>update({disclosure:{label}})));field("Initial state",choice("disclosure-open",[["closed","Closed"],["open","Open"]],n.disclosure.open?"open":"closed",v=>update({disclosure:{open:v==="open"}})));panel.append(element("p","Build keeps content visible for editing. Play uses the initial state; visitors can toggle with mouse, touch or keyboard."))}
- else if(n.kind==="link"||n.kind==="button"){field("Navigation target (local fragment)",input("href",n.href,href=>update({href})));const target=WPScene.find(d.root,n.href.slice(1));panel.append(element("p",target?"Destination: "+target.name+". Test this link in Play.":"Destination not found in this scene."))}
+ else if(n.kind==="link"||n.kind==="button"){destinationField(n,"href",update);const target=WPScene.find(d.root,n.href.slice(1));panel.append(element("p",WPScene.external(n.href)?"Play shows the address. Exported links open normally.":target?"Destination: "+target.name+". Test this link in Play.":"Destination not found in this scene."))}
  else panel.append(element("p","This object has no configurable interaction yet. Native interactive components will be added next."));
  use("html");
  if(n.kind!=="page")field("HTML tag",choice("tag",WPScene.registry[n.kind].tags,n.tag,tag=>update({tag})));
@@ -530,7 +560,7 @@
  $("concept-rename").onclick=()=>workspaceAction({op:"renameConcept",id:conceptId,name:$("concept-name").value});
  $("concept-delete").onclick=()=>{if(confirm("Delete this saved concept? The active scene will not change."))workspaceAction({op:"deleteConcept",id:conceptId})};
  $("concept-restore").onclick=()=>{if(confirm("Replace the active draft with this saved concept? Save the draft as a concept first if needed."))workspaceAction({op:"restoreConcept",id:conceptId},true)};
- $("concept-compare").onclick=()=>{const c=workspace.active().concepts.find(x=>x.id===conceptId);if(!c)return;$("compare-label").textContent=c.name;$("compare-current").srcdoc=WPScene.render(state());$("compare-concept").srcdoc=WPScene.render(c.scene);$("compare-dialog").showModal()};
+ $("concept-compare").onclick=()=>{const c=workspace.active().concepts.find(x=>x.id===conceptId);if(!c)return;$("compare-label").textContent=c.name;$("compare-current").srcdoc=WPScene.render(state(),{preview:true});$("compare-concept").srcdoc=WPScene.render(c.scene,{preview:true});$("compare-dialog").showModal()};
  $("compare-close").onclick=()=>$("compare-dialog").close();$("compare-dialog").addEventListener("close",()=>{$("compare-current").srcdoc="";$("compare-concept").srcdoc=""});
  $("project-export").onclick=()=>{if(workspace&&!workspaceStatus.pending&&!workspaceStatus.error)try{const p=workspace.active();if(JSON.stringify(p.scene)!==JSON.stringify(state()))throw Error("Draft is not saved; download a scene backup instead.");download("project.native.webpalette.json",WPBuilderProjects.encode(p),"application/json")}catch(e){message(e.message)}};
  async function importProjectFile(f){const ticket=++projectImportTicket;if(!f||play||workspaceBusy)return false;const before=workspace.active().id;if(f.size>WPBuilderProjects.MAX_BYTES)throw Error("Project backup exceeds file size limit");const p=WPBuilderProjects.decode(await f.text());if(ticket!==projectImportTicket||play||workspaceBusy||before!==workspace.active().id)throw Error("Workspace changed during import; choose the file again");return workspaceAction({op:"import",project:p},true)}
@@ -616,7 +646,7 @@
  function download(filename,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=element("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  $('download').onclick=()=>download("scene.html",WPScene.render(state()),"text/html;charset=utf-8");
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
- $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
+ $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>3*WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
  function layerActions(n){
   const items=[],d=state(),parent=WPScene.locate(d.root,n.id);
   if(parent&&!WPScene.panelKind(n.kind)){

@@ -104,6 +104,7 @@ const WPSceneInteraction=(()=>{
     const link=e.target.closest?.('a[href^="#"]');
     if(!link)return;
     e.preventDefault();
+    if(link.dataset.destination){api.message('Export opens '+link.dataset.destination);return}
     const target=doc.getElementById(link.getAttribute('href').slice(1));
     if(!target)return;
     if(target.tabIndex<0&&!target.hasAttribute('tabindex')){

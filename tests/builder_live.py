@@ -51,6 +51,31 @@ def exercise(page,locale):
     ui("#live-launch").click()
     ui("#live-actions").click()
     button=ui("#live-button").input_value()
+    ui("#live-link").select_option("")
+    ui("#live-url").fill("javascript:alert(1)")
+    ui("#live-url").press("Tab")
+    expect(ui("#live-apply")).to_be_disabled()
+    url="https://example.com/shop?a=1&b=2"
+    ui("#live-url").fill(url)
+    ui("#live-tab").select_option("new")
+    expect(ui("#live-apply")).to_be_enabled()
+    ui("#live-apply").click()
+    assert page.evaluate("""id=>{
+      const d=webPaletteScene.snapshot(), a=new DOMParser().parseFromString(WPScene.render(d),'text/html').getElementById(id);
+      return a.target==='_blank'&&a.rel.includes('noopener')&&a.href===WPScene.find(d.root,id).href&&
+        ['mailto:hi@example.com','tel:+123456','http://example.com'].every(WPScene.validDestination)&&
+        ['javascript:alert(1)','//evil','data:text/html,x','https://user:pass@example.com'].every(v=>!WPScene.validDestination(v))
+    }""",button)
+    ui("#mode").click()
+    frame=page.frame_locator("#preview")
+    expect(frame.locator("#"+button)).to_have_attribute("data-destination",url)
+    frame.locator("#"+button).click()
+    expect(ui("#status")).to_contain_text(url)
+    ui("#mode").click()
+    ui("#undo").click()
+    assert snap()==themed
+    ui("#live-launch").click()
+    ui("#live-actions").click()
     ui("#live-shape").select_option("9999")
     ui("#live-role").select_option("tint")
     ui("#live-width").select_option("fill")

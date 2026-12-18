@@ -8,7 +8,7 @@
 .live-side{padding:16px;overflow:auto;border-inline-end:1px solid var(--wp-line)}
 .live-side [hidden]{display:none!important}
 .live-side label{display:block;font-weight:600;margin-block:12px}
-.live-side select{display:block;width:100%;margin-top:4px;min-height:36px;font-weight:400}
+.live-side #live-url,.live-side select{display:block;width:100%;margin-top:4px;min-height:36px;font-weight:400}
 .live-side p,#live-status{font-size:13px;line-height:1.5;color:#48546a}
 #live-status{padding-block:10px;border-top:1px solid var(--wp-line);font-weight:600}
 #live-confirm{color:#92202a}
