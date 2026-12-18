@@ -471,16 +471,15 @@
       "id": "unified-canvas",
       "paths": [
         "builder/index.html",
-        "builder/builder.css",
-        "builder/scene.js",
-        "builder/app.js",
-        "builder/storage.js",
-        "builder/interaction.js"
+        "builder/*.css",
+        "builder/*.js"
       ],
       "depends": [],
-      "contracts": "P11a isolated versioned web-palette-scene v1 nested scene tree; no legacy storage or fixed-region keys. Validated bounded commands, atomic history, shared deterministic escaped HTML renderer for sandbox preview/export, starter ordinary nodes. Prototype only: no pointer drawing, free positioning, persistence or complex behavior yet. Tests preserve old editor. P11b1 optional bounded physical position (existing v1 drafts accepted), native DOM selection/draw/move/resize, single gesture commit, separate localStorage autosave and validated backup, script-disabled same-origin sandbox in Build and Play; export compiler excludes decorations. Free positioning is preliminary, responsive anchors and multi-project library pending. P11b2 field-level mobile layout overrides compiled to CSS media rules, exact scrollable viewport, atomic reparent/reset stale position coordinates, Shift drop preview, structural parent/reorder controls and positioned keyboard nudge.",
+      "contracts": "P12 unified scene v1. Guided and classic share validated commands, history, isolated persistence and the DOM compiler. Preserve project and component imports, linked masters, explicit color bindings, optional page role assignment, per-layer typography and dir, sandboxed Play fragment navigation, responsive output and neutral Structure mode. Test both workspaces and standalone HTML.",
       "tests": [
-        "tests/builder.py"
+        "tests/builder.py",
+        "tests/builder_review.py",
+        "tests/builder_qa.py"
       ]
     }
   ],

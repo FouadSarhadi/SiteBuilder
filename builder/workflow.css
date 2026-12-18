@@ -175,3 +175,32 @@
 
 /* P12e3 — explicit classic fallback, independent of the default route. */
 .workflow-entry-footer{border-top:1px solid var(--wp-line,#d9dce4);margin-top:18px;padding-top:12px}.workflow-entry-footer a{display:inline-flex;align-items:center;min-height:32px;font-size:12px;color:var(--wp-accent,#b82432);font-weight:650}.workflow-entry-footer a:focus-visible{outline:2px solid var(--wp-accent,#b82432);outline-offset:2px}@media(max-width:850px){.workflow-entry-footer a{min-height:44px}}
+
+/* Guided mode has one contextual walkthrough. Classic retains its own tour. */
+.guided-workspace #guide{display:none}
+.guided-workspace :is(#guide-dialog,#control-help-dialog,#guide-step-body,#control-help-body){color:var(--wp-ink);border-color:var(--wp-line)}
+.guided-workspace :is(#guide-next,#workflow-stage-guide){background:var(--wp-accent);color:white;border-color:var(--wp-accent)}
+.guided-workspace :is(.workflow-primary,#guide-next,#workflow-stage-guide):not(:disabled):hover{background:#921d29;color:white;border-color:#921d29}
+.guided-workspace #guide-spotlight{outline-color:var(--wp-accent);border-color:var(--wp-accent)}
+.guided-workspace .layer[data-match=true]{background:var(--wp-pink);color:var(--wp-ink)}
+.role-map{margin-block:8px;font-size:12px}
+.role-map summary{font-weight:650;cursor:pointer;padding-block:6px}
+.role-map[open]{max-height:220px;overflow:auto}
+.role-map button{width:100%;font:inherit;text-align:start;display:flex;justify-content:space-between;gap:6px;border-top:1px solid #d9dce4;padding-block:4px}
+.role-map span{overflow-wrap:anywhere}
+.role-map strong{white-space:nowrap}
+#wp-editor-tooltip .workflow-demo span{animation:none}
+#wp-editor-tooltip .workflow-demo[data-demo=flow]{flex-wrap:wrap;align-content:center}
+#wp-editor-tooltip .workflow-demo[data-demo=free] span:nth-child(2){transform:translate(10px,12px)}
+#wp-editor-tooltip .workflow-demo[data-demo=fixed] span{flex:0 0 36px}
+@media(prefers-reduced-motion:no-preference){
+ #wp-editor-tooltip .workflow-demo:is([data-demo=row],[data-demo=flow],[data-demo=gap]){animation:wp-spacing 1.8s ease-in-out infinite alternate}
+ #wp-editor-tooltip .workflow-demo[data-demo=stack] span{animation:wp-stack 1.8s ease-in-out infinite alternate}
+ #wp-editor-tooltip .workflow-demo[data-demo=grid]{animation:wp-grid 1.8s ease-in-out infinite alternate}
+ #wp-editor-tooltip .workflow-demo[data-demo=free] span:nth-child(2){animation:wp-demo-move 1.8s ease-in-out infinite alternate}
+ #wp-editor-tooltip .workflow-demo:is([data-demo=fit],[data-demo=fixed],[data-demo=fill],[data-demo=padding]){animation:wp-resize 1.8s ease-in-out infinite alternate}
+}
+@keyframes wp-spacing{from{gap:3px}to{gap:24px}}
+@keyframes wp-stack{from{width:32%}to{width:96%}}
+@keyframes wp-grid{from{gap:2px}to{gap:12px}}
+@keyframes wp-resize{from{padding-inline:6px}to{padding-inline:23%}}

@@ -35,7 +35,7 @@ SUITES = {
     "fonts": [["tests/font_probe.py"]],
     "axe": [["tests/axe_audit.py"]],
     "editor": [["tests/editor.py"]],
-    "builder": [["tests/builder.py"]],
+    "builder": [["tests/builder.py"], ["tests/builder_review.py"]],
     "builder-qa": [["tests/builder_qa.py"]],
     "editor-ux": [["tests/editor_ux_probe.py"], ["tests/editor_ux_review.py"]],
     "wireframes": [["tests/wireframes.py"]],

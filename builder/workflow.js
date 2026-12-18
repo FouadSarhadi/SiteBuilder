@@ -10,7 +10,7 @@ const WPBuilderWorkflow=(()=>{
   ["interactions","Interactions","Configure visitor behavior","Edit links and interactive component settings; check semantic HTML.","behavior","bolt"],
   ["review","Review","Test and export","Preview the website, inspect raw HTML and export the standalone page.","html","check"]
  ];
- const icons={file:'<path d="M4 3h7l3 3v15H4zM11 3v4h4"/>',layout:'<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M10 9v12"/>',blocks:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="16" r="1"/><path d="M16 16h1"/>',devices:'<rect x="2" y="4" width="15" height="11"/><path d="M6 19h7M9 15v4"/><rect x="17" y="11" width="5" height="10"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',check:'<path d="m4 12 5 5L20 6"/>',all:'<path d="M4 4h16v16H4zM4 8h16M8 4v16"/>',select:'<path d="m5 3 14 10-7 1-3 7z"/>',box:'<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>',undo:'<path d="M9 5 3 11l6 6M3 11h11a5 5 0 0 1 5 5"/>',redo:'<path d="m15 5 6 6-6 6m6-6H10a5 5 0 0 0-5 5"/>',play:'<path d="m6 4 14 8-14 8z"/>',code:'<path d="m8 5-6 7 6 7m8-14 6 7-6 7M14 3l-4 18"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3h.01"/>',plus:'<path d="M12 4v16M4 12h16"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'};
+ const icons={heading:'<path d="M5 4v16M19 4v16M5 12h14"/>',text:'<path d="M4 6h16M4 12h16M4 18h10"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/>',button:'<rect x="2" y="5" width="20" height="12" rx="3"/><path d="m13 12 6 9m-6-9 6 2m-6-2v6"/>',file:'<path d="M4 3h7l3 3v15H4zM11 3v4h4"/>',layout:'<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M10 9v12"/>',blocks:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="16" r="1"/><path d="M16 16h1"/>',devices:'<rect x="2" y="4" width="15" height="11"/><path d="M6 19h7M9 15v4"/><rect x="17" y="11" width="5" height="10"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>',check:'<path d="m4 12 5 5L20 6"/>',all:'<path d="M4 4h16v16H4zM4 8h16M8 4v16"/>',select:'<path d="m5 3 14 10-7 1-3 7z"/>',box:'<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>',undo:'<path d="M9 5 3 11l6 6M3 11h11a5 5 0 0 1 5 5"/>',redo:'<path d="m15 5 6 6-6 6m6-6H10a5 5 0 0 0-5 5"/>',play:'<path d="m6 4 14 8-14 8z"/>',code:'<path d="m8 5-6 7 6 7m8-14 6 7-6 7M14 3l-4 18"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3h.01"/>',plus:'<path d="M12 4v16M4 12h16"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'};
  let api=null,stage="structure",pendingTemplate=false,busy=false,advanced=false,designGroup="colors",customExpanded=false,paletteGallery=null,paletteQuery="";
  function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width","16");svg.setAttribute("height","16");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.65");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("stroke-linecap","round");svg.setAttribute("aria-hidden","true");svg.innerHTML=icons[name]||icons.all;return svg}
  function labelButton(button,name,label){button.replaceChildren(icon(name),document.createTextNode(label));button.title=label}
@@ -51,12 +51,19 @@ const WPBuilderWorkflow=(()=>{
  }
  let specimen=null;
  const specimenFields=["library-recipe","recipe","project-font-heading","project-font-body","font-family"];
+ function materialCommand(n,value,palette,theme,transparency){
+  const resolve=kind=>WPBuilderDesign.material(value,palette,theme,kind,transparency);
+  if(n.kind==="page"&&$("material-scope")?.value==="page"){
+   return {op:"pageMaterial",styles:Object.fromEntries(Object.keys(WPScene.registry).map(kind=>[kind,resolve(kind)]))}
+  }
+  return {op:"update",id:n.id,patch:{style:resolve(n.kind)}}
+ }
  function specimenCommand(field,value,doc,id){
   const n=WPScene.find(doc.root,id);if(!n)throw Error("Selected object is unavailable.");
   if(field==="library-recipe"){
    const palette=$("library-palette")?.value,theme=$("library-theme")?.value,transparency=$("library-transparency")?.value;
    if(!WPBuilderDesign.catalog?.palettes.some(p=>p.id===palette))throw Error("Shared materials require a built-in palette.");
-   return {op:"update",id,patch:{style:WPBuilderDesign.material(value,palette,theme,n.kind,transparency)}}
+   return materialCommand(n,value,palette,theme,transparency)
   }
   if(field==="recipe")return {op:"update",id,patch:{style:{recipe:value,material:null}}};
   if(field==="project-font-heading"||field==="project-font-body")return {op:"typography",patch:{[field.slice(13)]:value||null}};
@@ -67,11 +74,11 @@ const WPBuilderWorkflow=(()=>{
   const candidate=WPScene.command(doc,specimenCommand(field,value,doc,id));
   // A separate sample is useful even if a blank project has no text yet.
   if(field.includes("font")){
-   let sample=WPScene.blank();sample.locale=doc.locale;
+   let sample=WPScene.blank();sample.locale=value==="farsi"?"fa":doc.locale;
    if(candidate.fonts)sample.fonts=candidate.fonts;
    if(candidate.typography)sample.typography=candidate.typography;
    if(candidate.design)sample.design=candidate.design;
-   const n=WPScene.find(candidate.root,id),heading=doc.locale==="fa"?"عنوان نمونه":"Design with clarity",body=doc.locale==="fa"?"نمونه‌ای از متن برای بررسی خوانایی و وزن قلم.":"A readable line of body text, with numbers 0123456789.";
+   const n=WPScene.find(candidate.root,id),heading=sample.locale==="fa"?"عنوان نمونه":"Design with clarity",body=sample.locale==="fa"?"نمونه‌ای از متن برای بررسی خوانایی و وزن قلم.":"A readable line of body text, with numbers 0123456789.";
    sample=WPScene.command(sample,{op:"add",parent:"page",kind:"heading"});
    sample=WPScene.command(sample,{op:"add",parent:"page",kind:"text"});
    const font=field==="font-family"?{fontFamily:value||null}:{};
@@ -131,7 +138,7 @@ const WPBuilderWorkflow=(()=>{
    const id=el.querySelector?.("input[id],select[id],textarea[id]")?.id||el.id;
    if(["fill","text-color","clear-fill"].includes(id))el.dataset.designGroup="colors";
    if(["recipe","radius"].includes(id))el.dataset.designGroup="materials";
-   if(["font-family","font-size","font-weight","line-height","text-align"].includes(id))el.dataset.designGroup="fonts"
+   if(["font-family","font-size","font-weight","line-height","text-align","direction","fontStyle","spacing","decoration"].includes(id))el.dataset.designGroup="fonts"
   }
   for(const id of ["project-palette","library-palette"])enhancePalette(id);
   if(!host.querySelector(".workflow-design-nav")){
@@ -331,14 +338,14 @@ const WPBuilderWorkflow=(()=>{
   enhanceDesign();enhanceResponsive();enhanceInteractions();updateReview();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
  }
  function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
- function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":kind==="image"?"palette":kind==="heading"||kind==="text"?"file":"blocks"):null}
+ function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":["image","heading","text","button"].includes(kind)?kind:"blocks"):null}
  function refreshPreview(){
   if(!enabled||!api)return;
   const doc=$("preview").contentDocument;if(!doc?.getElementById("page"))return;
   let style=doc.getElementById("wp-guided-paper");
   if(!style){style=doc.createElement("style");style.id="wp-guided-paper";doc.head.append(style)}
   const building=!$("viewport-stage").hidden&&$("editor-view-label").textContent==="Build mode";
-  const chrome=`[data-builder-chrome]{border-color:#b82432!important}.builder-resize[data-builder-chrome],.builder-move-grip[data-builder-chrome]{background:#b82432!important;border-color:#fff!important}.builder-draw[data-builder-chrome],.builder-moving[data-builder-chrome]{background:#f23c4118!important}.builder-guide[data-builder-chrome]{background:#b82432!important}.builder-drop[data-builder-chrome]{border-color:#9a661c!important}.builder-quick-toggle{border-radius:0!important}`;
+  const chrome=`.builder-inline[data-builder-chrome]{border-color:#b82432;color:#101d38}.builder-inline button:last-child{background:#b82432}.builder-inline :is(select,textarea,button){border-color:#8793ac}.builder-inline :focus-visible{outline:2px solid #b82432}[data-builder-chrome]{border-color:#b82432!important}.builder-resize[data-builder-chrome],.builder-move-grip[data-builder-chrome]{background:#b82432!important;border-color:#fff!important}.builder-draw[data-builder-chrome],.builder-moving[data-builder-chrome]{background:#f23c4118!important}.builder-guide[data-builder-chrome]{background:#b82432!important}.builder-drop[data-builder-chrome]{border-color:#9a661c!important}.builder-quick-toggle{border-radius:0!important}`;
   const paper=`html{background:#eceef2!important}#page{background-color:#fff!important;background-image:radial-gradient(#d9dde6 .7px,transparent .7px)!important;background-size:16px 16px!important;color:#344052!important}#page [id]{background-color:#f7f8fa!important;background-image:none!important;color:#344052!important;box-shadow:none!important;filter:none!important;backdrop-filter:none!important;border-radius:0!important;outline:1px dashed #a2aab7;outline-offset:-1px}#page img{opacity:.18;filter:grayscale(1)!important}#page [data-builder-chrome]{outline:none!important}`;
   style.textContent=building?chrome+(stage==="structure"?paper:""):"";
  }
@@ -358,14 +365,14 @@ const WPBuilderWorkflow=(()=>{
  const stageTours={
   structure:[
    {title:"Draw the page",body:"Draw sections to establish page regions, then boxes inside them. The neutral paper preview keeps attention on structure.",target:"tool-section",label:"Draw section"},
-   {title:"Organize the hierarchy",body:"Select containers and placeholders in Layers. Boxes can be converted to components later.",target:"layer-search",label:"Layers"},
-   {title:"Set geometry",body:"Choose Stack, Row or Grid, size and position. All edits use the same scene and Undo history.",tab:"layout",label:"Layout"}],
+   {title:"Organize the hierarchy",body:"Search by name, type or ID. Only matching layers appear. Clear the search to restore the tree.",target:"layer-search",label:"Layers"},
+   {title:"Set geometry",body:"Stack flows down, Row wraps across, and Grid aligns columns. Flow follows siblings. Free lets you drag within the parent.",tab:"layout",label:"Layout"}],
   content:[
-   {title:"Give shapes a purpose",body:"Select an independent box or group and choose its component type. Preview before converting; compatible geometry and identity remain.",tab:"type",label:"Content properties"},
+   {title:"Give shapes a purpose",body:"Choose a type and HTML element. For text, set RTL or LTR here, then use Design → Fonts for styling.",tab:"type",label:"Content properties"},
    {title:"Insert native components",body:"Browse native objects and inspect their previews. Select a compatible container before inserting.",target:"browse-components",label:"Component browser"},
    {title:"Reuse your work",body:"Save independent copies or use linked masters. Linked structural changes require detaching first.",target:"component-library",label:"Saved components"}],
   design:[
-   {title:"Choose the design scope",body:"Select Page for project-wide palettes, typography and identity. Select an object to edit local appearance.",tab:"appearance",label:"Appearance"},
+   {title:"Choose the design scope",body:"Select Page to assign colors by role. Whole page replaces local colors. Linked colors only keeps overrides. Select one layer for local edits.",tab:"appearance",label:"Appearance"},
    {title:"Preview before applying",body:"Compare color swatches and rendered material or font specimens. Apply explicitly to change the scene.",tab:"appearance",label:"Design categories"}],
   responsive:[
    {title:"Preview screen widths",body:"Switch desktop, tablet and mobile widths without changing your scene. Fit uses the available canvas width.",target:"workflow-responsive",label:"Preview widths"},
@@ -380,7 +387,7 @@ const WPBuilderWorkflow=(()=>{
    {title:"Export the website",body:"Export HTML produces the standalone website. Forms validate locally only; connect a backend before accepting submissions.",target:"workflow-review-html-export",label:"Export HTML"}]
  };
  function initStageGuide(){
-  const b=document.createElement("button");b.type="button";b.id="workflow-stage-guide";labelButton(b,"help","Stage guide");b.title="Open the current stage walkthrough without leaving it.";
+  const b=document.createElement("button");b.type="button";b.id="workflow-stage-guide";b.setAttribute("aria-haspopup","dialog");labelButton(b,"help","Stage guide");b.title="Open the current stage walkthrough without leaving it.";
   b.onclick=()=>{const tour=stageTours[stage];if(tour)WPBuilderHelp.openGuide(b,tour,(stages.find(s=>s[0]===stage)?.[1]||"Stage")+" guide");else WPBuilderHelp.openGuide(b)};
   document.querySelector(".workflow-actions").prepend(b);WPBuilderHelp.annotate(b)
  }
@@ -427,5 +434,5 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
   $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();initStageGuide();WPBuilderHelp.annotate(ribbon);WPBuilderHelp.annotate($("workflow-start"));go("structure",false);openStart()
  }
- return {init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
+ return {enabled,materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
 })();

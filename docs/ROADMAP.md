@@ -474,3 +474,7 @@ CI #153 on 04cd83e: preservation, core canvas, editor UX evidence and legacy vis
 
 ### P12e4 / P12f — guided default and consolidated review candidate
 CI #154 on 26f3179 fully green: all six jobs including guided/classic round-trip with saved concept, exact scene/compiler preservation, classic edit and stage resume; 48 guided configurations, 204 export render cases, 38 axe scans with no reported violations. Set /builder/ to guided by default; retain /builder/?workflow=guided alias and /builder/?workflow=classic fallback. Existing core and legacy regression runs use explicit classic route; guided end-to-end now starts at bare default URL. Update route directory, README and route documentation. Replace active review with a single 17-task checklist in docs/UNIFIED-CANVAS-REVIEW.md and preserve P11 checklist as historical regression. Final candidate CI and latest visual inspection pending; do not start operator review until verified. No schema/storage/compiler changes or main merge.
+
+### P12g — operator corrections
+
+Review returned FIX. Address file and stage guidance, flat search, local fragment navigation, typography, semantic tags and hierarchical page roles before broader redesign. Track scope and evidence in ISSUES P12-R1–R7. Next validate full accessibility and responsive matrix, evaluate range formatting and reusable material rules. Mobile output takes priority over phone authoring. Preserve both workspaces and existing projects. No release approval.

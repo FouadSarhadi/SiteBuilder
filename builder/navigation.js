@@ -157,12 +157,16 @@ const WPBuilderNavigation=(()=>{
   const root=api.state().root,ids=api.selection(),selected=ids[0],key=ids.join(","),query=$("layer-search").value.trim().toLowerCase(),host=$("layers"),focusId=document.activeElement?.dataset?.id,focusToggle=document.activeElement?.dataset?.branch;
   const valid=new Set();function visit(n){valid.add(n.id);n.children.forEach(visit)}visit(root);collapsed=new Set([...collapsed].filter(id=>valid.has(id)));
   if(key!==lastSelection){reveal(root,ids);lastSelection=key}
-  const matching=new Set(),visible=new Set();if(query){function filter(n){const own=matches(n,query);if(own)matching.add(n.id);let child=false;for(const c of n.children)if(filter(c))child=true;if(own||child)visible.add(n.id);return own||child}filter(root)}
+  const matching=new Set();
   host.replaceChildren();let count=0;
   function walk(n,depth){
-   if(query&&!visible.has(n.id))return;count++;
+   if(query){
+    if(!matches(n,query)){n.children.forEach(child=>walk(child,0));return}
+    matching.add(n.id);depth=0
+   }
+   count++;
    const row=document.createElement("div");row.className="layer-row";row.style.setProperty("--depth",Math.min(depth,8));row.dataset.layerRow=n.id;
-   const hasChildren=n.children.length>0,expanded=query?true:!collapsed.has(n.id);
+   const hasChildren=!query&&n.children.length>0,expanded=!!query||!collapsed.has(n.id);
    if(hasChildren){const arrow=document.createElement("button");arrow.type="button";arrow.className="layer-branch";arrow.dataset.branch=n.id;arrow.textContent=expanded?"▾":"▸";arrow.setAttribute("aria-expanded",String(expanded));arrow.setAttribute("aria-label",(expanded?"Collapse ":"Expand ")+n.name);arrow.disabled=!!query;arrow.onclick=()=>{if(collapsed.has(n.id))collapsed.delete(n.id);else collapsed.add(n.id);render();host.querySelector('[data-branch="'+n.id+'"]')?.focus({preventScroll:true})};row.append(arrow)}else{const spacer=document.createElement("span");spacer.className="layer-spacer";spacer.setAttribute("aria-hidden","true");row.append(spacer)}
    const b=document.createElement("button");b.type="button";b.className="layer";b.dataset.id=n.id;b.title=n.name+" · "+n.kind+" · "+n.id;b.textContent=n.name+" · "+n.kind;const symbol=WPBuilderWorkflow.layerIcon(n.kind);if(symbol)b.prepend(symbol);b.setAttribute("aria-pressed",String(ids.includes(n.id)));if(query&&matching.has(n.id))b.dataset.match="true";
    b.onclick=e=>{api.select(n.id,e.ctrlKey||e.metaKey);host.querySelector('[data-id="'+n.id+'"]')?.focus({preventScroll:true})};

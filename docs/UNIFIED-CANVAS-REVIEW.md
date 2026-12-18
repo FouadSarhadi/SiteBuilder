@@ -2,7 +2,12 @@
 
 **Branch:** `feat/unified-canvas`  
 **Default:** http://127.0.0.1:8000/builder/  
-**Status:** Checklist prepared; start operator review only after the default-route candidate's complete CI and visual evidence are verified. Prior CI #154 passed all six jobs, including cross-workspace preservation, 48 guided configurations, 204 export cases and 38 automated axe scans. These do not constitute aesthetic approval or comprehensive accessibility certification. No merge or deployment.
+**Status** — Operator returned FIX after the P12 review, recorded locally 2026-12-18. Base checkout c7305f8. The exact reviewed SHA was not supplied. No release approval.
+
+- FIX on 01, 02, 03, 05, 06 and 09. See ISSUES P12-R1–R7 for the implementation and remaining limits.
+- PASS on 04. Tentative pass on 07. Partial successful sample on 08.
+- Untested by operator on 10–17. Prioritize mobile output over mobile authoring. Keep the existing regression coverage for both.
+- Focused retest when ready — hover Create, replay the single stage guide, search Text and clear, edit an HTML element and Persian text inline, test an anchor in Play, then switch between whole-page and linked-only updates. Verify the role map, local override, Undo and exported phone layout. No new intermediate review required.
 
 The [P11 review](UNIFIED-CANVAS-REVIEW-P11.md) is historical regression coverage, not a second manual review. This is the single active checklist.
 

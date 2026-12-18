@@ -369,3 +369,15 @@ CI #153 on 04cd83e: preservation, core canvas, editor UX evidence and legacy vis
 
 ### P12e4 / P12f — guided default and consolidated review candidate
 CI #154 on 26f3179 fully green: all six jobs including guided/classic round-trip with saved concept, exact scene/compiler preservation, classic edit and stage resume; 48 guided configurations, 204 export render cases, 38 axe scans with no reported violations. Set /builder/ to guided by default; retain /builder/?workflow=guided alias and /builder/?workflow=classic fallback. Existing core and legacy regression runs use explicit classic route; guided end-to-end now starts at bare default URL. Update route directory, README and route documentation. Replace active review with a single 17-task checklist in docs/UNIFIED-CANVAS-REVIEW.md and preserve P11 checklist as historical regression. Final candidate CI and latest visual inspection pending; do not start operator review until verified. No schema/storage/compiler changes or main merge.
+
+### P12 operator discoveries — 2026-12-18
+
+| ID | Severity / evidence | Resolution and remaining work |
+|---|---|---|
+| P12-R1 | Medium · operator 01, source hover cascade and duplicate tours | Guided primary hover and guide colors corrected, one stage launcher. Browser hover assertion and screenshot passed. Classic walkthrough retained. Check remaining secondary chrome visually. |
+| P12-R2 | Medium · operator 02 and additional text feedback | Per-object RTL/LTR/auto in content, inline and Fonts, Persian system stack and specimen, italics, decoration, tracking, justify. Inline undo and exported CSS checked. Local fonts vary by device. Per-range rich text remains open. |
+| P12-R3 | Medium · operator 03 and prior ancestor assertion | Search now lists exact matching rows for substring queries. Both browser suites for core and review fixtures verify matches. Clear restores the tree. |
+| P12-R4 | Medium · operator 03/05, design judgment | Dedicated layer symbols, revised guide copy and layout-specific motion with reduced-motion fallback. Further usability and motion review open. HTML element exposed beside content with contextual help and original HTML tab preserved. Tag change verified in exported DOM. |
+| P12-R5 | High · operator 06, srcdoc base URL | Play intercepts fragment activation and focuses and scrolls within preview. Real button navigation tested without embedded editor. External destinations remain outside the scene link contract. |
+| P12-R6 | High · operator 09, bound-only behavior | Inspectable page role hierarchy with stable IDs, linked-only alternative and undoable surface treatment. Tested nested roles, new text binding, undo/redo, material assignment and ten themed template outputs. Material application is a snapshot. Reapply for later additions. Local colors can be replaced in whole-page mode. |
+| P12-R7 | Medium · confirmed short-page screenshot | Renderer painted white below dark root. Use effective page fill for body. Verified at 320, 390 and 768 px and reviewed 390 px capture. |

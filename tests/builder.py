@@ -1,4 +1,5 @@
 """P11a isolated scene model, live preview and exact HTML export smoke."""
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,7 +20,7 @@ def main():
     Thread(target=server.serve_forever,daemon=True).start()
     try:
         with sync_playwright() as p:
-            browser=p.chromium.launch(headless=True)
+            browser=p.chromium.launch(headless=True,executable_path=os.getenv('CHROMIUM_PATH'))
             page=browser.new_page(viewport={"width":1440,"height":900},accept_downloads=True)
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
@@ -1149,10 +1150,10 @@ def main():
             page.locator("#blank").click()
             page.locator("#inspect-appearance").click()
             # Use an actual locally installed open font; no network or bundled user font.
-            candidates=[p for p in Path("/usr/share/fonts/truetype").rglob("*.ttf") if p.stat().st_size<=750000]
+            candidates=[p for p in Path(os.getenv("BUILDER_FONT_DIR","/usr/share/fonts/truetype")).rglob("*.ttf") if p.stat().st_size<=750000]
             assert candidates,"CI needs a local TTF font fixture"
             page.locator("#project-font-file").set_input_files(str(candidates[0]))
-            expect(page.locator("#project-font-heading option")).to_have_count(5)
+            expect(page.locator("#project-font-heading option")).to_have_count(6)
             face=snap()["fonts"][0]
             ref="font-"+face["id"]
             page.locator("#project-font-heading").select_option(ref)
@@ -1286,7 +1287,9 @@ def main():
             expect(page.locator('[data-id="n3"]')).to_be_visible()
             page.locator("#layer-search").fill("n3")
             expect(page.locator("#layer-count")).to_have_text("1 match")
-            expect(page.locator('[data-id="n1"]')).to_be_visible()
+            expect(page.locator("#layers .layer")).to_have_count(1)
+            expect(page.locator('#layers [data-id="n3"]')).to_be_visible()
+            expect(page.locator('#layers [data-id="n1"]')).to_have_count(0)
             page.locator("#layer-search").fill("no-such-layer")
             expect(page.locator("#layers")).to_contain_text("No matching layers")
             page.locator("#layer-search-clear").click()
