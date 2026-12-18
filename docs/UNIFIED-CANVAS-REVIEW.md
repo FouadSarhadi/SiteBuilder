@@ -1,6 +1,9 @@
 # Unified Canvas — consolidated guided candidate review (P12)
 
-**Branch:** `feat/unified-canvas`  
+**P12 branch:** `feat/unified-canvas`
+
+**P13 work:** `codex/live-design-workflow`
+
 **Default:** http://127.0.0.1:8000/builder/  
 **Status** — Operator returned FIX after the P12 review, recorded locally 2026-12-18. Base checkout c7305f8. The exact reviewed SHA was not supplied. No release approval.
 
@@ -10,6 +13,13 @@
 - Focused retest when ready — hover Create, replay the single stage guide, search Text and clear, edit an HTML element and Persian text inline, test an anchor in Play, then switch between whole-page and linked-only updates. Verify the role map, local override, Undo and exported phone layout. No new intermediate review required.
 
 The [P11 review](UNIFIED-CANVAS-REVIEW-P11.md) is historical regression coverage, not a second manual review. This is the single active checklist.
+
+## P13 focused checks for the next consolidated review
+
+- Start from a blank project. Insert a Hero in Live design and check how absent destinations are reported. Undo, then try a complete template.
+- Preview light, dark, material and palette changes. Compare Fit and 390 px. Cancel and verify original colors. Apply and verify a single Undo.
+- Edit a heading, select the section, then compare layouts in Live design → Sections. Compare page styling with template defaults, then check outer size, mobile spacing, retained text and destination links. Check unmatched content before committing. Repeat with Persian.
+- Check the exported page at real widths and inspect saved projects after reload. Verify the old editor remains independently usable.
 
 ## Start safely
 

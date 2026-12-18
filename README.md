@@ -27,6 +27,8 @@ After running `start.bat`, use the links below (default port 8000). The complete
 | Shape and style specimens | [Style lab](http://127.0.0.1:8000/foundations/styles/) |
 | Historical reference | [v23](http://127.0.0.1:8000/archive/versions/v23.html) |
 
+**Live design** is in the guided builder ribbon. Preview the current page with a different palette, theme or material. Use Sections to append a layout or replace one top-level section while retaining the rest of the page. Apply the active preview before switching tools to keep it. Cancel discards the draft. Check unmatched items, destinations and phone width before replacing. Whole-template loading remains a separate reset.
+
 ## Start developing
 1. [AGENTS.md](AGENTS.md) — working rules and approvals.
 2. [STATUS.md](STATUS.md) — current checkpoint and blockers.

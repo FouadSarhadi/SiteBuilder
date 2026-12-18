@@ -475,10 +475,11 @@
         "builder/*.js"
       ],
       "depends": [],
-      "contracts": "P12 unified scene v1. Guided and classic share validated commands, history, isolated persistence and the DOM compiler. Preserve project and component imports, linked masters, explicit color bindings, optional page role assignment, per-layer typography and dir, sandboxed Play fragment navigation, responsive output and neutral Structure mode. Test both workspaces and standalone HTML.",
+      "contracts": "P12 unified scene v1. Guided and classic share validated commands, history, isolated persistence and the DOM compiler. Preserve project and component imports, linked masters, explicit color bindings, optional page role assignment, per-layer typography and dir, sandboxed Play fragment navigation, responsive output and neutral Structure mode. Live design uses disposable scene previews, atomic style commits and validated region swaps with preserved destinations. Test both workspaces and standalone HTML.",
       "tests": [
         "tests/builder.py",
         "tests/builder_review.py",
+        "tests/builder_live.py",
         "tests/builder_qa.py"
       ]
     }

@@ -8,7 +8,9 @@ const WPTemplates=(()=>{
   if(!["en","fa"].includes(locale))throw Error("Invalid template language");
   const lang=locale==="fa"?1:0,c=(key,fallback=key)=>D.copy[key]?.[lang]??fallback,bi=(en,fa)=>lang?fa:en;
   let d=WPScene.blank();d.locale=locale;d.title=bi("SudoMedia — agency concept","سودومدیا — طرح آژانس");d.description=c("heroBody");
-  if(design)d.design=JSON.parse(JSON.stringify(design));
+  // Template helpers set their own roles. Auto-binding raw boxes before the
+  // helpers clear their fills would paint transparent layout wrappers.
+  if(design){d.design=JSON.parse(JSON.stringify(design));delete d.design.autoBind}
   const links=[],targets={},media={},groups={};
   const add=(parent,kind,patch={})=>{const id="n"+d.nextId;d=WPScene.command(d,{op:"add",parent,kind});const n=WPScene.find(d.root,id);
    // Remove seeded children when a canonical template specifies its own children.
@@ -24,7 +26,7 @@ const WPTemplates=(()=>{
   const link=(p,key,to,primary=false)=>{const id=add(p,primary?"button":"link",{name:key,text:c(key),href:"#page",layout:{width:"fit",padding:primary?12:4},style:primary?{...bind("accent"),radius:8}:{fontWeight:500}});links.push([id,to]);return id};
   const image=(p,id,key=null)=>{const n=add(p,"image",{name:WPTemplateAssets[id].label[lang],art:id,alt:WPTemplateAssets[id].label[lang],layout:{width:null,minHeight:0,imageRatio:"auto",imageFit:"contain"},style:{radius:8}});if(key)(media[key]||(media[key]=[])).push(n);return n};
   const disclosure=(p,label,body)=>{const id=add(p,"accordion",{name:label,disclosure:{label:c(label),open:false},layout:{width:null,minHeight:0,padding:8},style:{fill:null}});text(id,body,15);return id};
-  const section=(key,tag="section")=>{const sec=D.sections.find(s=>s.id===key),id=add("page","section",{tag,name:sec[locale],layout:{width:null,maxWidth:1280,minHeight:0,padding:40,gap:24,mobile:{padding:16,gap:18}},style:{fill:null}});targets[key]=id;return id};
+  const section=(key,tag="section")=>{const sec=D.sections.find(s=>s.id===key),id=add("page","section",{tag,regionKey:key,name:sec[locale],layout:{width:null,maxWidth:1280,minHeight:0,padding:40,gap:24,mobile:{padding:16,gap:18}},style:{fill:null}});targets[key]=id;return id};
   const intro=(p,prefix)=>{text(p,prefix+"Label",12,"p",{fontWeight:600});heading(p,prefix+"Title");text(p,prefix+"Body")};
   const choice=key=>{const value=choices[key]||D.presets[0].choices[key];if(!supported[key].includes(value))throw Error("Variant not migrated yet: "+key+"/"+value);return value};
   const panel=(tabs,index,name)=>{const current=ref(tabs);if(index>=current.children.length)d=WPScene.command(d,{op:"addTabPanel",id:tabs});const p=ref(tabs).children[index];p.name=name;p.children=[];return p.id};
@@ -70,6 +72,7 @@ const WPTemplates=(()=>{
   for(const [id,to] of links)ref(id).href="#"+(targets[to]||"page");
   // Match text to its nearest token-bound surface, including transparent nested containers.
   function bindText(n,inherited="background"){const role=n.style.fillToken||inherited;if(!n.style.colorToken){n.style.colorToken=role;n.style.color=bind(role).color}n.children.forEach(c=>bindText(c,role))}bindText(d.root);
+  if(design?.autoBind)d.design.autoBind=true;
   if(capture)Object.assign(capture,{targets,media,groups});return WPScene.validate(d)
  }
  return {supported,count,build,data:D}

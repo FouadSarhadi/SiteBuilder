@@ -373,7 +373,7 @@ const WPBuilderWorkflow=(()=>{
    {title:"Reuse your work",body:"Save independent copies or use linked masters. Linked structural changes require detaching first.",target:"component-library",label:"Saved components"}],
   design:[
    {title:"Choose the design scope",body:"Select Page to assign colors by role. Whole page replaces local colors. Linked colors only keeps overrides. Select one layer for local edits.",tab:"appearance",label:"Appearance"},
-   {title:"Preview before applying",body:"Compare color swatches and rendered material or font specimens. Apply explicitly to change the scene.",tab:"appearance",label:"Design categories"}],
+   {title:"Preview before applying",body:"Open Live design to try palettes, light or dark mode and materials together. Switch to Sections to preview a layout in place. Apply keeps the result as one undoable edit.",tab:"appearance",label:"Design categories"}],
   responsive:[
    {title:"Preview screen widths",body:"Switch desktop, tablet and mobile widths without changing your scene. Fit uses the available canvas width.",target:"workflow-responsive",label:"Preview widths"},
    {title:"Edit the correct scope",body:"Mobile overrides apply at 700px and below. Reset overrides to inherit base values. Preview width and edit scope are independent.",tab:"layout",label:"Layout scope"}],
@@ -434,5 +434,5 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
   $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();initStageGuide();WPBuilderHelp.annotate(ribbon);WPBuilderHelp.annotate($("workflow-start"));go("structure",false);openStart()
  }
- return {enabled,materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
+ return {enabled,showDesign:()=>go("design"),materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
 })();

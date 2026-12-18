@@ -381,3 +381,14 @@ CI #154 on 26f3179 fully green: all six jobs including guided/classic round-trip
 | P12-R5 | High · operator 06, srcdoc base URL | Play intercepts fragment activation and focuses and scrolls within preview. Real button navigation tested without embedded editor. External destinations remain outside the scene link contract. |
 | P12-R6 | High · operator 09, bound-only behavior | Inspectable page role hierarchy with stable IDs, linked-only alternative and undoable surface treatment. Tested nested roles, new text binding, undo/redo, material assignment and ten themed template outputs. Material application is a snapshot. Reapply for later additions. Local colors can be replaced in whole-page mode. |
 | P12-R7 | Medium · confirmed short-page screenshot | Renderer painted white below dark root. Use effective page fill for body. Verified at 320, 390 and 768 px and reviewed 390 px capture. |
+
+### P13 live design findings
+
+| ID | Evidence and severity | Resolution / next check |
+|---|---|---|
+| P13-01 | High, source inspection. Template changes reset the whole scene and undo history. | Separate one-section operation with validation and undo. Full template load remains an explicit reset. |
+| P13-02 | Medium, source and browser. Styling controls split across page and object tools. | Live design consolidates palette, theme, mode, tone and material preview. Material output is a snapshot. Legacy shape and surface controls remain separate. |
+| P13-03 | High, capability. Rebuilding children can orphan links or discard edited content. | Preserve unique name/type matches and section IDs. Block broken inbound links and linked instances. Acknowledge missing items and unresolved destinations before Apply. Semantic slot mapping and a detailed content diff remain open. |
+| P13-04 | Medium, screenshot. Template wrapper fills leaked through after automatic binding, and an unnecessary acknowledgement appeared. | Build template roles before enabling future auto-binding. Restore hidden label behavior. Regression covers both. |
+| P13-05 | High, local test. Windows line endings in embedded runtime code broke export parity. | Normalize compiler runtime source and pin file EOL. Exercise CRLF delivery in the FA path and retain full standalone comparison. |
+| P13-06 | High, isolated blank-project browser check. Live design stayed disabled after workspace creation. | Remove stale busy-state flag on the launcher. Header inert state and action guard cover the busy period. Retest insertion immediately after creation. |

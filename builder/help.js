@@ -3,6 +3,7 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
+  "live-launch":"Preview the whole page with a different style or switch one section. Apply once, or cancel without changing your project.",
   "workflow-create":"Create a separate named blank project, then choose its starting point.",
   "workflow-open":"Open the selected saved project without replacing its saved scene.",
   "workflow-resume":"Continue editing the active project.",
