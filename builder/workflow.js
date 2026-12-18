@@ -25,7 +25,7 @@ const WPBuilderWorkflow=(()=>{
  function revealTab(key){if(enabled&&api&&focusedTabs[stage]&&!focusedTabs[stage].includes(key)&&focusedTabs[stage].some(tab=>$("inspect-"+tab))){stage="all";sync()}}
  function revealControl(){if(enabled&&api&&focusedTabs[stage]){stage="all";sync()}}
  function diagram(mode){const demo=document.createElement("span");demo.className="workflow-demo";demo.dataset.demo=mode;demo.setAttribute("aria-hidden","true");for(let i=0;i<3;i++)demo.append(document.createElement("span"));return demo}
- const designGroups=[["colors","Colors","palette"],["materials","Style","box"],["fonts","Typography","file"],["identity","Identity","blocks"]];
+ const designGroups=[["colors","Colors","palette"],["materials","Style","box"],["effects","Effects","palette"],["fonts","Typography","file"],["identity","Identity","blocks"]];
  function colorStrip(colors){const strip=document.createElement("span");strip.className="workflow-color-strip";for(const color of colors||[]){const sw=document.createElement("span");sw.style.backgroundColor=color;sw.title=color;strip.append(sw)}return strip}
  function enhancePalette(id){
   const select=$(id),row=select?.closest(".help-field");if(!row||row.nextElementSibling?.dataset.paletteFor===id)return;

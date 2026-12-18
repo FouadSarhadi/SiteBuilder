@@ -429,3 +429,6 @@ P15-09 · medium, operator and source. Selection menu launcher was 32 × 30 px o
 P15a first pass · P15-01 and P15-02 have short-window scroll and four-digit keyboard regression coverage. The exact original typing sequence remains unknown. P15-03 adds physical sides, gap axes and unit controls in Guided. P15-05 shares layer actions on canvas. See tests/builder_layout.py. Touch and actual operator review remain open.
 
 P15-04 · Removed individual 250 KB upload checks and aligned scene, master and backup limits. A generated 2.46 MB PNG passed local persistence, component serialization, project and HTML round trips. Large repeated assets still consume aggregate storage. P15-06 · Web, email and telephone destinations implemented. Element code remains open.
+
+P15-06 · First code workflow implemented. The host element accepts CSS declarations and selected attributes. Widget HTML and JavaScript use a sandboxed 180 px frame on eligible containers. No direct host JavaScript. Imported code remains inactive. Custom widget sizing remains open.
+P15-07 · First effects pass implemented. The moving lens test checks Chromium backdrop pixels at two locations and forced-colors fallback. Other engines, sustained frame rate, clipping and material quality remain open for review.

@@ -483,6 +483,7 @@
         "tests/builder_controls.py",
         "tests/builder_inspector.py",
         "tests/builder_layout.py",
+        "tests/builder_details.py",
         "tests/builder_qa.py"
       ]
     }

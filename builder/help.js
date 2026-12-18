@@ -230,6 +230,7 @@ const WPBuilderHelp=(()=>{
   "initial-tab":"Choose which tab or slide visitors see first. Build shows every panel for editing.",
   "disclosure-label":"Set the visible accordion summary visitors activate.",
   "disclosure-open":"Choose whether the disclosure starts open in Play and export.",
+  "element-code":"Edit CSS and attributes for this layer. Widgets run only when tested or explicitly included in HTML export.",
   "href":"Use #page, a layer ID beginning with #, https://, http://, mailto: or tel:. External links stay inside Play until export.",
   "tag":"Choose the semantic HTML tag for this object.",
   "image-alt":"Describe meaningful image content. Leave empty for purely decorative images.",

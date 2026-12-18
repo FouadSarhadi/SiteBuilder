@@ -307,7 +307,8 @@
    extra.push({key:"quick-edit",label:"Quick edit…"}, {key:"layer-menu",label:"Layer actions…"});
    if(n.kind==="section"&&parent?.id==="page")extra.push({key:"section",label:"Change section layout"});
    if(n.kind==="button")extra.push({key:"buttons",label:"Button style"});
-   if(n.href)extra.push({key:"destination",label:"Link destination"})
+   if(n.href)extra.push({key:"destination",label:"Link destination"});
+   extra.push({key:"element-code",label:"Custom code…"})
   }
   return [...extra,...(["heading","text","link","button"].includes(n.kind)?[{key:"edit-text",label:"Edit text"}]:[]),{key:"type",label:"Type / content"},{key:"layout",label:"Layout"},{key:"appearance",label:"Appearance"},{key:"behavior",label:"Behavior"},{key:"html",label:"HTML / SEO"},{key:"parent",label:"Select parent",disabled:!parent},{key:"duplicate",label:"Duplicate",disabled:WPScene.panelKind(n.kind)},{key:"remove",label:"Remove",disabled:WPScene.panelKind(n.kind)&&parent.children.length===1}]
  }
@@ -321,6 +322,11 @@
   }
   if(key==="quick-edit"){WPBuilderWorkflow.quickEditor();return}
   if(key==="section"||key==="buttons"){$("live-launch").openTool(key);return}
+  if(key==="element-code"){
+   const d=state(),n=WPScene.find(d.root,id);
+   if(n)WPDetailControls.editor(n,patch=>act({op:"update",id,patch}),d);
+   return
+  }
   if(key==="destination"){WPBuilderWorkflow.openLinks();return}
   if(["type","layout","appearance","behavior","html"].includes(key)){chooseTab(key,true);$("inspect-"+key)?.scrollIntoView({block:"nearest"});return}
   if(key==="edit-text"){interaction.editText(id);return}
@@ -430,6 +436,7 @@
  use("appearance");
  const fontChoices=[["","Default / inherit"],["system","System sans"],["farsi","فارسی · Vazirmatn / Tahoma"],["serif","Serif"],["mono","Monospace"],...(d.fonts||[]).map(f=>["font-"+f.id,f.family+" · "+f.min+(f.max===f.min?"":"–"+f.max)+" "+f.style])];
  const library=WPBuilderDesign.catalog,displayStyle=WPScene.effectiveStyle(d,n),palettes=[...(library?.palettes||[]),...(d.customPalettes||[])];
+ WPDetailControls.effects(panel,n,displayStyle,update);
  if(n.id==="page"&&library){
   const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Project colors"),element("p",d.design?"Active: "+(palettes.find(p=>p.id===d.design.palette)?.name||d.design.palette)+" · "+d.design.theme:"No project palette yet. Existing objects retain their local colors."));panel.append(shelf);const previous=panel;panel=shelf;
   const available=projectPalette||d.design?.palette||"product-ember";const options=palettes.map(p=>[p.id,p.name]);if(!palettes.some(p=>p.id===available))options.push([available,"Stored palette (source unavailable)"]);field("Project palette",choice("project-palette",options,available,v=>{projectPalette=v;render()}));
@@ -530,6 +537,7 @@
  else if(n.kind==="link"||n.kind==="button"){destinationField(n,"href",update);const target=WPScene.find(d.root,n.href.slice(1));panel.append(element("p",WPScene.external(n.href)?"Play shows the address. Exported links open normally.":target?"Destination: "+target.name+". Test this link in Play.":"Destination not found in this scene."))}
  else panel.append(element("p","This object has no configurable interaction yet. Native interactive components will be added next."));
  use("html");
+ panel.append(action("element-code",n.code?"Edit custom code":"Add custom code",()=>WPDetailControls.editor(n,update,d)));
  if(n.kind!=="page")field("HTML tag",choice("tag",WPScene.registry[n.kind].tags,n.tag,tag=>update({tag})));
  if(n.kind==="image")field("Alternative text (empty if decorative)",input("image-alt",n.alt,alt=>update({alt})));
  if(n.id==="page"){field("Page language",choice("locale",[["en","English"],["fa","Persian"]],d.locale,locale=>act({op:"page",patch:{locale}})));field("Page title",input("page-title",d.title,title=>act({op:"page",patch:{title}})));const desc=element("textarea");desc.id="page-description";desc.maxLength=320;desc.value=d.description||"";desc.onchange=()=>act({op:"page",patch:{description:desc.value}});field("Meta description",desc)}
@@ -644,7 +652,7 @@
  $('code-view').onclick=()=>setView(codeOpen?"build":"code");
  $('select-code').onclick=()=>{$("code-source").focus();$("code-source").select()};
  function download(filename,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=element("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
- $('download').onclick=()=>download("scene.html",WPScene.render(state()),"text/html;charset=utf-8");
+ $('download').onclick=()=>WPDetailControls.exportPage(state(),html=>download("scene.html",html,"text/html;charset=utf-8"));
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
  $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>3*WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
  function layerActions(n){

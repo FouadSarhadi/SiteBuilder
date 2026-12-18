@@ -70,3 +70,28 @@
 .side-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:8px}
 .side-grid input{width:100%;min-width:0;box-sizing:border-box}
 .space-sides button,.inherit-size{font-size:11px;margin:0 4px 4px 0}
+:is(.guided-workspace[data-workflow-stage=design],#quick-inspector) #panel-appearance[data-design-active=effects]>[data-design-group]:not([data-design-group=effects]){display:none}
+.layer-effects{font-size:13px;line-height:1.45}
+.fx-heading,.fx-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:8px 0}
+.layer-effects .fx-row label{margin:0;font-weight:500}
+.layer-effects .fx-row :is(input,select),.layer-code label input{margin:0;width:76px;min-width:0}
+.layer-effects .fx-row input[type=range]{width:100%;accent-color:#bd1730;min-height:22px;padding:0}
+.layer-effects .fx-row input[type=checkbox],.layer-code label input{width:18px;min-height:18px;accent-color:#bd1730}
+.layer-effects details{border-top:1px solid #dce2ed;margin-top:10px}
+.layer-effects summary{padding:12px 0;font-weight:650;cursor:pointer}
+.layer-effects small{display:block;color:#475675;font-size:12px}
+.fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-bottom:10px}
+.fx-grid .fx-row input[type=number]{width:100%}
+.fx-compass{display:grid;grid-template-columns:repeat(3,36px);gap:3px;justify-content:center;align-items:center;text-align:center;direction:ltr}
+.fx-compass button{font-size:18px;padding:0}
+.fx-compass button[aria-pressed=true],.code-tabs button[aria-pressed=true]{background:#202f48;color:white}
+dialog.layer-code{width:min(580px,94vw);max-height:88dvh;box-sizing:border-box;padding:20px;color:#182744;border:1px solid #bcc8dc;border-radius:10px;overflow:auto}
+.layer-code::backdrop{background:#101d3866}
+.layer-code h2{margin:0;font-size:19px}
+.layer-code label,.code-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.layer-code textarea{width:100%;height:200px;box-sizing:border-box;font:14px/1.6 Consolas,monospace;background:#15213a;color:white;padding:12px;resize:vertical}
+.layer-code textarea[hidden]{display:none}
+.layer-code textarea::placeholder{color:#abbad5}
+.layer-code [role=status]{color:#ad1332}
+.layer-code button:last-child{margin-inline-start:auto}
+.layer-code iframe[title="CSS preview"]{width:100%;height:260px;border:1px solid #bcc8dc}

@@ -35,7 +35,7 @@ SUITES = {
     "fonts": [["tests/font_probe.py"]],
     "axe": [["tests/axe_audit.py"]],
     "editor": [["tests/editor.py"]],
-    "builder": [["tests/builder.py"], ["tests/builder_review.py"], ["tests/builder_live.py"], ["tests/builder_controls.py"], ["tests/builder_inspector.py"], ["tests/builder_layout.py"]],
+    "builder": [["tests/builder.py"], ["tests/builder_review.py"], ["tests/builder_live.py"], ["tests/builder_controls.py"], ["tests/builder_inspector.py"], ["tests/builder_layout.py"], ["tests/builder_details.py"]],
     "builder-qa": [["tests/builder_qa.py"]],
     "editor-ux": [["tests/editor_ux_probe.py"], ["tests/editor_ux_review.py"]],
     "wireframes": [["tests/wireframes.py"]],

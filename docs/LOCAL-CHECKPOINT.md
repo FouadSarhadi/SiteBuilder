@@ -166,3 +166,15 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 - Open Individual sides, vary one margin and one padding, and check a mobile override. Try a canvas right-click and ⋯ → Layer actions. Check rename, move, undo and text selection.
 
 Deferred P15b review · Try a photo and logo over 250 KB. Verify them after reopening. In Live design → Buttons, switch between a page destination and URL, choose the tab behavior, and compare Play with downloaded HTML.
+
+### P15 combined operator review · pending
+
+Start with python scripts/start.py --builder in Chromium. Use a copy of a template.
+
+1. Select a card. Under Design → Effects, drag opacity, then fill opacity. Compare the effect on text. Try a single border edge, two different corners, an inset shadow, glow and a light from the top right. Check undo and group resets.
+2. Place a free box over detailed artwork or text. Set refraction near 24 px, backdrop blur near 1 px, and fill opacity near 20%. Move the box. Check readability and responsiveness. Compare with refraction at zero.
+3. Select a section. Choose ⋯ → Custom code or Interactions → HTML / SEO. Try CSS `letter-spacing: 2px;` and Preview CSS. Under Attributes try `data-custom-name=offer`.
+4. Under HTML use `<button id="demo">Click me</button>`. Under JavaScript use `document.querySelector("#demo").onclick = e => e.target.textContent = "Done";`. Test widget, save, then reopen. The editor and Play should stay inert.
+5. Export once with no boxes checked, then include just this section. Open both files. Only the second should show the working button. Check phone width. Only execute code you trust.
+
+Report the step and what felt confusing or broken. Include browser and layer type for visual issues.

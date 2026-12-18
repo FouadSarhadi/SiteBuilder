@@ -490,3 +490,6 @@ Guided Layout now offers physical sides, gap axes and unit-aware dimensions. Pro
 
 ### P15b destinations and original image imports
 Shared URL, email and telephone actions with contained Play previews. Replaced 250 KB image and logo checks with aggregate scene limits. Local impact, build, quick, builder (6 checks, 193.9s) and direct Apply from URL passed. Visual review deferred to operator. Remaining P15b work is in ROADMAP.
+
+### P15 combined review candidate
+Added Design → Effects, isolated widget testing, CSS preview, layer attributes and opt-in HTML export. Local impact, standalone build, quick, existing six builder groups and the new builder_details.py checks passed. Rechecked EN/FA inspector and custom code after adding the canvas shortcut. Chromium verified displacement at two positions and forced color fallback. Operator review pending in docs/LOCAL-CHECKPOINT.md.
