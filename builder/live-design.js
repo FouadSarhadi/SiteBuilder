@@ -136,10 +136,11 @@ const WPLiveDesign=(()=>{
      </div>
      <div id="live-controls" hidden>
       <label>Button<select id="live-button"></select></label>
-      <label>Color role<select id="live-role"><option value="accent">Accent</option><option value="surface">Surface</option><option value="tint">Tint</option></select></label>
+      <label>On click · go to<select id="live-link"></select></label>
+      <label>Button background<select id="live-role"><option value="accent">Accent</option><option value="surface">Surface</option><option value="tint">Tint</option></select></label>
       <label>Shape<select id="live-shape"><option value="inherit">Page style</option><option value="0">Square</option><option value="10">Rounded</option><option value="9999">Pill</option></select></label>
       <label>Size<select id="live-width"><option value="keep">Keep existing</option><option value="fit">Fit text</option><option value="fill">Full width</option></select></label>
-      <p>Keep the label and link. Color roles follow your page palette. Page style uses the page material when available.</p>
+      <p>Choose a destination on this page. The button uses colors from your page palette. Page style uses the page material when available.</p>
      </div>
      <div id="live-status" role="status"></div>
      <ul id="live-changes" hidden></ul>
@@ -184,9 +185,9 @@ const WPLiveDesign=(()=>{
     const {material,radius,recipe}=stylesFor(m.id,m.palette,m.theme).button;
     Object.assign(style,{material,radius,recipe})
    }else if(value("shape")!=="inherit")Object.assign(style,{radius:Number(value("shape")),material:null,recipe:"plain"});
-   const patch={style};
+   const patch={style,href:value("link")};
    if(value("width")!=="keep")patch.layout={width:value("width")==="fit"?"fit":null};
-   return {cmd:{op:"update",id,patch},note:"Destination "+n.href+(base.design?"":" · Default Ember colors until you apply a palette.")}
+   return {cmd:{op:"update",id,patch},note:"Destination "+patch.href+(base.design?"":" · Default Ember colors until you apply a palette.")}
   }
   function pageDraft(){
    const id=value("palette"),library=WPBuilderDesign.catalog;
@@ -241,7 +242,8 @@ const WPLiveDesign=(()=>{
    pressed("phone",on);pressed("fit",!on);$("frame").style.width=on?"390px":"100%";
    if(focusId)$("frame").contentDocument?.getElementById(focusId)?.scrollIntoView()
   }
-  launch.onclick=()=>{
+  launch.onclick=()=>open();
+  function open(tool){
    if(!api.available()||!WPBuilderDesign.catalog)return;
    base=api.state();cache=null;focusId=null;
    const design=base.design,library=WPBuilderDesign.catalog,items=base.root.children.filter(n=>n.kind==="section");
@@ -257,11 +259,15 @@ const WPLiveDesign=(()=>{
    options("button",buttons.map(n=>[n.id,n.text+" · "+n.id]),api.selected());
    $("actions").disabled=!buttons.length;
    resetButton();
-   dialog.showModal();phone(false);show(!base.root.children.length);
+   dialog.showModal();phone(false);show(tool==="buttons"?"buttons":tool==="section"||!base.root.children.length);
   };
   for(const name of ["light","dark"])$(name).onclick=()=>{theme=name;preview()};
+  launch.openTool=open;
   function resetButton(){
    const n=WPScene.find(base.root,value("button"));
+   const links=flatten(base.root).filter(item=>item.id!==n?.id).map(item=>["#"+item.id,item.name+" · "+item.id]);
+   if(n&&!links.some(([href])=>href===n.href))links.push([n.href,n.href]);
+   options("link",links,n?.href);
    $("role").value=["accent","tint","surface"].includes(n?.style.fillToken)?n.style.fillToken:"accent";
    $("shape").value="inherit";$("width").value="keep"
   }

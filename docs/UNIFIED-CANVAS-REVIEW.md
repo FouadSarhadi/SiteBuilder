@@ -100,3 +100,6 @@ Local-first and native/allowlisted components; no live submission backend, arbit
 ## P13b review additions
 
 Rename a new template heading, change its text and swap Hero layouts with matching content enabled. Check the removal list before Apply. Try Buttons with a different role, pill corners and full width. Verify its link in Play, then Undo. Try both languages.
+
+### Focused follow-up
+Check the exact button that nested an editor under Test in Play. Try changing a Hero via Components and layer right-click, applying a branch palette, moving a lower section, and double-clicking its layer to jump. Check identity insertion and editing a button destination. No general repeat of R01 or R09 requested.

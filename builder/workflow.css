@@ -204,3 +204,4 @@
 @keyframes wp-stack{from{width:32%}to{width:96%}}
 @keyframes wp-grid{from{gap:2px}to{gap:12px}}
 @keyframes wp-resize{from{padding-inline:6px}to{padding-inline:23%}}
+.guided-workspace .layer-colors .selection-palette-native:has(+ .workflow-palette-shelf){display:none}

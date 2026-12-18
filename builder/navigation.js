@@ -156,7 +156,8 @@ const WPBuilderNavigation=(()=>{
   if(!api)return;
   const root=api.state().root,ids=api.selection(),selected=ids[0],key=ids.join(","),query=$("layer-search").value.trim().toLowerCase(),host=$("layers"),focusId=document.activeElement?.dataset?.id,focusToggle=document.activeElement?.dataset?.branch;
   const valid=new Set();function visit(n){valid.add(n.id);n.children.forEach(visit)}visit(root);collapsed=new Set([...collapsed].filter(id=>valid.has(id)));
-  if(key!==lastSelection){reveal(root,ids);lastSelection=key}
+  const changed=key!==lastSelection;
+  if(changed){reveal(root,ids);lastSelection=key}
   const matching=new Set();
   host.replaceChildren();let count=0;
   function walk(n,depth){
@@ -169,15 +170,20 @@ const WPBuilderNavigation=(()=>{
    const hasChildren=!query&&n.children.length>0,expanded=!!query||!collapsed.has(n.id);
    if(hasChildren){const arrow=document.createElement("button");arrow.type="button";arrow.className="layer-branch";arrow.dataset.branch=n.id;arrow.textContent=expanded?"▾":"▸";arrow.setAttribute("aria-expanded",String(expanded));arrow.setAttribute("aria-label",(expanded?"Collapse ":"Expand ")+n.name);arrow.disabled=!!query;arrow.onclick=()=>{if(collapsed.has(n.id))collapsed.delete(n.id);else collapsed.add(n.id);render();host.querySelector('[data-branch="'+n.id+'"]')?.focus({preventScroll:true})};row.append(arrow)}else{const spacer=document.createElement("span");spacer.className="layer-spacer";spacer.setAttribute("aria-hidden","true");row.append(spacer)}
    const b=document.createElement("button");b.type="button";b.className="layer";b.dataset.id=n.id;b.title=n.name+" · "+n.kind+" · "+n.id;b.textContent=n.name+" · "+n.kind;const symbol=WPBuilderWorkflow.layerIcon(n.kind);if(symbol)b.prepend(symbol);b.setAttribute("aria-pressed",String(ids.includes(n.id)));if(query&&matching.has(n.id))b.dataset.match="true";
-   b.onclick=e=>{api.select(n.id,e.ctrlKey||e.metaKey);host.querySelector('[data-id="'+n.id+'"]')?.focus({preventScroll:true})};
+   b.onclick=e=>layerClick(e,n,b);
+   b.oncontextmenu=e=>menu(e,n,b);
    b.onkeydown=e=>{
+    if(e.key==="F2"&&n.id!=="page"){e.preventDefault();rename(b,n);return}
+    if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){menu(e,n,b);return}
     if(!e.altKey&&ids.includes(n.id)&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){const step=api.nudgeStep(e.shiftKey);if(api.nudge(e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0,e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0)){e.preventDefault();return}}
     // Preserve arrow nudging for selected free objects; navigate the visible tree with Alt+arrow.
     if(e.altKey&&["ArrowUp","ArrowDown"].includes(e.key)){const buttons=[...host.querySelectorAll(".layer")],index=buttons.indexOf(b),next=buttons[index+(e.key==="ArrowUp"?-1:1)];if(next){e.preventDefault();next.focus()}}
    };
    row.append(b);host.append(row);if(expanded)n.children.forEach(c=>walk(c,depth+1))
   }
-  walk(root,0);$("layer-count").textContent=query?matching.size+(matching.size===1?" match":" matches"):count+" / "+valid.size+" layers";
+  walk(root,0);
+  if(changed)host.querySelector('[data-id="'+selected+'"]')?.scrollIntoView({block:"nearest"});
+  $("layer-count").textContent=query?matching.size+(matching.size===1?" match":" matches"):count+" / "+valid.size+" layers";
   if(!count){const empty=document.createElement("p");empty.className="note";empty.textContent="No matching layers.";host.append(empty)}
   const breadcrumb=$("selection-path");breadcrumb.replaceChildren();const trail=path(root,selected);
   for(const [index,n] of trail.entries()){if(index){const sep=document.createElement("span");sep.textContent="/";sep.setAttribute("aria-hidden","true");breadcrumb.append(sep)}const b=document.createElement("button");b.type="button";b.textContent=n.name;b.title=n.kind+" · "+n.id;if(index===trail.length-1)b.setAttribute("aria-current","true");b.onclick=()=>{api.select(n.id);revealSelected()};breadcrumb.append(b)}
@@ -188,7 +194,51 @@ const WPBuilderNavigation=(()=>{
  function revealSelected(){const root=api.state().root,ids=api.selection();revealLayers();$("layer-search").value="";reveal(root,ids);render();const b=$("layers").querySelector('[data-id="'+ids[0]+'"]');b?.scrollIntoView({block:"nearest"});b?.focus({preventScroll:true})}
  function initCompactChrome(){for(const [id,selector,label] of [["mobile-more-commands",".command-bar","More"],["mobile-more-tools",".canvas-toolbar","More tools"]]){const b=$(id),host=document.querySelector(selector);b.onclick=()=>{const open=host.dataset.expanded!=="true";host.dataset.expanded=String(open);b.setAttribute("aria-expanded",String(open));b.textContent=open?"Less":label;api.resize()}}}
  function revealCompactTarget(target){if(!target||!matchMedia("(max-width:850px)").matches)return;for(const [selector,id] of [[".command-bar","mobile-more-commands"],[".canvas-toolbar","mobile-more-tools"]]){const host=target.closest(selector);if(host&&host.dataset.expanded!=="true")$(id).click()}}
- function reset(){collapsed.clear();lastSelection="";$("layer-search").value=""}
- function init(callbacks){api=callbacks;initCompactChrome();loadPreferences();initDock();initResizers();$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
+ let lastClick=null;
+ function layerClick(e,n,button){
+  const now=performance.now(),elapsed=lastClick?.id===n.id?now-lastClick.time:Infinity;
+  lastClick=e.detail?{id:n.id,time:now}:null;
+  if(api.selection().length===1&&api.selection()[0]===n.id&&e.detail&&!e.ctrlKey&&!e.metaKey&&elapsed<1500){
+   lastClick=null;
+   if(elapsed<480)api.jump(n.id);else if(n.id!=="page")rename(button,n);
+   return
+  }
+  api.select(n.id,e.ctrlKey||e.metaKey);
+  $("layers").querySelector('[data-id="'+n.id+'"]')?.focus({preventScroll:true})
+ }
+ function rename(button,n){
+  const input=document.createElement("input");input.value=n.name;input.maxLength=80;
+  input.setAttribute("aria-label","Rename layer");input.style.cssText="width:100%;min-width:0";
+  button.replaceWith(input);input.focus();input.select();
+  let done=false;
+  function finish(save){
+   if(done)return;done=true;
+   const name=input.value.trim();
+   if(save&&name&&name!==n.name)api.rename(n.id,name);else input.replaceWith(button)
+  }
+  input.onblur=()=>finish(true);
+  input.onkeydown=e=>{if(["Enter","Escape"].includes(e.key)){e.preventDefault();finish(e.key==="Enter")}}
+ }
+ function menu(e,n,b){
+  e.preventDefault();lastClick=null;
+  const dialog=document.createElement("dialog");dialog.className="layer-options";dialog.setAttribute("aria-label",n.name+" actions");
+  const rect=b.getBoundingClientRect();
+  const items=api.layerActions(n);
+  if(n.id!=="page")items.unshift(["Rename",()=>rename(b,n)]);
+  items.unshift(["Show on canvas",()=>api.jump(n.id)]);
+  for(const [label,run] of items){
+   const item=document.createElement("button");item.textContent=label;
+   item.onclick=()=>{dialog.close();run()};dialog.append(item)
+  }
+  document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+  dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
+  dialog.showModal();
+  dialog.style.left=Math.max(0,Math.min(e.clientX||rect.left,innerWidth-dialog.offsetWidth))+"px";
+  dialog.style.top=Math.max(0,Math.min(e.clientY||rect.top,innerHeight-dialog.offsetHeight))+"px"
+ }
+ function reset(){lastClick=null;collapsed.clear();lastSelection="";$("layer-search").value=""}
+ function init(callbacks){api=callbacks;
+  document.addEventListener("pointerdown",e=>{if(!e.target.closest("#layers .layer"))lastClick=null},true);
+  initCompactChrome();loadPreferences();initDock();initResizers();$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
  return {init,render,reset,revealInspector,revealLayers,setPanel,revealCompactTarget}
 })();

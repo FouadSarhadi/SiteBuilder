@@ -126,3 +126,6 @@ header a{display:inline-flex;align-items:center;min-height:24px}.component-libra
 #guide-card{position:fixed;z-index:1;max-width:calc(100vw - 24px);overflow:auto;overscroll-behavior:contain;padding:16px;border:1px solid #c9d4cc;border-radius:12px;color:#23332d;background:#fff;box-shadow:0 12px 44px #0004}
 #guide-card .help-heading,#guide-card .guide-actions{gap:8px;flex-wrap:wrap}#guide-card #guide-progress{margin:8px 0 0}#guide-card #guide-step-title{font-size:18px;margin:6px 0}#guide-card #guide-step-body{margin:6px 0 12px;font-size:13px;line-height:1.55}#guide-card .guide-actions{margin-top:10px}#guide-target-note{margin:8px 0 0;font-size:12px}#guide-card button{min-height:44px}#guide-card #guide-open-target{width:100%;text-align:start}
 .editor-tooltip{position:fixed;z-index:100000;max-width:min(320px,calc(100vw - 16px));padding:8px 10px;border-radius:6px;background:#142b23;color:#fff;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;box-shadow:0 4px 16px #0003;pointer-events:auto}
+.layer-options[open]{position:fixed;margin:0;display:grid;gap:3px;padding:6px;width:205px;max-height:90vh;overflow:auto;border:1px solid #bac2ce;border-radius:8px;box-shadow:0 8px 32px #101d3830}
+.layer-options button{text-align:left;min-height:34px}
+.layer-options::backdrop{background:transparent}

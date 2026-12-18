@@ -3,6 +3,7 @@
  const libraryLoad=WPComponentLibrary.load();let templateChoices={...WPTemplateData.presets[0].choices},legacySources=[],legacyResult=null,legacyRead=0;let componentLibrary=libraryLoad.doc,libraryBlocked=!!libraryLoad.error,libraryId=null;
  const nudgeStep=(shift=false)=>Number($("nudge-step").value)*(shift?3:1);
  let paletteTarget=null,materialTarget=null;
+ let layerClip=null;
  const state=()=>history.snapshot;let workspace=null,workspaceBusy=false,workspaceStatus={blocked:false,error:"",pending:true},conceptId=null,projectImportTicket=0;
  function updateWorkspaceStatus(s){workspaceStatus=s;const el=$("workspace-status");el.textContent=s.error?s.error:s.pending?"Saving workspace…":"Workspace saved locally.";el.dataset.state=s.error?"error":s.pending?"pending":"saved";const header=$("header-save-state");header.dataset.state=el.dataset.state;header.textContent=s.error?"Save needs attention — "+s.error:s.pending?"Saving…":"Saved locally";if(workspace)renderWorkspace()}
  function renderWorkspace(){if(!workspace)return;const p=workspace.active(),items=workspace.list(),unavailable=play||workspaceBusy||workspace.blocked;const select=$("project-select");select.replaceChildren(...items.map(x=>new Option(x.name,x.id)));select.value=p.id;select.disabled=unavailable||items.length<2;$("project-current").textContent=p.name;$("project-count").textContent=items.length+" / "+WPBuilderProjects.MAX_PROJECTS;$("project-new").disabled=$("project-duplicate").disabled=unavailable||items.length>=WPBuilderProjects.MAX_PROJECTS;$("project-rename").disabled=unavailable;$("project-delete").disabled=unavailable||items.length===1;$("project-import").disabled=unavailable||items.length>=WPBuilderProjects.MAX_PROJECTS;$("project-export").disabled=workspaceBusy||!!workspaceStatus.error||workspaceStatus.pending;$("workspace-retry").disabled=play||workspaceBusy||workspace.blocked||!workspaceStatus.error;const c=p.concepts;if(!c.some(x=>x.id===conceptId))conceptId=c[0]?.id||null;const choices=$("concept-select");choices.replaceChildren(...(c.length?c.map(x=>new Option(x.name,x.id)):[new Option("No saved concepts","")]));choices.value=conceptId||"";choices.disabled=unavailable||!c.length;$("concept-count").textContent=c.length+" / "+WPBuilderProjects.MAX_CONCEPTS;$("concept-save").disabled=unavailable||c.length>=WPBuilderProjects.MAX_CONCEPTS;$("concept-restore").disabled=$("concept-delete").disabled=$("concept-rename").disabled=unavailable||!conceptId;$("concept-compare").disabled=workspaceBusy||!conceptId;WPBuilderWorkflow.workspaceChanged()}
@@ -246,7 +247,7 @@
  function message(text){$('status').textContent=text}
  function persist(){if(!workspace)return "Workspace not ready. Export a scene backup.";const error=workspace.draft(state());return error||"Saving workspace…"}
  function act(cmd,next){if(workspaceBusy)return;try{const changed=history.commit(cmd);if(next){selection=Array.isArray(next)?next:[next];selected=selection[0]||"page"}render();message(changed?(persist()||"Saved locally."):"No change.")}catch(e){message(e.message);render()}}
- function loadScene(doc){WPBuilderNavigation.reset();interaction.cancel();history=WPScene.history(doc);projectPalette=null;projectTheme=null;projectColorMode=null;projectTone=null;customDraft=null;brandDraft=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");}
+ function loadScene(doc){layerClip=null;WPBuilderNavigation.reset();interaction.cancel();history=WPScene.history(doc);projectPalette=null;projectTheme=null;projectColorMode=null;projectTone=null;customDraft=null;brandDraft=null;linkedMasterId=null;selected="page";selection=["page"];multiMode=false;$("multi-select").setAttribute("aria-pressed","false");}
  function reset(doc,ask=true){if(workspaceBusy||ask&&!confirm("Replace this scene? Download a backup first if needed."))return false;loadScene(doc);render();message(persist()||"New scene saved locally.");return true}
  function element(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
  function field(label,control){const row=element("div");row.className="help-field";const e=element("label",label);e.className="field";e.dataset.helpLabel=label;e.append(control);row.append(e,WPBuilderHelp.fieldHelp(control,label));panel.append(row)}
@@ -273,11 +274,19 @@
  function quickActions(id){
   const d=state(),n=WPScene.find(d.root,id);if(!n||id==="page"||selection.length!==1||selected!==id||play)return [];
   const parent=WPScene.locate(d.root,id)?.parent;
-  return [...(["heading","text","link","button"].includes(n.kind)?[{key:"edit-text",label:"Edit text"}]:[]),{key:"type",label:"Type / content"},{key:"layout",label:"Layout"},{key:"appearance",label:"Appearance"},{key:"behavior",label:"Behavior"},{key:"html",label:"HTML / SEO"},{key:"parent",label:"Select parent",disabled:!parent},{key:"duplicate",label:"Duplicate",disabled:WPScene.panelKind(n.kind)},{key:"remove",label:"Remove",disabled:WPScene.panelKind(n.kind)&&parent.children.length===1}]
+  const extra=[];
+  if(WPBuilderWorkflow.enabled){
+   if(n.kind==="section"&&parent?.id==="page")extra.push({key:"section",label:"Change section layout"});
+   if(n.kind==="button")extra.push({key:"buttons",label:"Button style"});
+   if(n.href)extra.push({key:"destination",label:"Link destination"})
+  }
+  return [...extra,...(["heading","text","link","button"].includes(n.kind)?[{key:"edit-text",label:"Edit text"}]:[]),{key:"type",label:"Type / content"},{key:"layout",label:"Layout"},{key:"appearance",label:"Appearance"},{key:"behavior",label:"Behavior"},{key:"html",label:"HTML / SEO"},{key:"parent",label:"Select parent",disabled:!parent},{key:"duplicate",label:"Duplicate",disabled:WPScene.panelKind(n.kind)},{key:"remove",label:"Remove",disabled:WPScene.panelKind(n.kind)&&parent.children.length===1}]
  }
  function quickAction(id,key){
   if(workspaceBusy||play||selected!==id||selection.length!==1)return;
   const item=quickActions(id).find(x=>x.key===key);if(!item||item.disabled)return;
+  if(key==="section"||key==="buttons"){$("live-launch").openTool(key);return}
+  if(key==="destination"){WPBuilderWorkflow.openLinks();return}
   if(["type","layout","appearance","behavior","html"].includes(key)){chooseTab(key,true);$("inspect-"+key)?.scrollIntoView({block:"nearest"});return}
   if(key==="edit-text"){interaction.editText(id);return}
   if(key==="parent"){const parent=WPScene.locate(state().root,id)?.parent;if(parent)selectNode(parent.id);return}
@@ -308,6 +317,16 @@
   const free=selection.every(id=>WPScene.effectiveLayout(WPScene.find(d.root,id),scope).position);
   const align=element("div");align.className="actions";for(const [mode,label] of [["left","Align left"],["center","Align center"],["right","Align right"],["top","Align top"],["middle","Align middle"],["bottom","Align bottom"],["distribute-x","Distribute horizontally"],["distribute-y","Distribute vertically"]])align.append(action("arrange-"+mode,label,()=>arrange(mode),!free||(mode.startsWith("distribute")&&selection.length<3)));panel.append(align);if(free)nudgeControls();
  }else{
+ if(WPBuilderWorkflow.enabled){
+  if(n.kind==="section"&&WPScene.locate(d.root,n.id)?.parent.id==="page")panel.append(action("change-section","Change section layout…",()=>$("live-launch").openTool("section")));
+  if(n.kind==="button")panel.append(action("button-style","Button style and size…",()=>$("live-launch").openTool("buttons")));
+  if(n.href){
+   const destinations=[];
+   WPScene.themeMap(d.root,(node,fill,role,depth)=>{if(node.id!==n.id)destinations.push(["#"+node.id,"· ".repeat(depth)+node.name+" · "+node.id])});
+   if(!destinations.some(([k])=>k===n.href))destinations.push([n.href,n.href]);
+   field("On click · go to",choice("content-link",destinations,n.href,href=>update({href})))
+  }
+ }
  if(d.identity&&container&&!WPScene.panelGroup(n.kind)&&!WPScene.instanceRoot(d.root,n.id))panel.append(action("insert-brand","Insert brand",()=>act({op:"insertBrand",parent:n.id},"n"+d.nextId)));
  const linkedRoot=WPScene.instanceRoot(d.root,n.id);
  if(linkedRoot){const master=WPScene.masterFor(d,linkedRoot.instance.master),linked=element("section");linked.className="design-shelf";linked.append(element("strong","Linked · "+master.name),element("p","Content and property overrides are editable. Detach before changing child structure."));panel.append(linked);if(linkedRoot.id!==n.id)linked.append(action("select-instance-root","Select instance root",()=>selectNode(linkedRoot.id)));else{
@@ -357,7 +376,8 @@
  field("Width (px; blank = fill)",input("width",typeof l.width==="number"?l.width:"",v=>update({layout:{width:v===""?null:Number(v)}}),"number"));
  field("Maximum width (px; blank = none)",input("max-width",l.maxWidth??"",v=>update({layout:{maxWidth:v===""?null:Number(v)}}),"number"));
  field("Minimum height (px)",input("height",l.minHeight,v=>update({layout:{minHeight:Number(v)}}),"number"));
- if(container){field("Gap (px)",input("gap",l.gap,v=>update({layout:{gap:Number(v)}}),"number"));field("Padding (px)",input("padding",l.padding,v=>update({layout:{padding:Number(v)}}),"number"))}
+ if(n.kind!=="page")field("Margin · above and below (px)",input("margin",l.margin??0,v=>update({layout:{margin:Number(v)}}),"number"));
+ if(container){field("Gap · between children (px)",input("gap",l.gap,v=>update({layout:{gap:Number(v)}}),"number"));field("Padding · inside edges (px)",input("padding",l.padding,v=>update({layout:{padding:Number(v)}}),"number"))}
  if(n.id!=="page"){
   if(!["accordion","tabs","carousel"].includes(WPScene.locate(d.root,n.id)?.parent.kind))field("Placement",choice("placement",["Flow","Free"],l.position?"Free":"Flow",v=>update({layout:{position:v==="Free"?{x:0,y:0}:null}})));else panel.append(element("p","Panel and accordion items stay in flow. Use order controls to rearrange."));if(l.position){field("Horizontal anchor",choice("anchor",[["left","Left edge"],["right","Right edge"],["center","Centered"]],l.anchor,anchor=>update({layout:{anchor}})));if(l.anchor!=="center")field(l.anchor==="right"?"Right inset (px)":"Left inset (px)",input("position-x",l.position.x,v=>update({layout:{position:{...l.position,x:Number(v)}}}),"number"));field("Top inset (px)",input("position-y",l.position.y,v=>update({layout:{position:{...l.position,y:Number(v)}}}),"number"));if(l.anchor==="center"){panel.append(element("p","Centered horizontally. Dragging or resizing horizontally switches to a left anchor."))}nudgeControls()}
   const from=WPScene.locate(d.root,n.id),targets=[];function collect(node){if(node.id===n.id)return;if(WPScene.registry[node.kind].container&&!WPScene.panelGroup(node.kind))targets.push([node.id,node.name+" · "+node.id]);node.children.forEach(collect)}collect(d.root);
@@ -411,8 +431,12 @@
   if(!palettes.some(p=>p.id===designPalette))designPalette="product-ember";field("Palette",choice("library-palette",palettes.map(p=>[p.id,p.name]),designPalette,v=>{designPalette=v;render()}));
   const swatches=element("div");swatches.className="palette-swatches";for(const c of palettes.find(p=>p.id===designPalette)?.colors||[]){const tile=element("span");tile.style.backgroundColor=c;tile.title=c;tile.setAttribute("aria-label",c);swatches.append(tile)}panel.append(swatches);
   field("Theme",choice("library-theme",["light","dark"],designTheme,v=>{designTheme=v;render()}));
-  field("Color role",choice("library-role",["background","surface","accent","tint"],designRole,v=>{designRole=v;render()}));
-  panel.append(action("apply-palette","Apply color pair",()=>update({style:WPBuilderDesign.colorsFrom(palettes.find(p=>p.id===designPalette),designTheme,designRole)})));
+  field("Background treatment",choice("library-role",[["background","Page background"],["surface","Card surface"],["accent","Accent · prominent action"],["tint","Tint · subtle highlight"]],designRole,v=>{designRole=v;render()}));
+  if(container&&n.kind!=="page"){
+   panel.append(action("apply-branch","Apply palette to "+n.name+" and children",()=>act({op:"branchColors",id:n.id,role:designRole,design:WPBuilderDesign.projectFrom(palettes.find(p=>p.id===designPalette),designTheme)})));
+   panel.append(element("p","Replaces local colors in this group. Transparent layers follow their parent. Buttons use the accent. Undo restores previous colors."))
+  }
+  panel.append(action("apply-palette","Apply color pair to this layer only",()=>update({style:WPBuilderDesign.colorsFrom(palettes.find(p=>p.id===designPalette),designTheme,designRole)})));
   field("Shared style recipe",choice("library-recipe",library.recipes.map(r=>[r.id,r.name]),designRecipe,v=>{designRecipe=v;render()}));
   field("Transparency",choice("library-transparency",[["opaque","Opaque (recommended)"],["auto","Translucent where supported"]],designTransparency,v=>{designTransparency=v;render()}));
   if(n.kind==="page")field("Material scope",choice("material-scope",[["page","All page surfaces"],["single","Page background only"]],materialTarget||(WPBuilderWorkflow.enabled?"page":"single"),v=>{materialTarget=v}));
@@ -433,6 +457,8 @@
   for(const f of d.fonts||[])panel.append(action("remove-font-"+f.id,"Remove "+f.family,()=>{if(confirm("Remove this font from the current scene? Bound text will use its fallback."))act({op:"deleteFont",id:f.id})}));
   panel.append(element("p",(d.fonts||[]).length+" / 8 font faces. Embedded in HTML and scene backups; import only fonts licensed for your intended use. WOFF2 is not supported."));panel=previous
   const identity=element("section");identity.className="design-shelf";identity.append(element("strong","Brand identity"));panel.append(identity);panel=identity;
+  panel.append(element("p","Save a wordmark, then insert it on the page or in a selected container. Existing brand copies stay independent."));
+  if(d.identity)panel.append(action("place-brand","Insert saved identity on page",()=>act({op:"insertBrand",parent:"page"},"n"+d.nextId)));
   if(!brandDraft)brandDraft=d.identity?{...d.identity}:{first:"Your",second:"Brand",mark:"none",logo:""};
   field("Wordmark first part",input("brand-first",brandDraft.first,v=>{brandDraft.first=v}));
   field("Wordmark second part",input("brand-second",brandDraft.second,v=>{brandDraft.second=v}));
@@ -564,7 +590,30 @@
  $('download').onclick=()=>download("scene.html",WPScene.render(state()),"text/html;charset=utf-8");
  $('backup').onclick=()=>download("scene.webpalette.json",JSON.stringify(state(),null,2),"application/json");
  $('restore').onchange=async()=>{const file=$('restore').files[0];$('restore').value="";if(!file)return;const before=JSON.stringify(state());try{if(file.size>WPSceneStorage.LIMIT)throw Error("Backup too large");const doc=WPSceneStorage.decode(await file.text());if(play||before!==JSON.stringify(state()))throw Error("Draft changed during import; try again");reset(doc)}catch(e){message(e.message)}};
- WPBuilderNavigation.init({state,selection:()=>[...selection],select:selectNode,nudge:(dx,dy)=>interaction.nudge(dx,dy),nudgeStep,resize:size});
+ function layerActions(n){
+  const items=[],d=state(),parent=WPScene.locate(d.root,n.id);
+  if(parent&&!WPScene.panelKind(n.kind)){
+   items.push(["Copy",()=>{layerClip={component:WPScene.snapshotComponent(d,n)};message("Copied. Paste into a container.")}],
+    ["Cut",()=>{layerClip={id:n.id};message("Choose a container and paste to move.")}],
+    ["Duplicate",()=>{selection=[n.id];selected=n.id;duplicate()}]);
+   for(const [label,index] of [["Move earlier",parent.index-1],["Move later",parent.index+1]]){
+    if(index>=0&&index<parent.parent.children.length)items.push([label,()=>act({op:"move",id:n.id,parent:parent.parent.id,index},n.id)])
+   }
+  }
+  if(layerClip&&WPScene.registry[n.kind].container&&!WPScene.panelGroup(n.kind)){
+   items.push(["Paste inside",()=>{
+    const {id,component}=layerClip;
+    if(id){
+     if(!WPScene.find(d.root,id)||WPScene.find(WPScene.find(d.root,id),n.id)){message("Choose another container.");return}
+     act({op:"move",id,parent:n.id},id);layerClip=null
+    }else act({op:"insertComponent",parent:n.id,component},"n"+d.nextId)
+   }])
+  }
+  if(n.kind==="section"&&parent?.parent.id==="page"&&$("live-launch"))items.push(["Change section layout",()=>{selectNode(n.id);$("live-launch").openTool("section")}]);
+  return items
+ }
+ WPBuilderNavigation.init({state,layerActions,rename:(id,name)=>act({op:"update",id,patch:{name}},id),
+ jump:id=>{$("preview").contentDocument?.getElementById(id)?.scrollIntoView({block:"center"})},selection:()=>[...selection],select:selectNode,nudge:(dx,dy)=>interaction.nudge(dx,dy),nudgeStep,resize:size});
  WPBuilderHelp.init({chooseTab:(key,focus=true)=>chooseTab(key,focus),revealLayers:WPBuilderNavigation.revealLayers,revealInspector:WPBuilderNavigation.revealInspector,ensureBuild:()=>{if(play)setView("build")}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))setTool("select")});
  window.webPaletteScene={snapshot:state,selection:()=>[...selection]};

@@ -394,3 +394,12 @@ CI #154 on 26f3179 fully green: all six jobs including guided/classic round-trip
 | P13-06 | High, isolated blank-project browser check. Live design stayed disabled after workspace creation. | Remove stale busy-state flag on the launcher. Header inert state and action guard cover the busy period. Retest insertion immediately after creation. |
 
 P13-07 · High, renamed content loss. A rename broke match-by-name. Stable slots now use the final generated tree after an initial stale-root regression was caught and corrected. EN/FA replacement tests preserve renamed heading copy. Older scenes lacking slots still require original names. Duplicate keys remain intentionally unmatched.
+
+### P13 operator follow-up
+- R02/03/04 · high, operator. Selection colors were mixed with materials. Separated selection palette from recipes and added one-command subtree colors with local artwork. Reviewed actual Hero result. Branch palettes are snapshots, not inheritance for future additions.
+- R05/06 · high, operator. Section switch hard to find. Direct Components, quick action and layer context entry. Shared artwork library remains distinct and still needs contextual curation.
+- R06 · medium, operator. Added layer reveal, double-click jump, slow rename, F2 and right-click clipboard and movement. Test caught repeat-click confusion after switching selection. Guard subsequent clicks against changed selection.
+- R07 · high, operator. Added in-page destinations beside content and in button preview. External actions remain outside the local fragment contract.
+- R10 · medium, operator. Spacing labels, vertical margin, per-layer palette, identity insertion and quick actions improved. Templates, libraries, button states and visual polish remain open.
+- R10-scroll · high, source and browser. Preview regeneration reset scroll. Restore scroll on attach. Verified nonzero position after reordering.
+- R10-play · high, operator. Nested editor reported again. Added navigation interception and auxiliary click handling. Starter template visible links stayed inside the preview locally. Exact operator sequence unresolved.

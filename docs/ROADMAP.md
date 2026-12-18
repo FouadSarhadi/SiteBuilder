@@ -492,3 +492,6 @@ Direction recorded 2026-12-18. Work on codex/live-design-workflow from local 78c
 
 ### P13b — first component controls
 Implemented stable native template slots, concrete replacement warnings and in-context button styling. Next expand component types, add visual browsing and refine inheritance. Review this slice alongside P13a.
+
+### P13 review response
+Prioritize inspector clarity, direct section replacement, nested color scope, layer editing and stable navigation. Next address library curation, richer supported button actions and responsive spacing controls. Keep the next consolidated review focused on real tasks.

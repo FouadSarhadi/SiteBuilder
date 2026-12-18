@@ -125,6 +125,19 @@ const WPBuilderWorkflow=(()=>{
  }
  function enhanceDesign(){
   const host=$("panel-appearance");if(!host||!api)return;
+  const library=host.querySelector("#library-palette")?.closest(".design-shelf");
+  if(library&&!host.querySelector(".layer-colors")&&api.selected()!=="page"){
+   const colors=document.createElement("section");colors.className="design-shelf layer-colors";colors.dataset.designGroup="colors";
+   colors.append(Object.assign(document.createElement("strong"),{textContent:"Selection palette"}));
+   const stop=library.querySelector("#library-recipe").closest(".help-field");
+   const start=library.querySelector("#library-palette").closest(".help-field");
+   let row=start;
+   while(row&&row!==stop){const next=row.nextElementSibling;colors.append(row);row=next}
+   colors.querySelector("#library-palette").closest(".help-field").classList.add("selection-palette-native");
+   library.querySelector("strong").textContent="Surface and corners";
+   library.querySelector("p").textContent="Recipes change shape, edges and shadows. They use the palette selected under Colors.";
+   library.before(colors)
+  }
   for(const shelf of host.querySelectorAll(":scope > .design-shelf")){
    const key=shelf.querySelector("#project-palette")||shelf.querySelector("#fill-token")?"colors":shelf.querySelector("#library-recipe")?"materials":shelf.querySelector("#project-font-file")?"fonts":shelf.querySelector("#brand-first")?"identity":null;
    if(key)shelf.dataset.designGroup=key;
@@ -145,10 +158,10 @@ const WPBuilderWorkflow=(()=>{
    const nav=document.createElement("div");nav.className="workflow-design-nav";
    const scope=document.createElement("div");scope.className="workflow-design-scope";
    const current=api.state(),selectedId=api.selected?.()||"page",isPage=selectedId==="page";
-   const heading=document.createElement("strong");heading.textContent=isPage?"Project-wide settings":"Selected object";
-   const note=document.createElement("span");note.textContent=isPage?"Shared colors, fonts and identity":"Changes apply to this object only";
+   const heading=document.createElement("strong");heading.textContent=isPage?"Whole page":"Editing "+(WPScene.find(current.root,selectedId)?.name||"selection");
+   const note=document.createElement("span");note.textContent=isPage?"Shared colors, fonts and identity":"Choose this layer or its entire group";
    scope.append(heading,note);
-   if(!isPage){const page=document.createElement("button");page.type="button";page.id="workflow-project-design";page.title="Select Page to manage project-wide colors, fonts and brand identity.";labelButton(page,"palette","Project settings");page.onclick=()=>{designGroup="colors";api.select("page")};scope.append(page)}
+   if(!isPage){const page=document.createElement("button");page.type="button";page.id="workflow-project-design";page.title="Select Page to manage project-wide colors, fonts and brand identity.";labelButton(page,"palette","Edit whole page");page.onclick=()=>{designGroup="colors";api.select("page")};scope.append(page)}
    const group=document.createElement("div");group.className="workflow-design-tabs";group.setAttribute("role","group");group.setAttribute("aria-label","Design category");
    for(const [key,label,symbol] of designGroups){const b=document.createElement("button");b.type="button";b.dataset.designChoice=key;labelButton(b,symbol,label);b.title="Show "+label.toLowerCase()+" settings for the current selection.";b.onclick=()=>{designGroup=key;paletteGallery=null;updateDesignGroups()};group.append(b)}
    nav.append(scope,group);host.prepend(nav);WPBuilderHelp.annotate(nav)
@@ -434,5 +447,5 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
   $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();initStageGuide();WPBuilderHelp.annotate(ribbon);WPBuilderHelp.annotate($("workflow-start"));go("structure",false);openStart()
  }
- return {enabled,showDesign:()=>go("design"),materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
+ return {enabled,openLinks:()=>{go("interactions");api.chooseTab("behavior",true);$("workflow-link-target")?.focus()},showDesign:()=>go("design"),materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
 })();
