@@ -1,5 +1,19 @@
 # SudoMedia Palette Studio (web-palette)
 
+## Update and open SiteBuilder on Windows
+
+From the repository folder in PowerShell, run `.\update-builder.bat`. It switches to `codex/live-design-workflow`, pulls fast-forward updates and opens the guided builder. Git and Python 3.10+ on PATH are required. Stop a previous local server with Ctrl+C first.
+
+For a checkout that does not yet have the launcher, run these commands in order. Stop if a command fails.
+
+```powershell
+git fetch origin
+git switch codex/live-design-workflow
+git pull --ff-only origin codex/live-design-workflow
+python scripts/start.py --builder
+```
+
+
 Bilingual responsive design exploration and client-presentation tool built around a premium digital-agency sample homepage. The content, case studies, prices and form are illustrative; this is not a live agency site.
 
 ## Quickstart
