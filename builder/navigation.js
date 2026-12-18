@@ -230,7 +230,12 @@ const WPBuilderNavigation=(()=>{
   const dialog=document.createElement("dialog");dialog.className="layer-options";dialog.setAttribute("aria-label",n.name+" actions");
   const rect=b.getBoundingClientRect();
   const items=api.layerActions(n);
-  if(n.id!=="page")items.unshift(["Rename",()=>rename(b,n)]);
+  if(n.id!=="page")items.unshift(["Rename",()=>{
+   revealLayers();
+   if(!b.matches(".layer")){$("layer-search").value="";reveal(api.state().root,[n.id]);render()}
+   const row=$("layers").querySelector('[data-id="'+n.id+'"]');
+   if(row){row.scrollIntoView({block:"nearest"});rename(row,n)}
+  }]);
   items.unshift(["Show on canvas",()=>api.jump(n.id)]);
   for(const [label,run] of items){
    const item=document.createElement("button");item.textContent=label;
@@ -243,8 +248,18 @@ const WPBuilderNavigation=(()=>{
   dialog.style.top=Math.max(0,Math.min(e.clientY||rect.top,innerHeight-dialog.offsetHeight))+"px"
  }
  function reset(){lastClick=null;collapsed.clear();lastSelection="";$("layer-search").value=""}
+ function canvasMenu(id,x,y){
+  const node=WPScene.find(api.state().root,id);if(!node)return;
+  const frame=$("preview"),r=frame.getBoundingClientRect();
+  const trigger=$("layers").querySelector('[data-id="'+id+'"]')||frame;
+  menu({preventDefault(){},clientX:r.left+x*r.width/frame.offsetWidth,clientY:r.top+y*r.height/frame.offsetHeight},node,trigger)
+ }
  function init(callbacks){api=callbacks;
+  const pane=$("workspace-right");
+  const fitPane=()=>{if(desktop.matches&&!floatingActive())pane.style.setProperty("--pane-room",Math.max(150,window.innerHeight-Math.max(0,pane.getBoundingClientRect().top)-8)+"px")};
+  new ResizeObserver(fitPane).observe(document.querySelector(".editor-header"));
+  window.addEventListener("resize",fitPane);window.addEventListener("scroll",fitPane,{passive:true});fitPane();
   document.addEventListener("pointerdown",e=>{if(!e.target.closest("#layers .layer"))lastClick=null},true);
   initCompactChrome();loadPreferences();initDock();initResizers();$("mobile-open-layers").onclick=()=>jumpToPanel("left");$("mobile-open-properties").onclick=()=>jumpToPanel("right");$("mobile-back-layers").onclick=()=>returnToCanvas("left");$("mobile-back-properties").onclick=()=>returnToCanvas("right");$("toggle-left").onclick=()=>setPanel("left",!panels.left);$("toggle-right").onclick=()=>setPanel("right",!panels.right);$("layer-search").addEventListener("input",render);$("layer-search-clear").onclick=()=>{$("layer-search").value="";render();$("layer-search").focus()};$("layer-expand-all").onclick=()=>{collapsed.clear();$("layer-search").value="";render()};$("layer-collapse-all").onclick=()=>{const root=api.state().root;collapsed.clear();function walk(n){if(n.id!=="page"&&n.children.length)collapsed.add(n.id);n.children.forEach(walk)}walk(root);$("layer-search").value="";render()};$("layer-reveal").onclick=revealSelected}
- return {init,render,reset,revealInspector,revealLayers,setPanel,revealCompactTarget}
+ return {init,render,reset,canvasMenu,revealInspector,revealLayers,setPanel,revealCompactTarget}
 })();

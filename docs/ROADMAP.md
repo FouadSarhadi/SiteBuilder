@@ -535,3 +535,6 @@ Run impact mapping before source work, rebuild, verify quick, builder and builde
 
 ### P15 cross-cutting direction — operator R05 accepted
 Keep Quick edit and polish it incrementally. Apply the [menu placement rules](BUILDER-MAP.md#placement-rules-for-future-controls) to each P15 batch. Give each tool one primary home, contextual shortcuts and an optional next step. Use the available panels and stages to separate common tasks from advanced adjustments. Test discoverability without the guide as well as guided use.
+
+#### P15a implementation progress
+Guided Layout now has unit-aware sizes, physical sides and axis gaps. Canvas and Layers share commands. Keep the combined review deferred. Continue with P15b assets and destinations. Keep touch, browser zoom and wider cross-mode checks on the regression list.

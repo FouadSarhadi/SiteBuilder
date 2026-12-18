@@ -278,7 +278,7 @@
   const parent=WPScene.locate(d.root,id)?.parent;
   const extra=[];
   if(WPBuilderWorkflow.enabled){
-   extra.push({key:"quick-edit",label:"Quick edit…"});
+   extra.push({key:"quick-edit",label:"Quick edit…"}, {key:"layer-menu",label:"Layer actions…"});
    if(n.kind==="section"&&parent?.id==="page")extra.push({key:"section",label:"Change section layout"});
    if(n.kind==="button")extra.push({key:"buttons",label:"Button style"});
    if(n.href)extra.push({key:"destination",label:"Link destination"})
@@ -288,6 +288,11 @@
  function quickAction(id,key){
   if(workspaceBusy||play||selected!==id||selection.length!==1)return;
   const item=quickActions(id).find(x=>x.key===key);if(!item||item.disabled)return;
+  if(key==="layer-menu"){
+   const box=$("preview").contentDocument.getElementById(id)?.getBoundingClientRect();
+   if(box)WPBuilderNavigation.canvasMenu(id,box.left+12,box.top+12);
+   return
+  }
   if(key==="quick-edit"){WPBuilderWorkflow.quickEditor();return}
   if(key==="section"||key==="buttons"){$("live-launch").openTool(key);return}
   if(key==="destination"){WPBuilderWorkflow.openLinks();return}
@@ -297,7 +302,7 @@
   if(key==="duplicate"){duplicate();return}
   if(key==="remove")act({op:"remove",id},"page");
  }
- const interaction=WPSceneInteraction.init($('preview'),{state,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,nudgeStep,message,select:selectNode,commit:act,setTool,scope:()=>scope,quickActions,quickAction,pan:(dx,dy,win)=>{const stage=$("viewport-stage"),x=stage.scrollLeft,y=stage.scrollTop;stage.scrollBy(dx,dy);win.scrollBy((dx-(stage.scrollLeft-x))/zoom,(dy-(stage.scrollTop-y))/zoom)}});
+ const interaction=WPSceneInteraction.init($('preview'),{state,canvasMenu:WPBuilderNavigation.canvasMenu,selected:()=>selected,selection:()=>selection,multiMode:()=>multiMode,snapEnabled:()=>snapEnabled,nudgeStep,message,select:selectNode,commit:act,setTool,scope:()=>scope,quickActions,quickAction,pan:(dx,dy,win)=>{const stage=$("viewport-stage"),x=stage.scrollLeft,y=stage.scrollTop;stage.scrollBy(dx,dy);win.scrollBy((dx-(stage.scrollLeft-x))/zoom,(dy-(stage.scrollTop-y))/zoom)}});
  function render(){const d=state();selection=selection.filter(id=>WPScene.find(d.root,id));if(!selection.length)selection=["page"];selected=selection[0];const n=WPScene.find(d.root,selected),container=WPScene.registry[n.kind].container,l=WPScene.effectiveLayout(n,scope),active=document.activeElement?.id,activeLayer=document.activeElement?.dataset?.id;
  WPBuilderNavigation.render();
  $('properties').replaceChildren();
@@ -376,12 +381,16 @@
  if(n.kind==="accordion")panel.append(element("p","Accordion content uses a vertical flow. To create a free-position composition, add a nested box."));
  if(container&&!["accordion","tabs","carousel"].includes(n.kind)){field("Layout",choice("layout",["stack","row","grid"],l.mode,mode=>update({layout:{mode}})));field(l.mode==="row"?"Vertical alignment":"Horizontal alignment",choice("align",["stretch","start","center","end"],l.align,align=>update({layout:{align}})));field(l.mode==="row"?"Horizontal distribution":"Vertical distribution",choice("justify",["start","center","end","space-between"],l.justify,justify=>update({layout:{justify}})));if(l.mode==="grid"){field("Grid columns",choice("columns",[["auto","Auto"],...Array.from({length:6},(_,i)=>String(i+1))],l.columns===null?"auto":String(l.columns),v=>update({layout:{columns:v==="auto"?null:Number(v),tracks:null}})));if(l.columns!==null)field("Column proportions (e.g. 2,1)",input("grid-tracks",l.tracks?.join(",")||"",v=>{const parts=v.trim()?v.split(",").map(x=>Number(x.trim())):null;if(parts&&(parts.length!==l.columns||!parts.every(x=>Number.isInteger(x)&&x>=1&&x<=24))){message("Enter "+l.columns+" integer proportions from 1 to 24, or leave blank for equal columns.");render();return}update({layout:{tracks:parts}})}))}}
  if(n.kind==="image"){field("Image aspect ratio",choice("image-ratio",WPScene.imageRatios,l.imageRatio,v=>update({layout:{imageRatio:v}})));field("Image fit",choice("image-fit",["cover","contain","fill"],l.imageFit,v=>update({layout:{imageFit:v}})))}
- field("Width behavior",choice("width-mode",[["fill","Fill parent"],["fit","Fit content"],["fixed","Fixed pixels"]],l.width===null?"fill":l.width==="fit"?"fit":"fixed",v=>update({layout:{width:v==="fill"?null:v==="fit"?"fit":typeof l.width==="number"?l.width:240}})));
+ field("Width behavior",choice("width-mode",[["fill","Fill parent"],["fit","Fit content"],["fixed","Custom size"]],l.width===null?"fill":l.width==="fit"?"fit":"fixed",v=>update({layout:{width:v==="fill"?null:v==="fit"?"fit":l.width!=null&&l.width!=="fit"?l.width:240}})));
+ if(n.kind!=="page")field("Margin · above and below (px)",input("margin",l.margin??0,v=>update({layout:{margin:Number(v)}}),"number"));
+ if(container){field("Gap · between children (px)",input("gap",l.gap,v=>update({layout:{gap:Number(v)}}),"number"));field("Padding · inside edges (px)",input("padding",l.padding,v=>update({layout:{padding:Number(v)}}),"number"))}
+ if(WPBuilderWorkflow.enabled){
+  WPInspector.dimensions(l,n,scope,field,update,(field,other)=>act({op:"clearMobile",id:n.id,field,other}))
+ }else{
  field("Width (px; blank = fill)",input("width",typeof l.width==="number"?l.width:"",v=>update({layout:{width:v===""?null:Number(v)}}),"number"));
  field("Maximum width (px; blank = none)",input("max-width",l.maxWidth??"",v=>update({layout:{maxWidth:v===""?null:Number(v)}}),"number"));
  field("Minimum height (px)",input("height",l.minHeight,v=>update({layout:{minHeight:Number(v)}}),"number"));
- if(n.kind!=="page")field("Margin · above and below (px)",input("margin",l.margin??0,v=>update({layout:{margin:Number(v)}}),"number"));
- if(container){field("Gap · between children (px)",input("gap",l.gap,v=>update({layout:{gap:Number(v)}}),"number"));field("Padding · inside edges (px)",input("padding",l.padding,v=>update({layout:{padding:Number(v)}}),"number"))}
+ }
  if(n.id!=="page"){
   if(!["accordion","tabs","carousel"].includes(WPScene.locate(d.root,n.id)?.parent.kind))field("Placement",choice("placement",["Flow","Free"],l.position?"Free":"Flow",v=>update({layout:{position:v==="Free"?{x:0,y:0}:null}})));else panel.append(element("p","Panel and accordion items stay in flow. Use order controls to rearrange."));if(l.position){field("Horizontal anchor",choice("anchor",[["left","Left edge"],["right","Right edge"],["center","Centered"]],l.anchor,anchor=>update({layout:{anchor}})));if(l.anchor!=="center")field(l.anchor==="right"?"Right inset (px)":"Left inset (px)",input("position-x",l.position.x,v=>update({layout:{position:{...l.position,x:Number(v)}}}),"number"));field("Top inset (px)",input("position-y",l.position.y,v=>update({layout:{position:{...l.position,y:Number(v)}}}),"number"));if(l.anchor==="center"){panel.append(element("p","Centered horizontally. Dragging or resizing horizontally switches to a left anchor."))}nudgeControls()}
   const from=WPScene.locate(d.root,n.id),targets=[];function collect(node){if(node.id===n.id)return;if(WPScene.registry[node.kind].container&&!WPScene.panelGroup(node.kind))targets.push([node.id,node.name+" · "+node.id]);node.children.forEach(collect)}collect(d.root);

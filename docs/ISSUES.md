@@ -425,3 +425,5 @@ R10-play closed by operator R09. Retain the Play regression tests.
 | P15-08 | High · operator R10 and inventory gaps | Refine existing blocks and add missing component families in P15d |
 
 P15-09 · medium, operator and source. Selection menu launcher was 32 × 30 px on desktop. Changed to a 44 × 44 px button with visible states. Local EN/FA Fit and 390 px inspector tests and screenshot review passed.
+
+P15a first pass · P15-01 and P15-02 have short-window scroll and four-digit keyboard regression coverage. The exact original typing sequence remains unknown. P15-03 adds physical sides, gap axes and unit controls in Guided. P15-05 shares layer actions on canvas. See tests/builder_layout.py. Touch and actual operator review remain open.

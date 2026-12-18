@@ -160,3 +160,7 @@ For each defect: URL/query, selected project/variant/language/width, reproductio
 
 ### P11b2 deferred checks
 - [ ] Shift-drag across nested containers, reject own descendants, undo, parent/order controls, keyboard nudge, exact viewport widths, mobile overrides/inherit and desktop isolation, exported responsive CSS and RTL direction. Test actual touch and long text. No review until P11f.
+
+### Deferred P15a checks for the next combined review
+- On your usual screen, reach the last Layout control in docked Properties and Quick edit. Try typing, replacing and cancelling a width, then set a percentage.
+- Open Individual sides, vary one margin and one padding, and check a mobile override. Try a canvas right-click and ⋯ → Layer actions. Check rename, move, undo and text selection.

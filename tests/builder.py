@@ -262,7 +262,7 @@ def main():
             expect(offline.locator("#n3")).to_have_css("position","relative")
             assert offline.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
             offline.close()
-            assert page.evaluate("""() => {let d=webPaletteScene.snapshot();for(const layout of [{anchor:'bottom'},{width:'100%'},{maxWidth:-1},{columns:7},{align:'bad'}]){try{WPScene.command(d,{op:'update',id:'n1',patch:{layout}});return false}catch{}}return true}""")
+            assert page.evaluate("""() => {let d=webPaletteScene.snapshot();for(const layout of [{anchor:'bottom'},{width:'100%%'},{width:'100%;display:none'},{width:'-1rem'},{maxWidth:-1},{columns:7},{align:'bad'}]){try{WPScene.command(d,{op:'update',id:'n1',patch:{layout}});return false}catch{}}return true}""")
             page.screenshot(path=str(OUT/"layout-constraints.png"))
             # P11c2: actual layer multi-selection and one-command duplicate/group/ungroup.
             prop(page,"layout-scope").select_option("base")

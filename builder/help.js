@@ -3,7 +3,7 @@
 const WPBuilderHelp=(()=>{
  const $=id=>document.getElementById(id);
  const tips={
-  "margin":"Space above and below this layer in the page flow. Use padding for space inside its edges.",
+  "margin":"Outer space. Open Individual sides to change one edge. Use padding for space inside its edges.",
   "content-link":"Select a destination inside the page. Test the link under Interactions.",
   "change-section":"Compare layouts for this section, keep matching content and inspect changes before applying.",
   "apply-branch":"Apply the palette to this layer and descendants in one undoable edit. Other sections keep their colors.",
@@ -159,11 +159,14 @@ const WPBuilderHelp=(()=>{
   "grid-tracks":"Set relative column widths, one integer per column, such as 2,1 for two-thirds and one-third. Blank uses equal columns. Mobile scope can set different proportions.",
   "image-ratio":"Choose the image frame aspect ratio; auto uses the image’s intrinsic dimensions. This can vary by responsive scope.",
   "image-fit":"Cover fills the frame and can crop; contain preserves the whole image; fill may stretch it.",
-  "width-mode":"Fill takes available parent width, Fit follows content, Fixed uses a pixel width within the available space.",
-  "width":"Set a fixed pixel width. Leave blank for fill; use Width behavior for fit-content sizing.",
+  "width-mode":"Fill takes available parent width, Fit follows content, Custom uses the selected unit.",
+  "width":"Clear for Fill. Changing units keeps the number. Percent uses parent width, rem the root font, em this font, vw and vh the viewport.",
+  "min-width":"Keep a minimum width within the available space.",
+  "exact-height":"Clear for natural height. Fixed height scrolls excess content. Percent needs a parent with a defined height.",
+  "max-height":"Limit height and scroll excess content. Clear to remove the limit.",
   "max-width":"Cap the object's width without preventing it from shrinking on narrow screens.",
   "height":"Minimum height, not a fixed height. Content can expand the object.",
-  "gap":"Space between children in a row, stack or grid.",
+  "gap":"Row gap separates rows vertically. Column gap separates columns horizontally.",
   "padding":"Space inside the object's edges.",
   "placement":"Flow follows parent layout. Free uses explicit offsets inside the parent.",
   "anchor":"Choose the physical left or right edge, or center the object horizontally.",

@@ -46,6 +46,98 @@ const WPInspector=(()=>{
   }
   row.hidden=mode==="convert"
  }
+ // Keep unfinished edits local until blur or Enter. Accept both Persian and Latin digits.
+ function numeric(input,save,valid,hint){
+  const original=input.value;
+  input.type="text";input.inputMode="decimal";input.dir="ltr";
+  input.oninput=()=>{
+   const caret=input.selectionStart;input.value=input.value.replace(/[۰-۹٠-٩]/g,c=>String(c.charCodeAt(0)%16)).replace(/[٫,]/g,".");
+   input.setSelectionRange(caret,caret);input.setCustomValidity("")
+  };
+  input.onkeydown=e=>{
+   if(e.key==="Escape"){e.stopPropagation();input.value=original;input.setCustomValidity("");input.blur()}
+   if(e.key==="Enter"){e.preventDefault();input.blur()}
+   if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+    e.preventDefault();input.value=String(Math.max(0,(Number(input.value)||0)+(e.key==="ArrowUp"?1:-1)*(e.shiftKey?10:1)));
+    input.oninput()
+   }
+  };
+  input.onchange=null;
+  input.onblur=()=>{
+   if(input.value===original)return;
+   const v=input.value.trim();
+   if((v!==""&&!/^\d*(?:\.\d{1,3})?$/.test(v))||!valid(v)){
+    input.setCustomValidity(hint);input.reportValidity();input.value=original;
+    $("status").textContent=hint;return
+   }
+   input.setCustomValidity("");save(v)
+  }
+ }
+ const expanded=new Set();
+ function dimensions(l,n,scope,field,update,reset){
+  const definitions=[
+   ["width","width","Width",null],["max-width","maxWidth","Maximum width",null],
+   ["min-width","minWidth","Minimum width",null],["height","minHeight","Minimum height",0],
+   ["exact-height","height","Height",null],["max-height","maxHeight","Maximum height",null]
+  ];
+  for(const [id,key,name,empty] of definitions){
+   const current=l[key],auto=current==null||current==="fit";
+   const input=el("input","dimension-value");input.id=id;
+   input.value=auto?"":parseFloat(current);input.placeholder=current==="fit"?"Fit":key==="width"?"Fill":"Auto";
+   const unit=el("select","dimension-unit");unit.id=id+"-unit";unit.setAttribute("aria-label",name+" unit");
+   for(const u of ["px","%","rem","em","vw","vh"])unit.add(new Option(u,u));
+   unit.value=auto||typeof current==="number"?"px":current.replace(/[0-9.]/g,"");
+   function apply(v){
+    const number=Number(v);
+    const stored=v===""?empty:number===0?0:unit.value==="px"&&Number.isInteger(number)&&number>=24?number:number+unit.value;
+    update({layout:{[key]:stored}})
+   }
+   numeric(input,apply,v=>v===""||Number(v)<=9999&&(Number(v)>0||key.startsWith("min")),"Use a positive size up to 9999, or clear to reset.");
+   unit.title="Changing units keeps the number. Percent uses the parent, rem the root font, em this font, vw and vh the viewport.";
+   unit.onchange=()=>{if(input.value)apply(input.value);else input.focus()};
+   field(name,input);
+   const row=input.closest(".help-field");row.classList.add("dimension-row");row.firstChild.after(unit);
+   if(scope==="mobile"&&Object.hasOwn(n.layout.mobile||{},key))row.after(button("inherit-size","Inherit "+name.toLowerCase(),()=>reset(key)))
+  }
+  const size=el("p","size-readout");
+  $("width").closest(".help-field").before(size);
+  const show=()=>{
+   const box=$("preview").contentDocument?.getElementById(n.id)?.getBoundingClientRect();
+   if(box)size.textContent="On canvas · "+Math.round(box.width)+" × "+Math.round(box.height)+" px"
+  };
+  requestAnimationFrame(show);
+  if($("preview").dataset.previewReady!=="true")$("preview").addEventListener("load",show,{once:true});
+  for(const id of ["margin","padding","gap"]){
+   if(!$(id))continue;
+   const key=id==="gap"?"gapAxes":id+"Sides",values=l[key];
+   const input=$(id),names=id==="gap"?["Rows","Columns"]:["Top","Right","Bottom","Left"];
+   const def=names.map((_,i)=>id==="margin"&&i%2?0:l[id]||0);
+   const value=values||def;
+   const save=patch=>update({layout:patch});
+   const valid=v=>Number.isInteger(Number(v))&&Number(v)<=960;
+   const hint="Enter whole pixels from 0 to 960.";
+   if(values){input.value=value.every(v=>v===value[0])?value[0]:"";input.placeholder="Mixed"}
+   numeric(input,v=>save({[id]:Number(v),[key]:id==="margin"?names.map(()=>Number(v)):null}),valid,hint);
+   const details=el("details","space-sides");details.id=id+"-details";
+   const token=n.id+":"+scope+":"+key;
+   details.open=expanded.has(token);
+   const summary=el("summary","",id==="gap"?"Row and column gaps":"Individual sides");
+   details.append(summary);
+   details.ontoggle=()=>{if(details.isConnected)details.open?expanded.add(token):expanded.delete(token)};
+   const grid=el("div","side-grid");
+   for(const [index,side] of names.entries()){
+    const label=el("label","",side),control=el("input","");control.id=id+"-"+side.toLowerCase();control.value=value[index];
+    control.setAttribute("aria-label",id+" "+side.toLowerCase());
+    numeric(control,v=>{const list=value.slice();list[index]=Number(v);save({[key]:list})},valid,hint);
+    label.append(control);grid.append(label)
+   }
+   details.append(grid,button("","Link to "+value[0]+" px",()=>save({[id]:value[0],[key]:id==="margin"?names.map(()=>value[0]):null})));
+   details.append(button("","Reset",()=>save({[key]:null,[id]:0})));
+   if(scope==="mobile")details.append(button("","Inherit",()=>reset(key,id)));
+   input.closest(".help-field").after(details)
+  }
+ }
+
  function spacing(layout){
   const fields=["margin","padding","gap"].map(id=>$(id)).filter(input=>input&&layout.contains(input));
   if(!fields.length||layout.querySelector(".space-editor"))return;
@@ -53,21 +145,28 @@ const WPInspector=(()=>{
   title.append(el("span","","px"));block.append(title);
   const diagram=el("div","space-diagram"),inner=el("div","space-inner");
   diagram.setAttribute("aria-hidden","true");
-  inner.append(el("span","","A"),el("span","","B"));diagram.append(inner);block.append(diagram);
-  const labels={margin:["Margin","Outside, above and below"],padding:["Padding","Inside the edges"],gap:["Gap","Between children"]};
+  for(const letter of "ABCD")inner.append(el("span","",letter));diagram.append(inner);block.append(diagram);
+  const labels={margin:["Margin","Outside the edges"],padding:["Padding","Inside the edges"],gap:["Gap","Between children"]};
   fields[0].closest(".help-field").before(block);
   function draw(){
    const scaled=id=>Math.min(18,Math.max(0,Number($(id)?.value||0)/2));
-   diagram.style.paddingBlock=4+scaled("margin")+"px";
-   inner.style.padding=4+scaled("padding")+"px";inner.style.gap=scaled("gap")+"px";
+   const edges=(id,sides)=>sides.map(side=>{
+    const single=$(id+"-"+side);
+    const useSide=single&&(!$(id).value||document.activeElement===single||id==="margin"&&document.activeElement!==$(id));
+    return (id==="gap"?0:4)+scaled(useSide?single.id:id)+"px"
+   }).join(" ");
+   const sides=["top","right","bottom","left"];
+   diagram.style.padding=edges("margin",sides);
+   inner.style.padding=edges("padding",sides);
+   inner.style.gap=edges("gap",["rows","columns"]);
   }
   for(const input of fields){
    const row=input.closest(".help-field"),label=row.querySelector("label"),[name,hint]=labels[input.id];
    const words=el("span","space-name",name);words.append(el("small","",hint));
-   label.firstChild.replaceWith(words);input.min=0;input.max=96;
-   input.addEventListener("input",draw);block.append(row)
+   label.firstChild.replaceWith(words);input.min=0;input.max=960;
+   block.append(row);if($(input.id+"-details"))block.append($(input.id+"-details"))
   }
-  draw()
+  block.addEventListener("input",draw);draw()
  }
  function materials(){
   const select=$("library-recipe");if(!select||$("surface-samples"))return;
@@ -105,5 +204,5 @@ const WPInspector=(()=>{
   };
   dialog.showModal();choose(tab);$("inspect-"+tab)?.focus()
  }
- return {enhance,tile,library,popup}
+ return {enhance,tile,library,popup,dimensions}
 })();

@@ -16,7 +16,7 @@ const WPBuilderWorkflow=(()=>{
  function labelButton(button,name,label){button.replaceChildren(icon(name),document.createTextNode(label));button.title=label}
  const choices={
   layout:[["stack","Stack","Vertical flow","stack"],["row","Row","Side by side","row"],["grid","Grid","Rows and columns","grid"]],
-  "width-mode":[["fill","Fill","Available width","fill"],["fit","Fit","Content width","fit"],["fixed","Fixed","Pixel width","fixed"]],
+  "width-mode":[["fill","Fill","Available width","fill"],["fit","Fit","Content width","fit"],["fixed","Custom","Choose units","fixed"]],
   placement:[["Flow","Flow","Follows layout","flow"],["Free","Free","Position freely","free"]]
  };
  const advancedFields=new Set(["layout-scope","align","justify","max-width","move-parent","image-ratio","image-fit"]);

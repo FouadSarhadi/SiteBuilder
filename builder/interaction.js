@@ -113,6 +113,11 @@ const WPSceneInteraction=(()=>{
     target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return
    }
    if(!e.target.closest?.('.builder-quick,.builder-inline')){e.preventDefault();e.stopPropagation()}},true);
+   doc.addEventListener("contextmenu",e=>{
+    if(play||e.target.closest?.("[data-builder-chrome],input,textarea,select,[contenteditable]"))return;
+    const id=nodeAt(e);if(!id)return;
+    e.preventDefault();cancel();closeQuick();api.canvasMenu(id,e.clientX,e.clientY)
+   });
    doc.addEventListener('dblclick',e=>{if(!play&&tool==='select'&&!e.target.closest?.('[data-builder-chrome]')){const id=nodeAt(e);if(id&&editText(id)){e.preventDefault();e.stopPropagation()}}},true);
    doc.addEventListener('dragstart',e=>{if(!play)e.preventDefault()},true);
    doc.addEventListener('scroll',()=>{if(gesture&&gesture.kind!=='pan')cancel();else if(!gesture)refresh()},true);doc.defaultView.addEventListener('resize',()=>{if(gesture)cancel();else refresh()});applyMode();disposeLayout=WPScene.attachLayout(doc,()=>{if(!gesture)refresh()});
@@ -190,7 +195,7 @@ const WPSceneInteraction=(()=>{
     layout=g.kind==='section'?{width:null,minHeight:height}:{width,minHeight:height,position:{x:left,y:top}};
     preview={left:g.pr.left+left,top:g.pr.top+top,width,height}
    }else if(g.kind==='resize'){
-    const width=clamp(g.r.width+dx,24,1600),height=clamp(g.r.height+dy,24,1200);layout={width,minHeight:height};if(g.layout.position&&g.pr&&g.layout.anchor!=='left'&&Math.abs(dx)>=4){layout.anchor='left';layout.position={x:clamp(g.r.left-g.pr.left,0,1600),y:g.layout.position.y}}preview={left:g.r.left,top:g.r.top,width,height}
+    const width=clamp(g.r.width+dx,24,1600),height=clamp(g.r.height+dy,24,1200);layout=g.layout.height!=null?{width,height}:{width,minHeight:height};if(g.layout.position&&g.pr&&g.layout.anchor!=='left'&&Math.abs(dx)>=4){layout.anchor='left';layout.position={x:clamp(g.r.left-g.pr.left,0,1600),y:g.layout.position.y}}preview={left:g.r.left,top:g.r.top,width,height}
    }else{
     const pr=transfer?.pr||g.pr,width=clamp(g.r.width,24,Math.min(1600,Math.max(24,pr.width))),maxLeft=Math.min(1600,Math.max(0,pr.width-width));
     const sx=snapAxis(g.r.left,width,dx,g.targets.x,pr.left-g.r.left,pr.left+maxLeft-g.r.left,enabled&&!transfer),sy=snapAxis(g.r.top,g.r.height,dy,g.targets.y,pr.top-g.r.top,pr.top+2400-g.r.top,enabled&&!transfer);

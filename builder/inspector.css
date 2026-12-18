@@ -15,7 +15,7 @@
 .space-title,.quick-header,.library-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650}
 .space-title span{font-weight:400;color:#536078}
 .space-diagram{background:repeating-linear-gradient(-45deg,#e9edf5,#e9edf5 3px,#f4f6fb 3px,#f4f6fb 6px);border:1px dashed #a5b0c5;margin:9px 0;padding-inline:9px;border-radius:5px}
-.space-inner{background:#ffdfe2;border:1px solid #d57d85;display:flex}
+.space-inner{background:#ffdfe2;border:1px solid #d57d85;display:grid;grid-template-columns:1fr 1fr}
 .space-inner span{background:#263e60;color:white;font:600 11px/24px system-ui;flex:1;text-align:center;border-radius:3px}
 .guided-workspace .space-editor .help-field{margin:7px 0;align-items:center}
 .guided-workspace .space-editor label.field{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:4px;margin:0}
@@ -56,3 +56,17 @@
 #live-dialog #live-layouts button{border-radius:5px;font-size:12px;padding:6px 9px}
 #live-dialog #live-layouts button[aria-pressed=true]{color:white;background:#192947;border-color:#192947}
 #live-variants label:has(#live-layout){display:none}
+@media(min-width:851px){
+ main[data-inspector=docked] #workspace-right{max-height:var(--pane-room,70dvh);box-sizing:border-box;overflow-y:auto}
+}
+#workspace-right,#quick-inspector{scroll-padding-block:50px 30px}
+#workspace-right #properties,#quick-inspector #properties{padding-bottom:32px}
+.guided-workspace .help-field.dimension-row{display:grid;grid-template-columns:minmax(0,1fr) 66px 26px;gap:5px;align-items:end}
+.guided-workspace .dimension-row select.dimension-unit{min-width:0;width:100%;padding-inline:5px;height:36px;margin-bottom:0}
+.guided-workspace .dimension-row input.dimension-value{height:36px;margin-bottom:0}
+.size-readout{font-variant-numeric:tabular-nums;color:#354462;padding:8px;background:#eef1f6}
+.space-sides{margin:2px 0 10px;font-size:12px}
+.space-sides summary{padding:4px 0;cursor:pointer;color:#354462}
+.side-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:8px}
+.side-grid input{width:100%;min-width:0;box-sizing:border-box}
+.space-sides button,.inherit-size{font-size:11px;margin:0 4px 4px 0}

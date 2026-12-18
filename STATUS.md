@@ -484,3 +484,6 @@ Operator accepted R01, R03, R04 and R06. R02 needs four-sided spacing and keyboa
 
 ### P15 preliminary R05 polish
 Operator approves Quick edit. Keep it and refine along the way. Updated the canvas launcher, menu placement guidance and inspector regression. Local build, quick and EN/FA inspector checks passed. P15a remains next.
+
+### P15a first implementation
+Guided Layout now offers physical sides, gap axes and unit-aware dimensions. Properties adapts to header height. Canvas users can open layer actions from the context menu or selection menu. Local impact check, build, quick and builder (6 checks) passed, including exported 390/1100 px checks. Reviewed the short-window spacing screenshot. Touch, browser zoom and operator approval remain open. Next up are P15b assets and destinations.
