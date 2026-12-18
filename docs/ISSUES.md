@@ -409,3 +409,17 @@ R06-jump · CI 50305888386 failed the footer viewport assertion. Stabilized laye
 P14-01 · medium, screenshot. Destination card preview clipped to the image. Fit actual canvas preview to component bounds and center it. Reviewed corrected capture.
 P14-02 · medium, screenshot. Quick edit exposed an empty Identity tab on layers. Limit Identity to the page and label its location.
 P14-03 · high, capability. New native children and matched section replacements lost branch palettes. Persist section colors, respect them in button editing and offer page rebinding. EN/FA native addition, replacement and reset tested. Existing copies, manually moved objects and saved components keep their own overrides.
+
+### P14 feedback and P15 register
+R10-play closed by operator R09. Retain the Play regression tests.
+
+| ID | Severity / evidence | Next action |
+|---|---|---|
+| P15-01 | High · operator reports Properties bottom inaccessible | Reproduce at short heights, fix scrolling and keyboard reach |
+| P15-02 | High · operator reports numeric typing stops while arrows work | Capture exact field and sequence, test draft validation and focus |
+| P15-03 | High · source confirms scalar spacing and limited width modes | Expand spacing and units with backward-compatible layout model |
+| P15-04 | High · source confirms 250000-byte checks and additional data budgets | Remove upload cap with safe asset persistence and round-trip tests |
+| P15-05 | Medium · capability, layer menu missing from canvas | Share contextual commands and preserve text and Play menus |
+| P15-06 | High · capability, local fragments and read-only code | URL actions and isolated per-element code workflow |
+| P15-07 | High · capability and operator judgment | Border, opacity, blur, lighting, shadow, glow, material quality and real refraction |
+| P15-08 | High · operator R10 and inventory gaps | Refine existing blocks and add missing component families in P15d |

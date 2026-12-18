@@ -498,3 +498,37 @@ Prioritize inspector clarity, direct section replacement, nested color scope, la
 
 ### P14 — guided editing redesign
 One inspector tree shared by the dock and Quick edit. Test discovering a section from Components, switching layouts, editing spacing, applying materials without losing colors, and inheriting or removing a section palette. Review against actual user tasks before adding new template families.
+
+### P15 — operator feedback after P14, active plan
+
+Goal: reach a usable professional site-building baseline before adding more cosmetic variations. See [current menu and feature map](BUILDER-MAP.md). P14 operator verdict is partial acceptance, not release approval. Work locally on codex/live-design-workflow. This is a plan, not implementation.
+
+#### P15a — editing reliability and dimensions
+
+- Fix Properties scrolling in docked, floating and Quick edit layouts. Check last control reachability with wheel, touch and Tab, short windows, zoom, long inspector sections and RTL. Sticky controls must not cover fields.
+- Reproduce keyboard numeric entry stopping after several digits while steppers work. Check typing, paste, replacement, temporary blank or decimal values, focus across render and useful bounds feedback. Commit valid edits once on Enter or blur, Escape cancels. Check browser and Persian digit entry.
+- Keep shorthand spacing fields. Add expandable top/right/bottom/left controls with link, unlink, reset and mobile inheritance for padding and margin. For gap use the actual row and column axes, with a visual explanation of where each applies. Keep old scalar values readable. Test box sizing, free positioning, RTL and overflow.
+- Simplify width with Fill, Fit and editable number + unit dropdown. Support px, %, rem, em, vw and sensible auto behavior. Extend to min/max dimensions and height where valid. Preserve existing numeric pixels. Define conversion basis and show computed size. Test dragging, resizing, constraints, breakpoints and export.
+- Share layer context actions with canvas right-click, keyboard menu and touch equivalent. Target the clicked node, preserve native text editing menus and visitor behavior in Play. Verify clipboard, reparenting, focus and undo.
+
+#### P15b — assets, links and code
+
+- Remove the 250 KB image and logo ceiling. Trace app.js import, scene.js image validation and aggregate budgets, storage.js, projects.js, component-library.js, masters, snapshots, JSON and standalone HTML. Separate original asset storage from repeated scene copies where necessary. Preserve originals, offer optional optimization, expose real quota failures and recovery. Test files above 250 KB and multi-MB, reload, deletion, export and reimport without silent loss. Keep format and decode safety checks.
+- Add URL alongside internal destinations in Live design → Buttons, Components and Actions. Share the link model with text links. Include same/new tab, safe protocols, invalid URL feedback and preview behavior that cannot replace the editor. Test internal, external, email and telephone links and export.
+- Add element-level custom code with a visible code panel, stable selector, scoped CSS, custom attributes, HTML and optional JS. Keep code inert in the editor and on import. Design explicit, isolated execution for preview, clear trust and export choices, validation and recoverable failure. Preserve sandbox isolation, escaping, runtime integrity, offline export and undo. Review security before enabling execution.
+
+#### P15c — styling and materials
+
+- Add borders with width, color, style, side controls and per-corner radius. Add prominently placed opacity slider with numeric percent and reset. Keep element opacity separate from background alpha. Provide content blur and backdrop blur separately.
+- Add adjustable shadow, inset shadow and glow with color, strength, spread, blur, offsets and a visual light direction/position control. Define stacking with material defaults, per-layer overrides and reset. Verify contrast, clipping, focus and mobile behavior.
+- Rework individual materials with intentional surfaces, typography, edge highlights, elevation and hover/focus states. Evaluate each on actual buttons, cards, navigation and hero sections in both themes and languages. Remove visual near-duplicates through better differentiation while preserving saved recipe IDs.
+- Liquid Glass needs a refraction-strength slider and genuine moving distortion of the background beneath the surface. Investigate [GoogleChromeLabs reference](https://github.com/GoogleChromeLabs/css-web-ui-demos/blob/main/html-in-canvas/public/assets/liquid_glass_reference/README.md) and alternatives. Verify license before reuse. Compare cached SVG displacement and GPU approaches using a moving surface over text, a grid and imagery. Keep foreground readable. Profile frame time, memory and idle cost on the laptop and mobile. Reuse maps, bound work to visible surfaces and avoid full-page capture per frame. Provide reduced-motion, reduced-transparency and unsupported-browser fallbacks. Verify offline export. No native platform or performance claims without evidence.
+
+#### P15d — professional building blocks and missing tools
+
+- Audit every existing block for usable copy, proportions, responsive defaults, accessibility, editable states and multiple purposeful variations. Prioritize hero, navigation, cards, CTA, form, gallery and footer quality. Distinguish structural elements, component variants and full sections in the library.
+- Fill identified gaps in batches. First add divider, spacer, icon, badge, lists, video, figure/caption, quote and social links. Next address breadcrumbs, dropdown/mobile navigation, testimonial, logo strip, pricing comparison, FAQ and map/embed. Reuse existing composites when appropriate. For each define insertion, conversion, editable properties, semantic output, keyboard behavior, EN/FA defaults, responsive preview and standalone delivery.
+- Additional gap candidates from the map: per-breakpoint visibility, layer lock/hide, min/max constraints, independent overflow and stacking order, reusable text and effect presets, hover/focus/active states, asset reuse, true inline rich text, shared header/footer and multi-page navigation. Assess in that order against an end-to-end site build. These are recommendations, not approved scope for a backend or a framework migration.
+
+#### Evidence and review
+Run impact mapping before source work, rebuild, verify quick, builder and builder-qa, plus relevant independent checks and hosted CI. Keep old scenes and archives intact. Compare dock, Quick edit, live preview and exported output at narrow and wide sizes. Preserve keyboard access and reduced motion. Record failures and fixes in ISSUES. One consolidated operator review after the runnable batch. No automatic approval or merge.

@@ -478,3 +478,6 @@ Hosted run 50305888386 passed five jobs but missed the footer jump. Keep the cli
 
 ### P14 — inspector and library review candidate
 Guided inspector now uses a shared Quick edit control tree, spacing diagram, material shortcuts, component silhouettes and a link into section layout selection. Section palettes persist on native insertions and matched section swaps. New optional branchPalette/branchRole fields require this build to round-trip. Local quick, build, impact and EN/FA inspector tests passed. Initial four builder suites passed before final polish. Full hosted verification pending. No release approval.
+
+### P14 operator verdict and P15 planning
+Operator accepted R01, R03, R04 and R06. R02 needs four-sided spacing and keyboard input fixes. R05 was a request to identify Quick edit, not a verdict. R07 and R08 improved with further work requested. R09 nested editor confirmed fixed by operator. R10 not ready. CI [50347670870](https://github.com/FouadSarhadi/SiteBuilder/actions/runs/50347670870) passed all six jobs on 61823ec. Active plan is ROADMAP P15. Read [BUILDER-MAP](docs/BUILDER-MAP.md) for guided menus, source owners and feature boundaries. Documentation only in this round.

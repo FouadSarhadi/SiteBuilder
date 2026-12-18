@@ -111,3 +111,6 @@ Use a fresh template in the guided builder. Prior checklists are historical cont
 3. Design → Colors. Apply a dark palette to the Hero and its children. Insert a new button inside it. Check the rest of the page and try another Hero layout.
 4. Design → Style. Preview two materials. Apply one while keeping colors. With an active page palette, return to Colors and choose Use page colors again.
 5. Test the original problematic button in Play. Review the output on a phone width and repeat any confusing workflow in Persian. Record friction, wrong results or missing controls.
+
+### P14 operator response
+R01 improved Design, Typography and Identity. R02 spacing and numeric input follow-up. R03 and R04 accepted. R05 clarification only — select an object → canvas ⋯ → Quick edit. R06 accepted. R07 materials need individual polish. R08 extend right-click to canvas. R09 nested editor fixed. R10 insufficient professional components and controls. Next consolidated review follows [P15](ROADMAP.md).
