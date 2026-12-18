@@ -403,3 +403,5 @@ P13-07 · High, renamed content loss. A rename broke match-by-name. Stable slots
 - R10 · medium, operator. Spacing labels, vertical margin, per-layer palette, identity insertion and quick actions improved. Templates, libraries, button states and visual polish remain open.
 - R10-scroll · high, source and browser. Preview regeneration reset scroll. Restore scroll on attach. Verified nonzero position after reordering.
 - R10-play · high, operator. Nested editor reported again. Added navigation interception and auxiliary click handling. Starter template visible links stayed inside the preview locally. Exact operator sequence unresolved.
+
+R06-jump · CI 50305888386 failed the footer viewport assertion. Stabilized layer position and deferred jumps while loading. Local retest passed.

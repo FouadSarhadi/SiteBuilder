@@ -473,3 +473,5 @@ Template content slots survive renaming. Older templates without slots use name 
 
 ### P13 review corrections
 Operator review after 5f9850f. R01 easy, R08 conditional, R09 acceptable for now. R02–R07 and R10 need improvements. Added guided shortcuts, layer menu, vertical margin, selection palette snapshots, artwork recoloring, saved identity insertion, in-page button destinations and preview scroll restoration. Builder controls browser fixture passed. No new approval. Play nesting not reproduced locally on the starter template. Added defensive navigation handling and kept a targeted retest. No main merge.
+
+Hosted run 50305888386 passed five jobs but missed the footer jump. Keep the clicked layer in position through selection and defer pending canvas jumps until load. Local controls and quick checks passed again.

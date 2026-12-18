@@ -182,7 +182,7 @@ const WPBuilderNavigation=(()=>{
    row.append(b);host.append(row);if(expanded)n.children.forEach(c=>walk(c,depth+1))
   }
   walk(root,0);
-  if(changed)host.querySelector('[data-id="'+selected+'"]')?.scrollIntoView({block:"nearest"});
+  if(changed&&!fromLayer)host.querySelector('[data-id="'+selected+'"]')?.scrollIntoView({block:"nearest"});
   $("layer-count").textContent=query?matching.size+(matching.size===1?" match":" matches"):count+" / "+valid.size+" layers";
   if(!count){const empty=document.createElement("p");empty.className="note";empty.textContent="No matching layers.";host.append(empty)}
   const breadcrumb=$("selection-path");breadcrumb.replaceChildren();const trail=path(root,selected);
@@ -194,7 +194,7 @@ const WPBuilderNavigation=(()=>{
  function revealSelected(){const root=api.state().root,ids=api.selection();revealLayers();$("layer-search").value="";reveal(root,ids);render();const b=$("layers").querySelector('[data-id="'+ids[0]+'"]');b?.scrollIntoView({block:"nearest"});b?.focus({preventScroll:true})}
  function initCompactChrome(){for(const [id,selector,label] of [["mobile-more-commands",".command-bar","More"],["mobile-more-tools",".canvas-toolbar","More tools"]]){const b=$(id),host=document.querySelector(selector);b.onclick=()=>{const open=host.dataset.expanded!=="true";host.dataset.expanded=String(open);b.setAttribute("aria-expanded",String(open));b.textContent=open?"Less":label;api.resize()}}}
  function revealCompactTarget(target){if(!target||!matchMedia("(max-width:850px)").matches)return;for(const [selector,id] of [[".command-bar","mobile-more-commands"],[".canvas-toolbar","mobile-more-tools"]]){const host=target.closest(selector);if(host&&host.dataset.expanded!=="true")$(id).click()}}
- let lastClick=null;
+ let lastClick=null,fromLayer=false;
  function layerClick(e,n,button){
   const now=performance.now(),elapsed=lastClick?.id===n.id?now-lastClick.time:Infinity;
   lastClick=e.detail?{id:n.id,time:now}:null;
@@ -203,7 +203,13 @@ const WPBuilderNavigation=(()=>{
    if(elapsed<480)api.jump(n.id);else if(n.id!=="page")rename(button,n);
    return
   }
-  api.select(n.id,e.ctrlKey||e.metaKey);
+  // Keep the row under the pointer until the second click, even when
+  // expanding the inspector changes the height of the layers pane.
+  const top=button.getBoundingClientRect().top;
+  fromLayer=true;
+  try{api.select(n.id,e.ctrlKey||e.metaKey)}finally{fromLayer=false}
+  const row=$("layers").querySelector('[data-id="'+n.id+'"]');
+  if(row)$("layers").scrollTop+=row.getBoundingClientRect().top-top;
   $("layers").querySelector('[data-id="'+n.id+'"]')?.focus({preventScroll:true})
  }
  function rename(button,n){

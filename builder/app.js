@@ -613,7 +613,10 @@
   return items
  }
  WPBuilderNavigation.init({state,layerActions,rename:(id,name)=>act({op:"update",id,patch:{name}},id),
- jump:id=>{$("preview").contentDocument?.getElementById(id)?.scrollIntoView({block:"center"})},selection:()=>[...selection],select:selectNode,nudge:(dx,dy)=>interaction.nudge(dx,dy),nudgeStep,resize:size});
+ jump:id=>{
+  const frame=$("preview"),show=()=>frame.contentDocument?.getElementById(id)?.scrollIntoView({block:"center"});
+  if(interaction.ready())show();else frame.addEventListener("load",show,{once:true})
+ },selection:()=>[...selection],select:selectNode,nudge:(dx,dy)=>interaction.nudge(dx,dy),nudgeStep,resize:size});
  WPBuilderHelp.init({chooseTab:(key,focus=true)=>chooseTab(key,focus),revealLayers:WPBuilderNavigation.revealLayers,revealInspector:WPBuilderNavigation.revealInspector,ensureBuild:()=>{if(play)setView("build")}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))setTool("select")});
  window.webPaletteScene={snapshot:state,selection:()=>[...selection]};
