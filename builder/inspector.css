@@ -1,0 +1,58 @@
+/* Guided inspector and library. Preserve the classic editor's geometry. */
+.guided-workspace .inspector-summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;border:0;padding:10px 0;overflow-wrap:anywhere}
+.guided-workspace .inspector-summary strong{font-size:16px;letter-spacing:-.025em}
+.guided-workspace .inspector-summary small{color:#546079}
+.guided-workspace .inspector-tabs{padding:3px;background:#eef1f6;border:0;gap:2px;border-radius:7px}
+.guided-workspace .inspector-tabs button{text-align:center;justify-content:center;color:#354462;border-radius:5px}
+.guided-workspace .inspector-tabs button[aria-selected=true]{background:white;color:#16253f;box-shadow:0 1px 4px #16253f24;border-color:#d6dce6}
+.guided-workspace .help-field :is(input,select,textarea){border-radius:5px;background:#f8f9fc;border-color:#d9dee8}
+.guided-workspace .help-field :is(input,select,textarea):focus{background:white}
+.guided-workspace .design-shelf{background:white;border:0;border-top:1px solid #dbe0e8;padding:12px 0}
+.guided-workspace :is(#change-section,#apply-branch,#button-style,#place-brand){width:100%;min-height:38px;background:#1a2b48;color:white;border-color:#1a2b48;border-radius:5px;margin:5px 0}
+.guided-workspace :is(#change-section,#apply-branch,#button-style,#place-brand):hover{color:white;background:#344865}
+.guided-workspace .workflow-design-tabs button[hidden]{display:none!important}
+.space-editor{margin:14px 0;border-block:1px solid #dee3eb;padding:12px 0}
+.space-title,.quick-header,.library-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650}
+.space-title span{font-weight:400;color:#536078}
+.space-diagram{background:repeating-linear-gradient(-45deg,#e9edf5,#e9edf5 3px,#f4f6fb 3px,#f4f6fb 6px);border:1px dashed #a5b0c5;margin:9px 0;padding-inline:9px;border-radius:5px}
+.space-inner{background:#ffdfe2;border:1px solid #d57d85;display:flex}
+.space-inner span{background:#263e60;color:white;font:600 11px/24px system-ui;flex:1;text-align:center;border-radius:3px}
+.guided-workspace .space-editor .help-field{margin:7px 0;align-items:center}
+.guided-workspace .space-editor label.field{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:4px;margin:0}
+.space-name{font-weight:600;color:#1d2d47}
+.space-name small{display:block;color:#54617b;font-weight:400;font-size:11px;line-height:1.35}
+.guided-workspace .space-editor input{margin:0;min-width:0;font-variant-numeric:tabular-nums}
+.surface-samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 14px}
+.guided-workspace .surface-samples button{display:grid;justify-items:center;gap:5px;background:#f2f4f8;padding:7px 2px;font-size:11px;overflow-wrap:anywhere;border-radius:6px}
+.guided-workspace .surface-samples button[aria-pressed=true]{border-color:#b82432;background:#fff0f1}
+.surface-chip{width:55%;height:24px;background:white;border:1px solid #9ca9bf;border-radius:5px}
+[data-surface=glass] .surface-chip{border-color:white;background:linear-gradient(125deg,#b4bee4,#f8f6ff 50%,#ffb6ba);box-shadow:0 2px 5px #17294d33}
+[data-surface=neobrutal] .surface-chip{border:2px solid #122139;border-radius:0;box-shadow:3px 3px #122139;background:#ffc2ac}
+[data-surface=editorial] .surface-chip{border:0;border-block:2px solid #182846;border-radius:0}
+[data-surface=clay] .surface-chip{border:0;border-radius:12px;background:#ff969f;box-shadow:inset -3px -4px 4px #c25264,inset 2px 3px 4px #ffd2ce}
+[data-surface=neumorph] .surface-chip{background:#eef1f6;border:0;box-shadow:3px 4px 6px #bcc6d9,-3px -3px 6px white}
+.library-switch:not([hidden]){margin-bottom:7px}
+.guided-workspace #component-results{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.guided-workspace #component-results .component-result{border:1px solid #d8dfe9;padding:7px;gap:6px;border-radius:7px;display:grid;grid-template-columns:minmax(0,1fr);text-align:start}
+.guided-workspace #component-results .component-result[aria-pressed=true]{border-color:#b82432;box-shadow:inset 0 0 0 1px #b82432;background:white;color:#a61927}
+.component-sketch{display:block;width:100%;height:62px;padding:5px;box-sizing:border-box;background:#edf1f7;color:#33496e;stroke:currentColor;fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;border-radius:4px}
+[aria-pressed=true] .component-sketch{background:#ffecef;color:#b82432}
+#component-results .component-result span{font-size:11px;line-height:1.4;color:#536078}
+#quick-inspector{width:min(395px,94vw);max-height:86dvh;padding:0 16px 16px;border:1px solid #d6dce6;border-radius:12px;color:#16253f;box-shadow:0 14px 50px #14234333;overflow:auto}
+#quick-inspector::backdrop{background:#101d382e}
+.quick-header{position:sticky;top:0;background:white;z-index:4;border-bottom:1px solid #dce1eb;padding:10px 0}
+#quick-inspector .inspector-tabs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+#quick-inspector .inspector-tabs button{padding:5px 2px}
+#quick-inspector .workflow-design-nav{display:grid;gap:6px}
+#quick-inspector #panel-appearance[data-design-active=colors]>[data-design-group]:not([data-design-group=colors]),
+#quick-inspector #panel-appearance[data-design-active=materials]>[data-design-group]:not([data-design-group=materials]),
+#quick-inspector #panel-appearance[data-design-active=fonts]>[data-design-group]:not([data-design-group=fonts]),
+#quick-inspector #panel-appearance[data-design-active=identity]>[data-design-group]:not([data-design-group=identity]){display:none}
+@media(max-width:460px){.guided-workspace #component-results{grid-template-columns:1fr}.component-sketch{height:44px}}
+.guided-workspace .design-shelf summary{cursor:pointer;color:#354462;padding-block:8px;font-size:12px;font-weight:600}
+.keep-colors{display:flex;align-items:center;gap:7px;margin-block:10px}
+.keep-colors input[type=checkbox]{width:16px;height:16px;min-height:0;accent-color:#b82432}
+#live-dialog #live-layouts{display:flex;gap:5px;flex-wrap:wrap;margin-block:6px 14px}
+#live-dialog #live-layouts button{border-radius:5px;font-size:12px;padding:6px 9px}
+#live-dialog #live-layouts button[aria-pressed=true]{color:white;background:#192947;border-color:#192947}
+#live-variants label:has(#live-layout){display:none}

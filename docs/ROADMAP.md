@@ -495,3 +495,6 @@ Implemented stable native template slots, concrete replacement warnings and in-c
 
 ### P13 review response
 Prioritize inspector clarity, direct section replacement, nested color scope, layer editing and stable navigation. Next address library curation, richer supported button actions and responsive spacing controls. Keep the next consolidated review focused on real tasks.
+
+### P14 — guided editing redesign
+One inspector tree shared by the dock and Quick edit. Test discovering a section from Components, switching layouts, editing spacing, applying materials without losing colors, and inheriting or removing a section palette. Review against actual user tasks before adding new template families.

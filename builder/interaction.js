@@ -19,7 +19,7 @@ const WPSceneInteraction=(()=>{
   function clearMotion(){for(const el of guides)el.hidden=true;for(const el of movingOverlays)el.remove();movingOverlays=[]}
   function hide(){closeQuick(true);clearMotion();if(moveGrip)moveGrip.hidden=true;if(overlay)overlay.hidden=true;if(handle)handle.hidden=true;if(draw)draw.hidden=true;if(drop)drop.hidden=true;for(const el of multiOverlays)el.hidden=true}
   function box(el,r){if(!el)return;Object.assign(el.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});el.hidden=false}
-  function closeQuick(hide=false){if(!quick)return;quickMenu.hidden=true;quickToggle.setAttribute('aria-expanded','false');if(hide){quick.hidden=true;quickId=null}}
+  function closeQuick(hide=false){if(!quick)return;quickMenu.hidden=true;quickMenu.style.display="";quickToggle.setAttribute('aria-expanded','false');if(hide){quick.hidden=true;quickId=null}}
   function placeQuick(r,id){
    if(!quick)return;if(inline){closeQuick(true);return}
    const vw=doc.documentElement.clientWidth,vh=doc.defaultView.innerHeight;
@@ -33,6 +33,12 @@ const WPSceneInteraction=(()=>{
   }
   function toggleQuick(){if(!quickId)return;if(!quickMenu.hidden){closeQuick();quickToggle.focus();return}
    quickMenu.replaceChildren();for(const item of api.quickActions(quickId)){const b=doc.createElement('button');b.type='button';b.textContent=item.label;b.dataset.quickAction=item.key;b.title=item.label==='Remove'?'Remove the selected object; undo restores it.':item.label==='Duplicate'?'Duplicate the selected object.':item.label==='Select parent'?'Select the parent container.':item.label==='Edit text'?'Open direct text editing.':'Open '+item.label+' for the selected object.';b.disabled=!!item.disabled;b.addEventListener('click',()=>{const id=quickId;closeQuick();api.quickAction(id,item.key)});quickMenu.append(b)}
+   if(quickMenu.querySelector('[data-quick-action="quick-edit"]')){
+    quickMenu.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(288px,calc(100vw - 8px));border-color:#bac2ce;direction:ltr";
+    const top=quickMenu.firstElementChild;
+    top.style.cssText="grid-column:1/-1;background:#192947;color:white;font-weight:600";
+    for(const b of quickMenu.children){b.style.whiteSpace="normal";b.style.fontSize="12px"}
+   }
    quickMenu.hidden=false;quickToggle.setAttribute('aria-expanded','true');placeQuick(rect(quickId),quickId);quickMenu.querySelector('button:not(:disabled)')?.focus()
   }
   function closeInline(focus=false){if(!inline)return;const old=inline;inline=null;old.el.remove();if(focus)doc?.getElementById(old.id)?.focus?.();refresh()}

@@ -91,7 +91,7 @@
   $("component-match-count").textContent=items.length+" of "+componentCatalog.length+" components";
   if(!items.some(x=>x[0]===browserKind))browserKind=items[0]?.[0]||null;
   for(const [id,name,category,desc] of items){
-   const b=element("button");b.type="button";b.className="component-result";b.dataset.kind=id;b.setAttribute("aria-pressed",String(id===browserKind));const symbol=WPBuilderWorkflow.layerIcon(id),title=element("strong",name);if(symbol)title.prepend(symbol);b.append(title,element("span",desc));if(browserMode==="convert"){const candidate=componentTarget(id);if(candidate.error){b.dataset.incompatible="true";const reason=element("small",candidate.error);reason.className="component-compatibility";b.append(reason)}}b.onclick=()=>{browserKind=id;renderComponentBrowser();list.querySelector('[data-kind="'+id+'"]')?.focus({preventScroll:true})};list.append(b)
+   const b=element("button");b.type="button";b.className="component-result";b.dataset.kind=id;b.setAttribute("aria-pressed",String(id===browserKind));const symbol=WPBuilderWorkflow.layerIcon(id),title=element("strong",name);if(symbol)b.append(WPInspector.tile(id));b.append(title,element("span",desc));if(browserMode==="convert"){const candidate=componentTarget(id);if(candidate.error){b.dataset.incompatible="true";const reason=element("small",candidate.error);reason.className="component-compatibility";b.append(reason)}}b.onclick=()=>{browserKind=id;renderComponentBrowser();list.querySelector('[data-kind="'+id+'"]')?.focus({preventScroll:true})};list.append(b)
   }
   const item=items.find(x=>x[0]===browserKind),frame=$("component-preview-frame");
   $("component-preview-title").textContent=item?item[1]:"No matching components";
@@ -104,6 +104,7 @@
    const specimen=contextual?target.doc:WPScene.command(WPScene.blank(),{op:"add",parent:"page",kind:browserKind});
    specimenId=contextual?target.id:"n1";
    const width=contextual?$("preview").contentDocument?.documentElement.clientWidth:0;
+   frame.style.zoom="";frame.style.height="";
    frame.style.width=width?width+"px":"100%";frame.srcdoc=WPScene.render(specimen,{preview:true})
   }catch(e){error=e.message;frame.removeAttribute("srcdoc")}
   else frame.removeAttribute("srcdoc");
@@ -206,6 +207,7 @@
   $("component-preview-context").options[0].textContent=mode==="convert"?"Selected shape":"Selected destination";
   if(mode==="convert")$("component-preview-context").value="destination";
   $("component-search").value="";$("component-category").value="";
+  if(WPBuilderWorkflow.enabled)WPInspector.library(mode);
   $("component-browser").showModal();renderComponentBrowser();$("component-search").focus()
  }
  function renderComponentLibrary(){
@@ -276,6 +278,7 @@
   const parent=WPScene.locate(d.root,id)?.parent;
   const extra=[];
   if(WPBuilderWorkflow.enabled){
+   extra.push({key:"quick-edit",label:"Quick edit…"});
    if(n.kind==="section"&&parent?.id==="page")extra.push({key:"section",label:"Change section layout"});
    if(n.kind==="button")extra.push({key:"buttons",label:"Button style"});
    if(n.href)extra.push({key:"destination",label:"Link destination"})
@@ -285,6 +288,7 @@
  function quickAction(id,key){
   if(workspaceBusy||play||selected!==id||selection.length!==1)return;
   const item=quickActions(id).find(x=>x.key===key);if(!item||item.disabled)return;
+  if(key==="quick-edit"){WPBuilderWorkflow.quickEditor();return}
   if(key==="section"||key==="buttons"){$("live-launch").openTool(key);return}
   if(key==="destination"){WPBuilderWorkflow.openLinks();return}
   if(["type","layout","appearance","behavior","html"].includes(key)){chooseTab(key,true);$("inspect-"+key)?.scrollIntoView({block:"nearest"});return}
@@ -420,9 +424,9 @@
  if(d.design||n.style.fillToken||n.style.colorToken){
   const shelf=element("section");shelf.className="design-shelf";shelf.append(element("strong","Project token bindings"));panel.append(shelf);const previous=panel;panel=shelf;
   const roles=[["","Local color"],...WPScene.colorRoles.map(k=>[k,k[0].toUpperCase()+k.slice(1)])];
-  field("Fill token",choice("fill-token",roles,n.style.fillToken||"",v=>update({style:{fillToken:v||null}})));
-  field("Text color token",choice("color-token",roles,n.style.colorToken||"",v=>update({style:{colorToken:v||null}})));
-  if(d.design){field("Bind color pair",choice("token-pair",[["","Choose role…"],...WPScene.colorRoles], "",v=>{if(v)update({style:{fillToken:v,colorToken:v}})}))}
+  field("Background follows",choice("fill-token",roles,n.style.fillToken||"",v=>update({style:{fillToken:v||null}})));
+  field("Text follows",choice("color-token",roles,n.style.colorToken||"",v=>update({style:{colorToken:v||null}})));
+  if(d.design){field("Link both colors",choice("token-pair",[["","Choose role…"],...WPScene.colorRoles], "",v=>{if(v)update({style:{fillToken:v,colorToken:v}})}))}
   panel.append(element("p",d.design?"Choose matching roles for contrast. Manual color changes detach only that color.":"No project palette: saved fallback colors are used."));
   panel=previous
  }
@@ -433,16 +437,21 @@
   field("Theme",choice("library-theme",["light","dark"],designTheme,v=>{designTheme=v;render()}));
   field("Background treatment",choice("library-role",[["background","Page background"],["surface","Card surface"],["accent","Accent · prominent action"],["tint","Tint · subtle highlight"]],designRole,v=>{designRole=v;render()}));
   if(container&&n.kind!=="page"){
+   if(n.style.branchPalette){
+    const current=n.style.branchPalette;
+    panel.append(element("strong","Active · "+(palettes.find(p=>p.id===current.palette)?.name||current.palette)+" · "+current.theme));
+    if(d.design)panel.append(action("inherit-page","Use page colors again",()=>act({op:"branchColors",id:n.id,inherit:true,design:d.design,role:"background"})))
+   }
    panel.append(action("apply-branch","Apply palette to "+n.name+" and children",()=>act({op:"branchColors",id:n.id,role:designRole,design:WPBuilderDesign.projectFrom(palettes.find(p=>p.id===designPalette),designTheme)})));
-   panel.append(element("p","Replaces local colors in this group. Transparent layers follow their parent. Buttons use the accent. Undo restores previous colors."))
+   panel.append(element("p","New layers inherit this palette. Existing colors in this group are replaced. Undo restores them."))
   }
   panel.append(action("apply-palette","Apply color pair to this layer only",()=>update({style:WPBuilderDesign.colorsFrom(palettes.find(p=>p.id===designPalette),designTheme,designRole)})));
-  field("Shared style recipe",choice("library-recipe",library.recipes.map(r=>[r.id,r.name]),designRecipe,v=>{designRecipe=v;render()}));
+  field("All material styles",choice("library-recipe",library.recipes.map(r=>[r.id,r.name]),designRecipe,v=>{designRecipe=v;render()}));
   field("Transparency",choice("library-transparency",[["opaque","Opaque (recommended)"],["auto","Translucent where supported"]],designTransparency,v=>{designTransparency=v;render()}));
   if(n.kind==="page")field("Material scope",choice("material-scope",[["page","All page surfaces"],["single","Page background only"]],materialTarget||(WPBuilderWorkflow.enabled?"page":"single"),v=>{materialTarget=v}));
-  panel.append(action("apply-library-recipe","Apply shared recipe",()=>act(WPBuilderWorkflow.materialCommand(n,designRecipe,designPalette,designTheme,designTransparency)),!library.palettes.some(p=>p.id===designPalette)));if(!library.palettes.some(p=>p.id===designPalette))panel.append(element("p","Custom palettes support color pairs and project bindings; shared material recipes still use built-in palettes."));
+  panel.append(action("apply-library-recipe","Apply material",()=>act(WPBuilderWorkflow.materialCommand(n,designRecipe,designPalette,designTheme,designTransparency)),!library.palettes.some(p=>p.id===designPalette)));if(!library.palettes.some(p=>p.id===designPalette))panel.append(element("p","Custom palettes support color pairs and project bindings; shared material recipes still use built-in palettes."));
   if(n.style.material){panel.append(element("p","Applied: "+(library.recipes.find(r=>r.id===n.style.material.id)?.name||n.style.material.id)+" · "+n.style.material.theme));panel.append(action("clear-library-recipe","Remove shared material",()=>update({style:{material:null}})))}
-  panel.append(element("p","Applies to this object only; layout is preserved. Translucent effects need contrast review against their actual background."));
+  panel.append(element("p","Layout stays unchanged. Check translucent effects against the final background."));
   panel=previous
  }else panel.append(element("p","Shared design library unavailable. Local controls remain usable."));
  field("Local material",choice("recipe",Object.entries(WPScene.recipes),n.style.recipe||"plain",recipe=>update({style:{recipe,material:null}})));
@@ -555,7 +564,16 @@
  $("component-browser").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();$("component-browser").close()}});
  $("component-category").onchange=renderComponentBrowser;
  $("component-preview-context").onchange=renderComponentBrowser;
- $("component-preview-frame").addEventListener("load",()=>{const doc=$("component-preview-frame").contentDocument;doc?.getElementById(specimenId)?.scrollIntoView({block:"start"})});
+ $("component-preview-frame").addEventListener("load",()=>{const frame=$("component-preview-frame"),doc=frame.contentDocument,item=doc?.getElementById(specimenId);
+  if(!item)return;
+  if(WPBuilderWorkflow.enabled){
+   const stage=frame.parentElement,height=frame.clientHeight;
+   const scale=Math.min(1,(stage.clientWidth-2)/frame.clientWidth,height/(item.getBoundingClientRect().height+24));
+   if(scale>0){frame.style.zoom=String(scale);frame.style.height=height/scale+"px"}
+   item.style.outline="2px solid #b82432";item.style.outlineOffset="-2px";
+   item.scrollIntoView({block:"center",inline:"center"});
+   doc.addEventListener("click",e=>e.preventDefault(),true)
+  }else item.scrollIntoView({block:"start"})});
  $("component-prepare-drag").onclick=()=>{if(browserMode==="convert"||!browserKind)return;setDragKind(browserKind);dragFocus=true;$("component-browser").close()};
  initComponentDrag();
  $("component-browser-close").onclick=()=>$("component-browser").close();

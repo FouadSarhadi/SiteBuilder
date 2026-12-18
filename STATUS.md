@@ -475,3 +475,6 @@ Template content slots survive renaming. Older templates without slots use name 
 Operator review after 5f9850f. R01 easy, R08 conditional, R09 acceptable for now. R02–R07 and R10 need improvements. Added guided shortcuts, layer menu, vertical margin, selection palette snapshots, artwork recoloring, saved identity insertion, in-page button destinations and preview scroll restoration. Builder controls browser fixture passed. No new approval. Play nesting not reproduced locally on the starter template. Added defensive navigation handling and kept a targeted retest. No main merge.
 
 Hosted run 50305888386 passed five jobs but missed the footer jump. Keep the clicked layer in position through selection and defer pending canvas jumps until load. Local controls and quick checks passed again.
+
+### P14 — inspector and library review candidate
+Guided inspector now uses a shared Quick edit control tree, spacing diagram, material shortcuts, component silhouettes and a link into section layout selection. Section palettes persist on native insertions and matched section swaps. New optional branchPalette/branchRole fields require this build to round-trip. Local quick, build, impact and EN/FA inspector tests passed. Initial four builder suites passed before final polish. Full hosted verification pending. No release approval.

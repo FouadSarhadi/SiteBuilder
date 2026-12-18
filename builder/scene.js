@@ -43,7 +43,7 @@ const WPScene=(function createSceneEngine(){
  const str=(s,max)=>typeof s==="string"&&s.length<=max;
  const hex=s=>typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s);
  const colorRoles=["background","surface","accent","tint"];
- const styleKeys=["fill","color","radius","recipe","material","fontSize","fontWeight","lineHeight","fontFamily","textAlign","direction","fontStyle","decoration","spacing","artPalette","fillToken","colorToken"];
+ const styleKeys=["fill","color","radius","recipe","material","fontSize","fontWeight","lineHeight","fontFamily","textAlign","direction","fontStyle","decoration","spacing","branchPalette","branchRole","artPalette","fillToken","colorToken"];
  const tokenRef=x=>x===null||colorRoles.includes(x);
  function validPalette(p){return keys(p,["id","name","colors"])&&typeof p.id==="string"&&/^custom-[a-f0-9]{32}$/.test(p.id)&&str(p.name,80)&&!!p.name.trim()&&p.name===p.name.trim()&&Array.isArray(p.colors)&&p.colors.length===5&&p.colors.every(hex)}
  function validDesign(d){return keys(d,["palette","theme","roles","mode","tone","autoBind"])&&(!own(d,"autoBind")||typeof d.autoBind==="boolean")&&(!own(d,"mode")||["full","mono"].includes(d.mode))&&(!own(d,"tone")||["quiet","balanced","bold"].includes(d.tone))&&typeof d.palette==="string"&&/^[a-z0-9-]{1,80}$/.test(d.palette)&&["light","dark"].includes(d.theme)&&keys(d.roles,colorRoles)&&colorRoles.every(k=>keys(d.roles[k],["fill","color"])&&hex(d.roles[k].fill)&&hex(d.roles[k].color))}
@@ -126,6 +126,7 @@ const WPScene=(function createSceneEngine(){
     if(s[key]!=null&&!values.includes(s[key]))fail("Invalid text style")
    }
    if(s.spacing!=null&&!num(s.spacing,-2,16))fail("Invalid letter spacing");
+   if(s.branchPalette!=null&&!validDesign(s.branchPalette)||s.branchRole!=null&&!colorRoles.includes(s.branchRole))fail("Invalid branch palette");
    if(s.artPalette!=null&&!validDesign(s.artPalette))fail("Invalid artwork palette");
    if(!keys(s,styleKeys)||!(s.fill===null||hex(s.fill))||!hex(s.color)||!(num(s.radius,0,120)||s.radius===9999)||(own(s,"recipe")&&!own(recipes,s.recipe))||(own(s,"material")&&!validMaterial(s.material))||(own(s,"fontSize")&&s.fontSize!==null&&!num(s.fontSize,10,96))||(own(s,"fontWeight")&&s.fontWeight!==null&&!num(s.fontWeight,1,1000))||(own(s,"lineHeight")&&s.lineHeight!==null&&!num(s.lineHeight,100,250))||(own(s,"fontFamily")&&!validFontFamily(s.fontFamily))||(own(s,"textAlign")&&s.textAlign!==null&&!["start","center","end","justify"].includes(s.textAlign))||(own(s,"fillToken")&&!tokenRef(s.fillToken))||(own(s,"colorToken")&&!tokenRef(s.colorToken)))fail("Invalid appearance");
    if(own(n,"instance")){if(inside||n.kind==="page"||panelKind(n.kind)||!keys(n.instance,["master"])||!masters.has(n.instance.master)||!sameStructure(n,masters.get(n.instance.master).component))fail("Invalid linked component structure");inside=true}
@@ -308,7 +309,7 @@ const WPScene=(function createSceneEngine(){
    if(!validDesign(cmd.design))fail("Invalid project design tokens");d.design=clone(cmd.design);
    if(cmd.wholePage){
     d.design.autoBind=true;
-    themeMap(d.root,(n,fillToken,colorToken)=>{delete n.style.artPalette;Object.assign(n.style,{fillToken,colorToken})})
+    themeMap(d.root,(n,fillToken,colorToken)=>{delete n.style.artPalette;delete n.style.branchPalette;delete n.style.branchRole;Object.assign(n.style,{fillToken,colorToken})})
    }else if(doc.design?.autoBind)d.design.autoBind=true;
    // Keep literal fallback values current for standalone reusable snapshots.
    function sync(n){for(const [field,token] of [["fill","fillToken"],["color","colorToken"]])if(n.style[token])n.style[field]=d.design.roles[n.style[token]][field];n.children.forEach(sync)}sync(d.root);for(const m of d.masters||[])sync(m.component);
@@ -317,9 +318,14 @@ const WPScene=(function createSceneEngine(){
    function paint(n,parent){
     const s=n.style;
     const fill=n===target?cmd.role:n.kind==="button"?"accent":s.fillToken||(s.fill?"surface":null);
-    if(n.art&&n.artTheme!=="original")s.artPalette=clone(cmd.design);
+    delete s.branchPalette;delete s.branchRole;delete s.artPalette;
+    if(!cmd.inherit){
+     if(n===target)s.branchPalette=clone(cmd.design);
+     if(fill)s.branchRole=fill;
+     if(n.art&&n.artTheme!=="original")s.artPalette=clone(cmd.design)
+    }
     const role=fill||parent,pair=cmd.design.roles[role];
-    Object.assign(s,{fill:fill?pair.fill:null,color:pair.color,fillToken:null,colorToken:null});
+    Object.assign(s,{fill:fill?pair.fill:null,color:pair.color,fillToken:cmd.inherit?fill:null,colorToken:cmd.inherit?role:null});
     n.children.forEach(child=>paint(child,role))
    }
    paint(target,cmd.role)
@@ -349,6 +355,21 @@ const WPScene=(function createSceneEngine(){
     const roles=d.design.roles;
     Object.assign(n.style,{fillToken,colorToken,fill:fillToken?roles[fillToken].fill:null,color:roles[colorToken].color})
    })
+  }
+  if(["add","addTabPanel","convert","group"].includes(cmd.op)){
+   function inherit(n,palette,parentRole){
+    const s=n.style;
+    palette=s.branchPalette||palette;
+    let role=s.branchRole||parentRole;
+    if(palette&&((cmd.op==="convert"&&n.id===cmd.id)||Number(n.id.slice(1))>=doc.nextId)){
+     const fill=n.kind==="button"?"accent":s.fill?"surface":null;
+     role=fill||parentRole;
+     Object.assign(s,{fill:fill?palette.roles[role].fill:null,color:palette.roles[role].color,fillToken:null,colorToken:null,branchRole:fill});
+     if(n.art)s.artPalette=clone(palette)
+    }
+    n.children.forEach(c=>inherit(c,palette,role))
+   }
+   inherit(d.root,null,"background")
   }
   // Protect correspondence even when same-kind siblings are reordered.
   for(const old of instances(doc.root)){const current=find(d.root,old.id);if(current?.instance&&!sameStructure(old,current,true))fail("Detach the linked component before changing its structure")}

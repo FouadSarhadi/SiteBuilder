@@ -103,3 +103,11 @@ Rename a new template heading, change its text and swap Hero layouts with matchi
 
 ### Focused follow-up
 Check the exact button that nested an editor under Test in Play. Try changing a Hero via Components and layer right-click, applying a branch palette, moving a lower section, and double-clicking its layer to jump. Check identity insertion and editing a button destination. No general repeat of R01 or R09 requested.
+
+### P14 — current focused manual review
+Use a fresh template in the guided builder. Prior checklists are historical context.
+1. Components → Browse components. Inspect a Card and compare with Section layouts. Try switching the Hero without disturbing the rest of the site.
+2. Select the Hero and open … → Quick edit. Switch Layout, Design and Actions. Adjust padding, gap and margin. Close and undo one edit.
+3. Design → Colors. Apply a dark palette to the Hero and its children. Insert a new button inside it. Check the rest of the page and try another Hero layout.
+4. Design → Style. Preview two materials. Apply one while keeping colors. With an active page palette, return to Colors and choose Use page colors again.
+5. Test the original problematic button in Play. Review the output on a phone width and repeat any confusing workflow in Persian. Record friction, wrong results or missing controls.

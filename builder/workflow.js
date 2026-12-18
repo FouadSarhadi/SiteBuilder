@@ -56,7 +56,9 @@ const WPBuilderWorkflow=(()=>{
   if(n.kind==="page"&&$("material-scope")?.value==="page"){
    return {op:"pageMaterial",styles:Object.fromEntries(Object.keys(WPScene.registry).map(kind=>[kind,resolve(kind)]))}
   }
-  return {op:"update",id:n.id,patch:{style:resolve(n.kind)}}
+  const style=resolve(n.kind);
+  if(enabled&&$("keep-layer-colors")?.checked){delete style.fill;delete style.color}
+  return {op:"update",id:n.id,patch:{style}}
  }
  function specimenCommand(field,value,doc,id){
   const n=WPScene.find(doc.root,id);if(!n)throw Error("Selected object is unavailable.");
@@ -115,7 +117,9 @@ const WPBuilderWorkflow=(()=>{
   if(api.selected()!==id||JSON.stringify(api.state())!==before){$("workflow-specimen-status").textContent="The design changed. Close and reopen the preview.";return}
   const select=$(field);if(!select||select.disabled||![...select.options].some(o=>o.value===value&&!o.disabled))return;
   // Reuse the normal inspector operation: material recipe is pending until Apply.
+  const keep=$("keep-layer-colors")?.checked;
   $("workflow-specimen").close();if(select.value!==value){select.value=value;select.dispatchEvent(new Event("change",{bubbles:true}))}
+  if(keep!=null&&$("keep-layer-colors"))$("keep-layer-colors").checked=keep;
   if(field==="library-recipe")$("apply-library-recipe")?.click()
  }
  function enhanceSpecimenControls(){
@@ -125,7 +129,23 @@ const WPBuilderWorkflow=(()=>{
  }
  function enhanceDesign(){
   const host=$("panel-appearance");if(!host||!api)return;
+  const bindings=host.querySelector("#fill-token")?.closest(".design-shelf");
+  if(bindings&&!bindings.querySelector("details")){
+   const more=document.createElement("details"),title=document.createElement("summary");
+   title.textContent="Advanced · link colors to page";
+   bindings.firstElementChild.remove();more.append(title,...bindings.children);bindings.append(more)
+  }
   const library=host.querySelector("#library-palette")?.closest(".design-shelf");
+  if(library&&api.selected()==="page"&&!library.querySelector(".material-settings")){
+   library.querySelector("strong").textContent="Page materials";
+   library.querySelector("p").textContent="Choose an edge, corner and shadow treatment. Preview it on your current page before applying.";
+   const settings=document.createElement("details");settings.className="material-settings";
+   const summary=document.createElement("summary");summary.textContent="Material colors and local overrides";settings.append(summary);
+   let row=library.querySelector("#library-palette").closest(".help-field");
+   const stop=library.querySelector("#library-recipe").closest(".help-field");
+   while(row&&row!==stop){const next=row.nextElementSibling;settings.append(row);row=next}
+   library.append(settings)
+  }
   if(library&&!host.querySelector(".layer-colors")&&api.selected()!=="page"){
    const colors=document.createElement("section");colors.className="design-shelf layer-colors";colors.dataset.designGroup="colors";
    colors.append(Object.assign(document.createElement("strong"),{textContent:"Selection palette"}));
@@ -135,7 +155,11 @@ const WPBuilderWorkflow=(()=>{
    while(row&&row!==stop){const next=row.nextElementSibling;colors.append(row);row=next}
    colors.querySelector("#library-palette").closest(".help-field").classList.add("selection-palette-native");
    library.querySelector("strong").textContent="Surface and corners";
-   library.querySelector("p").textContent="Recipes change shape, edges and shadows. They use the palette selected under Colors.";
+   library.querySelector("p").textContent="Choose corners, edges and shadows. Uncheck Keep my current colors to also use the palette from Colors.";
+   const keep=document.createElement("label"),check=document.createElement("input");
+   check.type="checkbox";check.id="keep-layer-colors";check.checked=true;
+   keep.className="keep-colors";keep.append(check,"Keep my current colors");
+   library.querySelector("#library-transparency").closest(".help-field").after(keep);
    library.before(colors)
   }
   for(const shelf of host.querySelectorAll(":scope > .design-shelf")){
@@ -159,11 +183,11 @@ const WPBuilderWorkflow=(()=>{
    const scope=document.createElement("div");scope.className="workflow-design-scope";
    const current=api.state(),selectedId=api.selected?.()||"page",isPage=selectedId==="page";
    const heading=document.createElement("strong");heading.textContent=isPage?"Whole page":"Editing "+(WPScene.find(current.root,selectedId)?.name||"selection");
-   const note=document.createElement("span");note.textContent=isPage?"Shared colors, fonts and identity":"Choose this layer or its entire group";
+   const note=document.createElement("span");note.textContent=isPage?"Shared colors, fonts and identity":"Layer settings · select the page for brand identity";
    scope.append(heading,note);
    if(!isPage){const page=document.createElement("button");page.type="button";page.id="workflow-project-design";page.title="Select Page to manage project-wide colors, fonts and brand identity.";labelButton(page,"palette","Edit whole page");page.onclick=()=>{designGroup="colors";api.select("page")};scope.append(page)}
    const group=document.createElement("div");group.className="workflow-design-tabs";group.setAttribute("role","group");group.setAttribute("aria-label","Design category");
-   for(const [key,label,symbol] of designGroups){const b=document.createElement("button");b.type="button";b.dataset.designChoice=key;labelButton(b,symbol,label);b.title="Show "+label.toLowerCase()+" settings for the current selection.";b.onclick=()=>{designGroup=key;paletteGallery=null;updateDesignGroups()};group.append(b)}
+   for(const [key,label,symbol] of designGroups){if(!isPage&&key==="identity")continue;const b=document.createElement("button");b.type="button";b.dataset.designChoice=key;labelButton(b,symbol,label);b.title="Show "+label.toLowerCase()+" settings for the current selection.";b.onclick=()=>{designGroup=key;paletteGallery=null;updateDesignGroups()};group.append(b)}
    nav.append(scope,group);host.prepend(nav);WPBuilderHelp.annotate(nav)
   }
   enhanceSpecimenControls();updateDesignGroups()
@@ -348,7 +372,7 @@ const WPBuilderWorkflow=(()=>{
    const button=document.createElement("button");button.type="button";button.id="workflow-convert";labelButton(button,"blocks","Choose component type");button.title="Preview and convert this independent shape while retaining compatible geometry.";button.onclick=()=>api.openConverter(button);
    shelf.append(headline,note,button);content.prepend(shelf);WPBuilderHelp.annotate(shelf)
   }
-  enhanceDesign();enhanceResponsive();enhanceInteractions();updateReview();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
+  enhanceDesign();WPInspector.enhance();enhanceResponsive();enhanceInteractions();updateReview();updateAdvanced();const type=$("inspect-type");if(type)type.textContent=stage==="structure"?"Object":stage==="content"?"Content":"Type";
  }
  function updateAdvanced(){document.body.dataset.workflowAdvanced=String(advanced);const b=$("workflow-geometry-more");if(b){b.textContent=advanced?"Hide advanced geometry":"Advanced geometry";b.setAttribute("aria-expanded",String(advanced))}}
  function layerIcon(kind){return enabled?icon(kind==="page"?"file":kind==="section"?"layout":["box","group","card"].includes(kind)?"box":["image","heading","text","button"].includes(kind)?kind:"blocks"):null}
@@ -378,7 +402,7 @@ const WPBuilderWorkflow=(()=>{
  const stageTours={
   structure:[
    {title:"Draw the page",body:"Draw sections to establish page regions, then boxes inside them. The neutral paper preview keeps attention on structure.",target:"tool-section",label:"Draw section"},
-   {title:"Organize the hierarchy",body:"Search by name, type or ID. Only matching layers appear. Clear the search to restore the tree.",target:"layer-search",label:"Layers"},
+   {title:"Organize the hierarchy",body:"Search by name, type or ID. Double-click a layer to jump to it. Select an object and open … → Quick edit for all inspector tabs.",target:"layer-search",label:"Layers"},
    {title:"Set geometry",body:"Stack flows down, Row wraps across, and Grid aligns columns. Flow follows siblings. Free lets you drag within the parent.",tab:"layout",label:"Layout"}],
   content:[
    {title:"Give shapes a purpose",body:"Choose a type and HTML element. For text, set RTL or LTR here, then use Design → Fonts for styling.",tab:"type",label:"Content properties"},
@@ -447,5 +471,12 @@ const WPBuilderWorkflow=(()=>{
   $("workflow-specimen").addEventListener("close",()=>{const id=specimen?.origin?.id;specimen=null;$("workflow-specimen-frame").removeAttribute("srcdoc");if(id)$(id)?.focus({preventScroll:true})});
   $("preview").addEventListener("load",refreshPreview);initResponsive();initInteractions();initReview();initStageGuide();WPBuilderHelp.annotate(ribbon);WPBuilderHelp.annotate($("workflow-start"));go("structure",false);openStart()
  }
- return {enabled,openLinks:()=>{go("interactions");api.chooseTab("behavior",true);$("workflow-link-target")?.focus()},showDesign:()=>go("design"),materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
+ function quickEditor(){
+  const previous=stage,tab=document.querySelector("#properties [role=tab][aria-selected=true]")?.dataset.tab||"type";
+  go("all",false);
+  WPInspector.popup("type",key=>api.chooseTab(key),()=>{
+   go(previous,false);api.chooseTab(tab)
+  })
+ }
+ return {enabled,quickEditor,openLinks:()=>{go("interactions");api.chooseTab("behavior",true);$("workflow-link-target")?.focus()},showDesign:()=>go("design"),materialCommand,init,templateApplied,refreshPreview,decorateTip,fullForGuide,enhanceInspector,allowedTabs,revealTab,revealControl,layerIcon,workspaceChanged:updateReview,projectChanged,revealGuideTarget}
 })();

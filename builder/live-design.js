@@ -129,6 +129,7 @@ const WPLiveDesign=(()=>{
       <label>Destination<select id="live-target"></select></label>
       <label>Section type<select id="live-region"></select></label>
       <label>Layout<select id="live-layout"></select></label>
+      <div id="live-layouts" role="group" aria-label="Try section layouts"></div>
       <label>Appearance<select id="live-match"><option value="page">Match page theme</option><option value="original">Template defaults</option></select></label>
       <label>Size<select id="live-size"><option value="fit">Keep current outer size</option><option value="original">Template dimensions</option></select></label>
       <label>Content<select id="live-content"><option value="keep">Keep matching content</option><option value="reset">Use sample content</option></select></label>
@@ -158,28 +159,51 @@ const WPLiveDesign=(()=>{
   };
   const pressed=(name,on)=>$(name).setAttribute("aria-pressed",String(on));
   const value=name=>$(name).value;
-  function layouts(){options("layout",WPTemplates.supported[value("region")].map(id=>[id,label(id)]))}
+  function layouts(){
+   const ids=WPTemplates.supported[value("region")];
+   options("layout",ids.map(id=>[id,label(id)]));
+   $("layouts").replaceChildren();
+   for(const id of ids){
+    const b=document.createElement("button");b.type="button";b.dataset.variant=id;b.textContent=label(id);
+    b.onclick=()=>{$("layout").value=id;show(true)};
+    $("layouts").append(b)
+   }
+  }
   function target(){
    const item=base.root.children.find(n=>n.id===value("target"));
    $("size").disabled=$("content").disabled=!item;
    $("size").value=item?"fit":"original";$("content").value=item?"keep":"reset";
+   $("match").options[0].textContent=item?.style.branchPalette?"Keep section palette":"Match page theme";
+   $("match").value=item?.style.branchPalette||base.design||base.root.style.material?"page":"original";
    $("region").value=item&&WPTemplates.supported[regionOf(item)]?regionOf(item):"home";layouts()
   }
   function sectionDraft(){
+   for(const b of $("layouts").children)b.setAttribute("aria-pressed",String(b.dataset.variant===value("layout")));
    const region=value("region"),layout=value("layout"),match=value("match")==="page";
-   const key=[region,layout,match].join("/");
+   const old=base.root.children.find(n=>n.id===value("target"));
+   const local=match&&old?.style.branchPalette;
+   const key=[region,layout,match,value("target")].join("/");
    if(cache?.key!==key){
     const capture={};
-    const doc=WPTemplates.build({[region]:layout},base.locale,match?base.design:null,capture);
+    const doc=WPTemplates.build({[region]:layout},base.locale,match?(local||base.design):null,capture);
     cache={key,doc,targets:capture.targets}
    }
-   return sectionChoice(base,{id:value("target"),region,match,fit:value("size")==="fit",content:value("content")==="keep"},cache)
+   const choice=sectionChoice(base,{id:value("target"),region,match,fit:value("size")==="fit",content:value("content")==="keep"},cache);
+   if(local){
+    const draft=WPScene.command(base,choice.cmd);
+    const painted=WPScene.command(draft,{op:"branchColors",id:old.id,role:old.style.branchRole||"background",design:local});
+    choice.cmd.section=WPScene.find(painted.root,old.id)
+   }
+   return choice
   }
   function buttonDraft(){
    const id=value("button"),n=WPScene.find(base.root,id);
    if(!n)throw Error("Insert a button first.");
-   const role=value("role"),theme=base.design||WPBuilderDesign.project("product-ember","light");
-   const style={...theme.roles[role],colorToken:role,fillToken:role};
+   let ancestor=n;
+   while(ancestor&&!ancestor.style.branchPalette)ancestor=WPScene.locate(base.root,ancestor.id)?.parent;
+   const local=ancestor?.style.branchPalette;
+   const role=value("role"),theme=local||base.design||WPBuilderDesign.project("product-ember","light");
+   const style={...theme.roles[role],colorToken:local?null:role,fillToken:local?null:role,branchRole:local?role:null};
    const m=base.root.style.material;
    if(value("shape")==="inherit"&&m){
     const {material,radius,recipe}=stylesFor(m.id,m.palette,m.theme).button;
@@ -187,7 +211,7 @@ const WPLiveDesign=(()=>{
    }else if(value("shape")!=="inherit")Object.assign(style,{radius:Number(value("shape")),material:null,recipe:"plain"});
    const patch={style,href:value("link")};
    if(value("width")!=="keep")patch.layout={width:value("width")==="fit"?"fit":null};
-   return {cmd:{op:"update",id,patch},note:"Destination "+patch.href+(base.design?"":" · Default Ember colors until you apply a palette.")}
+   return {cmd:{op:"update",id,patch},note:"Destination "+patch.href+(local?" · Section palette":base.design?"":" · Default Ember colors until you apply a palette.")}
   }
   function pageDraft(){
    const id=value("palette"),library=WPBuilderDesign.catalog;
@@ -250,7 +274,7 @@ const WPLiveDesign=(()=>{
    const selected=items.find(n=>WPScene.find(n,api.selected()));
    options("target",[["","Insert at end"],...items.map(n=>[n.id,n.name+" · "+n.id])],selected?.id||"");
    options("region",WPTemplateData.sections.map(s=>[s.id,s.en]));target();
-   $("match").value=design||base.root.style.material?"page":"original";
+
    options("palette",[...library.palettes,...(base.customPalettes||[])].map(p=>[p.id,p.name]),design?.palette||"product-ember");
    options("material",[["","Keep existing"],...library.recipes.map(r=>[r.id,r.name])]);
    theme=design?.theme||"light";$("tone").value=design?.tone||"balanced";$("mode").value=design?.mode||"full";
@@ -268,7 +292,8 @@ const WPLiveDesign=(()=>{
    const links=flatten(base.root).filter(item=>item.id!==n?.id).map(item=>["#"+item.id,item.name+" · "+item.id]);
    if(n&&!links.some(([href])=>href===n.href))links.push([n.href,n.href]);
    options("link",links,n?.href);
-   $("role").value=["accent","tint","surface"].includes(n?.style.fillToken)?n.style.fillToken:"accent";
+   const role=n?.style.branchRole||n?.style.fillToken;
+   $("role").value=["accent","tint","surface"].includes(role)?role:"accent";
    $("shape").value="inherit";$("width").value="keep"
   }
   $("actions").onclick=()=>show("buttons");

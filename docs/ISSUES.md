@@ -405,3 +405,7 @@ P13-07 · High, renamed content loss. A rename broke match-by-name. Stable slots
 - R10-play · high, operator. Nested editor reported again. Added navigation interception and auxiliary click handling. Starter template visible links stayed inside the preview locally. Exact operator sequence unresolved.
 
 R06-jump · CI 50305888386 failed the footer viewport assertion. Stabilized layer position and deferred jumps while loading. Local retest passed.
+
+P14-01 · medium, screenshot. Destination card preview clipped to the image. Fit actual canvas preview to component bounds and center it. Reviewed corrected capture.
+P14-02 · medium, screenshot. Quick edit exposed an empty Identity tab on layers. Limit Identity to the page and label its location.
+P14-03 · high, capability. New native children and matched section replacements lost branch palettes. Persist section colors, respect them in button editing and offer page rebinding. EN/FA native addition, replacement and reset tested. Existing copies, manually moved objects and saved components keep their own overrides.

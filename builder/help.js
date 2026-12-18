@@ -7,6 +7,7 @@ const WPBuilderHelp=(()=>{
   "content-link":"Select a destination inside the page. Test the link under Interactions.",
   "change-section":"Compare layouts for this section, keep matching content and inspect changes before applying.",
   "apply-branch":"Apply the palette to this layer and descendants in one undoable edit. Other sections keep their colors.",
+  "keep-layer-colors":"Keep the current background and text when changing the surface. Turn off to apply material colors too.",
   "live-launch":"Preview the whole page with a different style or switch one section. Apply once, or cancel without changing your project.",
   "workflow-create":"Create a separate named blank project, then choose its starting point.",
   "workflow-open":"Open the selected saved project without replacing its saved scene.",
